@@ -1,11 +1,11 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## HTML5 release candidate · 3.0.0-rc.47
+## HTML5 release candidate · 3.0.0-rc.48
 
 [Play online](https://tomhao.itch.io/last-light) · [RC47 camera, interface and motion fixes](docs/releases-rc47.md)
 
-RC47 source and downloadable build are ready. The itch.io browser build is still RC40 while the desktop publishing connection is restored.
+RC48 is live on itch.io. It fixes Classic menu dismissal after starting play. [Hotfix and online verification](docs/releases-rc48.md).
 
 [UHD, detailed archive doors and stairs](docs/releases-rc46.md) · [HD chapter transitions and the expanded archive](docs/releases-rc45.md) · [Modeled wall/ceiling movement and human speech](docs/releases-rc44.md) · [Clerk wardrobe, detail and performance](docs/releases-rc43.md) · [The Red Archive / 红色档案室](docs/releases-rc42.md) · [Choose Chapter / 选择关卡](docs/releases-rc41.md). Jump directly into any of five 3D entries without changing your campaign save.
 

@@ -269,65 +269,65 @@ button, .edition-return { transition: background-color 140ms ease, border-color 
 /* The main menu keeps only the title and choices over the living pixel scene. */
 :root { --ink: #101518; --paper: #ddd9ce; --muted: #a8aaa5; --amber: #c0aa8e; }
 body { background: #0d1317; background-image: radial-gradient(ellipse at 50% 30%, #242c2d, transparent 70%); }
-.classic-mobile:has(#overlay[data-mode=menu]) { min-height: 100dvh; overflow: hidden; }
-.classic-mobile:has(#overlay[data-mode=menu]) > header {
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) { min-height: 100dvh; overflow: hidden; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) > header {
   position: absolute; inset: 0 0 auto; z-index: 5; max-width: none;
   padding: 12px 7vw; border: 0; background: linear-gradient(#080c10d9, transparent);
 }
-.classic-mobile:has(#overlay[data-mode=menu]) header .brand,
-.classic-mobile:has(#overlay[data-mode=menu]) .edition { visibility: hidden; }
-.classic-mobile:has(#overlay[data-mode=menu]) main { max-width: none; padding: 0; margin: 0; }
-.classic-mobile:has(#overlay[data-mode=menu]) .intro {
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) header .brand,
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .edition { visibility: hidden; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) main { max-width: none; padding: 0; margin: 0; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .intro {
   position: absolute; left: 7vw; top: clamp(80px, 18vh, 170px); z-index: 4; pointer-events: none;
 }
-.classic-mobile:has(#overlay[data-mode=menu]) :is(.intro > .eyebrow, .title-row > p, h1 span, .under, footer, .access, .cabinet-bar, .controls) { display: none; }
-.classic-mobile:has(#overlay[data-mode=menu]) .title-row { margin: 0; }
-.classic-mobile:has(#overlay[data-mode=menu]) h1 {
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) :is(.intro > .eyebrow, .title-row > p, h1 span, .under, footer, .access, .cabinet-bar, .controls) { display: none; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .title-row { margin: 0; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) h1 {
   font-size: clamp(38px, 6.1vw, 82px); font-weight: 650; letter-spacing: .025em; color: #d2cec2;
   text-shadow: 1px 0 #625f56, -1px 1px #212423;
   -webkit-mask-image: linear-gradient(#000 0 23%, #0008 23.4% 23.9%, #000 24.3% 65%, #000a 65.3% 65.7%, #000 66%);
   mask-image: linear-gradient(#000 0 23%, #0008 23.4% 23.9%, #000 24.3% 65%, #000a 65.3% 65.7%, #000 66%);
 }
-.classic-mobile:has(#overlay[data-mode=menu]) .cabinet { position: relative; padding: 0; border: 0; box-shadow: none; max-width: none; }
-.classic-mobile:has(#overlay[data-mode=menu]) .viewport { width: 100%; height: 100dvh; aspect-ratio: auto; margin: 0; }
-.classic-mobile:has(#overlay[data-mode=menu]) canvas { object-fit: cover; }
-.classic-mobile:has(#overlay[data-mode=menu]) .overlay {
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .cabinet { position: relative; padding: 0; border: 0; box-shadow: none; max-width: none; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .viewport { width: 100%; height: 100dvh; aspect-ratio: auto; margin: 0; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) canvas { object-fit: cover; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .overlay {
   display: block; padding: 0;
   background: linear-gradient(90deg, #080d12f5, #0b1116cf 32%, #0b111685 62%, #080d1244);
 }
-#overlay[data-mode=menu] .postcard {
+#overlay[data-mode=menu]:not(.hidden) .postcard {
   position: absolute; top: clamp(170px, 35vh, 350px); left: 7vw;
   display: block; width: min(320px, 86%); max-width: none; max-height: none;
   padding: 0; margin: 0; overflow: visible;
 }
-#overlay[data-mode=menu] .postcard > :is(.eyebrow, h2, #card-copy) { display: none; }
-#overlay[data-mode=menu] .title-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-#overlay[data-mode=menu] .title-actions > :is(button, a) {
+#overlay[data-mode=menu]:not(.hidden) .postcard > :is(.eyebrow, h2, #card-copy) { display: none; }
+#overlay[data-mode=menu]:not(.hidden) .title-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a) {
   display: flex; min-height: 46px; width: 100%; padding: 11px 17px; justify-content: start;
   text-align: left; color: #c4c2b8; background: transparent; border: 0;
   border-left: 2px solid transparent; border-radius: 0; box-shadow: none;
   font-size: 14px; font-weight: 500; letter-spacing: .025em;
 }
-#overlay[data-mode=menu] .title-actions > .primary { color: #e8e2d6; border-left-color: #96785d; background: linear-gradient(90deg, #8b7c5e25, transparent); }
-#overlay[data-mode=menu] .title-actions > :is(button, a):hover { color: #f1ece1; border-left-color: #a28367; background: linear-gradient(90deg, #8b7c5e38, transparent); }
-#overlay[data-mode=menu] .postcard small { display: block; font-size: 10px; line-height: 1.6; letter-spacing: .02em; color: #b0afa5; margin-top: 20px; }
-.classic-mobile:has(#overlay[data-mode=menu]) .tools {
+#overlay[data-mode=menu]:not(.hidden) .title-actions > .primary { color: #e8e2d6; border-left-color: #96785d; background: linear-gradient(90deg, #8b7c5e25, transparent); }
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a):hover { color: #f1ece1; border-left-color: #a28367; background: linear-gradient(90deg, #8b7c5e38, transparent); }
+#overlay[data-mode=menu]:not(.hidden) .postcard small { display: block; font-size: 10px; line-height: 1.6; letter-spacing: .02em; color: #b0afa5; margin-top: 20px; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .tools {
   position: absolute; left: 7vw; right: 7vw; bottom: 18px; z-index: 4;
   margin: 0; gap: 12px; justify-content: flex-start;
 }
-.classic-mobile:has(#overlay[data-mode=menu]) .tools button { background: #11161999; border: 0; color: #b7b6ad; font-size: 11px; padding-inline: 0; }
+.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .tools button { background: #11161999; border: 0; color: #b7b6ad; font-size: 11px; padding-inline: 0; }
 .classic-settings, dialog { background: #101417f5; border-color: #6c70695e; border-top-color: #80614e; }
 .classic-settings #settings-close { background: #20292c; border-color: #76776b66; }
 @media (max-height: 520px) {
-  .classic-mobile:has(#overlay[data-mode=menu]) .intro { top: 72px; }
-  .classic-mobile:has(#overlay[data-mode=menu]) h1 { font-size: 38px; }
-  #overlay[data-mode=menu] .postcard { top: 135px; width: min(480px, 86%); }
-  #overlay[data-mode=menu] .title-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #overlay[data-mode=menu] .postcard small { margin-top: 12px; }
+  .classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) .intro { top: 72px; }
+  .classic-mobile:has(#overlay[data-mode=menu]:not(.hidden)) h1 { font-size: 38px; }
+  #overlay[data-mode=menu]:not(.hidden) .postcard { top: 135px; width: min(480px, 86%); }
+  #overlay[data-mode=menu]:not(.hidden) .title-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #overlay[data-mode=menu]:not(.hidden) .postcard small { margin-top: 12px; }
 }
 
 /* Paint survives in uneven strips; the full rectangular hit area and focus ring stay intact. */
-#overlay[data-mode=menu] .title-actions > :is(button, a) {
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a) {
   position: relative;
   isolation: isolate;
   border: 0 !important;
@@ -335,7 +335,7 @@ body { background: #0d1317; background-image: radial-gradient(ellipse at 50% 30%
   --strip-wash: #55554842;
   --strip-edge: polygon(1% 12%, 33% 4%, 54% 10%, 91% 2%, 98% 13%, 97% 38%, 100% 59%, 95% 88%, 61% 94%, 42% 87%, 4% 98%, 0 75%, 2% 46%);
 }
-#overlay[data-mode=menu] .title-actions > :is(button, a)::before {
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a)::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -348,15 +348,15 @@ body { background: #0d1317; background-image: radial-gradient(ellipse at 50% 30%
   opacity: .75;
   transition: opacity 140ms ease;
 }
-#overlay[data-mode=menu] .title-actions > :is(button, a):nth-child(3n + 2) {
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a):nth-child(3n + 2) {
   --strip-edge: polygon(0 8%, 27% 13%, 46% 3%, 79% 10%, 99% 4%, 98% 32%, 100% 77%, 95% 94%, 65% 88%, 39% 97%, 2% 90%, 3% 57%);
 }
-#overlay[data-mode=menu] .title-actions > :is(button, a):nth-child(3n) {
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a):nth-child(3n) {
   --strip-edge: polygon(2% 3%, 30% 9%, 64% 2%, 81% 12%, 97% 8%, 100% 57%, 96% 96%, 74% 89%, 49% 98%, 17% 91%, 1% 96%, 0 36%);
 }
-#overlay[data-mode=menu] .title-actions > :is(button, a):is(.primary, :hover, :focus-visible) { --strip-wash: #783b3273; color: #eee7da; }
-#overlay[data-mode=menu] .title-actions > :is(button, a):is(.primary, :hover, :focus-visible)::before { opacity: 1; }
-#overlay[data-mode=menu] .title-actions > :is(button, a)::after {
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a):is(.primary, :hover, :focus-visible) { --strip-wash: #783b3273; color: #eee7da; }
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a):is(.primary, :hover, :focus-visible)::before { opacity: 1; }
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a)::after {
   content: '';
   position: absolute;
   left: 3px;
@@ -368,5 +368,5 @@ body { background: #0d1317; background-image: radial-gradient(ellipse at 50% 30%
   transform: rotate(-3deg);
   pointer-events: none;
 }
-#overlay[data-mode=menu] .title-actions > :is(button, a):is(.primary, :hover, :focus-visible)::after { opacity: .9; }
-@media (prefers-reduced-motion: reduce) { #overlay[data-mode=menu] .title-actions > :is(button, a)::before { transition: none; } }
+#overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a):is(.primary, :hover, :focus-visible)::after { opacity: .9; }
+@media (prefers-reduced-motion: reduce) { #overlay[data-mode=menu]:not(.hidden) .title-actions > :is(button, a)::before { transition: none; } }

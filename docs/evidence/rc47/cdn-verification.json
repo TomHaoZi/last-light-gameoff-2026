@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-11-28T14:55:28.659360+00:00",
+  "status": "incomplete-paused-for-rc48",
+  "cdnBase": "https://html-classic.itch.zone/html/20900473/",
+  "cdnBuild": "20900473",
+  "observedVersion": "3.0.0-rc.47",
+  "expectedFiles": 227,
+  "exactMatches": 209,
+  "htmlMatchesAfterPermittedNormalization": [
+    "index.html",
+    "classic/index.html"
+  ],
+  "unverifiedFiles": [
+    "assets/creature/archive-nurse.glb",
+    "assets/creature/kuntilanak-merah.glb",
+    "assets/dialogue/circuit.m4a",
+    "assets/dialogue/doors.m4a",
+    "assets/dialogue/evacuate.m4a",
+    "assets/dialogue/exchange.m4a",
+    "assets/dialogue/farewell.m4a",
+    "assets/dialogue/gap.m4a",
+    "assets/dialogue/lost.m4a",
+    "assets/dialogue/lunch.m4a",
+    "assets/dialogue/mourning-boiler-en.m4a",
+    "assets/dialogue/mourning-boiler3d-en.m4a",
+    "assets/dialogue/mourning-glance-en.m4a",
+    "assets/dialogue/mourning-guide-en.m4a",
+    "assets/dialogue/mourning-roof-en.m4a",
+    "assets/dialogue/recovered.m4a"
+  ],
+  "allFilesVerified": false,
+  "packageSha256": "f900169f4ad2e1497682b67adaa5efc19d2f255b4fcd944edb4e7aef2e0aac91",
+  "reason": "First download batch encountered HTTP/2 framing, partial transfer and broken pipe errors. Retry was not started: superseded by RC48 after actual Chrome found a Classic title overlay visibility defect.",
+  "networkAttempts": 1,
+  "normalization": "Only the exact static.itch.io/htmlgame.js injected script line and trailing whitespace are ignored in index.html and classic/index.html. All other files require byte equality."
+}

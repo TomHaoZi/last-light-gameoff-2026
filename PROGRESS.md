@@ -1,5 +1,9 @@
 # Progress · 2.0.0-rc.1
 
+## 3.0.0-rc.48 · Classic menu dismissal
+
+The public RC47 smoke found the Classic title overlay still covering the opening and gameplay. The menu CSS matched a hidden overlay. RC48 narrows that selector and adds actual visibility and input hit-testing to startup acceptance. Eight layouts and eight startup cases passed, with a failing control against the old RC47 package. The public page serves RC48 build 20901495; both editions passed native Chrome smoke and all 227 published files match the package.
+
 ## 3.0.0-rc.47 · Release verification
 
 Camera recentering, first-pause snapping, irregular-frame position stepping, exhausted sprint oscillation, wall-corner detection and Classic closed-door traversal have been repaired. Dark worn menus and live scene backgrounds cover both editions. Red Archive motion/contact and spring-driven garment/hair deformation passed the dedicated Chrome surface sequence. Final full-route and publication receipts are recorded in docs/releases-rc47.md.

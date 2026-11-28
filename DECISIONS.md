@@ -1,5 +1,9 @@
 # Engineering / design decisions
 
+## RC48: honor hidden menu state
+
+A menu presentation selector must include visibility, not only a retained data-mode attribute. Acceptance must check computed display and hit targets after actual start/resume, because a hidden class alone does not prove that CSS hides the menu.
+
 ## 3.0.0-rc.47 · Stable view and independently animated menus
 
 Interpolate rendered position between fixed simulation ticks and apply live mouse aim directly. Preserve the exact view when pausing and discard pointer capture recentering. Menu and chapter preview have a presentation clock that never writes gameplay or save state. Use original dark worn paint controls with full-size hit areas. Keep story and settings readable in either language.

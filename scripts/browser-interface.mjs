@@ -28,7 +28,7 @@ const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Cont
   ['--headless=new','--mute-audio','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'], {stdio:'ignore'});
 const exited = new Promise(done => chrome.once('exit',done));
 let socket, sequence=0;
-const pending = new Map(), errors=[], checks=[];
+const pending = new Map(), errors=[], checks=[], launches=[];
 function send(method, params={}) {
   return new Promise((accept,reject) => {
     const id=++sequence;
@@ -58,6 +58,94 @@ async function screenshot(name) {
   const image=await send('Page.captureScreenshot',{format:'png'});
   await writeFile(join(out,name+'.png'),Buffer.from(image.data,'base64'));
 }
+async function assertClassicOverlayHidden(label) {
+  const overlay = await read(`(() => {
+    const element = document.getElementById('overlay');
+    return {
+      mode: window.lastLight.snapshot().mode,
+      hiddenClass: element.classList.contains('hidden'),
+      display: getComputedStyle(element).display,
+      boxes: element.getClientRects().length,
+      titleBoxes: document.getElementById('start').getClientRects().length,
+      menuLayout: document.body.matches('.classic-mobile:has(#overlay[data-mode=menu]:not(.hidden))')
+    };
+  })()`);
+  assert.equal(overlay.mode, 'playing', label);
+  assert.equal(overlay.hiddenClass, true, label);
+  assert.equal(overlay.display, 'none', label + JSON.stringify(overlay));
+  assert.equal(overlay.boxes, 0, label);
+  assert.equal(overlay.titleBoxes, 0, label);
+  assert.equal(overlay.menuLayout, false, label);
+  return overlay;
+}
+
+async function assertPointerTarget(selector) {
+  const target = await read(`(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    element.scrollIntoView({block: 'center'});
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return { selector: ${JSON.stringify(selector)},
+      width: rect.width, height: rect.height,
+      hit: hit?.id || hit?.tagName,
+      reachable: hit === element || element.contains(hit)
+    };
+  })()`);
+  assert.ok(target.width > 0 && target.height > 0 && target.reachable, JSON.stringify(target));
+  return target;
+}
+
+async function verifyClassicLaunch(entry, launch, width, height) {
+  await send('Storage.clearDataForOrigin', {origin, storageTypes: 'local_storage'});
+  await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
+  await send('Page.navigate', {url: origin + entry});
+  await until("window.lastLight?.snapshot().mode==='menu'");
+  await click(launch === 'mobile' ? '#play-mobile' : '#start');
+  await until("window.lastLight.snapshot().mode==='playing'");
+  const opening = await assertClassicOverlayHidden(launch + ' opening ' + width);
+  await until("!window.lastLight.snapshot().scene");
+  const playing = await assertClassicOverlayHidden(launch + ' playing ' + width);
+  const controls = [];
+  if (launch === 'mobile') {
+    for (const action of ['left', 'right', 'jump', 'shift', 'interact']) {
+      controls.push(await assertPointerTarget('[data-action=' + action + ']'));
+    }
+  } else {
+    controls.push(await assertPointerTarget('#game'));
+  }
+  const shift = launch === 'mobile' ? '[data-action=shift]' : '#shift-button';
+  const before = await read('window.lastLight.snapshot().phase');
+  await assertPointerTarget(shift);
+  await click(shift);
+  await until(`window.lastLight.snapshot().phase!==${JSON.stringify(before)}`);
+  await read("document.querySelector('.cabinet').scrollIntoView({block:'center'})");
+  await screenshot('classic-playing-' + launch + '-' + width);
+  await click('#pause-button');
+  await until("window.lastLight.snapshot().mode==='paused'");
+  const paused = await read(`(() => {
+    const overlay = document.getElementById('overlay');
+    return {display: getComputedStyle(overlay).display,
+      mode: overlay.dataset.mode, story: document.getElementById('card-copy').getClientRects().length};
+  })()`);
+  assert.notEqual(paused.display, 'none');
+  assert.equal(paused.mode, 'paused');
+  assert.ok(paused.story > 0, 'Pause narrative remains accessible');
+  await click('#start');
+  await until("window.lastLight.snapshot().mode==='playing'");
+  await assertClassicOverlayHidden(launch + ' resumed ' + width);
+  if (launch === 'mobile') {
+    // Pause preserves the remaining 0.24 s phase cooldown. Let it expire in simulation time.
+    const resumedAt = await read('window.lastLight.snapshot().time');
+    await until(`window.lastLight.snapshot().time>=${resumedAt + .25}`);
+    const phase = await read('window.lastLight.snapshot().phase');
+    await read("document.querySelector('[data-action=shift]').focus()");
+    await send('Input.dispatchKeyEvent', {type:'keyDown', code:'Space', key:' ', windowsVirtualKeyCode:32, text:' '});
+    await send('Input.dispatchKeyEvent', {type:'keyUp', code:'Space', key:' ', windowsVirtualKeyCode:32});
+    await until(`window.lastLight.snapshot().phase!==${JSON.stringify(phase)}`);
+  }
+  launches.push({launch, width, height, opening, playing, controls, paused});
+}
+
 try {
   let port;
   for(let attempt=0;attempt<80;attempt++) {
@@ -106,19 +194,17 @@ try {
       checks.push({edition,width,height,menu:layout.buttons,panel});
     }
     if(edition==='classic') {
-      await click('#play-mobile');
-      await until("window.lastLight.snapshot().mode==='playing'&&!window.lastLight.snapshot().scene");
-      const before=await read('window.lastLight.snapshot().phase');
-      await read("document.querySelector('[data-action=shift]').focus()");
-      await send('Input.dispatchKeyEvent',{type:'keyDown',code:'Space',key:' ',windowsVirtualKeyCode:32,text:' '});
-      await send('Input.dispatchKeyEvent',{type:'keyUp',code:'Space',key:' ',windowsVirtualKeyCode:32});
-      await until(`window.lastLight.snapshot().phase!==${JSON.stringify(before)}`);
+      for (const [width, height] of [[1440,900],[390,844],[844,390],[320,568]]) {
+        for (const launch of ['desktop', 'mobile']) {
+          await verifyClassicLaunch(entry, launch, width, height);
+        }
+      }
     }
   }
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({passed:true,layouts:checks.length,errors}));
+  console.log(JSON.stringify({passed:true,layouts:checks.length,launches:launches.length,errors}));
 } finally {
-  await writeFile(join(out,'report.json'),JSON.stringify({checks,errors},null,2));
+  await writeFile(join(out,'report.json'),JSON.stringify({checks,launches,errors},null,2));
   socket?.close();chrome.kill();server.close();
   await exited;
   await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});

@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.0.0-rc.47"
+VERSION = "3.0.0-rc.48"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (

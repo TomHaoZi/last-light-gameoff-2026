@@ -5,7 +5,10 @@
   "packagedFiles": 227,
   "sourcePackageMatch": true,
   "itchUrl": "https://tomhao.itch.io/last-light",
-  "itchPublication": "pending: native Chrome window became unavailable during upload; new browser-playable file not selected or saved",
+  "itchPublication": "superseded: RC47 online Classic startup exposed a title overlay dismissal regression; RC40 restored and RC47 download hidden pending RC48",
   "publicBuildObserved": "3.0.0-rc.40",
-  "publicItchBuildObserved": "20862801"
+  "publicItchBuildObserved": "20862801",
+  "githubCommit": "a718c73b059cd6b4bc7a61c4a33b72345c611c41",
+  "githubPush": "confirmed",
+  "itchBuild": "20900473"
 }

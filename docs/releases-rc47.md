@@ -19,7 +19,7 @@
 - Final-package UI checks covered both editions at 1440×900, 390×844, 844×390 and 320×568, plus Classic live-preview and keyboard activation of the phase control. All eight layouts passed with zero browser exceptions.
 - The textured Red Archive surface test covered wall crawl, 5.47 metres of ceiling travel, observation freeze, drop/capture and revival. 9,033 garment vertices and 15,981 hair vertices participate in finite secondary motion. This separate 1280×720 sample measured p50 16.7 ms and p95 17.0 ms.
 
-Receipts are in [RC47 evidence](evidence/rc47/). The release ZIP contains 227 files, totals 82,714,405 bytes and has SHA-256 `f900169f4ad2e1497682b67adaa5efc19d2f255b4fcd944edb4e7aef2e0aac91`. All 227 packaged files matched the publication source before upload. Online verification remains pending. The desktop window connection became unavailable during the itch upload, before selecting and saving RC47 as the browser build. The public page still serves RC40 (itch build 20862801).
+Receipts are in [RC47 evidence](evidence/rc47/). The release ZIP contains 227 files, totals 82,714,405 bytes and has SHA-256 `f900169f4ad2e1497682b67adaa5efc19d2f255b4fcd944edb4e7aef2e0aac91`. All 227 packaged files matched the publication source before upload. RC47 was uploaded and selected as itch build 20900473. Public acceptance passed the 3D menu, chapter picker, startup, right-click phase switch and pause, then found a Classic title overlay dismissal regression. The browser build was restored to RC40 and the RC47 download hidden while [RC48](releases-rc48.md) fixes this presentation issue.
 
 ## Limits
 

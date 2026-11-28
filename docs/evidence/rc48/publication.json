@@ -1,0 +1,29 @@
+{
+  "version": "3.0.0-rc.48",
+  "packageBytes": 82714415,
+  "packageSha256": "1992b598928debfa267683ccd03fede846a113088ad27498380108813a4efe10",
+  "packagedFiles": 227,
+  "sourcePackageMatch": true,
+  "changedPackagedFiles": [
+    "BUILD.json",
+    "classic/style.css"
+  ],
+  "itchPublication": "published and verified",
+  "itchUrl": "https://tomhao.itch.io/last-light",
+  "itchBuild": "20901495",
+  "publicBuildObserved": "3.0.0-rc.48",
+  "publicMatchedFiles": 227,
+  "nativeChromeIncognito": {
+    "threeDStart": true,
+    "threeDRightMousePhase": true,
+    "classicMobileStart": true,
+    "classicOverlayHidden": true,
+    "classicTouchPhase": true,
+    "classicPauseResume": true,
+    "classicToThreeDReturn": true
+  },
+  "runtimeChangedSinceRc47": [
+    "BUILD.json",
+    "classic/style.css"
+  ]
+}
