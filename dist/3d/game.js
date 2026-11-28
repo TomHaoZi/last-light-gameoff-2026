@@ -1,4 +1,5 @@
 import { Visual } from './visual.js';
+import { cameraSnapshot, cameraPosition, mouseLookDelta } from './camera-motion.js';
 import { BACKROOMS_TRACK, nextChaseObstacle } from './backrooms-track.js';
 import { HorrorAudio } from './audio.js';
 import { Dialogue } from './dialogue.js';
@@ -7,7 +8,8 @@ import { clerkCaptureFrame } from './mourning-capture.js';
 import { openRun, commitRun, restartRunSession } from './save.js';
 import { bindRightMouse, createPlayerSettings } from '../player-settings.js';
 import { mountPlayerSettings } from '../settings-panel.js';
-import { clearMobileMotion, isMobilePlay, mobileMotion } from '../mobile-play.js';
+import { activateMobilePlay, clearMobileMotion, isMobilePlay, mobileMotion } from '../mobile-play.js';
+import { PRACTICE_CHAPTERS, practiceRun } from './chapter-practice.js';
 import { bindMobileHud } from './mobile-hud.js';
 import { TILE } from './levels.js';
 import { SHIFT_SHOTS, ordinaryLifeShot, shiftShot } from './shift-cinematics.js';
@@ -37,6 +39,7 @@ const strings = {
     firstSteps: 'Save at the emergency lamp. Switch to night for the first bridge.',
     exitReady: 'Take the lift beside the fire interlock.',
     archiveExit: 'Take the lift beyond Gary’s wing.',
+    crimsonArrival: 'She only moves when you cannot see her. Keep her in the frame.',
     mourningArrival: 'Someone is crying. There’s a gramophone by the lift.',
     mourningNote: 'Play the gramophone',
     mourningRule: 'Look directly at the Mourning Clerk and she rushes you. Look down or turn away to break her charge, then keep your distance.',
@@ -56,7 +59,7 @@ const strings = {
     legend: (move, use) => `${move} Move · Mouse Look · ${use} Interact`, pauseLegend: key => `${key} Pause and release mouse`,
     capture: 'Capture mouse', captureFailed: 'Move the mouse within the scene to look around. Click the scene to retry capture.',
     controls: 'Move the mouse to look around. The game captures it when you start or resume. On touch screens, drag the scene and use the on-screen buttons.',
-    volume: 'Master volume', mouseSensitivity: 'Mouse sensitivity', quality: 'Graphics', high: 'High', medium: 'Balanced', low: 'Performance', adaptive: 'Adaptive resolution', fpsMonitor: 'Show frame rate', reduced: 'Reduce visual effects',
+    volume: 'Master volume', mouseSensitivity: 'Mouse sensitivity', quality: 'Graphics', ultra: '4K Ultra', high: 'High', medium: 'Balanced', low: 'Performance', adaptive: 'Adaptive resolution', fpsMonitor: 'Show frame rate', reduced: 'Reduce visual effects',
     restart: 'Restart 3D shift', restartConfirm: 'Confirm 3D restart', lift: 'Open exit', lampAction: 'Rest at emergency lamp', powerAction: 'Power the exit light', work: 'Operate station', clue: 'Read evidence',
     workDone: 'Handover logged.', clueFound: 'Evidence recorded.', lamp: 'Checkpoint saved. Integrity restored.',
     reviewRecord: 'Reread journal entry', lightOn: 'Exit light is on', lightOff: 'exit light has no power',
@@ -88,6 +91,7 @@ const strings = {
     firstSteps: '在应急灯处存档。切到黑夜，就能看见第一座桥。',
     exitReady: '去消防联锁旁搭电梯。',
     archiveExit: '穿过 Gary 的办公区，去尽头搭电梯。',
+    crimsonArrival: '看不见她时，她才会动。别让她离开画面。',
     mourningArrival: '有人在哭。电梯旁放着一台留声机。',
     mourningNote: '播放留声机录音',
     mourningRule: '直视默哀档案员，她会冲过来。低头或转开视线能让她停下，绕行时记得保持距离。',
@@ -107,7 +111,7 @@ const strings = {
     legend: (move, use) => `${move} 移动 · 鼠标转视角 · ${use} 互动`, pauseLegend: key => `${key} 暂停并释放鼠标`,
     capture: '捕获鼠标', captureFailed: '在画面内移动鼠标来转动视角。点击画面可重试捕获。',
     controls: '移动鼠标即可转动视角。进入或继续值班时会自动捕获鼠标。触屏可拖动画面并使用屏幕按钮。',
-    volume: '总音量', mouseSensitivity: '鼠标灵敏度', quality: '画质', high: '高', medium: '均衡', low: '性能', adaptive: '自适应分辨率', fpsMonitor: '显示帧率', reduced: '减弱视觉特效', restart: '重开 3D 值班', restartConfirm: '确认重开 3D 版',
+    volume: '总音量', mouseSensitivity: '鼠标灵敏度', quality: '画质', ultra: '4K 超高清', high: '高', medium: '均衡', low: '性能', adaptive: '自适应分辨率', fpsMonitor: '显示帧率', reduced: '减弱视觉特效', restart: '重开 3D 值班', restartConfirm: '确认重开 3D 版',
     lift: '打开出口', lampAction: '在应急灯休息', powerAction: '给出口灯通电', work: '操作设备', clue: '查看线索', workDone: '交班已记录。', clueFound: '线索已记下。',
     lamp: '检查点已保存，生命恢复。', power: '你离开后，应急灯也会继续亮着。', locked: '先完成本区的三项交接工作。',
     reviewRecord: '重读日志里的记录', lightOn: '出口灯已通电', lightOff: '出口灯还未通电',
@@ -140,8 +144,8 @@ const preferences = createPlayerSettings('3d', storage);
 let storedRun = await openRun(storage);
 let state = new Simulation3D({ progress: storedRun.progress });
 state.difficulty = preferences.difficulty;
-state.quality = ['high', 'medium', 'low'].includes(prefs.quality) ? prefs.quality : (coarsePointer.matches ? 'medium' : 'high');
-state.autoResolution = typeof prefs.adaptive === 'boolean' ? prefs.adaptive : state.quality !== 'high';
+state.quality = ['ultra', 'high', 'medium', 'low'].includes(prefs.quality) ? prefs.quality : (coarsePointer.matches ? 'medium' : 'high');
+state.autoResolution = typeof prefs.adaptive === 'boolean' ? prefs.adaptive : !['high','ultra'].includes(state.quality);
 let showFps = prefs.showFps === true;
 state.reduceMotion = typeof prefs.reduced === 'boolean' ? prefs.reduced : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = new HorrorAudio();
@@ -150,10 +154,13 @@ dialogue.preload();
 const keys = new Map();
 const touchKeys = new Map();
 let edges = {}, noticeUntil = 0, lastChapter = -1, lastFrame = 0, accumulator = 0;
+let previousCamera = null, renderedCamera = null, skipLockedMotion = false;
 let previouslyLocked = false, freeMouse = null, dragging = null, previousHUD = '', previousStamina = -1, visual = null, error = null;
 let overlayMode = '';
 let cinematic = null;
 let settledSuccess = null;
+let campaignState = null;
+const chapterDialog = $('chapter-picker');
 const t = () => strings[lang];
 const screenText = (id, value) => { $(id).textContent = value; };
 const primaryBindings = new Map();
@@ -171,6 +178,7 @@ function savePrefs() {
 }
 
 function saveProgress() {
+  if (campaignState) return;
   const session = storedRun, previousIssue = session.issue;
   if (previousIssue === 'staleSave' || previousIssue === 'protectedSave') return;
   commitRun(storage, state.saveData(), session).then(issue => {
@@ -212,6 +220,7 @@ function currentObjective() {
   const { level, completed, map, progress } = state;
   if (state.chase && state.departing) return lang === 'zh' ? '门开了。你可以喘口气了。' : 'The door gives. You can breathe.';
   if (state.chase?.started) return lang === 'zh' ? '奔向绿灯防火门。' : 'Reach the green fire door.';
+  if (level.crimson && completed.size === map.stations.length) return lang === 'zh' ? '门闩已开。看着她，倒退到身后的门。' : 'Latches released. Watch her as you back toward the door.';
   if (level.id === 'roof' && !state.chase) {
     const zh = lang === 'zh';
     if (!completed.has('B')) return zh ? '白天：从电梯向西跨桥，到种植区。' : 'Day: take the west catwalk from the lift to the planting beds.';
@@ -241,14 +250,18 @@ function updateScreen(force = false) {
   $('pause').hidden = !active;
   $('classic-link').hidden = active;
   $('quick-guide').hidden = mode !== 'menu' && mode !== 'paused';
-  $('phase-primer').hidden = $('quick-guide').hidden;
+  $('phase-primer').hidden = $('quick-guide').hidden || Boolean(state.level.fixedNight);
+  $('touch-shift').toggleAttribute('disabled', Boolean(state.level.fixedNight));
   $('screen-tip').hidden = mode !== 'menu';
   $('start').hidden = mode === 'error';
+  $('choose-chapter').hidden = active || mode === 'error';
+  $('leave-practice').hidden = active || !campaignState;
+  $('practice-badge').hidden = !active || !campaignState;
   updateMouseLook();
   $('intro').classList.toggle('compact', mode !== 'menu');
   if (active) return;
   const enteringBoiler = state.levelIndex === 0 && !state.completed.size && state.checkpoint === state.map.spawn;
-  screenText('guide-note', enteringBoiler ? copy.firstSteps : state.level.mourning ? copy.mourningRule : currentObjective());
+  screenText('guide-note', state.level.crimson ? state.level.guide[lang === 'zh' ? 1 : 0] : enteringBoiler ? copy.firstSteps : state.level.mourning ? copy.mourningRule : currentObjective());
   screenText('screen-strap', mode === 'won' ? copy.run : copy.handover);
   if (mode === 'menu' && lang === 'en') $('screen-title').replaceChildren('LAST ', document.createElement('br'), 'LIGHT');
   else screenText('screen-title', mode === 'paused' ? copy.paused : mode === 'won' ? (state.ending === 'complete' ? copy.fullTitle : copy.normalTitle) : copy.title);
@@ -267,10 +280,15 @@ function beginCinematic(kind) {
   cinematic = {kind, time: 0};
   cinematicLayer.dataset.shot = kind;
   cinematicLayer.hidden = false;
-  cinematicSkip.hidden = kind !== 'arrival';
-  cinematicCopy.hidden = kind !== 'arrival';
+  cinematicSkip.hidden = !['arrival','threshold'].includes(kind);
+  cinematicCopy.hidden = kind === 'success';
+  const title = lang === 'zh' ? state.level.zh : state.level.title;
   cinematicCopy.textContent = kind === 'arrival' ?
-    (lang === 'zh' ? '17:59。值完这班，把出口那盏灯留着。' : '17:59. Finish the handover. Leave the exit light on.') : '';
+    (lang === 'zh' ? '17:59。值完这班，把出口那盏灯留着。' : '17:59. Finish the handover. Leave the exit light on.') :
+    kind === 'threshold' ? title : kind === 'departure' ? (lang === 'zh' ? `离开 · ${title}` : `LEAVING · ${title}`) : '';
+  const first = shiftShot(kind,0,state.reduceMotion);
+  cinematicLayer.style.setProperty('--scene-black', first.black.toFixed(3));
+  cinematicLayer.style.setProperty('--scene-caption', first.caption.toFixed(3));
   cinematicSkip.textContent = lang === 'zh' ? '跳过开场' : 'Skip opening';
 }
 
@@ -286,8 +304,9 @@ function finishCinematic() {
 function advanceCinematic(dt) {
   if (!cinematic) return state.mode === 'won' ? settledSuccess : null;
   const {kind} = cinematic;
-  const mode = kind === 'arrival' ? 'playing' : 'won';
-  cinematic.time += dt;
+  const mode = kind === 'success' ? 'won' : 'playing';
+  if (state.mode === 'playing' && kind === 'departure') cinematic.time = state.door * SHIFT_SHOTS.departure;
+  else cinematic.time += dt;
   if (cinematic.time >= SHIFT_SHOTS[kind] || state.mode !== mode || state.life !== 'alive' || error) {
     finishCinematic();
     return state.mode === 'won' ? settledSuccess : null;
@@ -314,6 +333,9 @@ function labels() {
   dialogue.setLanguage(lang);
   controls.update(lang);
   [
+    ['choose-chapter', lang === 'zh' ? '选择关卡' : 'Choose Chapter'],
+    ['leave-practice', lang === 'zh' ? '返回主线' : 'Return to Campaign'],
+    ['practice-badge', lang === 'zh' ? '关卡练习 · 不计入主线' : 'Practice · Not saved'],
     ['language', lang === 'en' ? '中文' : 'EN'], ['mute', muted ? copy.off : copy.on], ['pause', copy.pause],
     ['settings-button', copy.settings], ['classic-link', copy.play2D], ['controls-copy', copy.controls],
     ['volume-label', copy.volume], ['mouse-sensitivity-label', copy.mouseSensitivity], ['quality-label', copy.quality], ['adaptive-label', copy.adaptive], ['fps-label', copy.fpsMonitor], ['reduced-label', copy.reduced],
@@ -341,6 +363,7 @@ function labels() {
   $('quality').options[0].text = copy.high;
   $('quality').options[1].text = copy.medium;
   $('quality').options[2].text = copy.low;
+  $('quality').options[3].text = copy.ultra;
   $('mute').setAttribute('aria-pressed', String(muted));
   $('mute').setAttribute('aria-label', lang === 'zh' ? (muted ? '打开声音' : '静音') : (muted ? 'Unmute audio' : 'Mute audio'));
   $('close-panel').setAttribute('aria-label', lang === 'zh' ? '关闭' : 'Close');
@@ -355,11 +378,13 @@ function loadChapter() {
   lastChapter = state.level.id;
   previousHUD = '';
   notice(lang === 'zh' ? state.level.subtitleZh : state.level.subtitle, 5);
+  updateScreen(true);
 }
 
-function interactionPrompt({ type, id }) {
+function interactionPrompt({ type, id, tile }) {
   const copy = t();
   const use = promptKey('interact');
+  if (type==='room-door') return use+(tile.open ? (lang==='zh'?'关门':'Close room door') : (lang==='zh'?'开门':'Open room door'));
   if (type === 'station') {
     if (state.completed.has(id)) return copy.workDone;
     const phase = state.requiredPhase(id);
@@ -413,13 +438,15 @@ function updateHUD() {
     previousHUD = status;
     $('hud').classList.toggle('pursuit', Boolean(state.chase));
     const { level, levelIndex, completed, map, night, hp } = state;
-    screenText('floor-label', state.chase ? 'B½' : copy.chapter + ' ' + (levelIndex + 1) + ' / ' + state.levels.length);
+    screenText('floor-label', state.chase ? 'B½' : copy.chapter + ' ' + (state.level.crimson ? 3 : levelIndex === 2 ? 4 : levelIndex + 1) + ' / 4');
     screenText('room-title', lang === 'zh' ? level.zh : level.title);
     screenText('station-progress', state.chase ? Math.max(0, Math.ceil(BACKROOMS_TRACK.length - state.chase.distance)) + ' m' : completed.size + ' / ' + map.stations.length + ' ' + copy.workCount);
     screenText('objective', ' · ' + objective);
     screenText('phase-time', night ? '18:00' : '17:59');
     screenText('phase-label', night ? copy.after : copy.before);
-    screenText('phase-action', night ? copy.toDay : copy.toNight);
+    $('phase-key').hidden = Boolean(state.level.fixedNight);
+    $('phase-badge').setAttribute('aria-disabled', String(Boolean(state.level.fixedNight)));
+    screenText('phase-action', state.level.fixedNight ? (lang === 'zh' ? '时钟停摆' : 'Clock stopped') : night ? copy.toDay : copy.toNight);
     $('phase-badge').dataset.night = String(night);
     [...$('health').children].forEach((node, i) => node.classList.toggle('full', i < hp));
     $('health').setAttribute('aria-label', hp + ' HP');
@@ -472,7 +499,7 @@ function updateHUD() {
     const deathCopy = state.life === 'dying'
       ? (state.level.mourning && state.deathCause === 'ghost' ? t().mourningContact : t()[state.deathCause])
       : state.chase ? (lang === 'zh' ? '回到中转层电梯' : 'Back at the transfer lift')
-        : state.level.mourning ? t().mourningRevival : t().revival;
+        : state.level.crimson ? t().crimsonArrival : state.level.mourning ? t().mourningRevival : t().revival;
     if ($('death-copy').textContent !== deathCopy) screenText('death-copy', deathCopy);
     if (execution) {
       death.style.opacity = 1;
@@ -494,7 +521,8 @@ function processEvents() {
     if (event.type === 'sound') {
       sound.cue(event.name, event.position);
       if (event.name === 'ending') beginCinematic('success');
-      if (['interact', 'pickup', 'door'].includes(event.name)) visual?.janitorHands.operate();
+      if (event.name === 'door' && state.departing) beginCinematic('departure');
+      if (['interact', 'pickup', 'door', 'room-door'].includes(event.name)) visual?.janitorHands.operate();
       if (event.name === 'mourning-bind' || event.name === 'mourning-floor') {
         visual?.air?.captureDust(state, event.name === 'mourning-floor');
         if (event.name === 'mourning-bind') visual?.air?.contactBlood(state,state.pursuer,10);
@@ -510,7 +538,11 @@ function processEvents() {
       notice(event.pair?.[lang === 'zh' ? 1 : 0] ?? t()[event.id], 6);
     }
     if (event.type === 'save') saveProgress();
-    if (event.type === 'chapter' || event.type === 'backrooms') loadChapter();
+    if (event.type === 'chapter' || event.type === 'backrooms') {
+      const fromDoor = cinematic?.kind === 'departure';
+      loadChapter();
+      if (fromDoor && state.mode === 'playing') beginCinematic('threshold');
+    }
     if (event.type === 'mourning-guide' && event.manual) {
       noticeUntil = 0;
       $('notice').hidden = true;
@@ -553,7 +585,7 @@ function requestMouseLook(entering = false) {
 }
 
 async function reconcileRun() {
-  if (state.mode === 'playing') return false;
+  if (campaignState || state.mode === 'playing') return false;
   const session = storedRun;
   await session.pending;
   const latest = await openRun(storage);
@@ -578,7 +610,7 @@ async function reconcileRun() {
 
 let starting = false;
 async function start() {
-  if (error || starting) return;
+  if (error || starting || chapterDialog.open) return;
   starting = true;
   const entering = state.mode !== 'won';
   if (entering) {
@@ -598,7 +630,7 @@ async function start() {
   if (state.mode === 'won' && document.pointerLockElement === canvas) document.exitPointerLock();
   if (state.mode === 'won') return showPanel('journal');
   const fromMenu = state.mode === 'menu';
-  const firstShift = fromMenu && !storedRun.progress;
+  const firstShift = fromMenu && !campaignState && !storedRun.progress;
   clearInput();
   state.mode = 'playing';
   updateScreen();
@@ -617,8 +649,71 @@ async function start() {
     beginCinematic('arrival');
     dialogue.play('boilerGuide');
   }
-  else if (fromMenu && state.roofCombat && state.completed.size === 0) dialogue.play('roofGuide');
+  else if (fromMenu) {
+    beginCinematic('threshold');
+    if (state.roofCombat && state.completed.size === 0) dialogue.play('roofGuide');
+  }
 }
+
+function swapChapterState(next) {
+  const { quality, autoResolution, reduceMotion, difficulty } = state;
+  clearInput();
+  state = next;
+  Object.assign(state, { quality, autoResolution, reduceMotion, difficulty });
+  dialogue.reset();
+  finishCinematic();
+  settledSuccess = null;
+  accumulator = 0;
+  lastChapter = -1;
+  loadChapter();
+  labels();
+}
+
+function openChapterPicker() {
+  if (starting || error || chapterDialog.open) return;
+  if (state.mode === 'playing') pause();
+  const zh = lang === 'zh';
+  clearInput();
+  screenText('chapter-picker-title', zh ? '选择关卡' : 'Choose Chapter');
+  screenText('chapter-picker-note', zh ? '所有关卡直接开放。练习进度不保存，不改变主线存档。' : 'All chapters are unlocked. Practice is not saved and won’t change your campaign.');
+  screenText('chapter-mobile-label', zh ? '使用移动端操作' : 'Use mobile controls');
+  $('chapter-close').setAttribute('aria-label', zh ? '关闭' : 'Close');
+  $('chapter-mobile').checked = isMobilePlay();
+  $('chapter-mobile').disabled = isMobilePlay();
+  const buttons = PRACTICE_CHAPTERS.map((choice, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.chapterId = choice.id;
+    const number = document.createElement('span'); number.textContent = '0' + (i + 1);
+    const title = document.createElement('strong'); title.textContent = choice.title[+zh];
+    const description = document.createElement('small'); description.textContent = choice.clue[+zh];
+    button.append(number, title, description);
+    button.onclick = () => {
+      const next = practiceRun(choice.id, state);
+      if (!next || starting) return;
+      const mobile = $('chapter-mobile').checked;
+      chapterDialog.close();
+      campaignState ??= state;
+      swapChapterState(next);
+      if (mobile) activateMobilePlay();
+      start();
+    };
+    return button;
+  });
+  $('chapter-list').replaceChildren(...buttons);
+  chapterDialog.showModal();
+  buttons[0].focus();
+}
+
+$('choose-chapter').onclick = openChapterPicker;
+$('chapter-close').onclick = () => chapterDialog.close();
+$('leave-practice').onclick = () => {
+  if (!campaignState || starting) return;
+  const main = campaignState;
+  campaignState = null;
+  swapChapterState(main);
+  $('start').focus({ preventScroll: true });
+};
 
 function focusResume() {
   const active = document.activeElement;
@@ -652,7 +747,7 @@ function showPanel(view) {
   $('panel-edition').hidden = isJournal;
   $('settings').hidden = isJournal;
   $('journal-view').hidden = !isJournal;
-  $('restart').hidden = !storedRun.progress && storedRun.issue !== 'protectedSave' && state.mode !== 'won';
+  $('restart').hidden = Boolean(campaignState) || (!storedRun.progress && storedRun.issue !== 'protectedSave' && state.mode !== 'won');
   $('confirm-restart').hidden = true;
   screenText('panel-title', isJournal ? t().journal : t().settings);
   if (isJournal) {
@@ -661,7 +756,7 @@ function showPanel(view) {
     const list = $('journal-list');
     list.replaceChildren();
     if (!records.length) screenText('journal-list', t().journalEmpty);
-    const guide = state.levels.find((level, i) => level.mourning && i <= state.levelIndex)?.guide;
+    const guide = state.level.crimson ? state.level.guide : state.levels.find((level, i) => level.mourning && i <= state.levelIndex)?.guide;
     if (guide) {
       const article = document.createElement('p');
       article.className = 'journal-guide';
@@ -683,12 +778,12 @@ function soundState() {
   const active = run?.started && state.mode === 'playing' && state.life === 'alive' && !state.departing;
   const part = active && nextChaseObstacle(run.distance);
   return {
-    x: state.x, z: state.z, yaw: state.yaw, night: state.night,
+    x: state.x, y:state.y, z: state.z, yaw: state.yaw, night: state.night,
     chase: active ? { progress: Math.min(1, run.distance / BACKROOMS_TRACK.length), elapsed: run.elapsed,
       danger: run.danger, threat: state.ghosts[0],
       obstacle: part && part.at >= run.distance && part.at - run.distance <= BACKROOMS_TRACK.speed ? part.id : null,
       obstacleType: part?.kind ?? null } : null,
-    level: state.levelIndex, tension: state.tension, ghosts: state.ghosts,
+    level: state.levelIndex, tension: state.tension, ghosts: state.ghosts, crimson: Boolean(state.level.crimson),
     paused: state.mode === 'paused' || state.mode === 'menu' || document.hidden || Boolean(error)
   };
 }
@@ -738,7 +833,7 @@ $('reduced').onchange = () => { state.reduceMotion = $('reduced').checked; saveP
 $('restart').onclick = () => { $('confirm-restart').hidden = false; $('confirm-restart').focus(); };
 $('confirm-restart').onclick = async () => {
   const button = $('confirm-restart');
-  if (button.disabled) return;
+  if (button.disabled || campaignState) return;
   button.disabled = true;
   let restarted;
   try { restarted = await restartRunSession(storage); }
@@ -760,6 +855,8 @@ document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
   const wasLocked = previouslyLocked;
   previouslyLocked = locked;
+  // Ignore the cursor recenter event generated when pointer lock is acquired.
+  skipLockedMotion = locked;
   freeMouse = null;
   if (locked && state.mode !== 'playing' && !starting) document.exitPointerLock();
   if (!locked && wasLocked) {
@@ -772,12 +869,14 @@ document.addEventListener('pointerlockerror', () => {
   if (state.mode === 'playing') notice(t().captureFailed, 5);
 });
 function mouseLook(dx, dy) {
-  const gain = .0023 * mouseSensitivity;
-  state.look(dx * gain, -dy * gain);
+  const delta = mouseLookDelta(dx, dy, mouseSensitivity);
+  if (delta) state.look(delta.yaw, delta.pitch);
 }
 
 document.addEventListener('mousemove', event => {
-  if (document.pointerLockElement === canvas) mouseLook(event.movementX, event.movementY);
+  if (document.pointerLockElement !== canvas) return;
+  if (skipLockedMotion) { skipLockedMotion = false; return; }
+  mouseLook(event.movementX, event.movementY);
 });
 canvas.addEventListener('pointerleave', () => { freeMouse = null; });
 
@@ -816,13 +915,13 @@ function releaseBinding(code) {
   if (keys.delete(code)) releaseJump(action);
 }
 window.addEventListener('keydown', event => {
-  if (!event.defaultPrevented && event.code === 'Enter' && cinematic?.kind === 'arrival' && !$('panel').open) {
+  if (!event.defaultPrevented && event.code === 'Enter' && ['arrival','threshold'].includes(cinematic?.kind) && !$('panel').open) {
     cinematicSkip.click();
     event.preventDefault();
     return;
   }
   const { code, repeat, target } = event;
-  if (event.defaultPrevented || $('panel').open || $('touch-layout-editor').open || event.isComposing || event.metaKey || event.altKey ||
+  if (event.defaultPrevented || chapterDialog.open || $('panel').open || $('touch-layout-editor').open || event.isComposing || event.metaKey || event.altKey ||
     (event.ctrlKey && code !== 'ControlLeft' && code !== 'ControlRight') ||
     target.closest?.('input,select,textarea,[contenteditable]')) return;
   if ((code === 'Space' || code === 'Enter' || code === 'NumpadEnter') && target.closest?.('button,a,summary')) return;
@@ -880,7 +979,10 @@ canvas.addEventListener('click', event => {
 });
 canvas.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse') {
-    if (state.mode !== 'playing' || document.pointerLockElement === canvas) return;
+    if (state.mode !== 'playing' || isMobilePlay() || document.pointerLockElement === canvas) {
+      freeMouse = null;
+      return;
+    }
     const { clientX: x, clientY: y } = event;
     if (freeMouse) mouseLook(x - freeMouse.x, y - freeMouse.y);
     freeMouse = { x, y };
@@ -913,10 +1015,23 @@ function frame(time) {
   const dt = Math.min(.067, elapsed);
   lastFrame = time;
   if (state.mode === 'playing' && !error) {
+    if (state.departing && cinematic?.kind !== 'departure') beginCinematic('departure');
+    if (state.level.crimson) state.viewAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     accumulator += dt;
     while (accumulator >= STEP) {
-      state.step(keyboardInput());
+      // Keep the scene still for the first slice of the reveal, then return
+      // control while the title and camera settle. Do not advance the ghosts
+      // or discard a queued interaction during the opaque slice.
+      const departing = state.departing;
+      if (!(cinematic?.kind === 'threshold' && cinematic.time < .40)) {
+        previousCamera = cameraSnapshot(state);
+        state.step(keyboardInput());
+      }
       accumulator -= STEP;
+      if (departing && (!state.departing || state.mode === 'won')) {
+        accumulator = 0;
+        break;
+      }
     }
   } else accumulator = 0;
   sound.update(soundState());
@@ -926,7 +1041,9 @@ function frame(time) {
   updateHUD();
   const shot = advanceCinematic(dt);
   if (time >= noticeUntil) $('notice').hidden = true;
-  if (!error) visual?.render(state, dt, elapsed, shot);
+  if (state.mode === 'playing') renderedCamera = cameraPosition(state, previousCamera, accumulator / STEP);
+  else if (state.mode !== 'paused') renderedCamera = null;
+  if (!error) visual?.render(state, dt, elapsed, shot, renderedCamera, state.mode === 'menu' || chapterDialog.open);
   const stats = visual?.frameBudget;
   const fpsLabel = showFps && stats?.fps ?
     Math.round(stats.fps) + ` FPS · ${canvas.width} × ${canvas.height}` : '';
@@ -942,7 +1059,7 @@ requestAnimationFrame(frame);
 refreshTouchLayout=bindMobileHud({isMobilePlay,open:pause,close:()=>{if(!document.hidden&&document.hasFocus())start();},state:()=>state.mode});
 window.lastLight3D = Object.freeze({
   snapshot: () => ({
-    chapter: state.levelIndex, mode: state.mode, phase: state.night ? 'night' : 'day', difficulty: state.difficulty,
+    chapter: state.levelIndex, scene: state.level.id, mode: state.mode, phase: state.night ? 'night' : 'day', difficulty: state.difficulty,
     x: state.x, y: state.y, z: state.z, yaw: state.yaw, pitch: state.pitch,
     mouseLocked: document.pointerLockElement === canvas, hp: state.hp, deaths: state.progress.deaths,
     work: [...state.completed], evidence: [...state.progress.evidence], life: state.life, deathCause: state.life === 'dying' ? state.deathCause : null,
@@ -955,7 +1072,7 @@ window.lastLight3D = Object.freeze({
       pursuer: { x: state.ghosts[0].x, z: state.ghosts[0].z } } : null,
     gaze: state.level.mourning ? {
       amount: state.gaze, direct: state.watching, noteRead: state.mourningNoteRead,
-      figures: state.ghosts.map(({ key, x, z, active, watching, charging }) => ({ key, x, z, active, watching, charging }))
+      figures: state.ghosts.map(({ key, x, y, z, active, watching, charging, climb, flinch }) => ({ key, x, y:y??0, z, active, watching, charging, surface:climb?.surface??'floor', flinch }))
     } : null,
     dialogue: { id: dialogue.active?.id ?? null, playing: Boolean(dialogue.active?.source) },
     fps: visual?.frameBudget.fps ?? null, resolutionScale: visual?.frameBudget.scale ?? 1,

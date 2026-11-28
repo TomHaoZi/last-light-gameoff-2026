@@ -1,0 +1,5 @@
+
+> last-light-shift@2.0.0-rc.1 check
+> node scripts/check.mjs
+
+Syntax checked 150 JavaScript modules.

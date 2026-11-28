@@ -1,0 +1,377 @@
+{
+  "checks": [
+    {
+      "edition": "3d",
+      "width": 1440,
+      "height": 900,
+      "menu": [
+        {
+          "id": "start",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "choose-chapter",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "classic-link",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "settings-button",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 345,
+        "right": 1095,
+        "top": 55.984375,
+        "bottom": 844.015625,
+        "client": 748,
+        "scroll": 748
+      }
+    },
+    {
+      "edition": "3d",
+      "width": 390,
+      "height": 844,
+      "menu": [
+        {
+          "id": "start",
+          "left": 19.5,
+          "right": 370.5,
+          "width": 351,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 19.5,
+          "right": 370.5,
+          "width": 351,
+          "height": 46
+        },
+        {
+          "id": "choose-chapter",
+          "left": 19.5,
+          "right": 370.5,
+          "width": 351,
+          "height": 46
+        },
+        {
+          "id": "classic-link",
+          "left": 19.5,
+          "right": 370.5,
+          "width": 351,
+          "height": 46
+        },
+        {
+          "id": "settings-button",
+          "left": 19.5,
+          "right": 370.5,
+          "width": 351,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 19,
+        "right": 371,
+        "top": 50.640625,
+        "bottom": 793.359375,
+        "client": 335,
+        "scroll": 335
+      }
+    },
+    {
+      "edition": "3d",
+      "width": 844,
+      "height": 390,
+      "menu": [
+        {
+          "id": "start",
+          "left": 42.1875,
+          "right": 208.828125,
+          "width": 166.640625,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 212.828125,
+          "right": 379.484375,
+          "width": 166.65625,
+          "height": 46
+        },
+        {
+          "id": "choose-chapter",
+          "left": 42.1875,
+          "right": 208.828125,
+          "width": 166.640625,
+          "height": 46
+        },
+        {
+          "id": "classic-link",
+          "left": 212.828125,
+          "right": 379.484375,
+          "width": 166.65625,
+          "height": 46
+        },
+        {
+          "id": "settings-button",
+          "left": 42.1875,
+          "right": 208.828125,
+          "width": 166.640625,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 47,
+        "right": 797,
+        "top": 23.40625,
+        "bottom": 366.59375,
+        "client": 733,
+        "scroll": 733
+      }
+    },
+    {
+      "edition": "3d",
+      "width": 320,
+      "height": 568,
+      "menu": [
+        {
+          "id": "start",
+          "left": 16,
+          "right": 304,
+          "width": 288,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 16,
+          "right": 304,
+          "width": 288,
+          "height": 46
+        },
+        {
+          "id": "choose-chapter",
+          "left": 16,
+          "right": 304,
+          "width": 288,
+          "height": 46
+        },
+        {
+          "id": "classic-link",
+          "left": 16,
+          "right": 304,
+          "width": 288,
+          "height": 46
+        },
+        {
+          "id": "settings-button",
+          "left": 16,
+          "right": 304,
+          "width": 288,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 19,
+        "right": 301,
+        "top": 34.078125,
+        "bottom": 533.90625,
+        "client": 265,
+        "scroll": 265
+      }
+    },
+    {
+      "edition": "classic",
+      "width": 1440,
+      "height": 900,
+      "menu": [
+        {
+          "id": "start",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "settings-menu",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "play-3d",
+          "left": 100.796875,
+          "right": 420.796875,
+          "width": 320,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 340,
+        "right": 1100,
+        "top": 226.390625,
+        "bottom": 673.59375,
+        "client": 758,
+        "scroll": 758
+      }
+    },
+    {
+      "edition": "classic",
+      "width": 390,
+      "height": 844,
+      "menu": [
+        {
+          "id": "start",
+          "left": 27.296875,
+          "right": 347.296875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 27.296875,
+          "right": 347.296875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "settings-menu",
+          "left": 27.296875,
+          "right": 347.296875,
+          "width": 320,
+          "height": 46
+        },
+        {
+          "id": "play-3d",
+          "left": 27.296875,
+          "right": 347.296875,
+          "width": 320,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 12,
+        "right": 378,
+        "top": 84.40625,
+        "bottom": 759.59375,
+        "client": 349,
+        "scroll": 349
+      }
+    },
+    {
+      "edition": "classic",
+      "width": 844,
+      "height": 390,
+      "menu": [
+        {
+          "id": "start",
+          "left": 59.078125,
+          "right": 297.078125,
+          "width": 238,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 301.078125,
+          "right": 539.078125,
+          "width": 238,
+          "height": 46
+        },
+        {
+          "id": "settings-menu",
+          "left": 59.078125,
+          "right": 297.078125,
+          "width": 238,
+          "height": 46
+        },
+        {
+          "id": "play-3d",
+          "left": 301.078125,
+          "right": 539.078125,
+          "width": 238,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 42,
+        "right": 802,
+        "top": 39,
+        "bottom": 351,
+        "client": 743,
+        "scroll": 743
+      }
+    },
+    {
+      "edition": "classic",
+      "width": 320,
+      "height": 568,
+      "menu": [
+        {
+          "id": "start",
+          "left": 22.390625,
+          "right": 297.578125,
+          "width": 275.1875,
+          "height": 46
+        },
+        {
+          "id": "play-mobile",
+          "left": 22.390625,
+          "right": 297.578125,
+          "width": 275.1875,
+          "height": 46
+        },
+        {
+          "id": "settings-menu",
+          "left": 22.390625,
+          "right": 297.578125,
+          "width": 275.1875,
+          "height": 46
+        },
+        {
+          "id": "play-3d",
+          "left": 22.390625,
+          "right": 297.578125,
+          "width": 275.1875,
+          "height": 46
+        }
+      ],
+      "panel": {
+        "left": 12,
+        "right": 308,
+        "top": 56.796875,
+        "bottom": 511.1875,
+        "client": 279,
+        "scroll": 279
+      }
+    }
+  ],
+  "errors": []
+}

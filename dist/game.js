@@ -113,7 +113,7 @@ function controlLabels(){
  settingsPanel.update(state.lang);
  labels();
 }
-function card(title,body,button,hint=''){ $('overlay').classList.remove('hidden');$('card-title').innerHTML=title;$('card-copy').innerHTML=body;$('start').textContent=button;$('start-hint').textContent=hint;}
+function card(title,body,button,hint=''){ $('overlay').dataset.mode=state.mode;$('overlay').classList.remove('hidden');$('card-title').innerHTML=title;$('card-copy').innerHTML=body;$('start').textContent=button;$('start-hint').textContent=hint;}
 function showCard(){const t=text();if(state.mode==='menu')card(t.introTitle,t.introCopy,state.progress.checkpointId?t.resume:t.start,(state.lang==='zh'?'含闪光、血腥和恐怖画面':'Flashing lights, blood and horror')+' · '+instruction(t.hint));else if(state.mode==='paused')card(t.pause,t.pauseCopy,t.resume);else if(state.mode==='between')card(t.floors[state.floor],t.between,t.next);else if(state.mode==='won')card(state.ending==='complete'?t.completeTitle:t.normalTitle,state.ending==='complete'?t.completeCopy:t.normalCopy,t.replay);}
 function drain(){for(const event of state.drain()){
  if(event.type==='sound'){if(event.position!=null)sound.effectAt(event.name,event.position,state.player.x,event.amount??1,event.surface??'concrete');else sound.effect(event.name,event.amount??1,event.surface??'concrete');}
@@ -310,13 +310,21 @@ for(const button of document.querySelectorAll('[data-action]')){
  button.addEventListener('pointerup',release);
  button.addEventListener('pointercancel',release);
  button.addEventListener('lostpointercapture',release);
+ button.addEventListener('click',event=>{
+  // Keyboard and assistive activation do not dispatch pointerdown. Physical
+  // pointer clicks already queued the action and must not trigger it twice.
+  if(event.detail!==0||!['jump','shift','interact'].includes(button.dataset.action))return;
+  const source=`accessible-${button.dataset.action}`;
+  inputDown(source,button.dataset.action);
+  inputUp(source);
+ });
 }
 window.addEventListener('blur',()=>{pause();sound.setFocus(false);lastTime=null;accumulator=0;});window.addEventListener('focus',()=>sound.setFocus(!document.hidden));document.addEventListener('visibilitychange',()=>{sound.setFocus(!document.hidden);if(document.hidden)pause();lastTime=null;accumulator=0;});
 function frame(timestamp){const elapsed=lastTime==null?0:Math.min(.1,(timestamp-lastTime)/1000);lastTime=timestamp;
  if(state.mode==='playing'){accumulator+=elapsed;let ticks=0;while(accumulator>=FIXED_DT&&ticks++<12){const input={left:held('left'),right:held('right'),walk:held('walk'),...edges};edges={};state.step(input);drain();accumulator-=FIXED_DT;}}else accumulator=0;
  if(state.officeGuide)state.officeGuide.playing=state.mode==='playing'&&!state.backrooms&&Boolean(sound.isMourningPlaying?.('guide'));
  sound.setChase?.(annexScore(state));
- sound.setNarrative?.({sector:state.sector||0,scene:state.scene?.id||'',pursuit:!!state.pursuit?.active,resolution:state.scene?.id==='ending-complete'||state.mode==='won'&&state.ending==='complete'});sound.setTension(state.pursuit?.active||state.ghosts.some(g=>g.state==='chase')?1:state.backrooms?0:state.officeGaze.amount);art.render(state,elapsed);requestAnimationFrame(frame);
+ sound.setNarrative?.({sector:state.sector||0,scene:state.scene?.id||'',pursuit:!!state.pursuit?.active,resolution:state.scene?.id==='ending-complete'||state.mode==='won'&&state.ending==='complete'});sound.setTension(state.pursuit?.active||state.ghosts.some(g=>g.state==='chase')?1:state.backrooms?0:state.officeGaze.amount);art.render(state,elapsed,state.mode==='menu'||$('visit-dialog').open);requestAnimationFrame(frame);
 }
 touchMode.addEventListener('change',controlLabels);
 window.addEventListener('lastlightmobileplay',controlLabels);

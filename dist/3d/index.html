@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101515">
+  <meta name="theme-color" content="#101a22">
   <meta name="description" content="A first-person horror game about a shift that never ended.">
   <title>LAST LIGHT — One More Shift | 3D</title>
   <link rel="stylesheet" href="./style.css">
@@ -36,6 +36,8 @@
         <div class="menu-actions">
           <button class="primary" id="start">Play 3D</button>
           <button id="play-mobile" class="mobile-launch" type="button">Play in Mobile</button>
+          <button id="choose-chapter" type="button">Choose Chapter</button>
+          <button id="leave-practice" type="button" hidden>Return to Campaign</button>
           <a class="edition-choice" href="../" id="classic-link">Play 2D</a>
           <button id="settings-button">Settings</button>
         </div>
@@ -58,6 +60,7 @@
       <div class="status-bar">
         <div class="status-card">
           <p class="label" id="floor-label"></p>
+          <p class="practice-badge" id="practice-badge" hidden>Practice · Not saved</p>
           <p class="room-title" id="room-title"></p>
           <p class="objective"><span id="station-progress"></span><span id="objective"></span></p>
         </div>
@@ -117,6 +120,12 @@
         <div class="touch-layout-actions"><button id="touch-layout-reset" type="button">Reset</button><button id="touch-layout-cancel" type="button">Cancel</button><button id="touch-layout-save" class="primary" type="button">Save</button></div>
       </div>
     </dialog>
+    <dialog id="chapter-picker" aria-labelledby="chapter-picker-title" aria-describedby="chapter-picker-note">
+      <div class="panel-header"><h2 id="chapter-picker-title">Choose Chapter</h2><button id="chapter-close" type="button" aria-label="Close">×</button></div>
+      <p id="chapter-picker-note"></p>
+      <div id="chapter-list"></div>
+      <label class="chapter-mobile"><input id="chapter-mobile" type="checkbox"><span id="chapter-mobile-label">Use mobile controls</span></label>
+    </dialog>
     <dialog id="panel" aria-labelledby="panel-title">
       <div class="panel-header">
         <div><p id="panel-edition" class="panel-edition">First-person edition</p><h2 id="panel-title">Settings</h2></div>
@@ -128,7 +137,7 @@
           <h3 id="system-settings-title">Display, audio and mouse</h3>
           <label><span id="volume-label">Master volume</span><input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label>
           <label id="mouse-sensitivity-row"><span id="mouse-sensitivity-label">Mouse sensitivity</span><span class="sensitivity-range"><input id="mouse-sensitivity" type="range" min="0.5" max="2" step="0.1" value="1"><span id="mouse-sensitivity-value" aria-hidden="true">100%</span></span></label>
-          <label><span id="quality-label">Graphics</span><select id="quality"><option value="high">High</option><option value="medium">Balanced</option><option value="low">Performance</option></select></label>
+          <label><span id="quality-label">Graphics</span><select id="quality"><option value="high">High</option><option value="medium">Balanced</option><option value="low">Performance</option><option value="ultra">4K Ultra</option></select></label>
           <label class="checkbox"><input id="adaptive" type="checkbox" checked><span id="adaptive-label">Adaptive resolution</span></label>
           <label class="checkbox"><input id="fps-visible" type="checkbox"><span id="fps-label">Show frame rate</span></label>
           <label class="checkbox"><input id="reduced" type="checkbox"><span id="reduced-label">Reduce visual effects</span></label>

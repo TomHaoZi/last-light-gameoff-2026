@@ -1,5 +1,101 @@
 # Progress · 2.0.0-rc.1
 
+## 3.0.0-rc.47 · Release verification
+
+Camera recentering, first-pause snapping, irregular-frame position stepping, exhausted sprint oscillation, wall-corner detection and Classic closed-door traversal have been repaired. Dark worn menus and live scene backgrounds cover both editions. Red Archive motion/contact and spring-driven garment/hair deformation passed the dedicated Chrome surface sequence. Final full-route and publication receipts are recorded in docs/releases-rc47.md.
+
+## Kuntilanak Merah · Spider-Man crawl and motion polish
+
+Tom playtested the fluidity remake and said the climb was not 爬行: he wanted a Spider-Man / spider crawl, then a comprehensive polish of every mode (「你不知道什么叫爬行吗，像蜘蛛侠一样的动作」「给我全面优化」). The previous cycle still read as a bipedal rock-climber — upright torso pitched onto the wall, hooks around chest/head height, reach–hook–pull–recover.
+
+`dist/3d/mourning-figure.js` now treats wall / side / ceiling locomotion as a quadrupedal crawl. `alignCrimsonClimb` drops her into a low standoff (clearance still holds the legal pads) instead of holding the torso 55 cm out. A contralateral `spiderLimb` gait plants left hand + right foot, then right hand + left foot, in a continuous stance/swing cycle. Hip-relative IK puts all four limbs on the plane in a wide stance; `reachToward` was fixed (stale world matrix after the first bone rotate, plus a vector alias that discarded the mid-joint goal) so the plants actually land. Clearance runs before the plant so a push cannot un-stick the stance, then again after, with stronger hair and finger/toe pads. The head looks along the travel direction, never into the wall. Entering a wall eases from a stand into a four-limb crouched crawl (blend ~0.52 s), not a mere +π/2 pitch of an upright body.
+
+Idle, rush, capture and the living gaze hold were polished in the same pass so they feel like one performance: a slower weight-shifting search, a clearer contralateral lurch without impulse snaps, and a deeper continuous wrestle. `dist/3d/visual.js` still uses the wide seek berth, then closes part of the extra 0.26 m standoff once she is flattened so in-game limbs can reach. Shared clearance helpers, 爬墙 +π/2 orientation, Office clerk path, and unused Mixamo clips are unchanged. No pads were weakened.
+
+Studio in-between sequences (not stills) are in `docs/evidence/crimson-kuntilanak/motion/` with `continuity.json`. Contact-strip montages are in `docs/evidence/crimson-kuntilanak/motion/strips/`. Wall, wallSide, ceiling and enterWall vertex scans stay on the room side of the plane (0 through). Typical climb clearance is about 6–18 cm on walls (tightest mid-cycle ~6.3 cm) and about 12–23 cm on the ceiling. Floor hem on idle/capture can still dip ~3–6 cm; that is unchanged and is not a wall/ceiling 穿模. Pitch on enterWall eases from about 0.60 toward π/2. Refresh http://127.0.0.1:8790/3d/ to play it. `npm test` 183/183, `npm run check` 143 modules. No commit.
+
+What is still weak, honestly: there is no cloth solve, so the dress does not drape or hang under gravity; hair follow-through is only two bones, so the long hair does not spread on the plane; this is procedural posing, not mocap. The ceiling crawl is a hanging, slightly arched cling rather than a perfectly flat spider; clearance pads keep the torso farther from the slab than a real close crawl. Limb plants are bone-pad based, so a very long finger or hem can still come close (but current studio scans are 0 through).
+
+## Kuntilanak Merah · continuous horror performance
+
+
+Tom playtested the first Kuntilanak drop and said the motions were stupid, incoherent, and short on detail (「你这些动作太蠢了，一点都不连贯，细节也不是很到位」). The official fdhlan21 mesh has no animations, so the Crimson actor was posed by switching independent `poseBone` snapshots (watch / rush / climb / capture) with almost no blending. Looking at her also took an early-return that froze the current frame like a mannequin. Climb used a plain sine for both arms, a harsh `sin**11` "snap" in the rush, and a head pitch that nodded into the wall. That is why a studio still — even a correct 爬墙 silhouette — read as a posed snapshot rather than a performance.
+
+`dist/3d/mourning-figure.js` now keeps a per-actor motion state: mode crossfades (about 0.28–0.44 s, longer into and out of a climb), per-joint follow rates so the hips lead and the head, wrists and hair lag, and smoothed body pitch (`alignCrimsonClimb`) so she eases onto the wall instead of popping. Gaze no longer skips posing; a watched ghost settles into a living hold (breath, grip, a slow cling) while gameplay still stops her advance. Idle is a weight-shifting search, rush is a contralateral lurch without impulse clicks, climb is a reach–hook–pull–recover cycle with hip-relative IK and the head looking up the wall / along the ceiling, and capture wrestles continuously. Hair `head_end` / `headfront` bones trail the head. Shared clearance, 爬墙 orientation and the Office clerk path are unchanged. Mixamo clips from the Flashlight rehost are still not used.
+
+Studio sequences with in-between frames are in `docs/evidence/crimson-kuntilanak/motion/` (`idle-00..07`, `rush-00..07`, `wall` / `wallSide-00..07`, `ceiling-00..07`, `enterWall-00..07`, plus `continuity.json`). Wall and ceiling vertex scans stay on the room side of the plane (0 through). The floor-to-wall batch shows body pitch easing from about 0.60 toward π/2 with no 穿模. Refresh http://127.0.0.1:8790/3d/ to play it. `npm test` 183/183, `npm run check` 143 modules. No commit.
+
+What is still weak: there is no cloth solve, so the skirt does not truly hang under gravity on a wall or ceiling; hair follow-through is only two helper bones; climb hooks stay around chest/head height rather than a long overhead rock-climber reach. This is still a procedural performance on a mesh that shipped with zero clips, not authored motion capture.
+
+## Red Clerk replacement · Kuntilanak Merah (CC BY 4.0)
+
+Replaced the Red Archive actor with a legally obtained mid-poly red-dress female ghost. The Office clerk still uses RC46 `archive-nurse.glb`. Shared wall/ceiling clearance, floor plant, crimson rush radius and 爬墙 climb posing are kept and retargeted onto the new Mixamo-like rig.
+
+Model: [Kuntilanak Merah (Scary)](https://sketchfab.com/3d-models/kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e) by fdhlan21, CC BY 4.0, 28,630 triangles, 30,728 runtime vertices, 1024×1024 PNG textures, authored red dress and long hair, included humanoid rig. Official Sketchfab API (28 Nov 2026, Asia/Shanghai) confirms license slug `by`, `isDownloadable: true`, `faceCount: 28630`, `animationCount: 0`. Unauthenticated official download still returns 401 (`WWW-Authenticate: Token`). The mesh was taken from Bcube's CC BY rehost in [The Flashlight](https://www.bcube.ae/lab/the-flashlight) (`zombie.glb`, [asset](https://www.bcube.ae/lab/the-flashlight/assets/cb83f9b8b352b04b27838836.glb), credited in [THIRD-PARTY-NOTICES.txt](https://www.bcube.ae/lab/the-flashlight/THIRD-PARTY-NOTICES.txt)) after verifying it is the same model (exact 28,630 triangles; original FBX node `kuntilanak_merah_and_rig.fbx`), not a decimated copy. The rehost's added Mixamo idle/attack/hit clips are not shipped or played. Runtime file is a compatibility transcode only (dequantize + PNG, no meshopt): `dist/3d/assets/creature/kuntilanak-merah.glb`, SHA-256 `2c2ec2f9fb44b8839b6aa459300f3214826733088f18ea010088e449090eedee`. Credits are in `dist/3d/assets/creature/SOURCES.md`.
+
+This is a mid-poly horror 女鬼, not a 197k photoreal 精模. It reads as a feminine figure in a tattered red dress with long black hair and a pale, blood-marked face — a classic Southeast Asian kuntilanak / 红衣女鬼 — rather than the previous hooded emaciated crone. A closer candidate remains blocked by the Sketchfab login wall: Blood Stained Spirit by adhamAsalah (197,867 faces). The unofficial 15,977-triangle Blood Stained Spirit rehost stays rejected. Home Sweet Home / Belle assets were not used. The previous hooded-woman source is retained under `art/sourced/hooded-horror-woman/` but is no longer the Crimson runtime mesh.
+
+The figure is fitted to about 1.68 m. All visible motion is the dedicated horror pose set (watch, rush, capture, flinch, contralateral reach-and-hook 爬墙). Wall travel still uses +π/2 belly-to-surface pitch, not 走墙. Shared clipping helpers (`clearCrimsonSurface`, `keepCrimsonOffSolids`, `plantCrimsonOnFloor`, extra wall standoff, crimson-only 0.42 rush radius) stay in place, with the head pad described as hair volume rather than a hood. Studio proof: `docs/evidence/crimson-kuntilanak/`.
+
+## Red Clerk replacement · Hooded Horror Woman (CC BY 4.0)
+
+Replaced only the Red Archive actor with a legally obtained mid-poly horror woman. The Office clerk still uses RC46 `archive-nurse.glb`. Wall/ceiling contact, gaze freeze, spatial voice and save/latch behavior are unchanged.
+
+Model: [Terrifying Hooded Horror Woman](https://sketchfab.com/3d-models/terrifying-hooded-horror-woman-f59d17be392f4494a5b85d927df48ffd) by Purple.Point, CC BY 4.0, 39,986 triangles, 30,228 vertices, 1024×1024 texture, native `Run` clip (0.5 s). Official Sketchfab API (28 Nov 2026, Asia/Shanghai) confirms license slug `by`, `isDownloadable: true`, and the same face count. Unauthenticated official download still returns 401 (`WWW-Authenticate: Token`). The mesh was taken from the CC BY rehost [models.codelove.in/library/ghosts/hooded-horror-woman.glb](https://models.codelove.in/library/ghosts/hooded-horror-woman.glb) after verifying it is the same model, not a decimated copy of a different work (unlike the rejected Blood Stained Spirit rehost). LAST LIGHT did not use the rehost's extra male locomotion clips. Runtime file is a compatibility transcode only (dequantize + PNG, no meshopt): `dist/3d/assets/creature/hooded-horror-woman.glb`, SHA-256 `89a1cd18a707cfc32b15df71e23769d677c37a2a3336c724e0825c6590723508`. Credits are in `dist/3d/assets/creature/SOURCES.md`.
+
+Closer 精模 that remain blocked by the same Sketchfab login wall: Blood Stained Spirit by adhamasalah (197,867 faces, best Asian-horror match); Vampire Lady of the Shadows by Ar3Designer (314,898 faces, not rigged); Ghost Woman A-Pose by FLUXIUM3D (49,970 faces); Kuntilanak Merah (Scary) by fdhlan21 (28,630 faces, rigged, red dress). Rejected as the wrong kind of asset even though they can be downloaded: the itch.io / Vitaliy Melnikov Halloween pack (sheet ghost); Vit S. stylized witch (Fortnite-like, not a 女鬼); PSX/low-poly packs. Home Sweet Home / Belle assets were not used.
+
+The Red Archive figure is fitted to about 1.68 m and keeps the authored black dress. The bundled native `Run` clip (0.033–0.5 s) is not played: it is too short for a close, and the MakeHuman-style procedural remaps read as the wrong body. All visible hooded-woman motion is now a dedicated horror pose set. Credit still required: Purple.Point, CC BY 4.0, and the official Sketchfab URL.
+
+## Hooded Horror Woman · climb and horror motion remake
+
+The user rejected every new hooded-woman motion and required wall travel to read as climbing (爬墙), not walking along the wall (走墙). The motions were also to be as frightening as the figure allows.
+
+What was wrong: attach played the model's 0.5 s `Run` clip while closing, which popped rather than rushed. Idle, capture, flinch and surface posing were the Office MakeHuman Euler set remapped onto a Mixamo-style Y-along-bone rig, so the neck, arms and gait were the wrong shape. Gaze freeze returned before surface posing once the actor had been posed, so an unobserved climb rotated the group to stand on the wall while the limbs stayed in a floor idle — walking on the wall. Extra male locomotion clips from the rehost pack were inspected and were not applied to this female model.
+
+What changed, in `dist/3d/mourning-figure.js` only, behind `poseCrimsonFigure`. The Office clerk is still `archive-nurse.glb` with the original pose path. Crimson now has its own idle (`poseCrimsonWatch`: twisted ribs, cocked neck, uneven arms), rush (`poseCrimsonRush`: lurch, head snap, asymmetric drag; no mixer), capture (`poseCrimsonCapture`) and flinch (`crimsonFlinch`: larger head, torso and arm snaps, no jaw morph). Wall and ceiling use `alignCrimsonClimb`, which pitches the body +π/2 so the belly faces the surface and the head travels along it, plus a contralateral reach-and-hook / opposite-foot push cycle with IK targets on the contact plane (`poseCrimsonClimb`, `reachToward`). Ceiling contacts use the downward room normal as the outward axis, not a walk sine on an upright body. Gaze can still freeze a watch or a held climb pose, but it no longer skips climb posing.
+
+Proof, 28 Nov 2026 (Asia/Shanghai): `npm test` (183 tests) and `npm run check` on the Mac mini. Close-ups of the same pose functions used in-game are in `docs/evidence/crimson-hooded/hooded-studio-{idle,rush,wall,ceiling,capture}.png`. The wall studio frame shows belly-to-surface climbing with the head traveling up the wall, not standing on the wall as a floor. In-game captures: `hooded-idle.png`, `hooded-climb-ceiling.png`, `hooded-capture.png`. Home Sweet Home assets were not used. No git commit or push.
+
+
+## Red Clerk replacement · official Sketchfab login still required
+
+User wants a sourced high-detail *Home Sweet Home* female ghost for the Red Archive only. Official HSH / Yggdrazil assets were not used and will not be used; the [Steam listing](https://store.steampowered.com/app/617160/Home_Sweet_Home/) reserves those rights. No authorized Belle/HSH package exists for reuse. Game files remain the RC46 `archive-nurse.glb` dye for the Red Clerk; no replacement mesh was bundled.
+
+Verified on the official Sketchfab model API (license slug `by`, commercial use allowed with credit, `isDownloadable: true`), 28 Nov 2026 (Asia/Shanghai):
+
+- Preferred 精模: [Horror Ghost Character - Blood Stained Spirit](https://sketchfab.com/3d-models/horror-ghost-character-blood-stained-spirit-ed1a90be19404450935720f7abaae471) by adhamasalah, CC BY 4.0, 197,867 faces, long hair and blood-stained robe, Asian-horror mood. Official API reports `animationCount: 0`; rig not inspectable until the package is obtained.
+- Rigged cultural-mood alternative: [Kuntilanak Merah (Scary)](https://sketchfab.com/3d-models/kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e) by fdhlan21, CC BY 4.0, 28,630 faces, author states a rig is included. Mid-poly, not as refined as the model above.
+- High-poly but Western gothic: [Vampire Lady of the Shadows](https://sketchfab.com/3d-models/vampire-lady-of-the-shadows-aef7fdf7f2c4421d9f43e51c8961ed23) by Ar3Designer, CC BY 4.0, 314,898 faces, formal gown, no baked animations listed.
+
+Rejected or unusable for this pass: Phasma the Ghost (stylized cartoon, wrong art direction); fdhlan21's other *Kuntilanak* (Sketchfab Free Standard, not CC); copyright-character or likely game-rip listings; BlendSwap "Creepy girl" (child character); itch.io Mohini / Krasue / LOWHO packs (licensed, but low-poly/PSX, not 精模); the unofficial [models.codelove.in](https://models.codelove.in/models/ghosts-blood-stained-spirit/) rehost of Blood Stained Spirit (decimated to 15,977 triangles / 369 KB, static, not the official 197k source — not downloaded).
+
+Blocker: official Sketchfab download requires a signed-in free account. Unauthenticated API download returns 401 (`WWW-Authenticate: Token`). This machine's Chrome is not logged into Sketchfab (page shows LOGIN / SIGN UP and a Download 3D Model button). No Sketchfab package was saved, and Blender is not currently installed under `/Applications`. After a free Sketchfab login in this Chrome, download Blood Stained Spirit from its official page, credit adhamasalah under CC BY 4.0, inspect the rig, and retarget only the Crimson actor. Keep Office appearance, wall/ceiling contact, gaze freeze, spatial voice and save behavior intact.
+
+## RC46 · True UHD and archive geometry/access
+
+Preview `http://127.0.0.1:8788/`; [package, evidence, reproduction](docs/releases-rc46.md). Nine Blender model families, 258 real red archive placements; use/close/reopen shutter with collision/occlusion, walk both stair flights with smoothed camera and real elevation. Desktop Chrome verified 3840×2160 scene target and presentation canvas. Normal/complete results independently reopened after both zero-death routes. 180 tests and 142 syntax-checked modules. Next: remaining older asset close-ups and continued UHD/real-device frame pacing. Fixed UHD is not a locked 60 FPS on this machine.
+
+## RC45 · HD scene handoffs and archive expansion
+
+Preview `http://127.0.0.1:8787/`; [package, media, commands and evidence](docs/releases-rc45.md). Exact-package Chrome: native 1920×1080 archive opening, animated exit, Annex opening; keyboard walked the new eastern wing past the old boundary; 178/178 connected floor tiles. Normal and complete zero-death routes, old gaze/capture/revival and save/Classic round-trip passed. `npm test` 177/177, `npm run check` 139 modules. Next: physical phone pacing and larger-map close-up sweep; no claim of physical or whole-map sign-off.
+
+## RC44 · Clerk surface locomotion and human speech
+
+RC44 preview http://127.0.0.1:8786/. Red Clerk has four-position surface transition with deterministic 120 Hz state, geometric wall targets, continuous 3D orientation and two-joint contact pose fitting. Red gaze stops locomotion, with rare short local flinches. Brief spatial English speech reuses credited human BlueSiren recordings; Chinese subtitles verified. Chrome confirmed wall/ceiling poses, height/travel, stationary twitch, spatial cue and drop/capture/revival. [RC44 evidence](docs/releases-rc44.md). 175 unit tests/138 modules. Use the exact ZIP for future verification; phone and human listening sign-off remain open.
+
+## RC43 · Uniform-only dye and close-up character pass
+
+RC43 at http://127.0.0.1:8785/ dyes only the three non-emissive uniform finishes; all other materials are equal between the two Clerk versions. Rebuilt sleeves, cuffs, placket stitching and wrap edges in the editable Blender source, added irregular skin pores and 2K cloth/skin details, and authored separate performance beats for waiting, recognition, lunge, braking and capture. Red's whole-pose freeze remains authoritative. Exact ZIP hash `3a226c6d1e406ad35541efdb7a06d81d5df9aeaf09e22a0b2b191e0efdb739b3`; [commands and proof](docs/releases-rc43.md). Main remaining limitation: 15 MB larger package, not yet checked on a physical phone.
+
+## RC42 · The Red Archive and Clerk movement
+
+Playable at http://127.0.0.1:8784/. After the ordinary Office, a fixed-night archive requires releasing two latches while holding an unchanged, red-material Clerk in the camera frame. Off-screen she rushes; visible again the rig freezes where it was. Original Clerk animation and rule remain separately verified; new rig motion has asymmetric steps, shoulder drag and interrupted head tilt. Office ABC and the six campaign evidence records remain independent of the new stage. 170 tests/134 modules. [RC42 commands and evidence](docs/releases-rc42.md).
+
+## RC41 · Pick any 3D chapter
+
+Title/pause/ending chapter picker, bilingual route cards, touch support, independent practice state and safe return to campaign. RC41 preview `http://127.0.0.1:8783/`; both exact-ZIP endings and mobile HUD regression passed; 167 tests/131 syntax-checked modules. See [RC41 build and verification](docs/releases-rc41.md).
+
 ## RC40 · Save safety, close-up animation and 1440p rendering
 
 Both editions protect newer saves from stale tabs and read the latest save before resuming. The touch layout protects live HUD hit areas. The Clerk has refined facial contours and hand geometry. The opening, death/recovery and ending use synchronized staging in each edition. Boiler room prop batching preserves original models, textures and lighting. [RC40 verification](docs/releases-rc40.md).

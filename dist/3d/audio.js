@@ -15,7 +15,7 @@ const CUE_COOLDOWN = {
   step: .105, warning: 1.38, howl: 7.8, snarl: 2.65, breath: 2.25,
   'mourning-cry': 2.7, 'mourning-lock': .45, 'mourning-rush': .52, 'mourning-release': .6, 'mourning-strike': 1.2
 };
-const MOURNING_SOUNDS = new Set(['mourning-cry', 'mourning-lock', 'mourning-rush', 'mourning-release', 'mourning-strike', 'mourning-bind', 'mourning-floor']);
+const MOURNING_SOUNDS = new Set(['mourning-cry', 'mourning-lock', 'mourning-rush', 'mourning-release', 'mourning-strike', 'mourning-drag', 'mourning-scrape', 'mourning-creak', 'mourning-bind', 'mourning-floor']);
 const VOCAL_GAIN = {
   howl: .57,    // At range its reverb and shape carry before the peak level.
   scream: .69,  // The short alert must sit above the pursuit score.
@@ -42,6 +42,7 @@ const VOICE_CHANNELS = {
   archive: { low: 122, high: 5750 },
   intercom: { low: 190, high: 5100 },
   gramophone: { low: 176, high: 5100 },
+  clerk: { low: 112, high: 6600 },
   warning: { low: 108, high: 7800 }
 };
 const RECORDED_STEPS = {
@@ -329,9 +330,10 @@ export class HorrorAudio {
     if (!this.context || this.paused || this.muted || !buffer) return null;
     const at = this.context.currentTime + .008;
     const channelBus = this.voiceChannels.get(channel) ?? this.master;
-    const bus = channel === 'gramophone' && position ?
-      this.positionBus(position, at, buffer.duration + .15, false, channelBus) : channelBus;
-    const source = this.playBuffer(buffer, at, bus, channel === 'warning' ? .83 : .90);
+    const duration=buffer.duration+.15;
+    const bus = channel === 'clerk' && position ? this.clerkVoicePosition(position,at,duration,channelBus) : channel === 'gramophone' && position ?
+      this.positionBus(position, at, duration, false, channelBus) : channelBus;
+    const source = this.playBuffer(buffer, at, bus, channel === 'warning' ? .83 : channel==='clerk' ? .77 : .90);
     if (source) {
       this.currentDialogue = source;
       if (channel === 'intercom') {
@@ -355,6 +357,24 @@ export class HorrorAudio {
       }, { once: true });
     }
     return source;
+  }
+
+  clerkVoicePosition(position,at,length,destination){
+    const context=this.context;
+    if(!context.createPanner)return this.positionBus(position,at,length,false,destination);
+    const p=context.createPanner(); p.panningModel='HRTF'; p.distanceModel='inverse'; p.refDistance=1.9; p.rolloffFactor=.77;
+    const set=()=>{
+      const dx=position.x-this.player.x,dz=position.z-this.player.z,yaw=this.player.yaw;
+      p.positionX.value=dx*Math.cos(yaw)+dz*Math.sin(yaw);
+      p.positionY.value=(position.y ?? 0)-(this.player.y ?? 0)-1.31;
+      p.positionZ.value=dz*Math.cos(yaw)-dx*Math.sin(yaw);
+    };
+    set(); p.connect(destination);
+    const cleanup=context.createConstantSource();cleanup.offset.value=0;cleanup.connect(p);
+    this.clerkPosition=set;
+    cleanup.onended=()=>{if(this.clerkPosition===set)this.clerkPosition=null;cleanup.disconnect();p.disconnect();};
+    cleanup.start(at);cleanup.stop(at+length);
+    return p;
   }
 
   stopDialogue(source) {
@@ -459,8 +479,9 @@ export class HorrorAudio {
     this.nextRoomEvent = now + 3.5;
   }
 
-  update({ x = 0, z = 0, yaw = 0, night = false, level = 0, tension = 0, ghosts = [], paused = false, chase = null } = {}) {
-    this.player = { x: finite(x), z: finite(z), yaw: finite(yaw) };
+  update({ x = 0, y = 0, z = 0, yaw = 0, night = false, level = 0, tension = 0, ghosts = [], paused = false, chase = null, crimson = false } = {}) {
+    this.player = { x: finite(x), y: finite(y), z: finite(z), yaw: finite(yaw) };
+    this.clerkPosition?.();
     this.tension = clamp(finite(tension), 0, 1);
     if (this.paused !== paused) {
       this.paused = paused;
@@ -493,7 +514,7 @@ export class HorrorAudio {
     this.updateCreatureSounds(now, this.chaseScore.live ? [] : ghosts);
     if (this.chaseScore.live) return;
     if (now + 0.09 >= this.nextScore) {
-      this.score(Math.max(now + 0.02, this.nextScore));
+      if (!crimson) this.score(Math.max(now + 0.02, this.nextScore));
       this.nextScore = Math.max(now, this.nextScore) + 0.48;
     }
     if (this.tension > 0.17 && now >= this.nextHeartbeat) {
@@ -503,7 +524,10 @@ export class HorrorAudio {
       this.nextHeartbeat = now + 1.25 - this.tension * 0.64;
     }
     if (now >= this.nextRoomEvent) {
-      this.roomEvent(now + 0.05);
+      if (crimson) {
+        this.tone(now+.16, 47, 36, 2.8, .042, this.roomBus, 'sine', .52);
+        this.noise(now+.48, 1.25, .043, 470, 2.8, this.roomBus, .36, 240);
+      } else this.roomEvent(now + 0.05);
       this.nextRoomEvent = now + 4.7 + this.random() * 4.5;
     }
   }
@@ -765,6 +789,16 @@ export class HorrorAudio {
       this.playRecording('step-stone', at, bus, .36, 1.13, STEP_CLIP, .20);
       this.noise(at+.016, .24, .12, 1690, 1.5, bus, .017, 820);
       this.tone(at+.033, 177, 67, .25, .034, bus, 'triangle', .035);
+    } else if (name === 'mourning-drag') {
+      this.playRecording('step-stone', at, bus, .30, .61, STEP_CLIP, .22);
+      this.noise(at+.023, .19, .122, 820, 2.2, bus, .014, 310);
+    } else if (name === 'mourning-scrape') {
+      this.noise(at, .29, .100, 1880, 1.8, bus, .017, 690);
+      this.noise(at+.09, .17, .071, 925, 2.7, bus, .019, 470);
+      this.playRecording('step-stone',at+.035,bus,.21,.81,STEP_CLIP,.19);
+    } else if (name === 'mourning-creak') {
+      this.noise(at,.115,.065,1260,2.2,bus,.005,290);
+      this.tone(at+.021,152,101,.085,.015,bus,'triangle',.01);
     } else if (name === 'mourning-release') {
       this.noise(at, .23, .09, 920, 1.3, bus, .011, 510);
       this.playRecording('step-stone', at+.045, bus, .21, .77, STEP_CLIP, .19);
@@ -915,6 +949,11 @@ export class HorrorAudio {
         this.playRecording('eli-recover', at + .06, this.closeBus, .43, 1.05);
         [0, 2, 7, 9].forEach((note, i) => this.bell(at + i * 0.11, freq(53 + note), 0.045, bus, 1.22));
         noise(0, 0.64, 0.102, 210, 0.7, 0.16, 1290);
+        break;
+      case 'room-door':
+        tone(0,105,73,.74,.052,'triangle');
+        noise(.018,.76,.16,830,1.1,.040,290);
+        tone(.72,114,42,.14,.076);
         break;
       case 'door':
         if (this.playRecording('door-steel', at, bus, .63, .97)) {

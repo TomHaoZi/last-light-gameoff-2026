@@ -56,12 +56,12 @@ export class PlaythroughRecording {
     })();` });
   }
 
-  async start() {
+  async start(everyNthFrame = 2, maxWidth = 1280, maxHeight = 720) {
     this.audio = createWriteStream(join(this.folder, 'game-audio.webm'));
     this.audio.on('error', error => this.errors.push(String(error)));
     this.active = true;
     this.startedAt = Date.now() / 1000;
-    await this.send('Page.startScreencast', { format:'jpeg', quality:87, maxWidth:1280, maxHeight:720, everyNthFrame:2 });
+    await this.send('Page.startScreencast', { format:'jpeg', quality:87, maxWidth, maxHeight, everyNthFrame });
   }
 
   handle(message) {

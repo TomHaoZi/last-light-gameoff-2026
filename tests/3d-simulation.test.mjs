@@ -353,7 +353,7 @@ test('new rooftop links only support their phase, and legacy save sockets stay i
   }
 });
 
-test("an authored route clears all three chapters and reaches the complete ending", () => {
+test("an authored route clears four chapters and Annex to reach the complete ending", () => {
   const sim = start();
   for (const [chapter, route] of completeRoutes.entries()) {
     assert.equal(sim.levelIndex, chapter);
@@ -363,6 +363,15 @@ test("an authored route clears all three chapters and reaches the complete endin
     assert.equal(sim.departing, true);
     advance(sim, 1.3);
     if (chapter === 1) {
+      assert.equal(sim.level.id, 'crimson-archive');
+      for (const [row, marker] of [[6,'A'],[8,'B'],[11,'E']]) {
+        const target = sim.map.get(4,row);
+        for (let i=0; i<720 && Math.abs(sim.z-target.z)>.05; i++) {
+          sim.step({forward: Math.max(-1, Math.min(1, (sim.z-target.z)*10))});
+        }
+        interact(sim,marker);
+      }
+      advance(sim,1.3);
       assert.equal(sim.level.id, 'backrooms');
       runTransfer(sim);
       advance(sim, 1.3);

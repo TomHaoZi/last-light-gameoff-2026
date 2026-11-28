@@ -165,11 +165,11 @@ function releaseFallback(body) {
   for (const item of materials) item.dispose();
 }
 
-export function createCreature(index = 0, theme = 0, renderer = null, kind = null) {
+export function createCreature(index = 0, theme = 0, renderer = null, kind = null, crimson = false) {
   const seed = (index + 1) * 1.81 + theme * .49;
   const group = new CreatureGroup();
   group.scale.set(1 + (index % 3 - 1) * .028, 1 + (index % 3 - 1) * .022, 1);
-  if (kind === 'mourning') return createMourningFigure(group, seed, theme, renderer);
+  if (kind === 'mourning') return createMourningFigure(group, seed, theme, renderer, crimson);
   const didLoad = Boolean(template);
   const actor = didLoad ? authoredRig(theme, seed) : fallbackRig(theme, seed);
   group.add(actor.body.group);
@@ -180,9 +180,9 @@ export function createCreature(index = 0, theme = 0, renderer = null, kind = nul
 
 export function updateCreature(actor, { time, threat = 0, attack = 0, night = false,
   distance = 10, reduced = false, moving = false, dt = 0, travel = 0, gazeLock = 0, watching = false,
-  charging = false, capture = null, stagger = 0, transfer = null }) {
+  charging = false, capture = null, stagger = 0, transfer = null, surface = null, surfaceWeight = 1, surfaceContact = null, flinch:clerkFlinch = null }) {
   if (actor.kind === 'mourning') {
-    poseMourningFigure(actor, { time, gaze: gazeLock, watching, charging, attack, reduced, moving, travel, capture, dt });
+    poseMourningFigure(actor, { time, gaze: gazeLock, watching, charging, attack, reduced, moving, travel, capture, surface, surfaceWeight, surfaceContact, flinch:clerkFlinch, dt });
     return;
   }
   if (template && !actor.group.userData.authoredCreature) {

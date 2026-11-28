@@ -1,0 +1,11 @@
+{
+  "version": "3.0.0-rc.47",
+  "packageBytes": 82714405,
+  "packageSha256": "f900169f4ad2e1497682b67adaa5efc19d2f255b4fcd944edb4e7aef2e0aac91",
+  "packagedFiles": 227,
+  "sourcePackageMatch": true,
+  "itchUrl": "https://tomhao.itch.io/last-light",
+  "itchPublication": "pending: native Chrome window became unavailable during upload; new browser-playable file not selected or saved",
+  "publicBuildObserved": "3.0.0-rc.40",
+  "publicItchBuildObserved": "20862801"
+}

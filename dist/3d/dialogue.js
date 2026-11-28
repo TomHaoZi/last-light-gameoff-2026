@@ -5,6 +5,10 @@ const LINES = {
   mourningGlance: MOURNING_LINES.glance,
   boilerGuide: GUIDANCE_LINES.boiler3d,
   roofGuide: GUIDANCE_LINES.roof,
+  clerkKeepLooking: { recording:'lost', channel:'clerk', speaker:['The Clerk','档案员'], words:['I don’t know where I am.','我不知道我在哪儿。'], seconds:1.81 },
+  clerkWrongWay: { recording:'trapped', channel:'clerk', speaker:['The Clerk','档案员'], words:['Sister, help me, please.','姐姐，求你帮帮我。'], seconds:2.60 },
+  clerkAbove: { recording:'calling', channel:'clerk', speaker:['The Clerk','档案员'], words:['Sister? Are you there?','姐姐？你在吗？'], seconds:2.64 },
+  clerkDontMove: { recording:'trapped', channel:'clerk', speaker:['The Clerk','档案员'], words:['Sister, help me, please.','姐姐，求你帮帮我。'], seconds:2.60 },
   lost: {
     channel: 'stairwell',
     seconds: 1.81,
@@ -99,7 +103,7 @@ export class Dialogue {
   preload(ids = CHAPTER_RECORDINGS[0]) {
     for (const id of ids) {
       const line = LINES[id];
-      const file = line?.stem ? fileForVoice(line) : id;
+      const file = line?.recording ?? (line?.stem ? fileForVoice(line) : id);
       if (this.files.has(file)) continue;
       const url = mourningVoiceURL(file);
       this.files.set(file, fetch(url).then(response => response.ok ? response.arrayBuffer() : null).catch(() => null));
@@ -121,7 +125,14 @@ export class Dialogue {
 
   onGameEvent(event, state) {
     const floor = state.levelIndex;
-    if (event.type === 'mourning-guide') {
+    if (event.type === 'clerk-voice') {
+      const now = state.time;
+      const overhead=event.id==='clerkAbove'&&!this.heard.has(event.id)&&this.active?.id!==event.id;
+      if (overhead || ((!this.active || this.active.line.channel !== 'clerk') && now - (this.lastClerkVoice ?? -Infinity) > 3.4)) {
+        this.lastClerkVoice = now;
+        this.play(event.id, {position:event.position,urgent:overhead});
+      }
+    } else if (event.type === 'mourning-guide') {
       this.play('mourningGuide', { repeat: Boolean(event.manual), position: event.position });
     } else if (event.type === 'mourning-glance') {
       const now = state.time ?? performance.now() / 1000;
@@ -149,7 +160,7 @@ export class Dialogue {
       }
       if (floor === 0 && event.station === 'C') this.play('evacuate');
       if (floor === 1 && event.clue) this.play(event.clue === '1' ? 'calling' : 'trapped');
-      if (floor === 1 && event.station === 'A') this.play(state.night ? 'exchange' : 'register');
+      if (floor === 1 && !state.level?.crimson && event.station === 'A') this.play(state.night ? 'exchange' : 'register');
       if (floor === 1 && event.station === 'C') this.play('lunch');
     }
   }
@@ -176,7 +187,7 @@ export class Dialogue {
     const line = LINES[id];
     const entry = { id, line, position: this.positions.get(id) };
     this.active = entry;
-    const file = line.stem ? fileForVoice(line) : id;
+    const file = line.recording ?? (line.stem ? fileForVoice(line) : id);
     const context = this.sound.context;
     let buffer;
     if (context) {
@@ -218,7 +229,7 @@ export class Dialogue {
   pause() {
     this.paused = true;
     const id = this.active?.id;
-    if (id && id !== 'mourningGlance' && !this.heard.has(id)) this.queue.unshift(id);
+    if (id && this.active.line.channel !== 'clerk' && id !== 'mourningGlance' && !this.heard.has(id)) this.queue.unshift(id);
     this.clearActive();
   }
 
@@ -247,6 +258,6 @@ export class Dialogue {
   reset() {
     this.stop();
     this.heard.clear();
-    this.lastWarning = -Infinity;
+    this.lastClerkVoice = this.lastWarning = -Infinity;
   }
 }

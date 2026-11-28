@@ -1,3 +1,5 @@
+import { scheduleClerkFlinch } from './clerk-surfaces.js';
+
 // These values track the first-person eye and the authored model's face.
 export const EYE_HEIGHT = 1.66;
 const FACE_HEIGHT = 1.65;
@@ -139,6 +141,9 @@ export function updateMourningClerks(state, dt, tileSize, sanctuary, rules, supp
       state.emit('sound', { name: 'mourning-strike', position: ghost });
       state.startDeath(ghost.charging ? 'gaze' : 'ghost', ghost);
       return;
+    }
+    if (!ghost.charging && !ghost.watching && range < 11 && !firstSightWall(state.map,state.x,state.z,ghost.x,ghost.z,tileSize)) {
+      scheduleClerkFlinch(ghost,state.time,true,range,(...event)=>state.emit(...event));
     }
     if (!ghost.watching && range < 12 && state.time >= ghost.nextCry) {
       state.emit('sound', { name: 'mourning-cry', position: ghost });

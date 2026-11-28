@@ -22,7 +22,7 @@ export function clearMobileMotion() {
   stick?.removeAttribute('data-held');
 }
 
-function activate() {
+export function activateMobilePlay() {
   if (root.dataset.mobilePlay === 'true') return;
   root.dataset.mobilePlay = 'true';
   window.dispatchEvent(new Event('lastlightmobileplay'));
@@ -44,12 +44,12 @@ launcher?.addEventListener('click', () => {
     }
     return;
   }
-  activate();
+  activateMobilePlay();
   start?.click();
 });
-start?.addEventListener('click', () => { if (isMobilePlay()) activate(); }, {capture: true});
+start?.addEventListener('click', () => { if (isMobilePlay()) activateMobilePlay(); }, {capture: true});
 
-if (new URLSearchParams(location.search).get('mobile') === '1') activate();
+if (new URLSearchParams(location.search).get('mobile') === '1') activateMobilePlay();
 translate();
 new MutationObserver(translate).observe(root, {attributes:true, attributeFilter:['lang']});
 

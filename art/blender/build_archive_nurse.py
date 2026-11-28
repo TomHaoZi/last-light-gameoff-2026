@@ -23,14 +23,14 @@ dress = bpy.data.objects['Tailored archive gown']
 head = {'head': 1.0}
 
 
-def packed_rgb(name, rgb):
+def packed_rgb(name, rgb, lossless=False):
     h,w,_ = rgb.shape
     image = bpy.data.images.new(name, w, h, alpha=False)
     image.colorspace_settings.name = 'Non-Color'
     image.pixels.foreach_set(np.dstack((np.clip(rgb,0,1),np.ones((h,w)))).astype('float32').ravel())
     with tempfile.TemporaryDirectory() as d:
-        image.filepath_raw = str(Path(d)/'color.jpg')
-        image.file_format = 'JPEG'
+        image.filepath_raw = str(Path(d)/('normal.png' if lossless else 'color.jpg'))
+        image.file_format = 'PNG' if lossless else 'JPEG'
         image.save()
         packed = bpy.data.images.load(image.filepath_raw)
         packed.name = name+' | baked'
@@ -63,8 +63,9 @@ def finish(name, color, roughness, image=None, metal=0, normal=None):
 
 
 def linen_map():
-    y,x = np.mgrid[0:1024,0:1024] / 1024
+    y,x = np.mgrid[0:2048,0:2048].astype('float32') / 2048
     weave = .018*np.cos(x*1804)*np.cos(y*1460)+.025*np.sin(382*x+17*y)*np.cos(y*130)
+    weave += .011*np.sin((x*1.6+y)*2518)*np.cos((y-x*.38)*1830)
     lee = .53+.20*np.sin(x*37+y*42)*np.sin(y*27-x*39)+.16*np.sin(x*97+y*124)*np.cos(y*91)
     staining = np.clip(lee+.30*(1-y)**2-.55,0,.5)
     water = np.exp(-((x-.334-.061*np.sin(y*4.2))/.061)**2)*np.clip((.53-y)*2.2,0,.65)
@@ -73,8 +74,8 @@ def linen_map():
 
 
 def wrap_map():
-    y,x = np.mgrid[0:512,0:1024]
-    x,y = x/1024, y/512
+    y,x = np.mgrid[0:1024,0:2048].astype('float32')
+    x,y = x/2048, y/1024
     flow = .56+.21*np.cos(x*28+y*33)*np.sin(y*27-x*43)+.13*np.cos(x*134+y*81)*np.sin(y*18-x*93)
     grit = .017*np.sin(y*684+x*37)+.012*np.sin(x*1400)*np.cos(y*755)
     patch = np.exp(-((x-.225-.031*np.sin(y*5))/.14)**2 - ((y-.45)/.37)**2)
@@ -84,26 +85,52 @@ def wrap_map():
 
 
 def textile_normal(name, coarse=False):
-    y,x = np.mgrid[0:512,0:1024]
-    x,y = x/1024, y/512
-    thread = (.013 if coarse else .009)*np.cos(x*1256+y*48)*np.sin(y*585+np.cos(x*49))
+    y,x = np.mgrid[0:1024,0:2048].astype('float32')
+    x,y = x/2048, y/1024
+    warp = np.cos(x*(1776 if coarse else 2646)+y*69+np.sin(y*51)**3)
+    weft = np.sin(y*(831 if coarse else 1387)+np.cos(x*49)+x*24)
+    thread = (.014 if coarse else .010)*warp*weft
     wrinkles = (.026 if coarse else .015)*np.sin(y*92+x*21+1.4*np.cos(x*29))
-    breakage = .006*np.cos(x*338-y*294)*np.sin(y*72+x*91)
-    dy,dx=np.gradient(thread+wrinkles+breakage)
-    normals=np.dstack((-dx*21,-dy*19,np.ones_like(dx)))
+    breakage = .008*np.cos(x*338-y*294)*np.sin(y*72+x*91)
+    return packed_normal(name,thread+wrinkles+breakage,29,25)
+
+
+def packed_normal(name,height,horizontal,vertical):
+    dy,dx=np.gradient(height)
+    normals=np.dstack((-dx*horizontal,-dy*vertical,np.ones_like(dx)))
     normals/=np.linalg.norm(normals,axis=-1)[:,:,None]
-    return packed_rgb(name,.5+.5*normals)
+    return packed_rgb(name,.5+.5*normals,True)
 
 
-fabric = finish('Laundered ivory twill', (.63,.60,.50), .79, packed_rgb('Ivory twill',linen_map()),
+def skin_normal():
+    rng=np.random.default_rng(20342)
+    field=rng.random((2048,2048),dtype=np.float32)
+    centers=np.clip((field-.982)*55,0,1)
+    def gaussian(a):
+        out=a*.34
+        for axis in [0,1]:
+            for move in [-1,1]: out+=np.roll(a,move,axis)*.125
+        for move in [-1,1]:
+            for other in [-1,1]: out+=np.roll(np.roll(a,move,0),other,1)*.04
+        return out
+    grain=gaussian(field-.5)
+    pores=gaussian(centers)
+    # Avoid repeating grooves along the neck's stretched UVs; the actual
+    # tendons/knuckles are relief in the geometry, not painted stripes.
+    return packed_normal('Skin | fine irregular pores',-.052*pores+.012*grain,24,24)
+
+
+fabric = finish('Uniform dye | woven twill', (.63,.60,.50), .79, packed_rgb('Ivory twill 2K',linen_map()),
                 normal=textile_normal('Twill grain normal'))
-edge = finish('Frayed ivory binding', (.49,.455,.362), .88)
+cap_fabric = fabric.copy(); cap_fabric.name='Undyed folded cap twill'
+uniform_edge = finish('Uniform dye | piping and stitching', (.49,.455,.362), .88)
+edge = finish('Undyed gauze selvage', (.49,.455,.362), .88)
 wrap = finish('Aged layered face wraps', (.57,.48,.39), .82, packed_rgb('Bandage linen',wrap_map()),
               normal=textile_normal('Warp threads and wrinkles',True))
 fold = finish('Shadowed wrap seams', (.185,.145,.119), .91)
 underwrap = finish('Continuous inner linen wrap', (.295,.251,.211), .91)
 oxid = finish('Tarnished pewter hardware', (.24,.225,.191), .46, metal=.58)
-placket = finish('Double-stitched folded placket', (.48,.44,.355), .81)
+placket = finish('Uniform dye | folded placket', (.48,.44,.355), .81)
 maroon = finish('Faded ward embroidery', (.205,.063,.055), .86)
 nail_finish = finish('Worn nail plates', (.31,.269,.239), .51)
 shoe_mat = bpy.data.objects['Archive shoes'].data.materials[0]
@@ -199,7 +226,14 @@ def sculpt_hands():
     group_names = {group.index:group.name for group in body.vertex_groups}
     pigment = mesh.color_attributes.new(name='Subdermal hand pigment',type='BYTE_COLOR',domain='POINT')
     skin = mesh.materials[0].node_tree.nodes['Principled BSDF']
-    skin.inputs['Roughness'].default_value = .68
+    skin.inputs['Roughness'].default_value = .63
+    nodes=body.data.materials[0].node_tree
+    tex=nodes.nodes.new('ShaderNodeTexImage')
+    tex.image=skin_normal(); tex.image.colorspace_settings.name='Non-Color'
+    normal=nodes.nodes.new('ShaderNodeNormalMap')
+    normal.inputs['Strength'].default_value=.24
+    nodes.links.new(tex.outputs['Color'],normal.inputs['Color'])
+    nodes.links.new(normal.outputs['Normal'],skin.inputs['Normal'])
     for vertex in mesh.vertices:
         pigment.data[vertex.index].color = (1,1,1,1)
         weights = [(group_names[group.group],group.weight) for group in vertex.groups]
@@ -312,7 +346,7 @@ dress.name='Ward uniform | shaped skirt and bodice'
 dress.data.materials[0]=fabric
 bpy.data.objects.remove(bpy.data.objects['Blind-stitch hem'],do_unlink=True)
 body.data.materials.append(fabric)
-body.data.materials.append(edge)
+body.data.materials.append(uniform_edge)
 # Keep rigged chin, exposed forearms and hands. The old eye/forehead geometry
 # must not intersect a wrap edge when the head tilts or the jaw opens.
 working = bmesh.new()
@@ -331,12 +365,48 @@ working.normal_update()
 working.to_mesh(body.data)
 working.free()
 sculpt_hands()
-for p in body.data.polygons:
-    x,y,z = p.center
-    x=abs(x)
-    cuff = .281 + (z-1.34)*.19
-    if 1.320<z<1.498 and x<cuff and (x>.102 or z<1.392+x*.97 or y>.008):
-        p.material_index = 1
+
+# Fit closed cloth sleeves over the continuous skin instead of assigning a
+# ragged set of skin triangles to the fabric material.  Rings use arm-space;
+# each point is projected back to the dressed body for the same rig weights.
+def make_sleeves():
+    surface=BVHTree.FromPolygons([v.co for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons])
+    bind=closest_fit(body)
+    count=44; rows=18
+    for side in ['L','R']:
+        shoulder=rig.data.bones['upperarm01.'+side].head_local
+        elbow=rig.data.bones['lowerarm01.'+side].head_local
+        forward=(elbow-shoulder).normalized()
+        across=forward.cross(Vector((0,1,0))).normalized()
+        front=across.cross(forward).normalized()
+        def point(t, a, seam=0):
+            center=shoulder.lerp(elbow,t)
+            ray=across*math.cos(a)+front*math.sin(a)
+            sample,_,_,d=surface.ray_cast(center+ray*.135,-ray,.153)
+            skin_radius = .135-d if sample is not None else .048
+            base = max(.043, min(.111,skin_radius+.0065+.002*(1-t)))
+            level=base+.0044*(math.sin(a*5+t*7)**2)*(1-t)+.0021*math.sin(t*23+a*3)**2
+            return center+ray*(level+seam)
+        verts=[]; uv=[]; faces=[]
+        for row in range(rows):
+            v=row/(rows-1)
+            for i in range(count+1):
+                u=i/count
+                a=u*math.tau
+                t=-.13+.77*v + .018*math.sin(a*2)*(1-v)
+                verts.append(point(t,a))
+                uv.append((.18+u*.5,.69-v*.28))
+                if row and i:
+                    j=len(verts)-1
+                    faces.append((j-1,j,j-count-1,j-count-2))
+        weighted_mesh('Tailored sleeve | '+side,verts,faces,fabric,[bind(p) for p in verts],uv)
+        cuff=[point(.64,i/count*math.tau,.0012) for i in range(count+1)]
+        tube('Rolled sleeve cuff | '+side,cuff,.0026,uniform_edge,bind,8)
+        for i in range(count):
+            u=i/count*math.tau
+            tube('Cuff saddle stitch',[point(.606,u,.001),point(.606,u+.065,.001)],.00074,uniform_edge,bind,5)
+
+make_sleeves()
 
 # Gown fronts follow the cloth surface near the center line. Use real piping
 # and hardware, blended from the closest points on the existing skinned cloth.
@@ -353,7 +423,10 @@ for i in range(28):
         p.append((x,front(x,z)-.0035,z))
 weighted_mesh('Front fabric overlap',p,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(27)],placket,[fit_dress(c) for c in p])
 for x in [-.020,.018]:
-    tube('Raised placket stitch',[(x,front(x,1.405-i*.018)-.005,1.405-i*.018) for i in range(30)],.0018,edge,fit_dress,6)
+    for i in range(75):
+        z=1.401-i*.0069
+        z2=z-.0039
+        tube('Individual saddle stitches',[(x,front(x,z)-.005,z),(x,front(x,z2)-.005,z2)],.00073,uniform_edge,fit_dress,6)
 for i in range(6):
     z=1.372-i*.084
     y=front(.001,z)-.004
@@ -391,7 +464,7 @@ def headpoint(a,z, lift=0):
 
 
 def wrap_strip(name, center, half, slope, index):
-    n=72; rows=6; points=[]; uv=[]; faces=[]
+    n=104; rows=9; points=[]; uv=[]; faces=[]
     for row in range(rows):
         v=row/(rows-1)
         for k in range(n+1):
@@ -400,7 +473,8 @@ def wrap_strip(name, center, half, slope, index):
             sag = .007*math.exp(-((a-1.87)/.32)**2)*math.sin(index*1.47+.2)
             zig=.0035*math.sin(a*3+index*.6)+.0014*math.cos(a*11+row*.3)+sag
             z=center+half*(2*v-1)+math.cos(a+index*.27)*slope+zig
-            lift=.003+index*.0008+.0018*math.sin(v*math.pi) + .0006*math.sin(a*34)*abs(2*v-1)**6
+            pleat=.00185*math.sin(13*a+index)**3*math.sin(v*math.pi)**2
+            lift=.003+index*.0008+.0018*math.sin(v*math.pi) + .0006*math.sin(a*34)*abs(2*v-1)**6+pleat
             points.append(headpoint(a,z,lift))
             uv.append((u+.10*index,(index+v)/7))
             if row and k:
@@ -408,7 +482,11 @@ def wrap_strip(name, center, half, slope, index):
                 faces.append((i-n-2,i-1,i,i-n-1))
     weighted_mesh(name,points,faces,wrap,[head]*len(points),uv)
     seam=points[:n+1]
-    tube('Bandage turned selvage',seam,.0013,edge if index%2 else fold,lambda _:head,6)
+    tube('Bandage turned selvage',seam,.0011,edge if index%2 else fold,lambda _:head,8)
+    for k in range(9+index, n-5, 13):
+        root=Vector(seam[k]); nxt=Vector(seam[k+1]); a=k/n*math.tau
+        loose=root.lerp(nxt,.37)+Vector((.0009*math.cos(a),-.0012*math.sin(a),-.0018-((k*43)%9)*.00032))
+        tube('Frayed gauze filament',[root,root.lerp(loose,.46)+Vector((0,-.0008,0)),loose],.00026,edge,lambda _:head,5)
 
 
 # A continuous inner wrapping gives the folds real occlusion and prevents
@@ -442,7 +520,7 @@ for row in range(6):
         if row and k:
             i=len(pts)-1
             faces.append((i-30,i-29,i,i-1))
-weighted_mesh('Crown | folded ward cap',pts,faces,fabric,[head]*len(pts),uv)
+weighted_mesh('Crown | folded ward cap',pts,faces,cap_fabric,[head]*len(pts),uv)
 tube('Cap turned top edge',pts[-29:],.0032,edge,lambda _:head,8)
 tube('Cap bent bottom seam',pts[:29],.0029,edge,lambda _:head,7)
 for s in [-1,1]:
@@ -452,7 +530,7 @@ for s in [-1,1]:
 fit_body=closest_fit(body)
 for s in [-1,1]:
     pts=[(.019*s,-.118,1.402),(.038*s,-.111,1.462),(.085*s,-.093,1.494),(.124*s,-.105,1.458),(.079*s,-.133,1.412)]
-    weighted_mesh('Folded uniform collar',pts,[(0,1,4),(1,2,4),(2,3,4)],edge,[fit_body(p) for p in pts])
+    weighted_mesh('Folded uniform collar',pts,[(0,1,4),(1,2,4),(2,3,4)],uniform_edge,[fit_body(p) for p in pts])
     tube('Collar stitch',pts+[pts[0]],.0015,placket,fit_body,6)
 
 for obj in bpy.context.scene.objects:

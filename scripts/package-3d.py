@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.0.0-rc.40"
+VERSION = "3.0.0-rc.47"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
@@ -17,6 +17,7 @@ HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
 REQUIRED_FILES = {
     "index.html", "style.css", "game.js", "visual.js", "audio.js", "levels.js", "mobile-hud.js", "creature-pressure.js", "wound-finish.js",
     "shift-cinematics.js", "dressing-visibility.js", "classic/cinematic-art.js",
+    "archive-access.js", "render-resolution.js", "camera-motion.js", "secondary-motion.js", "assets/env/threshold-detail-rc46.glb",
     "simulation.js", "save.js", "lighting.js", "models.js", "surfaces.js",
     "creature.js", "creature-body.js", "creature-head.js", "creature-voice.js",
     "creature-textures.js", "render-idle.js", "office-phase-programs.js", "set-dressing.js", "architectural-details.js",
@@ -33,7 +34,7 @@ REQUIRED_FILES = {
     "assets/CREDITS.md", "assets/creature/late-worker.glb",
     "assets/creature/SOURCES.md", "assets/env/CREDITS.md",
     "mourning-audio.js", "mourning-figure.js", "mourning-gaze.js", "mourning-capture.js", "creature-rig.js",
-    "classic/mourning-clerk.js", "classic/mourning-capture-art.js", "assets/creature/archive-nurse.glb",
+    "classic/mourning-clerk.js", "classic/mourning-capture-art.js", "assets/creature/archive-nurse.glb", "assets/creature/kuntilanak-merah.glb",
     "assets/env/office-phonograph.glb",
     "audio/mourning-sob-soft.m4a", "audio/mourning-sob-held.m4a",
     "assets/dialogue/CREDITS.md", "assets/surfaces/CREDITS.md",

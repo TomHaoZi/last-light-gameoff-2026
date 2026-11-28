@@ -1,7 +1,13 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## HTML5 release candidate · 3.0.0-rc.40
+## HTML5 release candidate · 3.0.0-rc.47
+
+[Play online](https://tomhao.itch.io/last-light) · [RC47 camera, interface and motion fixes](docs/releases-rc47.md)
+
+RC47 source and downloadable build are ready. The itch.io browser build is still RC40 while the desktop publishing connection is restored.
+
+[UHD, detailed archive doors and stairs](docs/releases-rc46.md) · [HD chapter transitions and the expanded archive](docs/releases-rc45.md) · [Modeled wall/ceiling movement and human speech](docs/releases-rc44.md) · [Clerk wardrobe, detail and performance](docs/releases-rc43.md) · [The Red Archive / 红色档案室](docs/releases-rc42.md) · [Choose Chapter / 选择关卡](docs/releases-rc41.md). Jump directly into any of five 3D entries without changing your campaign save.
 
 [RC40 changes and verification](docs/releases-rc40.md) · [RC39 verification and live audio](docs/closeout-rc39.md) · [RC39 close-contact horror](docs/contact-horror-rc39.md) · [RC38 roof loop and apparition performance](docs/roof-loop-rc38.md) · [RC37 Ash Front and touch layout](docs/ash-front-rc37.md) · [RC36 fitted Poly Haven models](docs/online-models-rc36.md) · [RC35 city streets and straight roof joins](docs/city-and-fascia-rc35.md) · [RC34 roof fascia corners](docs/roof-corners-rc34.md) · [RC33 boiler controls and archive wall fit](docs/wall-fit-rc33.md) · [RC32 carpet binding and roof return](docs/fit-rc32.md).
 

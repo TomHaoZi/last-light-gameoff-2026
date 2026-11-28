@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TILE, LEVELS, decodeLevel } from '../dist/3d/levels.js';
 import { BACKROOMS_TRACK } from '../dist/3d/backrooms-track.js';
 import { runTransfer } from './play-3d-transfer.mjs';
-import { play3DJourney } from './play-3d-journey.mjs';
+import { play3DJourney, walkCrimson } from './play-3d-journey.mjs';
 import { PlaythroughRecording } from './record-3d-playthrough.mjs';
 import { installMixTap, saveMix } from './record-browser-mix.mjs';
 
@@ -17,7 +17,7 @@ import { installMixTap, saveMix } from './record-browser-mix.mjs';
 // the game's real controls and simulation from a clean browser profile.
 const root = resolve(process.env.TEST_DIST ?? 'dist');
 const watch = process.env.WATCH_PLAYTHROUGH === '1';
-if ((watch || process.env.RECORD_PLAYTHROUGH) && !process.env.JOURNEY) throw Error('Playthrough presentation requires JOURNEY');
+if (watch && !process.env.JOURNEY || process.env.RECORD_PLAYTHROUGH && !process.env.JOURNEY && !process.env.CLERK_SURFACES_PROOF && !process.env.THRESHOLD_PROOF && !process.env.ARCHIVE_ACCESS_PROOF) throw Error('Recording requires a campaign or surface-input run');
 const profiles = await mkdtemp(join(tmpdir(), 'last-light-route-test-'));
 const gameEntry = await readFile(join(root, '3d/index.html')).then(() => '/3d/index.html', () => '/index.html');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
@@ -502,7 +502,7 @@ async function playMourning() {
         if (!node.isSkinnedMesh) return;
         rig.skins++;
         rig.wraps ||= node.material.name === 'Aged layered face wraps' && !!node.material.normalMap;
-        rig.twill ||= node.material.name === 'Laundered ivory twill' && !!node.material.normalMap;
+        rig.twill ||= /woven twill|Laundered ivory twill/.test(node.material.name) && !!node.material.normalMap;
       });
       window.nurseRig = rig;
     };
@@ -1424,6 +1424,356 @@ async function verifyWestCatwalk(folder) {
   console.log(JSON.stringify({sameRouteFallsAtNight:true,solidByDay:true,revival:revived.deaths}));
 }
 
+async function verifyArchiveAccess(folder) {
+  await mkdir(folder,{recursive:true});
+  const ultra=process.env.ARCHIVE_ACCESS_ULTRA==='1';
+  const stairOnly=process.env.ARCHIVE_ACCESS_STAIRS==='1';
+  await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:ultra?2:1,mobile:false});
+  await send('Page.navigate',{url:origin+gameEntry});
+  await until(async()=> (await snapshot())?.webgl,'WebGL');
+  if(ultra){
+    await clickVisible('#settings-button');
+    // Headless Chrome does not expose its native select popup to CDP. Commit
+    // the displayed menu option and exercise the real controls/change handler.
+    await read(`(()=>{const select=document.querySelector('#quality');if(!select.getBoundingClientRect().width||![...select.options].some(o=>o.value==='ultra'))throw Error('4K option missing');select.value='ultra';select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    assert.equal(await read(`JSON.parse(localStorage.getItem('last-light-3d-v1-settings')).quality`),'ultra');
+    if(await read(`document.querySelector('#adaptive').checked`))await clickVisible('#adaptive');
+    await clickVisible('#close-panel');
+  }
+  const hook=await send('Runtime.evaluate',{awaitPromise:true,expression:`import('./visual.js').then(({Visual})=>{
+    window.archiveProof={heights:[],frames:[],route:{}};
+    const draw=Visual.prototype.render;
+    Visual.prototype.render=function(state,...args){
+      const r=draw.call(this,state,...args);
+      if(state.level.crimson&&state.mode==='playing'){
+        const p=archiveProof;
+        p.elapsed=Math.max(0,performance.now()-(p.start??=performance.now()));
+        if(p.frames.length<1800)p.frames.push(performance.now());
+        if(!p.heights.includes(state.y))p.heights.push(state.y);
+        p.canvas=[this.canvas.width,this.canvas.height];p.framebuffer=[this.frameTarget.width,this.frameTarget.height];
+        p.rooms=state.roomDoors.map((d,i)=>({id:d.id,x:d.x,z:d.z,progress:d.progress,visible:this.roomLeaves[i].visible,leafY:this.roomLeaves[i].position.y}));
+        const model={};for(const [name,data] of this.thresholdDetail){
+          const mounted=(data.parent??this.stage).getObjectByName('Architecture: '+name);
+          if(mounted&&!data.fallback.visible)model[name]={count:data.points.length,parts:mounted.children.length};
+        }
+        p.model=model;
+      }
+      return r;
+    };
+  })`});
+  assert.equal(hook.exceptionDetails,undefined);
+  const shot=async name=>writeFile(join(folder,name+'.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:94})).data,'base64'));
+  await clickVisible('#choose-chapter');
+  await recording?.start(1,1920,1080);
+  await clickVisible('[data-chapter-id="crimson"]');
+  await until(()=>read(`archiveProof.canvas && Object.keys(archiveProof.model).length===10`),'all ten mesh placements mounted',12000);
+  const expected=ultra?[3840,2160]:[1920,1080];
+  assert.deepEqual(await read('archiveProof.framebuffer'),expected,'real offscreen framebuffer');
+  assert.deepEqual(await read('archiveProof.canvas'),expected,'presentation canvas');
+  if(ultra){
+    await until(()=>read(`document.querySelector('#shift-cinematic').hidden`),'4K scene reveal completes');
+    await read(`archiveProof.frames.length=0`);
+    for(let i=0;i<4;i++)await hold([i%2?'ArrowLeft':'ArrowRight'],()=>delay(575));
+    const result=await read(`(()=>{const {canvas,framebuffer,model,frames}=archiveProof;const gaps=frames.slice(1).map((t,i)=>t-frames[i]).sort((a,b)=>a-b);return {canvas,framebuffer,model,sample:gaps.length,p50:gaps[Math.floor(gaps.length*.5)],p95:gaps[Math.floor(gaps.length*.95)]};})()`);
+    await shot('01-native-4k-archive');
+    console.log(JSON.stringify(result));return;
+  }
+  if(await read(`!document.querySelector('#shift-cinematic').hidden`))await clickVisible('#shift-cinematic-skip');
+  await moveTo('z',tileCentre(8));
+  await moveTo('x',tileCentre(9));
+  if(stairOnly){
+    const stop=()=>whenPlaying(s=>s.z<tileCentre(5)+.05,'reach the landing on foot',4500);
+    await hold(['KeyW','ShiftLeft'],stop);
+    await aim('pitch',-.56);
+    await shot('04-stairs-landing');
+    await hold(['KeyW','ShiftLeft'],()=>whenPlaying(s=>s.z<9.58,'descend the far flight',2400));
+    const heights=await read('archiveProof.heights');
+    assert.ok([.14,.28,.42,.56].every(h=>heights.some(v=>Math.abs(h-v)<.001)));
+    const end=await snapshot();assert.equal(end.life,'alive');assert.ok(end.z<9.6);
+    await recording?.stop();
+    const pacing=await read(`(()=>{const t=archiveProof.frames;const gaps=t.slice(31).map((x,i)=>x-t[i+30]).sort((a,b)=>a-b);return {sample:gaps.length,p50:gaps[Math.floor(gaps.length*.5)],p95:gaps[Math.floor(gaps.length*.95)]};})()`);
+    console.log(JSON.stringify({heights,end:{z:end.z,deaths:end.deaths},pacing}));return;
+  }
+  await tap('KeyE');
+  await until(()=>read(`archiveProof.rooms[0].progress===0 && archiveProof.rooms[0].visible`),'rendered room door shut');
+  await shot('02-room-door-closed');
+  await hold(['KeyW'],()=>delay(360));
+  const closed=await snapshot();assert.ok(closed.z>19.45&&closed.life==='alive');
+  await tap('KeyE');
+  await until(()=>read(`archiveProof.rooms[0].progress===1 && !archiveProof.rooms[0].visible`),'rendered room door open');
+  await hold(['KeyW','ShiftLeft'],()=>whenPlaying(s=>s.z<18.73,'cross the doorway after opening',2200));
+  await shot('03-room-door-open');
+  const opened=await snapshot();
+  await recording?.stop();
+  console.log(JSON.stringify({closed:{z:closed.z},opened:{z:opened.z,deaths:opened.deaths},rooms:await read('archiveProof.rooms'),model:await read('archiveProof.model')}));
+}
+
+async function verifyThresholds(folder) {
+  await mkdir(folder,{recursive:true});
+  await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+  await send('Page.navigate',{url:origin+gameEntry});
+  await until(async()=> (await snapshot())?.webgl,'HD WebGL');
+  const observed=await send('Runtime.evaluate',{awaitPromise:true,expression:`import('./visual.js').then(({Visual})=>{
+    const render=Visual.prototype.render;
+    window.transitions=[];
+    Visual.prototype.render=function(state,dt,elapsed,shot){
+      const r=render.apply(this,arguments);
+      if(['threshold','departure'].includes(shot?.kind)){
+        const item=transitions.at(-1);
+        if(!item||item.kind!==shot.kind)transitions.push({kind:shot.kind,id:state.level.id,frames:0,maxDoor:0,maxDark:0,pixels:[]});
+        const last=transitions.at(-1);
+        last.frames++;last.maxDoor=Math.max(last.maxDoor,state.door);last.maxDark=Math.max(last.maxDark,shot.black);
+        last.pixels=[this.canvas.width,this.canvas.height];
+      }
+      return r;
+    };
+  })`});
+  assert.equal(observed.exceptionDetails,undefined);
+  const shot=async name=>writeFile(join(folder,name+'.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:94})).data,'base64'));
+  const caption=()=>read(`Number(document.querySelector('#shift-cinematic').style.getPropertyValue('--scene-caption'))`);
+  await clickVisible('#choose-chapter');
+  await recording?.start(1,1920,1080);
+  await clickVisible('[data-chapter-id="crimson"]');
+  await until(()=>read(`transitions[0]?.id==='crimson-archive'`),'red archive reveal starts');
+  if (process.env.THRESHOLD_WING) {
+    await clickVisible('#shift-cinematic-skip');
+    await moveTo('z',tileCentre(8));
+    await moveTo('x',tileCentre(9));
+    const wing=await whenPlaying(s=>at(s,9,8) && s.scene==='crimson-archive','walk into the new eastern wing');
+    await shot('04-east-wing');
+    console.log(JSON.stringify({wing:{x:wing.x,z:wing.z,deaths:wing.deaths,phase:wing.phase},skip:true}));
+    return;
+  }
+  await until(async()=>await caption()>.8,'red archive title reaches readable opacity');
+  await shot('01-archive-arrival');
+  await until(()=>read(`document.querySelector('#shift-cinematic').hidden`),'reveal completes');
+  const [route]=await Promise.all([
+    walkCrimson({snapshot,whenPlaying,moveTo,tap}),
+    (async()=>{
+      await until(()=>read(`transitions[1]?.kind==='departure' && transitions[1].maxDoor>.45`),'door opens in old scene',18000);
+      await shot('02-departure');
+    })()
+  ]);
+  await until(()=>read(`transitions[2]?.kind==='threshold'`),'new scene renders');
+  await until(async()=>await caption()>.8,'Annex title reaches readable opacity');
+  await shot('03-annex-arrival');
+  await until(()=>read(`document.querySelector('#shift-cinematic').hidden`),'Annex returns control');
+  await recording?.stop();
+  const transitions=await read('transitions');
+  assert.deepEqual(transitions.map(s=>s.kind),['threshold','departure','threshold']);
+  assert.ok(transitions.every(s=>s.frames>10&&s.pixels[0]===1920&&s.pixels[1]===1080));
+  assert.ok(transitions[1].maxDoor>.95&&transitions[1].maxDark>.95);
+  console.log(JSON.stringify({transitions,route}));
+}
+
+async function verifyClerkSurfaces(folder) {
+  await mkdir(folder,{recursive:true});
+  const shot=async name=>writeFile(join(folder,name+'.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:93})).data,'base64'));
+  await send('Page.navigate',{url:origin+gameEntry});
+  await until(async()=> (await snapshot())?.webgl,'fresh title');
+  const probe=await send('Runtime.evaluate',{awaitPromise:true,expression:`Promise.all([import('./visual.js'),import('./audio.js')]).then(([{Visual},{HorrorAudio}])=>{
+    window.clerkFrames=[]; window.clerkVoices=[]; window.clerkEar=[]; window.clerkSecondary=[];
+    const draw=Visual.prototype.updateGhosts;
+    Visual.prototype.updateGhosts=function(state,...args){
+      const r=draw.call(this,state,...args);
+      const g=state.ghosts[0],a=this.ghosts.get(g?.key);
+      if(state.level.crimson&&a?.pose){
+        const {head,jaw,arms}=a.pose;
+        clerkFrames.push({ms:performance.now(),time:state.time,xyz:a.group.position.toArray(),q:a.group.quaternion.toArray(),surface:g.climb?.surface??'floor',
+          micro:g.flinch?.at??-1,watching:g.watching,pose:[head?.object,jaw?.object,...arms.flatMap(x=>[x.wrist?.object,x.fingers[1]?.object])].filter(Boolean).map(j=>j.quaternion.toArray())});
+        clerkSecondary=a.secondaryMotion?.systems.map(system=>({...system.counts,finite:system.values.every(v=>v.toArray().every(Number.isFinite))}))??[];
+      }
+      return r;
+    };
+    const play=HorrorAudio.prototype.playDialogue;
+    HorrorAudio.prototype.playDialogue=function(buffer,channel,at){const out=play.call(this,buffer,channel,at);
+      if(channel==='clerk'&&out)clerkVoices.push({duration:buffer.duration,position:at});return out;};
+    const bus=HorrorAudio.prototype.clerkVoicePosition;
+    HorrorAudio.prototype.clerkVoicePosition=function(...args){const out=bus.apply(this,args);clerkEar.push(out.panningModel??'fallback');return out;};
+  })`});
+  assert.equal(probe.exceptionDetails,undefined);
+  await clickVisible('#language');
+  if(!(await read(`document.documentElement.lang.startsWith('zh')`)))await clickVisible('#language');
+  await recording?.start(process.env.CLERK_SURFACES_PROOF ? 1 : 2);
+  await clickVisible('#choose-chapter');await clickVisible('[data-chapter-id="crimson"]');
+  const ghost=async()=> (await snapshot())?.gaze?.figures[0];
+  const reach=(surface,condition=()=>true)=>whenPlaying(s=>s.gaze?.figures[0].surface===surface&&condition(s.gaze.figures[0]),'Clerk on '+surface,5500);
+  await reach('floor');
+  await moveTo('z',tileCentre(8));
+  await aim('pitch',-1.04);
+  await reach('wall',g=>g.y>.45);
+  await aim('pitch',.10);
+  await reach('wall',g=>g.watching&&g.y>.49);
+  const wall=await ghost();
+  const frozenPose=await read('clerkFrames.at(-1).pose');
+  await shot('01-wall');
+  await delay(270);
+  const after=await ghost();
+  assert.deepEqual([wall.x,wall.y,wall.z],[after.x,after.y,after.z]);
+  assert.deepEqual(await read('clerkFrames.at(-1).pose'),frozenPose,'watching freezes the complete skeleton');
+  await aim('pitch',-1.04);
+  await reach('ceiling',g=>g.y>2.8);
+  await delay(85);
+  await aim('pitch',.18);
+  await reach('ceiling',g=>g.watching);
+  const ceiling=await ghost();
+  await shot('02-ceiling');
+  await until(()=>read(`clerkVoices.some(v=>v.position.y>2.75)&&clerkEar.includes('HRTF')`),'recorded speech plays from overhead',4000);
+  const caption=await read(`document.querySelector('#dialogue').textContent`);
+  await hold(['ArrowRight'],()=>until(async()=>{const s=await snapshot();return s.life==='dying'||s.yaw>1.75;},'look away from inverted creature',2600));
+  await until(async()=>{const s=await snapshot();return s.life==='dying'&&s;},'real drop followed by contact',6500);
+  await until(async()=>{const s=await snapshot();return s.life==='alive'&&s.deaths===1;},'checkpoint revival',6500);
+  const visual=await read(`(()=>{const frames=clerkFrames,run=frames.filter(x=>x.surface==='wall'||x.surface==='ceiling');
+    const gaps=frames.slice(1).flatMap((f,i)=>f.surface===frames[i].surface&&['wall','ceiling'].includes(f.surface)?[f.ms-frames[i].ms]:[]).sort((a,b)=>a-b);
+    return {voices:clerkVoices,ears:clerkEar,frames:run.length,gaps:{p50:gaps[Math.floor(gaps.length*.5)],p95:gaps[Math.floor(gaps.length*.95)]},vertical:run.filter(x=>x.surface==='wall').map(x=>x.xyz[1]),
+      overheadZ:[...new Set(run.filter(x=>x.surface==='ceiling').map(x=>x.xyz[2]))]};})()`);
+  assert.ok(visual.vertical.length>10&&Math.max(...visual.vertical)>2.3&&visual.overheadZ.length>3);
+  const secondary=await read('clerkSecondary');
+  assert.ok(secondary.some(system=>system.clothVertices>100&&system.hairVertices>100&&system.finite));
+  const proof={wall,ceiling,caption,frames:visual.frames,frameIntervalsMs:visual.gaps,voices:visual.voices,ears:visual.ears,overheadTravel:Math.max(...visual.overheadZ)-Math.min(...visual.overheadZ),wallHeight:Math.max(...visual.vertical),observedSkeletonFrozen:true,secondary,landedAndRevived:true};
+  await writeFile(join(folder,'surface-proof.json'),JSON.stringify(proof,null,2)+'\n');
+  if(process.env.RECORD_MIX)proof.mix=await saveMix(send,process.env.RECORD_MIX,5);
+  await recording?.stop();
+  console.log(JSON.stringify(proof));
+}
+
+async function verifyCrimson(folder) {
+  await mkdir(folder,{recursive:true});
+  const shot=async name=>writeFile(join(folder,name+'.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:93})).data,'base64'));
+  await send('Page.navigate',{url:origin+gameEntry});
+  await until(async()=> (await snapshot())?.webgl,'fresh title');
+  const observation=await send('Runtime.evaluate',{awaitPromise:true,expression:`import('./visual.js').then(({Visual})=>{
+    const draw=Visual.prototype.updateGhosts;
+    Visual.prototype.updateGhosts=function(...args){window.redVisual=this;return draw.apply(this,args);};
+  })`});
+  assert.equal(observation.exceptionDetails,undefined);
+  const measure=()=>read(`(()=>{const v=window.redVisual,a=[...(v?.ghosts.values()??[])].find(e=>e.pose);if(!a)return null;
+    const mats={},geometry=[];
+    a.pose.figure.traverse(o=>{if(o.isMesh){const m=o.material;geometry.push(o.geometry.uuid);
+      mats[m.name]={color:m.color.toArray(),emissive:m.emissive.toArray(),normalWidth:m.normalMap?.image.width??0,albedoWidth:m.map?.image.width??0};}});
+    const joints=[a.head,a.pose.jaw.object,...a.pose.arms.flatMap(k=>[k.wrist.object,k.fingers[3].object])];
+    return {red:a.crimson,mats,geometry,bone:joints.map(k=>k.quaternion.toArray()),root:a.group.rotation.y};})()`);
+  await clickVisible('#choose-chapter');
+  await clickVisible('[data-chapter-id="office"]');
+  await whenPlaying(s=>s.scene==='office'&&s.mode==='playing','ordinary office baseline');
+  await phaseTo('night');
+  const ordinary=await until(measure,'ordinary Clerk mesh and maps ready',14000);
+  await tap('Escape');
+  await whenPlaying(s=>s.mode==='paused','pause out of ordinary practice');
+  await clickVisible('#choose-chapter');
+  await clickVisible('[data-chapter-id="crimson"]');
+  await whenPlaying(s=>s.scene==='crimson-archive'&&s.mode==='playing'&&s.gaze.figures[0].watching,'new level selectable and visible');
+  await moveTo('z',tileCentre(8));
+  const body=await until(measure,'actual shared Clerk mesh mounted and tinted',14000);
+  assert.ok(body.red&&!ordinary.red);
+  assert.deepEqual(body.geometry,ordinary.geometry,'both editions instance the same set of meshes');
+  const changed=Object.keys(body.mats).filter(name=>JSON.stringify(body.mats[name])!==JSON.stringify(ordinary.mats[name]));
+  assert.deepEqual(changed.sort(),['Uniform dye | folded placket','Uniform dye | piping and stitching','Uniform dye | woven twill']);
+  for (const name of changed) {
+    const {color,emissive}=body.mats[name];
+    assert.ok(color[0]>color[1]*2 && emissive.every(v=>v===0),'a red dye, not self illumination');
+  }
+  for (const name of ['Mineral skin','Aged layered face wraps','Uniform dye | woven twill'])assert.equal(body.mats[name].normalWidth,2048);
+  assert.equal(body.mats['Uniform dye | woven twill'].albedoWidth,2048);
+  await shot('01-observed');
+  await aim('yaw',.60);
+  const side=await snapshot();
+  await delay(410);
+  const edge=(await snapshot()).gaze.figures[0];
+  assert.ok(edge.watching&&edge.z===side.gaze.figures[0].z,'peripheral vision still freezes movement');
+  assert.deepEqual(await measure(),body,'while watched, head and root remain exactly static');
+  await aim('yaw',1.10);
+  await delay(185);
+  const off=(await snapshot()).gaze.figures[0];
+  assert.ok(!off.watching&&off.charging&&off.z-edge.z>1.3,'off-screen burst covers distance');
+  await aim('yaw',0);
+  const nearer=(await snapshot()).gaze.figures[0];
+  const arrived=await measure();
+  assert.ok(nearer.watching&&nearer.z>off.z&&JSON.stringify(arrived.bone)!==JSON.stringify(body.bone));
+  await shot('02-frozen-mid-lunge');
+  await delay(380);
+  assert.deepEqual((await snapshot()).gaze.figures[0],nearer);
+  assert.deepEqual(await measure(),arrived);
+  await hold(['ArrowRight'],()=>until(async()=>(await snapshot()).life==='dying','lose sight and get captured',6000));
+  await until(async()=>{const s=await snapshot();return s.capture?.beat==='hold'||s.capture?.beat==='shroud';},'authored close-contact pose',1300);
+  await shot('03-contact');
+  const revive=await whenPlayingAfterRevival();
+  assert.equal(revive.deaths,1);
+  const route=await walkCrimson({snapshot,whenPlaying,moveTo,tap},async(name)=>shot('04-route-'+name));
+  assert.equal(await read(`localStorage.getItem('last-light-3d-v1')`),null);
+  console.log(JSON.stringify({onlyChangedMaterials:changed,normalWidths:[2048,2048,2048],sameGeometry:true,peripheralFrozen:true,bonesFrozen:true,captureAndRevival:true,offscreenClosing:off.z-edge.z,retargetedAndFrozen:nearer.z,route,practiceDidNotSave:true}));
+  async function whenPlayingAfterRevival(){return until(async()=>{const s=await snapshot();return s.life==='alive'&&s.scene==='crimson-archive'&&s.deaths===1&&s;},'revived at Red Archive entry',6500);}
+}
+
+async function verifyChapterPicker(folder) {
+  await mkdir(folder,{recursive:true});
+  const shot=async name=>writeFile(join(folder,name+'.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:91,captureBeyondViewport:false})).data,'base64'));
+  const save=()=>read(`localStorage.getItem('last-light-3d-v1')`);
+  const menu=()=>clickVisible('#choose-chapter');
+  const select=id=>clickVisible(`[data-chapter-id="${id}"]`);
+  const keypress=async(key,windowsVirtualKeyCode)=>{
+    for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,code:key,key,windowsVirtualKeyCode});
+  };
+  const pauseMenu=async()=>{await keypress('Escape',27);await whenPlaying(s=>s.mode==='paused','visible pause menu');};
+  const leave=()=>clickVisible('#leave-practice');
+  await send('Page.navigate',{url:origin+gameEntry});
+  await until(async()=> (await snapshot())?.webgl,'fresh title');
+  assert.equal(await save(),null);
+  await menu();
+  assert.equal(await read("document.querySelectorAll('#chapter-list button:not(:disabled)').length"),5);
+  await shot('title-picker');
+  await keypress('Escape',27);
+  await until(()=>read(`!document.querySelector('#chapter-picker').open`),'cancel via Escape');
+  assert.equal((await snapshot()).mode,'menu');
+  await menu(); await select('roof');
+  await whenPlaying(s=>s.mode==='playing'&&s.chapter===2&&s.roofCombat,'fresh roof practice');
+  await phaseTo('night');
+  await pauseMenu();
+  assert.equal(await save(),null,'fresh practice never creates a campaign');
+  await leave();
+  await whenPlaying(s=>s.mode==='menu'&&s.chapter===0,'return to fresh campaign');
+  await clickVisible('#start');
+  await whenPlaying(s=>s.mode==='playing','start ordinary campaign');
+  if(await read(`!document.querySelector('#shift-cinematic-skip').hidden`))await keypress('Enter',13);
+  await pauseMenu();
+  const raw=await until(save,'campaign save written');
+  const main=await snapshot();
+  await clickVisible('#language');
+  if(!(await read(`document.documentElement.lang.startsWith('zh')`)))await clickVisible('#language');
+  await menu();
+  assert.equal(await read(`document.querySelector('#chapter-picker-title').textContent`),'选择关卡');
+  await select('office');
+  await whenPlaying(s=>s.mode==='playing'&&s.chapter===1&&s.gaze&&!s.chase,'office practice');
+  await pauseMenu(); await menu(); await select('annex');
+  try { await whenPlaying(s=>s.mode==='playing'&&s.chase,'direct Annex practice'); }
+  catch (error) {
+    console.error(JSON.stringify({state:await snapshot(),pickerOpen:await read(`document.querySelector('#chapter-picker').open`),exceptions}));
+    throw error;
+  }
+  const annex=await runTransfer({snapshot,input});
+  await whenPlaying(s=>s.mode==='playing'&&s.chapter===2&&!s.chase,'finish Annex in practice');
+  assert.equal(await save(),raw);
+  await pauseMenu(); await leave();
+  const restored=await whenPlaying(s=>s.mode==='paused'&&s.chapter===0,'restore active campaign');
+  assert.deepEqual([restored.x,restored.z,restored.phase,restored.hp],[main.x,main.z,main.phase,main.hp]);
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+  const touch=async selector=>{
+    const p=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id:1};})()`);
+    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});
+    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  await touch('#choose-chapter'); await shot('portrait-picker-zh');
+  await touch('[data-chapter-id="boiler"]');
+  await whenPlaying(s=>s.mode==='playing'&&s.chapter===0,'touch starts boiler practice');
+  assert.ok(await read(`!document.querySelector('#practice-badge').hidden && getComputedStyle(document.querySelector('#mobile-stick')).display!=='none'`));
+  await shot('portrait-practice');
+  await send('Page.reload',{ignoreCache:true});
+  await until(()=>read(`performance.getEntriesByType('navigation')[0]?.type==='reload'&&window.lastLight3D?.snapshot().mode==='menu'`),'refresh returns to campaign');
+  assert.equal(await save(),raw,'the campaign bytes are unchanged after practice, switching and reload');
+  console.log(JSON.stringify({allFiveUnlocked:true,escape:true,freshSaveUntouched:true,annexObstacles:annex.passed.length,existingSaveUntouched:true,campaignRestored:true,chineseTouch:true,refreshReturnsToCampaign:true}));
+}
+
 async function verifyMobileLook() {
   const width=Number(process.env.QA_WIDTH || 800),height=Number(process.env.QA_HEIGHT || 420);
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
@@ -2275,6 +2625,84 @@ async function playRoofGarden(folder) {
   console.log(JSON.stringify({ roofGardenMeshes: meshes, nurseries, skyline, edgeMounts, twoPhases: true, realInput: true, deaths: 0 }));
 }
 
+async function verifyCameraStability(folder) {
+  await mkdir(folder, { recursive: true });
+  await send('Page.navigate', { url: origin + '/__qa_profile__' });
+  await until(() => read("document.title === 'Private test profile'"), 'private camera profile');
+  await read("localStorage.setItem('last-light-3d-v1-settings', JSON.stringify({lang:'en',quality:'high',adaptive:false}))");
+  await send('Page.navigate', { url: origin + gameEntry });
+  await until(async () => (await snapshot())?.webgl, 'camera scene initialized');
+  const hook = await send('Runtime.evaluate', { awaitPromise: true, expression: `import('./visual.js').then(({Visual}) => {
+    const render = Visual.prototype.render;
+    window.cameraSamples = [];
+    Visual.prototype.render = function(state, ...args) {
+      render.call(this, state, ...args);
+      window.cameraSamples.push({ mode: state.mode, time: state.time, x:state.x, z:state.z,
+        position: this.camera.position.toArray(), rotation: this.camera.quaternion.toArray(),
+        menuTime: this.menuTime, width:this.frameTarget.width, height:this.frameTarget.height });
+      if (window.cameraSamples.length > 300) window.cameraSamples.shift();
+    };
+  })` });
+  assert.equal(hook.exceptionDetails, undefined);
+  const samples = () => read('window.cameraSamples');
+  await until(async () => (await samples()).length >= 20, 'live menu frames');
+  const menu = await samples();
+  assert.equal(menu[0].time, menu.at(-1).time, 'menu never advances gameplay');
+  assert.notDeepEqual(menu[0].rotation, menu.at(-1).rotation, 'menu shows live cinematic motion');
+  assert.equal(menu.at(-1).width, Number(process.env.QA_WIDTH || 1280));
+  const shot = async name => {
+    const image = await send('Page.captureScreenshot', { format:'jpeg', quality:92 });
+    await writeFile(join(folder,name + '.jpg'), Buffer.from(image.data,'base64'));
+  };
+  await shot('menu');
+  await clickVisible('#choose-chapter');
+  await read('window.cameraSamples.length=0');
+  await until(async () => (await samples()).length >= 15, 'live chapter picker background');
+  const picker = await samples();
+  assert.equal(picker[0].time, picker.at(-1).time);
+  assert.notDeepEqual(picker[0].rotation, picker.at(-1).rotation);
+  await shot('chapters');
+  await clickVisible('#chapter-close');
+  await clickVisible('#start');
+  await until(async () => (await snapshot()).mode === 'playing', 'camera gameplay');
+  const skip = await read("!document.getElementById('cinematic-skip')?.hidden");
+  if (skip && await read("Boolean(document.getElementById('cinematic-skip'))")) await clickVisible('#cinematic-skip');
+  await delay(3200);
+  await read('window.cameraSamples.length=0');
+  await hold(['KeyW'], () => delay(260));
+  await tap('Escape');
+  await until(async () => (await snapshot()).mode === 'paused', 'camera paused');
+  await delay(180);
+  const paused = await samples();
+  const firstPause = paused.findIndex(frame => frame.mode === 'paused');
+  assert.ok(firstPause > 0);
+  assert.deepEqual(paused[firstPause].position, paused[firstPause-1].position, 'Escape preserves the exact last camera position');
+  assert.deepEqual(paused[firstPause].rotation, paused[firstPause-1].rotation, 'Escape preserves the exact last camera rotation');
+  assert.deepEqual(paused.at(-1).position, paused[firstPause].position);
+  await clickVisible('#start');
+  await until(async () => (await snapshot()).mode === 'playing', 'camera resumed');
+  const locked = (await snapshot()).mouseLocked;
+  if (locked) {
+    const beforeWarp = await snapshot();
+    await read(`document.dispatchEvent(new Event('pointerlockchange'));
+      document.dispatchEvent(new MouseEvent('mousemove',{movementX:9000,movementY:9000}));`);
+    const afterWarp = await snapshot();
+    assert.equal(afterWarp.yaw, beforeWarp.yaw, 'cursor recenter must not turn the camera');
+    assert.equal(afterWarp.pitch, beforeWarp.pitch, 'cursor recenter must not tilt the camera');
+    await read("document.dispatchEvent(new MouseEvent('mousemove',{movementX:4,movementY:0}))");
+    assert.notEqual((await snapshot()).yaw, beforeWarp.yaw, 'ordinary motion works immediately after recenter');
+  }
+  const beforePhase = (await snapshot()).phase;
+  await tap('MouseRight');
+  assert.notEqual((await snapshot()).phase, beforePhase);
+  assert.equal((await snapshot()).life, 'alive');
+  const result = { liveMenu:true, liveChapterPicker:true, pausedGameplayClock:true,
+    exactPauseCamera:true, pointerLockWarpTested:locked, resumedRightClick:true, fullResolution: [menu.at(-1).width,menu.at(-1).height],
+    browserExceptions: exceptions.length };
+  await writeFile(join(folder,'camera.json'), JSON.stringify(result,null,2));
+  console.log(JSON.stringify(result));
+}
+
 async function playShortcuts() {
   for (const [index, spec] of LEVELS.entries()) {
     const { pads, title } = spec.shortcut;
@@ -2337,12 +2765,24 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await recording?.install(gameEntry);
-  if(process.env.RECORD_MIX){assert.ok(process.env.JOURNEY||process.env.MOURNING,'real input required for mix');await installMixTap(send);}
+  if(process.env.RECORD_MIX){assert.ok(process.env.JOURNEY||process.env.MOURNING||process.env.CLERK_SURFACES_PROOF,'real input required for mix');await installMixTap(send);}
   await send('Page.bringToFront');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: Number(process.env.QA_WIDTH || 1280), height: Number(process.env.QA_HEIGHT || 720), deviceScaleFactor: 1, mobile: false });
-  if (process.env.CHECK_BINDINGS) {
+  if (process.env.CAMERA_STABILITY_PROOF) {
+    await verifyCameraStability(process.env.CAMERA_STABILITY_PROOF);
+  } else if (process.env.CHECK_BINDINGS) {
     await playBindings();
+  } else if (process.env.ARCHIVE_ACCESS_PROOF) {
+    await verifyArchiveAccess(process.env.ARCHIVE_ACCESS_PROOF);
+  } else if (process.env.THRESHOLD_PROOF) {
+    await verifyThresholds(process.env.THRESHOLD_PROOF);
+  } else if (process.env.CLERK_SURFACES_PROOF) {
+    await verifyClerkSurfaces(process.env.CLERK_SURFACES_PROOF);
+  } else if (process.env.CRIMSON_PROOF) {
+    await verifyCrimson(process.env.CRIMSON_PROOF);
+  } else if (process.env.CHAPTER_PICKER_PROOF) {
+    await verifyChapterPicker(process.env.CHAPTER_PICKER_PROOF);
   } else if (process.env.JOURNEY) {
     const presentation = process.env.PRESENTATION_STILLS;
     if (presentation) await mkdir(presentation,{recursive:true});
@@ -2479,7 +2919,7 @@ try {
             window.transferFrames.push(elapsed*1000);
             window.transferSize=[this.frameTarget.width,this.frameTarget.height];
           }
-          return render.call(this,state,dt,elapsed);
+          return render.apply(this,arguments);
         };
       })`});
       assert.equal(probe.exceptionDetails,undefined);

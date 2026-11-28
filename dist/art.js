@@ -253,7 +253,13 @@ export class Art{
   this.glow(x+14,141,34,17,ready?'#edcb84':'#8aa58d',wave*.18);
   if(ready&&phase==='closed'){this.label(`[${interact}]`,x+9,130,'#ead9aa',7);this.glow(x+15,220,30,13,'#edcb84',.18);}
  }
- render(s,dt){this.t=s.time;this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.floor(s.camera);this.viewTop=s.cameraY||0;this.viewBottom=this.viewTop+280;const c=this.c;c.imageSmoothingEnabled=false;if(drawStoryScene(this,s))return;if(s.backrooms){drawBackrooms(this,s);return;}const shot=mourningShot(s);if(s.expanded)sceneryBackdrop(this,s);else this.wall(s.floor,this.cam);
+ render(s,dt,preview=false){
+   // Menu scenery has its own clock. Physics, hazards and saved progress stay put.
+   if(preview&&!s.reducedEffects){
+    this.previewTime=(this.previewTime??s.time)+Math.max(0,Math.min(.1,dt));
+    this.t=this.previewTime;
+   }else{this.previewTime=null;this.t=s.time;}
+this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.floor(s.camera);this.viewTop=s.cameraY||0;this.viewBottom=this.viewTop+280;const c=this.c;c.imageSmoothingEnabled=false;if(drawStoryScene(this,s))return;if(s.backrooms){drawBackrooms(this,s);return;}const shot=mourningShot(s);if(s.expanded)sceneryBackdrop(this,s);else this.wall(s.floor,this.cam);
    c.save();c.beginPath();c.rect(0,0,480,246);c.clip();c.translate(0,-Math.floor(s.cameraY||0));
    if(s.expanded)sectorDecor(this,s);else this.officeMezzanine(s);
    if(s.expanded)this.serviceRoute(s);

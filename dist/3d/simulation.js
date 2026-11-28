@@ -1,6 +1,9 @@
 import { BACKROOMS_LEVEL, BACKROOMS_TRACK, advancePursuit, beginPursuit, chaseBlocked, chaseFloor, runDistance } from './backrooms-track.js';
 import { LEVELS, TILE, decodeLevel } from './levels.js';
-import { updateMourningClerks } from './mourning-gaze.js';
+import { firstSightWall, updateMourningClerks } from './mourning-gaze.js';
+import { CRIMSON_ARCHIVE, hasCrimsonArchive } from './crimson-archive.js';
+import { updateCrimsonClerk } from './crimson-gaze.js';
+import { advanceArchiveDoors, archiveGateBlocks, archiveGateOccludes, archiveStairHeight, createArchiveDoors } from './archive-access.js';
 import { CLERK_CAPTURE_CUES, CLERK_CAPTURE_TIME, CLERK_REVIVAL_TIME } from './mourning-capture.js';
 import { hazardBeat, hazardDischarging, hazardInPhase } from './machinery-motion.js';
 import { difficultyRules } from '../player-settings.js';
@@ -41,6 +44,8 @@ function readProgress(data, levels) {
   safe.evidence = [...new Set((Array.isArray(data.evidence) ? data.evidence : []).filter(id => knownEvidence.has(id)))];
   safe.backrooms = data.backrooms === true && levels[safe.chapter]?.id === 'office' &&
     safe.work[safe.chapter].length === decodeLevel(levels[safe.chapter]).stations.length;
+  safe.crimson = Boolean(hasCrimsonArchive(levels) && data.crimson === true && safe.chapter === 1 && !safe.backrooms && safe.work[1].length === 3);
+  safe.crimsonWork = ['A','B'].filter(id => Array.isArray(data.crimsonWork) && data.crimsonWork.includes(id));
   safe.powered = data.powered === true;
   safe.finished = data.finished === true && levels.every((level, i) => safe.work[i].length === decodeLevel(level).stations.length);
   safe.deaths = Number.isSafeInteger(data.deaths) ? clamp(data.deaths, 0, 999999) : 0;
@@ -58,7 +63,7 @@ export class Simulation3D {
     this.mode = this.progress.finished ? 'won' : 'menu';
     this.quality = 'high';
     this.reduceMotion = false;
-    this.load(this.progress.chapter, this.progress.backrooms);
+    this.load(this.progress.chapter, this.progress.backrooms, this.progress.crimson);
   }
 
   emit(type, detail = {}) { this.events.push({ type, ...detail }); }
@@ -73,14 +78,17 @@ export class Simulation3D {
     this.emit('save');
   }
 
-  load(index, backrooms = false) {
+  load(index, backrooms = false, crimson = false) {
     this.levelIndex = index;
     this.progress.chapter = index;
     this.progress.backrooms = backrooms;
+    this.progress.crimson = crimson;
     this.chase = null;
-    this.level = backrooms ? BACKROOMS_LEVEL : this.levels[index];
+    this.level = crimson ? CRIMSON_ARCHIVE : backrooms ? BACKROOMS_LEVEL : this.levels[index];
     this.map = decodeLevel(this.level);
+    this.roomDoors = createArchiveDoors(crimson);
     this.interactionTargets = [
+      ...this.roomDoors.map(tile=>({type:'room-door',tile})),
       ...this.map.stations.map(tile => ({ type: 'station', tile })),
       ...this.map.clues.map(tile => ({ type: 'clue', tile })),
       ...this.map.notes.map(tile => ({ type: 'note', tile })),
@@ -88,16 +96,17 @@ export class Simulation3D {
       ...(this.map.power ? [{ type: 'power', tile: this.map.power }] : []),
       { type: 'door', tile: this.map.exit }
     ];
-    this.night = false;
+    this.night = Boolean(this.level.fixedNight);
     this.shiftFx = 0;
     this.shiftCooldown = 0;
     this.door = 0;
     this.departing = false;
     this.follow = null;
-    this.completed = new Set(this.progress.work[index] ?? []);
+    this.completed = new Set((crimson ? this.progress.crimsonWork : this.progress.work[index]) ?? []);
     this.checkpoint = this.map.lamps.find(lamp => this.tileKey(lamp) === this.progress.checkpoint) ?? this.map.spawn;
     this.visited = new Set();
-    this.mourningGuidePending = Boolean(this.level.mourning);
+    this.mourningGuidePending = Boolean(this.level.mourning && !crimson);
+    if (crimson) this.emit('notice', { id: 'crimsonArrival' });
     this.mourningNoteRead = false;
     this.spawnPlayer();
     this.emit(backrooms ? 'backrooms' : 'chapter', { index });
@@ -108,7 +117,7 @@ export class Simulation3D {
       x: this.checkpoint.x, z: this.checkpoint.z, y: 0, vy: 0,
       yaw: this.checkpoint === this.map.spawn ? (this.checkpoint.yaw ?? this.level.spawnYaw ?? this.startYaw()) : 0,
       pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, grounded: true, coyote: .1,
-      jumpBuffer: 0, moving: false, sprint: false, quiet: false, stamina: 1,
+      jumpBuffer: 0, moving: false, sprint: false, sprintExhausted: false, quiet: false, stamina: 1,
       stepDistance: 0, hazardClock: 0, tension: 0, pursuer: null, atRisk: false, gaze: 0, watching: false,
       mourningCapture: null
     });
@@ -135,7 +144,8 @@ export class Simulation3D {
   saveData() {
     return {
       schema: 1, ...this.progress, chapter: this.levelIndex,
-      work: { ...this.progress.work, [this.levelIndex]: [...this.completed] },
+      work: this.level.crimson ? { ...this.progress.work } : { ...this.progress.work, [this.levelIndex]: [...this.completed] },
+      ...(this.level.crimson ? { crimsonWork: [...this.completed] } : {}),
       checkpoint: this.checkpoint === this.map.spawn ? null : this.tileKey(this.checkpoint)
     };
   }
@@ -146,7 +156,7 @@ export class Simulation3D {
   }
 
   togglePhase() {
-    if (this.shiftCooldown > 0 || this.departing) return false;
+    if (this.level.fixedNight || this.shiftCooldown > 0 || this.departing) return false;
     this.night = !this.night;
     this.syncGhosts();
     this.shiftFx = 1;
@@ -194,7 +204,7 @@ export class Simulation3D {
       }
     }
     if (this.life === 'dying' && this.lifeTimer >= (capture ? CLERK_CAPTURE_TIME : 1.12)) {
-      this.night = false;
+      this.night = Boolean(this.level.fixedNight);
       this.spawnPlayer();
       this.mourningCapture = capture;
       this.life = 'respawning';
@@ -217,19 +227,18 @@ export class Simulation3D {
 
   blocks(x, z, radius = PLAYER_RADIUS) {
     if (this.chase) return chaseBlocked(x, z, this.y, radius);
+    if (archiveGateBlocks(this.roomDoors,x,z,radius)) return true;
     for (const [dx, dz] of [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]]) {
       if (this.map.at(x + dx, z + dz)?.kind === '#') return true;
     }
     return false;
   }
 
+  groundAt(x,z) { return this.level.crimson ? archiveStairHeight(x,z) : 0; }
+
   canSee(a, b) {
-    const n = Math.ceil(distance(a, b) / .35);
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      if (this.map.at(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)?.kind === '#') return false;
-    }
-    return true;
+    if (archiveGateOccludes(this.roomDoors,a,b,(a.y||0)+1.66,(b.y||0)+1.32)) return false;
+    return !firstSightWall(this.map, a.x, a.z, b.x, b.z, TILE);
   }
 
   getInteraction() {
@@ -256,12 +265,18 @@ export class Simulation3D {
     const target = this.getInteraction();
     if (!target) return;
     const { tile, id, type } = target;
+    if (type === 'room-door') {
+      tile.open = !tile.open;
+      this.emit('sound',{name:'room-door',position:tile});
+      return;
+    }
     if (type === 'station') {
       if (this.completed.has(id)) return this.emit('notice', { id: 'workDone' });
       const phase = this.requiredPhase(id);
       if (phase && phase !== (this.night ? 'night' : 'day')) return this.emit('notice', { id: phase === 'night' ? 'needNight' : 'needDay' });
       this.completed.add(id);
-      this.progress.work[this.levelIndex] = [...this.completed];
+      if (this.level.crimson) this.progress.crimsonWork = [...this.completed];
+      else this.progress.work[this.levelIndex] = [...this.completed];
       this.emit('sound', { name: 'interact', position: tile });
       this.emit('story', { pair: tile.messages ?? this.level.messages?.[id], id: 'workDone', station: id });
     } else if (type === 'clue') {
@@ -301,7 +316,7 @@ export class Simulation3D {
       const at = queue[i];
       for (const [dx, dz] of cardinals) {
         const next = this.map.get(at.col + dx, at.row + dz);
-        if (!floorActive(next, this.night) || seen.has(next)) continue;
+        if (!floorActive(next, this.night) || seen.has(next) || archiveGateBlocks(this.roomDoors,(at.x+next.x)/2,(at.z+next.z)/2,.24)) continue;
         seen.set(next, at);
         if (next === to) {
           let step = next;
@@ -315,6 +330,7 @@ export class Simulation3D {
   }
 
   ghostSanctuary(x, z) {
+    if (this.level.crimson) return false; // Light helps you read the room; it does not hold her in place.
     return this.map.lamps.some(tile => Math.hypot(tile.x - x, tile.z - z) < 1.32) ||
       Math.hypot(this.map.spawn.x - x, this.map.spawn.z - z) < 1.35;
   }
@@ -326,7 +342,8 @@ export class Simulation3D {
     if (this.level.mourning) {
       this.gaze = 0;
       this.watching = false;
-      updateMourningClerks(this, dt, TILE, sanctuary, rules,
+      const update = this.level.crimson ? updateCrimsonClerk : updateMourningClerks;
+      update(this, dt, TILE, sanctuary, rules,
         (x, z) => floorActive(this.map.at(x, z), this.night));
       return;
     }
@@ -384,18 +401,25 @@ export class Simulation3D {
     const length = Math.hypot(forward, side);
     this.moving = length > .08;
     this.quiet = Boolean(input.quiet);
+    // Separate exhaustion and recovery thresholds keep a held sprint from
+    // alternating walk/run every simulation tick as stamina regenerates.
+    if (this.stamina <= .09) this.sprintExhausted = true;
+    else if (this.stamina >= .30) this.sprintExhausted = false;
     this.sprint = this.chase ? this.moving && !this.quiet :
-      !!input.sprint && this.moving && !this.quiet && this.stamina > .09;
-    this.stamina = this.chase ? 1 : clamp(this.stamina + dt * (this.sprint ? -.24 : .32), 0, 1);
+      !!input.sprint && this.moving && !this.quiet && !this.sprintExhausted;
     if (this.moving) {
       const sprintSpeed = this.chase ? BACKROOMS_TRACK.speed : 6.1;
       const speed = this.quiet ? 1.75 : this.sprint ? sprintSpeed : 3.55;
       const amount = dt * speed / Math.max(1, length);
       const dx = (Math.sin(this.yaw) * forward + Math.cos(this.yaw) * side) * amount;
       const dz = (-Math.cos(this.yaw) * forward + Math.sin(this.yaw) * side) * amount;
+      const previousX = this.x, previousZ = this.z;
       if (!this.blocks(this.x + dx, this.z)) this.x += dx;
       if (!this.blocks(this.x, this.z + dz)) this.z += dz;
-      this.stepDistance += Math.hypot(dx, dz);
+      const travelled = Math.hypot(this.x - previousX, this.z - previousZ);
+      this.moving = travelled > .0001;
+      this.sprint &&= this.moving;
+      this.stepDistance = this.moving ? this.stepDistance + travelled : 0;
       if (this.grounded && this.stepDistance >= (this.quiet ? 1.65 : this.sprint ? 1.12 : 1.48)) {
         this.stepDistance = 0;
         const kind = this.map.at(this.x, this.z)?.kind;
@@ -405,6 +429,7 @@ export class Simulation3D {
     } else {
       this.stepDistance = 0;
     }
+    this.stamina = this.chase ? 1 : clamp(this.stamina + dt * (this.sprint ? -.24 : .32), 0, 1);
     const tile = this.map.at(this.x, this.z);
     const supported = this.chase ? chaseFloor(runDistance(this.z),this.night) : floorActive(tile, this.night);
     if (tile && tile.kind !== '#') this.visited.add(this.tileKey(tile));
@@ -420,18 +445,21 @@ export class Simulation3D {
       this.emit('sound', { name: 'jump' });
     }
     if (input.release && this.vy > 2.3) this.vy = 2.3;
+    const ground = this.groundAt(this.x,this.z);
     const prevY = this.y;
-    this.vy -= GRAVITY * dt;
-    this.y += this.vy * dt;
-    this.grounded = supported && this.vy <= 0 && this.y <= 0 && prevY >= -.12;
-    if (this.grounded) {
-      if (this.vy < -4) this.emit('sound', { name: 'land' });
-      this.y = 0;
-      this.vy = 0;
-    } else if (!this.chase && supported && this.y < 0 && this.y >= -.22 && !this.map.at(this.x, this.z)?.kind?.match(/^[dn]$/)) {
-      this.y = 0;
-      this.vy = 0;
-      this.grounded = true;
+    if (this.level.crimson && supported && this.grounded && this.vy <= 0 && Math.abs(prevY-ground)<.16) {
+      this.y=ground;
+      this.vy=0;
+    } else {
+      this.vy -= GRAVITY * dt;
+      this.y += this.vy * dt;
+      this.grounded = supported && this.vy <= 0 && this.y <= ground && prevY >= ground-.12;
+      if (this.grounded || (!this.chase && supported && this.y < ground && this.y >= ground-.22 && !tile?.phase)) {
+        if (this.vy < -4) this.emit('sound', { name: 'land' });
+        this.y = ground;
+        this.vy = 0;
+        this.grounded = true;
+      }
     }
     if (this.y < -2.55) this.startDeath('fall');
     this.atRisk = !supported && this.y < .46;
@@ -445,6 +473,7 @@ export class Simulation3D {
     this.shiftCooldown = Math.max(0, this.shiftCooldown - dt);
     this.shield = Math.max(0, this.shield - dt);
     if (this.life !== 'alive') { this.lifeStep(dt); return; }
+    if (this.roomDoors.length) advanceArchiveDoors(this.roomDoors,this,this.ghosts,dt);
     if (this.departing) {
       this.door = Math.min(1, this.door + dt / 1.27);
       if (this.door >= 1) {
@@ -455,7 +484,9 @@ export class Simulation3D {
           this.emit('save');
         } else {
           this.progress.checkpoint = null;
-          if (this.level.id === 'office' && this.levels[this.levelIndex+1].id === 'roof') this.load(this.levelIndex,true);
+          if (this.level.crimson) this.load(this.levelIndex,true);
+          else if (this.level.id === 'office' && hasCrimsonArchive(this.levels)) this.load(this.levelIndex,false,true);
+          else if (this.level.id === 'office' && this.levels[this.levelIndex+1].id === 'roof') this.load(this.levelIndex,true);
           else this.load(this.levelIndex + 1);
           this.emit('save');
         }

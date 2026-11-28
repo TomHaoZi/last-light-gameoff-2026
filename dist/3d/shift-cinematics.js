@@ -3,9 +3,21 @@ const smooth = (a, b, time) => {
   return x * x * (3 - 2 * x);
 };
 
-export const SHIFT_SHOTS = Object.freeze({ arrival: 2.9, success: 2.2 });
+export const SHIFT_SHOTS = Object.freeze({ arrival: 2.9, threshold: 2.35, departure: 1.27, success: 2.2 });
 
 export function shiftShot(kind, time, reduced = false) {
+  if (kind === 'threshold') {
+    const settle = 1 - smooth(.12, 1.37, time);
+    return {kind, wrist:reduced ? 0 : .54 * smooth(.23,.58,time) * (1-smooth(.91,1.61,time)),
+      pitch:reduced ? 0 : -.105*settle, forward:reduced ? 0 : -.26*settle,
+      roll:reduced ? 0 : -.035*settle, black:(1-smooth(.03,.65,time))*(reduced ? .64 : .97),
+      caption:smooth(.35,.78,time)*(1-smooth(1.57,2.31,time))};
+  }
+  if (kind === 'departure') {
+    const approach = smooth(.22,1.13,time);
+    return {kind, target:reduced ? 0 : smooth(0,.54,time), forward:reduced ? 0 : .46*approach,
+      pitch:reduced ? 0 : .05*approach, caption:smooth(.17,.51,time), black:smooth(.78,1.26,time)};
+  }
   if (kind === 'arrival') {
     const wrist = smooth(.12, .70, time) * (1 - smooth(1.64, 2.48, time));
     return {

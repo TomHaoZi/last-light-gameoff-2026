@@ -1,0 +1,71 @@
+{
+  "wall": {
+    "key": "4/2",
+    "x": 11.68,
+    "y": 1.6749999999999985,
+    "z": 13.2,
+    "active": true,
+    "watching": true,
+    "charging": false,
+    "surface": "wall",
+    "flinch": {
+      "at": 2.5999999999999934,
+      "kind": 2,
+      "side": 1
+    }
+  },
+  "ceiling": {
+    "key": "4/2",
+    "x": 11.016409531386945,
+    "y": 3.13,
+    "z": 16.519927640752815,
+    "active": true,
+    "watching": true,
+    "charging": false,
+    "surface": "ceiling",
+    "flinch": {
+      "at": 2.5999999999999934,
+      "kind": 2,
+      "side": 1
+    }
+  },
+  "caption": "档案员姐姐？你在吗？",
+  "frames": 257,
+  "frameIntervalsMs": {
+    "p50": 16.69999998807907,
+    "p95": 17
+  },
+  "voices": [
+    {
+      "duration": 2.6,
+      "position": {
+        "x": 11.68,
+        "y": 0,
+        "z": 13.2
+      }
+    },
+    {
+      "duration": 2.64,
+      "position": {
+        "x": 11.2,
+        "y": 3.13,
+        "z": 13.2
+      }
+    }
+  ],
+  "ears": [
+    "HRTF",
+    "HRTF"
+  ],
+  "overheadTravel": 5.474968390013416,
+  "wallHeight": 2.456666666666663,
+  "observedSkeletonFrozen": true,
+  "secondary": [
+    {
+      "clothVertices": 9033,
+      "hairVertices": 15981,
+      "finite": true
+    }
+  ],
+  "landedAndRevived": true
+}

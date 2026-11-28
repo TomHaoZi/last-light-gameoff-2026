@@ -59,3 +59,17 @@ To regenerate, download the [source Crow GLB](https://vinish-models.pages.dev/bi
 ```sh
 blender -b --python-exit-code 1 -P art/blender/build_mourning_wings.py -- /path/to/crow.glb
 ```
+
+### RC46 follow-up · Crimson Archive red ghost (Kuntilanak Merah)
+
+The Red Archive actor no longer uses the burgundy-dyed `archive-nurse.glb`. The Office clerk is unchanged and still uses that mesh, wardrobe and procedural performance.
+
+`kuntilanak-merah.glb` is a game-ready transcode of **Kuntilanak Merah (Scary)** by [fdhlan21](https://sketchfab.com/fdhlan21), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Official page: [sketchfab.com/3d-models/kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e](https://sketchfab.com/3d-models/kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e). The official description: a female ghost believed to be very aggressive, dangerous and full of revenge; a rig is included.
+
+Verified against the official Sketchfab model API on 28 Nov 2026 (Asia/Shanghai): license slug `by` (commercial use with credit), `isDownloadable: true`, `faceCount: 28630`, `vertexCount: 14016`, `animationCount: 0`, author username `fdhlan21`. The official `/download` endpoint returns `401` with `WWW-Authenticate: Token` when unauthenticated, and Sketchfab has no email-only signup. The mesh was therefore taken from the CC BY 4.0 rehost bundled in Bcube's freely playable [The Flashlight](https://www.bcube.ae/lab/the-flashlight) lab demo as `zombie.glb` ([asset](https://www.bcube.ae/lab/the-flashlight/assets/cb83f9b8b352b04b27838836.glb)), after confirming it is the same model: exactly 28,630 triangles, the original FBX node name `kuntilanak_merah_and_rig.fbx`, and a Sketchfab export wrapper. Bcube's own credit is in [THIRD-PARTY-NOTICES.txt](https://www.bcube.ae/lab/the-flashlight/THIRD-PARTY-NOTICES.txt): they re-encoded the mesh for the web, dimmed its glow, and added Mixamo idle/attack/hit clips. LAST LIGHT does not ship or play those Mixamo clips. This is not a decimated copy (unlike the rejected Blood Stained Spirit rehost of 15,977 triangles against an official 197,867).
+
+The retained source download (meshopt + WebP + quantization, 1,034,988 bytes) is `art/sourced/kuntilanak-merah/kuntilanak-merah-source.glb`, SHA-256 `cb83f9b8b352b04b27838836720fb5833b0f4862ff46a87aa6482285056df3f5`. The runtime file is a compatibility transcode only (dequantize, 1024×1024 PNG textures, no meshopt, Mixamo clips stripped): 28,630 triangles, 30,728 vertices, SHA-256 `2c2ec2f9fb44b8839b6aa459300f3214826733088f18ea010088e449090eedee`. Reproduce with `art/sourced/kuntilanak-merah/transcode.mjs`.
+
+The game fits the figure to a standing height of about 1.68 m, keeps the authored red dress, long hair and skin, and uses dedicated procedural horror poses (idle, rush, capture, flinch, belly-to-surface 爬墙 climb). Credit required: fdhlan21, CC BY 4.0, and the official Sketchfab URL.
+
+A closer, higher-poly candidate that remains blocked by the same Sketchfab login wall is Blood Stained Spirit by adhamAsalah (197,867 faces). The previous Crimson mesh, Terrifying Hooded Horror Woman by Purple.Point (also CC BY 4.0; source retained under `art/sourced/hooded-horror-woman/`), was replaced because it reads as a hooded emaciated figure rather than a feminine red-dress 女鬼.

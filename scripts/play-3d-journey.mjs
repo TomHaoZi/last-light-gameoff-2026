@@ -27,6 +27,20 @@ const directions = {
 };
 const centre = tile => (tile + .5) * TILE;
 
+export async function walkCrimson({snapshot,whenPlaying,moveTo,tap}, onStage) {
+  const start = await whenPlaying(s=>s.scene==='crimson-archive','office lift opens into the Red Archive');
+  assert.equal(start.phase,'night');
+  for (const [row,station] of [[6,'A'],[8,'B'],[11,null]]) {
+    await moveTo('z',centre(row));
+    await onStage?.(station??'exit',await snapshot());
+    await tap('KeyE');
+    if(station)await whenPlaying(s=>s.work.includes(station),'release Red Archive latch '+station);
+  }
+  const escaped=await whenPlaying(s=>s.chase && !s.chase.started,'Red Archive exit opens onto Annex');
+  assert.equal(escaped.deaths,start.deaths);
+  return {latches:2,backwardsToExit:true,nightOnly:true};
+}
+
 // This circuit stays on the regular corridors. It shares the trusted-input
 // browser session with the separate shortcut and recovery checks.
 async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, readHud, pauseAndReadGuide,
@@ -81,7 +95,7 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, read
         }
         if (marker === 'E') {
           if (chapter === 1) {
-            await whenPlaying(progress => progress.chase && !progress.chase.started, 'archive lift opens onto the transfer floor');
+            proof.crimson = await walkCrimson({snapshot,whenPlaying,moveTo,tap});
             proof.transfer = await runTransfer();
           }
           if (chapter < journeys.length - 1) {

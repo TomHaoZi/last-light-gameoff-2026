@@ -5,7 +5,7 @@ The existing stairwell, archive and intercom performances are human voice record
 - BlueSiren. Three excerpts used for `lost.m4a`, `calling.m4a` and `trapped.m4a`. [Female voice sample: Talking, Fighting noises](https://freesound.org/people/BlueSiren/sounds/379301/).
 - pyro13djt. One urgent evacuation take used for `evacuate.m4a`. [Get Out Of Here.wav](https://freesound.org/people/pyro13djt/sounds/331909/).
 
-Both creators released their recordings under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Both creators released their recordings under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The Red Archive Clerk also speaks the three BlueSiren excerpts as an in-world echo, rendered from her position (including above the listener). This is a reuse of the credited human performance, not a new recording session, voice clone or synthesized character voice.
 
 The lift, personnel terminal, switchboard and roof circuit use six edits of the unprocessed voice session performed by RICHERlandTV. The clips are `gap`, `doors`, `register`, `exchange`, `circuit` and `farewell`. LAST LIGHT selected phrases, edited pauses, combined takes for the terminal and roof, equalized, normalized and encoded them. The public-address and archive timbres are shaped by equalization during playback. These edited announcements are licensed under CC BY 4.0. [Things A Machine Might Say by RICHERlandTV](https://freesound.org/people/RICHERlandTV/sounds/705751/) · [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
 

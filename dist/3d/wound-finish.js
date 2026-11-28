@@ -42,7 +42,7 @@ float woundMark(vec2 p,vec2 centre,vec2 size) {
 export function woundKind(name, nurse = false) {
   if (name === 'Teeth') return 'teeth';
   if (nurse && /layered face wraps|inner linen wrap|wrap seams/i.test(name)) return 'wraps';
-  if (nurse && name === 'Laundered ivory twill') return 'fabric';
+  if (nurse && (name === 'Laundered ivory twill' || name === 'Uniform dye | woven twill')) return 'fabric';
   if (name === 'Weathered skin' || (nurse && name === 'Mineral skin')) return 'worker';
   return null;
 }

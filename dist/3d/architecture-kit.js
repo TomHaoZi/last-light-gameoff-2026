@@ -12,11 +12,11 @@ const up = new Vector3(0,1,0);
 const boilerCellSize = 6;
 const spreadBoilerFamilies = new Set(['PipeSaddle', 'BoilerLouvre', 'PhaseDeckNight']);
 
-function boilerCells(points) {
+function groupedCells(points,cellSize=boilerCellSize) {
   const cells = new Map();
   for (const point of points) {
-    const x = Math.floor(point[0] / boilerCellSize);
-    const z = Math.floor(point[2] / boilerCellSize);
+    const x = Math.floor(point[0] / cellSize);
+    const z = Math.floor(point[2] / cellSize);
     const key = x + '/' + z;
     if (!cells.has(key)) cells.set(key, {points: [], instances: [], bounds: new Box3()});
     cells.get(key).points.push(point);
@@ -31,6 +31,8 @@ export const mountJunctions = visual => mountKit(visual,visual.junctions,junctio
 export const mountUtilities = visual => mountKit(visual,visual.utilities,utilityUrl);
 export const mountDetail = visual => mountKit(visual,visual.detail,detailUrl);
 export const mountFit = visual => mountKit(visual,visual.fit,fitUrl);
+const thresholdUrl = new URL('./assets/env/threshold-detail-rc46.glb',import.meta.url).href;
+export const mountThresholdDetail = visual => mountKit(visual,visual.thresholdDetail,thresholdUrl);
 const signMountUrl = new URL('./assets/env/sign-mount-rc33.glb',import.meta.url).href;
 export const mountSignTrays = visual => mountKit(visual,visual.signMounts,signMountUrl);
 const roofCornerUrl = new URL('./assets/env/roof-corners-rc34.glb',import.meta.url).href;
@@ -70,13 +72,14 @@ async function mountKit(visual,architecture,file) {
     const position = new Vector3(), size = new Vector3(), rotate = new Quaternion();
     const place = new Matrix4(), transformed = new Matrix4();
     const report = {};
-    if (stage === visual.stage) for (const [name,{points,fallback,phase}] of architecture) {
-      const source = scene.getObjectByName(name);
+    if (stage === visual.stage) for (const [name,{points,fallback,phase,sourceName=name,parent}] of architecture) {
+      const source = scene.getObjectByName(sourceName);
       if (!source) continue;
       const group = new Group();
       group.name = 'Architecture: ' + name;
       const split = visual.theme === 0 && spreadBoilerFamilies.has(name);
-      const cells = split ? boilerCells(points) : [{points}];
+      const wingPartition = points.length>16 && ['WingPanelBay','WingBusway','WingReturnGrille'].includes(name);
+      const cells = split ? groupedCells(points) : wingPartition ? groupedCells(points,12) : [{points}];
       let partIndex = 0;
       source.traverse(part => {
         if (!part.isMesh) return;
@@ -103,7 +106,7 @@ async function mountKit(visual,architecture,file) {
         partIndex++;
       });
       if (!group.children.length) continue;
-      (phase === 'neutral' ? stage : visual.groups[phase]).add(group);
+      (parent ?? (phase === 'neutral' ? stage : visual.groups[phase])).add(group);
       if (split) for (const {bounds: {min, max}, instances} of cells) {
         trackBoilerBatch(visual, instances, {
           minX: min.x, minY: min.y, minZ: min.z, maxX: max.x, maxY: max.y, maxZ: max.z,

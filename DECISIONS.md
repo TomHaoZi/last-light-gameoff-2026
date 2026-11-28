@@ -1,5 +1,35 @@
 # Engineering / design decisions
 
+## 3.0.0-rc.47 · Stable view and independently animated menus
+
+Interpolate rendered position between fixed simulation ticks and apply live mouse aim directly. Preserve the exact view when pausing and discard pointer capture recentering. Menu and chapter preview have a presentation clock that never writes gameplay or save state. Use original dark worn paint controls with full-size hit areas. Keep story and settings readable in either language.
+
+Red Archive contact uses world-space normals, continuous surface orientation and support-phase IK. Elastic garment/hair deformation shares color/shadow transforms and freezes with the observed figure. The source has no motion-capture clips. Spring/contact deformation is bounded and does not simulate full cloth self-collision. Keep mesh/source licensing and disclose these limits.
+
+## 3.0.0-rc.46 · UHD target and collidable archive additions
+
+UHD is a separately verified real framebuffer, capped by the GPU and aspect ratio, not a claim of uniformly 4K maps/textures or locked frame rate. Retain adaptive and non-UHD modes. Room shutters and step heights belong to simulation; render leaf animation/contact dressing from that same state. Room shutters are optional, safety-checked and do not write campaign data. Preserve original route and chapter cinematics.
+
+## 3.0.0-rc.45 · Geometry-led chapter transitions and optional Red Archive wings
+
+Use the same modeled level, exit-door progress, camera and hands for the HD transitions, not a premade overlay video. Do not change the save boundary for the fade. Briefly hold scene advancement during the opaque arrival beat; offer an early skip and honor reduced camera motion. Put expanded side loops around the original Red Archive witnesses/latches/exit so saves, route and the Red Clerk's inverse gaze rule retain their meaning.
+
+## 3.0.0-rc.44 · Surface movement with stable observed root and sourced speech
+
+Separate physical surface transitions from render-time limb fitting. Keep red gaze as the translation gate during wall ascent, corner transfer, ceiling crawl and drop. Tiny time-bounded local joint pulses are allowed when observed; they never reposition the ghost, and reduced effects suppress them. The Office keeps the inverse rule. Use the credited human actor excerpts, not a newly synthesized voice, and record evidence in a distinct capture from frame-interval sampling.
+
+## 3.0.0-rc.43 · Garment slots, not a character tint
+
+The head covering, original skin, nails and hardware cannot receive the Red Archive garment dye. An explicit allowlist limits color changes to three outfit materials, with no light emission on any of them. Model clean sleeve surfaces with weighted geometry rather than tinting groups of old skin triangles. Preserve the shared rig and hold all pose clocks while observed; performance beats must not feed back into pursuit logic.
+
+## 3.0.0-rc.42 · Whole-screen observation holds the Red Clerk
+
+The Red Archive is a real stage between Office and Annex, with its own stored latch state, while the existing canonical save indices stay the same. Fixed night survives revival. Use the 3D camera's aspect and fixed vertical field of view to determine visibility of body samples, with walls as sight blockers; reserve the original narrow stare-aggression rule for the ordinary Office. Freeze the whole red rig on reacquisition, not just its position. Reuse the same mesh/rig bytes with per-actor materials. Neither the Red Archive nor practice alters the six-record ending gate.
+
+## 3.0.0-rc.41 · Chapter selection does not write campaign saves
+
+Unlock all four 3D entry points without campaign prerequisites. Chapter practice uses an independent simulation with no store writes; restoring the suspended campaign goes through the usual safe resume check for newer progress. Settings persist independently of the run. Do not use practice records, stations or endings as campaign unlocks. Classic keeps its existing revisit workflow.
+
 ## 3.0.0-rc.40 · Save generations and visible scene geometry
 
 Compare and write the exact source snapshot inside a per-origin IndexedDB transaction. Serialize the compatibility mirror with Web Locks where available. Reconcile at safe resume boundaries. Keep a raw backup when the player explicitly restarts. Keep control hitboxes inside the live playfield and out of reserved status, topbar and action-badge areas.
