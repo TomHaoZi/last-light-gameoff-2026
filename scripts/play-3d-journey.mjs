@@ -123,6 +123,19 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, read
   return proof;
 }
 
+export async function playOfficeChapter(browser, ending = 'complete') {
+  const start = await browser.snapshot();
+  assert.equal(start.scene, 'office');
+  const proof = await walkChapter(browser, ending, 1, journeys[1].replace(/\s*@E\s*$/, ''));
+  const worked = await browser.snapshot();
+  assert.deepEqual([...worked.work].sort(), ['A','B','C']);
+  if (ending === 'complete') assert.ok(['1/1','1/2'].every(id => worked.evidence.includes(id)));
+  await browser.tap('KeyE');
+  const exited = await browser.whenPlaying(state => state.scene === 'crimson-archive', 'Office lift reaches the next chapter', 12000);
+  assert.equal(exited.deaths,start.deaths);
+  return { ...proof, work:worked.work, records:worked.evidence, exit:exited.scene, deaths:exited.deaths-start.deaths };
+}
+
 export async function play3DJourney(browser, ending) {
   assert.ok(['complete', 'normal'].includes(ending));
   const chapters = [];

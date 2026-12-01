@@ -1,4 +1,4 @@
-import { preloadMourningFigure } from './mourning-figure.js';
+import { preloadMourningFigure, retryMourningFigure, mourningFigureLoadState } from './mourning-figure.js';
 import { CRIMSON_FOV } from './crimson-gaze.js';
 import { ARCHIVE_CEILING, clerkSurfaceBasis, clerkSurfaceContact } from './clerk-surfaces.js';
 const clerkSurfaceMatrix = new THREE.Matrix4();
@@ -555,10 +555,11 @@ export class Visual {
     this.phasePrograms = null;
     this.decoded = decoded;
     this.crimson = Boolean(level.crimson);
+    this.requiresMourningFigure = Boolean(level.mourning);
     this.preloadTransfer = level.id === 'office' || this.crimson;
     this.theme = ['boiler', 'office', 'roof'].indexOf(level.theme || level.id);
     if (this.theme < 0) this.theme = /roof|garden|antenna/i.test(level.id) ? 2 : /office|archive/i.test(level.id) ? 1 : 0;
-    if (level.mourning) this.prepareMourningAsset();
+    if (level.mourning) this.prepareMourningAsset(this.crimson);
     this.palette = [BOILER, OFFICE, ROOF][this.theme];
     const outdoors = this.theme === 2;
     if (!this.probes.has(outdoors)) this.probes.set(outdoors, makeReflectionProbe(outdoors));
@@ -701,15 +702,31 @@ export class Visual {
     return actor;
   }
 
-  prepareMourningAsset() {
-    if (this.mourningAsset) return;
+  prepareMourningAsset(crimson = false) {
     const desktop = this.desktopPointer.matches;
     const warmup = async figure => {
       await warmMourningGeometry(this.renderer, figure);
       await warmMourningMaterials(this, figure);
     };
-    this.mourningAsset = preloadMourningFigure(desktop ? warmup : undefined);
-    if (desktop) scheduleOfficeCreatureTextures(this.renderer);
+    this.mourningAsset = preloadMourningFigure(desktop ? warmup : undefined, crimson);
+    if (desktop && !crimson) scheduleOfficeCreatureTextures(this.renderer);
+    return this.mourningAsset;
+  }
+
+  creatureReadiness() {
+    if (!this.requiresMourningFigure) return { status: 'ready' };
+    const asset = mourningFigureLoadState(this.crimson);
+    if (asset.status !== 'ready') return asset;
+    const actors = [...this.ghosts.values()].filter(actor => actor.kind === 'mourning');
+    const failed = actors.find(actor => actor.assetError);
+    if (failed) return { status: 'error', error: failed.assetError.message };
+    return { ...asset, status: actors.every(actor => actor.pose) ? 'ready' : 'loading' };
+  }
+
+  retryCreatureAsset() {
+    this.mourningAsset = retryMourningFigure(this.crimson);
+    this.mourningAsset.then(() => { this.overlayFrame = null; });
+    return this.mourningAsset;
   }
 
   preparePhasePrograms() {
@@ -727,7 +744,7 @@ export class Visual {
     const prepare = async () => {
       for (const target of targets) {
         const actor = target.group ? target : null;
-        const authored = actor && await (actor.kind === 'mourning' ? preloadMourningFigure() : preloadCreatureAsset());
+        const authored = actor && await (actor.kind === 'mourning' ? preloadMourningFigure(undefined, actor.crimson) : preloadCreatureAsset());
         await waitForRenderIdle();
         if (this.stage !== stage || this.phasePrograms !== task || renderer.getContext().isContextLost()) return;
         if (this.renderQuality !== 'high') {

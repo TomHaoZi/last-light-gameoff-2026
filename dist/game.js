@@ -118,7 +118,7 @@ function showCard(){const t=text();if(state.mode==='menu')card(t.introTitle,t.in
 function drain(){for(const event of state.drain()){
  if(event.type==='sound'){if(event.position!=null)sound.effectAt(event.name,event.position,state.player.x,event.amount??1,event.surface??'concrete');else sound.effect(event.name,event.amount??1,event.surface??'concrete');}
  else if(event.type==='save')persist();
- else if(event.type==='annex-entry'||event.type==='annex-escape'){sound.stopOfficeVoice?.();syncPhase();}
+ else if(event.type==='annex-entry'||event.type==='annex-escape'){sound.stopOfficeVoice?.();syncPhase();notify(event.type==='annex-entry'?text().annexEntry:text().annexEscape,9);}
  else if(event.type==='clear-input')clearInput();
  else if(event.type==='shift'){syncPhase();sound.effect('shift');}
  else if(event.type==='respawn')syncPhase();

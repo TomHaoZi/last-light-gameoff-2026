@@ -1,0 +1,20 @@
+{
+  "version": "3.0.0-rc.49",
+  "packageBytes": 82723202,
+  "packageSha256": "8f969781705aace979791f058ca9716f1875da97a26c71b00053c166eb9a1057",
+  "packagedFiles": 228,
+  "sourcePackageMatch": true,
+  "itchPublication": "published and verified",
+  "officeFigures": 30,
+  "officeActivePerPhase": 20,
+  "itchBuild": "20999243",
+  "itchUrl": "https://tomhao.itch.io/last-light",
+  "publicMatchedFiles": 228,
+  "nativeChromeIncognito": {
+    "officeColdLoadingGate": true,
+    "redArchiveColdLoadingGate": true,
+    "loadedAtFullHealth": true,
+    "redArchiveModelVisuallyConfirmed": true,
+    "classicMenuAvailable": true
+  }
+}

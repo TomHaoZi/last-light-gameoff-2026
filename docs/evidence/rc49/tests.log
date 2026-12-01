@@ -1,0 +1,1306 @@
+
+> last-light-shift@2.0.0-rc.1 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: audio directions follow the rotating listener and distant sounds decay
+ok 1 - audio directions follow the rotating listener and distant sounds decay
+  ---
+  duration_ms: 0.619458
+  type: 'test'
+  ...
+# Subtest: a three-room cue timeline with threats and overlapping effects produces bounded stereo PCM
+ok 2 - a three-room cue timeline with threats and overlapping effects produces bounded stereo PCM
+  ---
+  duration_ms: 810.01925
+  type: 'test'
+  ...
+# Subtest: a live howl follows the listener and stays silent after the ghost changes phase
+ok 3 - a live howl follows the listener and stays silent after the ghost changes phase
+  ---
+  duration_ms: 51.644958
+  type: 'test'
+  ...
+# Subtest: packaged recordings decode and play in place of procedural effects on the game graph
+ok 4 - packaged recordings decode and play in place of procedural effects on the game graph
+  ---
+  duration_ms: 216.489125
+  type: 'test'
+  ...
+# Subtest: room audio ducks under speech and recovers when the line is interrupted
+ok 5 - room audio ducks under speech and recovers when the line is interrupted
+  ---
+  duration_ms: 23.125125
+  type: 'test'
+  ...
+# Subtest: a short voice transient has no repeated tap in any channel
+ok 6 - a short voice transient has no repeated tap in any channel
+  ---
+  duration_ms: 54.444375
+  type: 'test'
+  ...
+# Subtest: the same human sob localizes to opposite ears when the listener turns
+ok 7 - the same human sob localizes to opposite ears when the listener turns
+  ---
+  duration_ms: 61.139541
+  type: 'test'
+  ...
+# Subtest: walking camera advances evenly across 60, 90, 120, 144 and 240 Hz render rates
+ok 8 - walking camera advances evenly across 60, 90, 120, 144 and 240 Hz render rates
+  ---
+  duration_ms: 2.006334
+  type: 'test'
+  ...
+# Subtest: camera interpolation cannot change gameplay position or delay live aim
+ok 9 - camera interpolation cannot change gameplay position or delay live aim
+  ---
+  duration_ms: 0.436208
+  type: 'test'
+  ...
+# Subtest: respawn, chapter changes and teleport jumps snap to the correct location
+ok 10 - respawn, chapter changes and teleport jumps snap to the correct location
+  ---
+  duration_ms: 0.091958
+  type: 'test'
+  ...
+# Subtest: mouse input preserves sensitivity and rejects nonfinite movement
+ok 11 - mouse input preserves sensitivity and rejects nonfinite movement
+  ---
+  duration_ms: 0.074291
+  type: 'test'
+  ...
+# Subtest: all five stages are available without a campaign save
+ok 12 - all five stages are available without a campaign save
+  ---
+  duration_ms: 19.820666
+  type: 'test'
+  ...
+# Subtest: changing a chapter run cannot mutate campaign state or a second practice run
+ok 13 - changing a chapter run cannot mutate campaign state or a second practice run
+  ---
+  duration_ms: 10.341458
+  type: 'test'
+  ...
+# Subtest: city kit keeps the established tower coordinates and all modules far under the roof
+ok 14 - city kit keeps the established tower coordinates and all modules far under the roof
+  ---
+  duration_ms: 3.448833
+  type: 'test'
+  ...
+# Subtest: each grid road has a crossing at both endpoints and each yard has one paved lot
+ok 15 - each grid road has a crossing at both endpoints and each yard has one paved lot
+  ---
+  duration_ms: 3.275917
+  type: 'test'
+  ...
+# Subtest: a worker stills to listen, commits to pursuit, then braces at contact distance
+ok 16 - a worker stills to listen, commits to pursuit, then braces at contact distance
+  ---
+  duration_ms: 0.432125
+  type: 'test'
+  ...
+# Subtest: recoil and capture do not blend the pursuit pose into the final movement
+ok 17 - recoil and capture do not blend the pursuit pose into the final movement
+  ---
+  duration_ms: 0.35425
+  type: 'test'
+  ...
+# Subtest: the stop cone uses the screen rectangle, including peripheral sight, pitch and aspect ratio
+ok 18 - the stop cone uses the screen rectangle, including peripheral sight, pitch and aspect ratio
+  ---
+  duration_ms: 6.899583
+  type: 'test'
+  ...
+# Subtest: the Red Clerk rapidly closes only after losing sight; reacquisition stops her in place
+ok 19 - the Red Clerk rapidly closes only after losing sight; reacquisition stops her in place
+  ---
+  duration_ms: 17.888875
+  type: 'test'
+  ...
+# Subtest: Red Archive persists separate latches and never changes the six-record ending requirement
+ok 20 - Red Archive persists separate latches and never changes the six-record ending requirement
+  ---
+  duration_ms: 12.428416
+  type: 'test'
+  ...
+# Subtest: Chinese captions preload and play only the English guide recording
+ok 21 - Chinese captions preload and play only the English guide recording
+  ---
+  duration_ms: 6.353125
+  type: 'test'
+  ...
+# Subtest: pausing an unfinished recording restarts that line before queued dialogue
+ok 22 - pausing an unfinished recording restarts that line before queued dialogue
+  ---
+  duration_ms: 1.28475
+  type: 'test'
+  ...
+# Subtest: changing chapters prevents pending recordings from starting, and a new shift can replay lines
+ok 23 - changing chapters prevents pending recordings from starting, and a new shift can replay lines
+  ---
+  duration_ms: 2.344167
+  type: 'test'
+  ...
+# Subtest: the register changes by phase, the boiler knocks at its valve, and endings have distinct recordings
+ok 24 - the register changes by phase, the boiler knocks at its valve, and endings have distinct recordings
+  ---
+  duration_ms: 0.903084
+  type: 'test'
+  ...
+# (node:62569) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the two halves of a transmission have localized captions even without audio
+ok 25 - the two halves of a transmission have localized captions even without audio
+  ---
+  duration_ms: 0.7455
+  type: 'test'
+  ...
+# Subtest: adaptive rendering steps down under sustained load and recovers with hysteresis
+ok 26 - adaptive rendering steps down under sustained load and recovers with hysteresis
+  ---
+  duration_ms: 0.50325
+  type: 'test'
+  ...
+# Subtest: only consecutive slow windows downscale, including severe foreground jank
+ok 27 - only consecutive slow windows downscale, including severe foreground jank
+  ---
+  duration_ms: 0.271834
+  type: 'test'
+  ...
+# Subtest: boiler valves and rooftop flow settle without restarting a saved mechanism
+ok 28 - boiler valves and rooftop flow settle without restarting a saved mechanism
+  ---
+  duration_ms: 1.118417
+  type: 'test'
+  ...
+# Subtest: office press retracts and the same door leaf rests after its spring motion
+ok 29 - office press retracts and the same door leaf rests after its spring motion
+  ---
+  duration_ms: 0.148167
+  type: 'test'
+  ...
+# Subtest: hazard steam builds around the exact collision window and belongs to its phase
+ok 30 - hazard steam builds around the exact collision window and belongs to its phase
+  ---
+  duration_ms: 0.084417
+  type: 'test'
+  ...
+# Subtest: fans integrate coast consistently and the exit latch clears before the link turns
+ok 31 - fans integrate coast consistently and the exit latch clears before the link turns
+  ---
+  duration_ms: 0.722667
+  type: 'test'
+  ...
+# Subtest: Clerk capture follows continuous authored beats before a covered checkpoint cut
+ok 32 - Clerk capture follows continuous authored beats before a covered checkpoint cut
+  ---
+  duration_ms: 3.442917
+  type: 'test'
+  ...
+# Subtest: a Clerk capture saves one death, ignores movement, fires each cue once and restores the lamp
+ok 33 - a Clerk capture saves one death, ignores movement, fires each cue once and restores the lamp
+  ---
+  duration_ms: 13.33975
+  type: 'test'
+  ...
+# Subtest: another ghost retains the standard death and checkpoint timing
+ok 34 - another ghost retains the standard death and checkpoint timing
+  ---
+  duration_ms: 1.176167
+  type: 'test'
+  ...
+# Subtest: an opaque wall can cull fully hidden props while doorways and shadow silhouettes stay
+ok 35 - an opaque wall can cull fully hidden props while doorways and shadow silhouettes stay
+  ---
+  duration_ms: 0.706375
+  type: 'test'
+  ...
+# Subtest: the opening and completion settle to legible and motion-free endpoints
+ok 36 - the opening and completion settle to legible and motion-free endpoints
+  ---
+  duration_ms: 0.17875
+  type: 'test'
+  ...
+# Subtest: falls and catches black out before the checkpoint reappears
+ok 37 - falls and catches black out before the checkpoint reappears
+  ---
+  duration_ms: 0.169
+  type: 'test'
+  ...
+# Subtest: texture and shader work share one idle slot per rendered frame
+ok 38 - texture and shader work share one idle slot per rendered frame
+  ---
+  duration_ms: 2.17025
+  type: 'test'
+  ...
+# Subtest: roof contact uses current phase, nearest target, range, vertical aim, line of sight and support
+ok 39 - roof contact uses current phase, nearest target, range, vertical aim, line of sight and support
+  ---
+  duration_ms: 1.406875
+  type: 'test'
+  ...
+# Subtest: roof strikes trace a real wall corner at the height of the swing
+ok 40 - roof strikes trace a real wall corner at the height of the swing
+  ---
+  duration_ms: 2.04175
+  type: 'test'
+  ...
+# Subtest: a swing resolves once on its contact frame, with difficulty-based stagger and banishment
+ok 41 - a swing resolves once on its contact frame, with difficulty-based stagger and banishment
+  ---
+  duration_ms: 0.232583
+  type: 'test'
+  ...
+# Subtest: shifting the target out during wind-up produces a miss
+ok 42 - shifting the target out during wind-up produces a miss
+  ---
+  duration_ms: 0.052875
+  type: 'test'
+  ...
+# Subtest: roof-only state resets on revival and is not persisted in schema 1
+ok 43 - roof-only state resets on revival and is not persisted in schema 1
+  ---
+  duration_ms: 3.594459
+  type: 'test'
+  ...
+# Subtest: office occlusion culls only a distant Clerk fully behind a solid wall strip
+ok 44 - office occlusion culls only a distant Clerk fully behind a solid wall strip
+  ---
+  duration_ms: 1.696125
+  type: 'test'
+  ...
+# Subtest: office face-to-face stare starts a real charge that stops when the gaze breaks
+ok 45 - office face-to-face stare starts a real charge that stops when the gaze breaks
+  ---
+  duration_ms: 11.612208
+  type: 'test'
+  ...
+# Subtest: office gaze does not see through a wall, but touching an active figure still kills
+ok 46 - office gaze does not see through a wall, but touching an active figure still kills
+  ---
+  duration_ms: 3.801959
+  type: 'test'
+  ...
+# Subtest: office charge cannot cross a phase gap even after a long stare
+ok 47 - office charge cannot cross a phase gap even after a long stare
+  ---
+  duration_ms: 2.832125
+  type: 'test'
+  ...
+# Subtest: 3D difficulty changes the reaction delay, charge speed and hazard recovery
+ok 48 - 3D difficulty changes the reaction delay, charge speed and hazard recovery
+  ---
+  duration_ms: 6.620833
+  type: 'test'
+  ...
+# Subtest: a shift flips support, and station interaction respects the active phase
+ok 49 - a shift flips support, and station interaction respects the active phase
+  ---
+  duration_ms: 3.113958
+  type: 'test'
+  ...
+# Subtest: machinery costs health, a lamp restores it, and ghost contact kills immediately
+ok 50 - machinery costs health, a lamp restores it, and ghost contact kills immediately
+  ---
+  duration_ms: 4.72025
+  type: 'test'
+  ...
+# Subtest: the normal ending remains available with only power
+ok 51 - the normal ending remains available with only power
+  ---
+  duration_ms: 2.714833
+  type: 'test'
+  ...
+# Subtest: the normal ending remains available with only evidence
+ok 52 - the normal ending remains available with only evidence
+  ---
+  duration_ms: 4.023209
+  type: 'test'
+  ...
+# Subtest: new rooftop links only support their phase, and legacy save sockets stay in place
+ok 53 - new rooftop links only support their phase, and legacy save sockets stay in place
+  ---
+  duration_ms: 1.681125
+  type: 'test'
+  ...
+# Subtest: an authored route clears four chapters and Annex to reach the complete ending
+ok 54 - an authored route clears four chapters and Annex to reach the complete ending
+  ---
+  duration_ms: 346.95375
+  type: 'test'
+  ...
+# Subtest: the archive pursuit preserves work across captures and refresh, then releases the roof
+ok 55 - the archive pursuit preserves work across captures and refresh, then releases the roof
+  ---
+  duration_ms: 33.169625
+  type: 'test'
+  ...
+# Subtest: long phase bridges cannot be jumped or walked in the wrong phase
+ok 56 - long phase bridges cannot be jumped or walked in the wrong phase
+  ---
+  duration_ms: 0.142583
+  type: 'test'
+  ...
+# Subtest: the far wall stops runners beside the physical exit frame
+ok 57 - the far wall stops runners beside the physical exit frame
+  ---
+  duration_ms: 0.09025
+  type: 'test'
+  ...
+# Subtest: threshold and door handoff give way to play and respect reduced motion
+ok 58 - threshold and door handoff give way to play and respect reduced motion
+  ---
+  duration_ms: 1.092583
+  type: 'test'
+  ...
+# Subtest: all archive corridor tiles connect to spawn; original sockets and exit wall are unchanged
+ok 59 - all archive corridor tiles connect to spawn; original sockets and exit wall are unchanged
+  ---
+  duration_ms: 1.50225
+  type: 'test'
+  ...
+# Subtest: only designated actor surfaces receive pose-independent wound masks
+ok 60 - only designated actor surfaces receive pose-independent wound masks
+  ---
+  duration_ms: 1.730292
+  type: 'test'
+  ...
+# Subtest: the mouth trembles asymmetrically until capture clamps the jaw and grip
+ok 61 - the mouth trembles asymmetrically until capture clamps the jaw and grip
+  ---
+  duration_ms: 2.491
+  type: 'test'
+  ...
+# Subtest: Classic contact ink is local, short-lived and hidden by reduced effects
+ok 62 - Classic contact ink is local, short-lived and hidden by reduced effects
+  ---
+  duration_ms: 0.564458
+  type: 'test'
+  ...
+# Subtest: all explicit emergency lamps stand on neutral ground in both phases
+ok 63 - all explicit emergency lamps stand on neutral ground in both phases
+  ---
+  duration_ms: 92.3265
+  type: 'test'
+  ...
+# Subtest: each task and evidence has an actual reachable-height supporting platform
+ok 64 - each task and evidence has an actual reachable-height supporting platform
+  ---
+  duration_ms: 0.2265
+  type: 'test'
+  ...
+# Subtest: switch commit disables the old hazard in that same tick
+ok 65 - switch commit disables the old hazard in that same tick
+  ---
+  duration_ms: 1.234
+  type: 'test'
+  ...
+# Subtest: corridor watchers never home vertically onto a jumping player
+ok 66 - corridor watchers never home vertically onto a jumping player
+  ---
+  duration_ms: 1.986208
+  type: 'test'
+  ...
+# Subtest: normal ending completes the actual lift state machine once
+ok 67 - normal ending completes the actual lift state machine once
+  ---
+  duration_ms: 1.513583
+  type: 'test'
+  ...
+# Subtest: complete ending requires six evidence records, corrected register and retained lamp
+ok 68 - complete ending requires six evidence records, corrected register and retained lamp
+  ---
+  duration_ms: 1.769917
+  type: 'test'
+  ...
+# Subtest: between-chapter saves and completed ending restore without replaying or discarding work
+ok 69 - between-chapter saves and completed ending restore without replaying or discarding work
+  ---
+  duration_ms: 2.09975
+  type: 'test'
+  ...
+# Subtest: 4K is the physical scene resolution at 16:9, not the CSS canvas size
+ok 70 - 4K is the physical scene resolution at 16:9, not the CSS canvas size
+  ---
+  duration_ms: 0.965083
+  type: 'test'
+  ...
+# Subtest: room shutters toggle, block player and line of sight, physically reopen without saving
+ok 71 - room shutters toggle, block player and line of sight, physically reopen without saving
+  ---
+  duration_ms: 6.506458
+  type: 'test'
+  ...
+# Subtest: both flights are climbable and leave the player grounded without holding jump
+ok 72 - both flights are climbable and leave the player grounded without holding jump
+  ---
+  duration_ms: 6.738417
+  type: 'test'
+  ...
+# Subtest: the chase runs on the game clock and detaches when muted, paused, rewound or finished
+ok 73 - the chase runs on the game clock and detaches when muted, paused, rewound or finished
+  ---
+  duration_ms: 141.77025
+  type: 'test'
+  ...
+# Subtest: rear roar tracks listener yaw and decays to silence when the chase ends
+ok 74 - rear roar tracks listener yaw and decays to silence when the chase ends
+  ---
+  duration_ms: 43.119209
+  type: 'test'
+  ...
+# Subtest: chase tempo climbs on bar boundaries without duplicating pulses or warning IDs
+ok 75 - chase tempo climbs on bar boundaries without duplicating pulses or warning IDs
+  ---
+  duration_ms: 60.096667
+  type: 'test'
+  ...
+# Subtest: full stride clears the 37 obstacles and nine airborne shifts with launch offset -4
+ok 76 - full stride clears the 37 obstacles and nine airborne shifts with launch offset -4
+  ---
+  duration_ms: 70.881459
+  type: 'test'
+  ...
+# Subtest: full stride clears the 37 obstacles and nine airborne shifts with launch offset 0
+ok 77 - full stride clears the 37 obstacles and nine airborne shifts with launch offset 0
+  ---
+  duration_ms: 43.435958
+  type: 'test'
+  ...
+# Subtest: full stride clears the 37 obstacles and nine airborne shifts with launch offset 5
+ok 78 - full stride clears the 37 obstacles and nine airborne shifts with launch offset 5
+  ---
+  duration_ms: 29.16025
+  type: 'test'
+  ...
+# Subtest: the ghost catches a player who stops; entering and respawning leave time to read before running
+ok 79 - the ghost catches a player who stops; entering and respawning leave time to read before running
+  ---
+  duration_ms: 4.344125
+  type: 'test'
+  ...
+# Subtest: unshifted long span drops the runner; halfway lamp survives a disk round trip
+ok 80 - unshifted long span drops the runner; halfway lamp survives a disk round trip
+  ---
+  duration_ms: 55.434458
+  type: 'test'
+  ...
+# Subtest: retained map goes through the corridor before the normal chapter intermission
+ok 81 - retained map goes through the corridor before the normal chapter intermission
+  ---
+  duration_ms: 38.104458
+  type: 'test'
+  ...
+# Subtest: chapter replay starts at the entrance and preserves a previously earned final ending and clues
+ok 82 - chapter replay starts at the entrance and preserves a previously earned final ending and clues
+  ---
+  duration_ms: 119.488084
+  type: 'test'
+  ...
+# Subtest: classic Clerk moves only while stared at and kills on contact
+ok 83 - classic Clerk moves only while stared at and kills on contact
+  ---
+  duration_ms: 11.473042
+  type: 'test'
+  ...
+# Subtest: classic capture switches poses and uses a steady reduced-effects sequence
+ok 84 - classic capture switches poses and uses a steady reduced-effects sequence
+  ---
+  duration_ms: 2.927042
+  type: 'test'
+  ...
+# Subtest: classic Clerk respects facing direction, active phase and intervening solid cover
+ok 85 - classic Clerk respects facing direction, active phase and intervening solid cover
+  ---
+  duration_ms: 11.194833
+  type: 'test'
+  ...
+# Subtest: classic Clerk cannot charge across removed floor support or strike inside the lamp radius
+ok 86 - classic Clerk cannot charge across removed floor support or strike inside the lamp radius
+  ---
+  duration_ms: 4.117166
+  type: 'test'
+  ...
+# Subtest: classic difficulty changes the reaction delay, charge speed and hazard recovery
+ok 87 - classic difficulty changes the reaction delay, charge speed and hazard recovery
+  ---
+  duration_ms: 2.291292
+  type: 'test'
+  ...
+# Subtest: touching a classic Clerk still kills a player with lowered eyes
+ok 88 - touching a classic Clerk still kills a player with lowered eyes
+  ---
+  duration_ms: 1.732875
+  type: 'test'
+  ...
+# Subtest: second floor guide is repeatable via the normal interact action
+ok 89 - second floor guide is repeatable via the normal interact action
+  ---
+  duration_ms: 1.281875
+  type: 'test'
+  ...
+# Subtest: red dye is applied only to the three uniform material slots
+ok 90 - red dye is applied only to the three uniform material slots
+  ---
+  duration_ms: 0.384291
+  type: 'test'
+  ...
+# Subtest: listening, launch, moving stride, and recoil play distinct bounded poses
+ok 91 - listening, launch, moving stride, and recoil play distinct bounded poses
+  ---
+  duration_ms: 0.41
+  type: 'test'
+  ...
+# Subtest: a lost target goes from a real wall anchor to ceiling travel, landing and capture
+ok 92 - a lost target goes from a real wall anchor to ceiling travel, landing and capture
+  ---
+  duration_ms: 19.179417
+  type: 'test'
+  ...
+# Subtest: reacquiring the wall creature freezes both vertical movement and orientation
+ok 93 - reacquiring the wall creature freezes both vertical movement and orientation
+  ---
+  duration_ms: 6.907333
+  type: 'test'
+  ...
+# Subtest: scheduled small gestures vary, require a visible nearby actor and do not alter position
+ok 94 - scheduled small gestures vary, require a visible nearby actor and do not alter position
+  ---
+  duration_ms: 0.659583
+  type: 'test'
+  ...
+# Subtest: three floors now have distinct long-form layouts
+ok 95 - three floors now have distinct long-form layouts
+  ---
+  duration_ms: 1.424333
+  type: 'test'
+  ...
+# Subtest: every floor has safe start and final ground
+ok 96 - every floor has safe start and final ground
+  ---
+  duration_ms: 5.512625
+  type: 'test'
+  ...
+# Subtest: phase platforms are physical only in their matching shift
+ok 97 - phase platforms are physical only in their matching shift
+  ---
+  duration_ms: 1.298917
+  type: 'test'
+  ...
+# Subtest: jump supports ascent descent landing and variable height
+ok 98 - jump supports ascent descent landing and variable height
+  ---
+  duration_ms: 1.557875
+  type: 'test'
+  ...
+# Subtest: vanishing platforms never hold the player in empty space
+ok 99 - vanishing platforms never hold the player in empty space
+  ---
+  duration_ms: 1.055875
+  type: 'test'
+  ...
+# Subtest: all layouts contain day night neutral and vertical routes
+ok 100 - all layouts contain day night neutral and vertical routes
+  ---
+  duration_ms: 0.115417
+  type: 'test'
+  ...
+# Subtest: player owns three hit points and invulnerability timer
+ok 101 - player owns three hit points and invulnerability timer
+  ---
+  duration_ms: 0.259208
+  type: 'test'
+  ...
+# Subtest: art ramps avoid pure black and item collision remains deterministic
+ok 102 - art ramps avoid pure black and item collision remains deterministic
+  ---
+  duration_ms: 11.438792
+  type: 'test'
+  ...
+# Subtest: coyote time still permits a jump after leaving an edge
+ok 103 - coyote time still permits a jump after leaving an edge
+  ---
+  duration_ms: 0.819333
+  type: 'test'
+  ...
+# Subtest: observing the Red Clerk freezes every joint and releasing gaze resumes smoothly
+ok 104 - observing the Red Clerk freezes every joint and releasing gaze resumes smoothly
+  ---
+  duration_ms: 60.823334
+  type: 'test'
+  ...
+# Subtest: a zero-duration redraw does not advance gait, body or skeleton
+ok 105 - a zero-duration redraw does not advance gait, body or skeleton
+  ---
+  duration_ms: 8.246708
+  type: 'test'
+  ...
+# Subtest: the shipped rig maintains the same gait and bounded pose across render rates
+ok 106 - the shipped rig maintains the same gait and bounded pose across render rates
+  ---
+  duration_ms: 27.502291
+  type: 'test'
+  ...
+# Subtest: drop orientation stays orthonormal and continuous through the halfway inversion
+ok 107 - drop orientation stays orthonormal and continuous through the halfway inversion
+  ---
+  duration_ms: 3.674583
+  type: 'test'
+  ...
+# Subtest: corner contacts continuously rotate from wall to ceiling instead of switching planes
+ok 108 - corner contacts continuously rotate from wall to ceiling instead of switching planes
+  ---
+  duration_ms: 0.870333
+  type: 'test'
+  ...
+# Subtest: shipped crawl rig places hands close to the ceiling contact plane
+ok 109 - shipped crawl rig places hands close to the ceiling contact plane
+  ---
+  duration_ms: 47.0665
+  type: 'test'
+  ...
+# Subtest: the Red Archive uses a credited CC BY kuntilanak, not the Office nurse dye
+ok 110 - the Red Archive uses a credited CC BY kuntilanak, not the Office nurse dye
+  ---
+  duration_ms: 7.409375
+  type: 'test'
+  ...
+# Subtest: Office and Red Archive keep separate prepared meshes
+ok 111 - Office and Red Archive keep separate prepared meshes
+  ---
+  duration_ms: 0.210292
+  type: 'test'
+  ...
+# Subtest: the kuntilanak uses horror procedural motion and belly-to-surface climb, not Mixamo clips
+ok 112 - the kuntilanak uses horror procedural motion and belly-to-surface climb, not Mixamo clips
+  ---
+  duration_ms: 0.658625
+  type: 'test'
+  ...
+# Subtest: fresh game has six actual 2D sections per chapter; legacy data stays on retained maps
+ok 113 - fresh game has six actual 2D sections per chapter; legacy data stays on retained maps
+  ---
+  duration_ms: 3.067541
+  type: 'test'
+  ...
+# Subtest: all new lamps are physically supported in both memories
+ok 114 - all new lamps are physically supported in both memories
+  ---
+  duration_ms: 54.780917
+  type: 'test'
+  ...
+# Subtest: overlapping checkpoint lights keep the active save and only ring on a new arrival
+ok 115 - overlapping checkpoint lights keep the active save and only ring on a new arrival
+  ---
+  duration_ms: 17.516083
+  type: 'test'
+  ...
+# Subtest: the 2D objective follows the work order, service gate and exit in every room
+ok 116 - the 2D objective follows the work order, service gate and exit in every room
+  ---
+  duration_ms: 4.702708
+  type: 'test'
+  ...
+# Subtest: work is animated before permanent pressure, hazard, door and lift changes commit
+ok 117 - work is animated before permanent pressure, hazard, door and lift changes commit
+  ---
+  duration_ms: 7.401708
+  type: 'test'
+  ...
+# Subtest: interrupted scene restores at a safe lamp without pretending unfinished work was committed
+ok 118 - interrupted scene restores at a safe lamp without pretending unfinished work was committed
+  ---
+  duration_ms: 1.106667
+  type: 'test'
+  ...
+# Subtest: corrected register and lunchbox are staged, not merely picked up
+ok 119 - corrected register and lunchbox are staged, not merely picked up
+  ---
+  duration_ms: 10.793458
+  type: 'test'
+  ...
+# Subtest: section doors cannot bypass unfinished work; transition has actual staged movement
+ok 120 - section doors cannot bypass unfinished work; transition has actual staged movement
+  ---
+  duration_ms: 1.088792
+  type: 'test'
+  ...
+# Subtest: last passage warns for five seconds and respawn restarts the warning safely
+ok 121 - last passage warns for five seconds and respawn restarts the warning safely
+  ---
+  duration_ms: 4.794042
+  type: 'test'
+  ...
+# Subtest: broad-phase simulation agrees with the full solver on new-world inputs
+ok 122 - broad-phase simulation agrees with the full solver on new-world inputs
+  ---
+  duration_ms: 11.86575
+  type: 'test'
+  ...
+# Subtest: expanded simulation produces identical outcomes with 30/60/120 render grouping
+ok 123 - expanded simulation produces identical outcomes with 30/60/120 render grouping
+  ---
+  duration_ms: 15.432666
+  type: 'test'
+  ...
+# Subtest: expanded animated complete ending keeps crowd motion continuous across its beats and saves finished state
+ok 124 - expanded animated complete ending keeps crowd motion continuous across its beats and saves finished state
+  ---
+  duration_ms: 4.487292
+  type: 'test'
+  ...
+# Subtest: abyss death stays visible at the bottom of a deep vertical camera
+ok 125 - abyss death stays visible at the bottom of a deep vertical camera
+  ---
+  duration_ms: 1.40225
+  type: 'test'
+  ...
+# Subtest: expanded artwork is identical when inactive platforms are deleted
+ok 126 - expanded artwork is identical when inactive platforms are deleted
+  ---
+  duration_ms: 425.42825
+  type: 'test'
+  ...
+# Subtest: relay entrances and checkpoints are neutral, and inactive relay plates leave no trace
+ok 127 - relay entrances and checkpoints are neutral, and inactive relay plates leave no trace
+  ---
+  duration_ms: 581.675792
+  type: 'test'
+  ...
+# Subtest: a classic completed run can resume a revisit and keep its earned ending
+ok 128 - a classic completed run can resume a revisit and keep its earned ending
+  ---
+  duration_ms: 4.7635
+  type: 'test'
+  ...
+# Subtest: classic recognizes an older completed revisit without awarding an unfinished final scene
+ok 129 - classic recognizes an older completed revisit without awarding an unfinished final scene
+  ---
+  duration_ms: 0.804167
+  type: 'test'
+  ...
+# Subtest: 3D protects future or unreadable data until a confirmed restart backs up its original bytes
+ok 130 - 3D protects future or unreadable data until a confirmed restart backs up its original bytes
+  ---
+  duration_ms: 3.186916
+  type: 'test'
+  ...
+# Subtest: a failed 3D backup leaves the original slot intact
+ok 131 - a failed 3D backup leaves the original slot intact
+  ---
+  duration_ms: 0.129708
+  type: 'test'
+  ...
+# Subtest: an older classic tab cannot clobber an upgraded or unreadable save, and explicit restart backs it up
+ok 132 - an older classic tab cannot clobber an upgraded or unreadable save, and explicit restart backs it up
+  ---
+  duration_ms: 0.597458
+  type: 'test'
+  ...
+# Subtest: classic leaves the original intact when an explicit restart backup fails
+ok 133 - classic leaves the original intact when an explicit restart backup fails
+  ---
+  duration_ms: 0.189375
+  type: 'test'
+  ...
+# Subtest: Classic saves a completed run from a newer tab without letting stale tabs replace it
+ok 134 - Classic saves a completed run from a newer tab without letting stale tabs replace it
+  ---
+  duration_ms: 0.791334
+  type: 'test'
+  ...
+# Subtest: Classic guards queued writes and keeps an intentional restart distinct from the original save
+ok 135 - Classic guards queued writes and keeps an intentional restart distinct from the original save
+  ---
+  duration_ms: 0.696416
+  type: 'test'
+  ...
+# Subtest: 3D saves a completed run from a newer tab without letting stale tabs replace it
+ok 136 - 3D saves a completed run from a newer tab without letting stale tabs replace it
+  ---
+  duration_ms: 0.99575
+  type: 'test'
+  ...
+# Subtest: 3D guards queued writes and keeps an intentional restart distinct from the original save
+ok 137 - 3D guards queued writes and keeps an intentional restart distinct from the original save
+  ---
+  duration_ms: 0.615167
+  type: 'test'
+  ...
+# Subtest: mobile layouts supply independent bounded defaults and preserve profiles
+ok 138 - mobile layouts supply independent bounded defaults and preserve profiles
+  ---
+  duration_ms: 1.967625
+  type: 'test'
+  ...
+# Subtest: untrusted or older layout data cannot make controls microscopic or nonfinite
+ok 139 - untrusted or older layout data cannot make controls microscopic or nonfinite
+  ---
+  duration_ms: 0.589875
+  type: 'test'
+  ...
+# Subtest: legacy overlap and protected header/phase areas are repaired in both orientations
+ok 140 - legacy overlap and protected header/phase areas are repaired in both orientations
+  ---
+  duration_ms: 39.071125
+  type: 'test'
+  ...
+# Subtest: an edit keeps the prior usable location if a drag or resize would cover another control
+ok 141 - an edit keeps the prior usable location if a drag or resize would cover another control
+  ---
+  duration_ms: 8.877791
+  type: 'test'
+  ...
+# Subtest: a delayed Red Archive model cannot hide the successfully loaded Office actor
+ok 142 - a delayed Red Archive model cannot hide the successfully loaded Office actor
+  ---
+  duration_ms: 153.975541
+  type: 'test'
+  ...
+# Subtest: one cold-start network failure retries only that file and attaches without a render tick
+ok 143 - one cold-start network failure retries only that file and attaches without a render tick
+  ---
+  duration_ms: 58.300208
+  type: 'test'
+  ...
+# Subtest: permanent failure is bounded, preserves the other model and recovers the original actor on explicit retry
+ok 144 - permanent failure is bounded, preserves the other model and recovers the original actor on explicit retry
+  ---
+  duration_ms: 55.369792
+  type: 'test'
+  ...
+# Subtest: a paused idle warmup never delays model availability or actor assembly
+ok 145 - a paused idle warmup never delays model availability or actor assembly
+  ---
+  duration_ms: 28.08075
+  type: 'test'
+  ...
+# Subtest: HTTP errors and corrupt model bytes fail explicitly after two attempts
+ok 146 - HTTP errors and corrupt model bytes fail explicitly after two attempts
+  ---
+  duration_ms: 4.430833
+  type: 'test'
+  ...
+# Subtest: a never-ending transfer aborts before retry instead of leaving an invisible actor pending forever
+ok 147 - a never-ending transfer aborts before retry instead of leaving an invisible actor pending forever
+  ---
+  duration_ms: 37.627
+  type: 'test'
+  ...
+# Subtest: the centimetre-scale Crimson rig remains drawable when its old tiny bounds leave the camera
+ok 148 - the centimetre-scale Crimson rig remains drawable when its old tiny bounds leave the camera
+  ---
+  duration_ms: 55.453458
+  type: 'test'
+  ...
+# Subtest: held sprint recovers after exhaustion without alternating speed every tick
+ok 149 - held sprint recovers after exhaustion without alternating speed every tick
+  ---
+  duration_ms: 5.663917
+  type: 'test'
+  ...
+# Subtest: pushing against a solid wall stops footsteps, bob input and stamina drain
+ok 150 - pushing against a solid wall stops footsteps, bob input and stamina drain
+  ---
+  duration_ms: 1.848541
+  type: 'test'
+  ...
+# Subtest: a narrow boiler wall corner blocks sight between two valid actor positions
+ok 151 - a narrow boiler wall corner blocks sight between two valid actor positions
+  ---
+  duration_ms: 0.699667
+  type: 'test'
+  ...
+# Subtest: classic closed doors block ghost sight and patrol until the leaf opens
+ok 152 - classic closed doors block ghost sight and patrol until the leaf opens
+  ---
+  duration_ms: 1.299708
+  type: 'test'
+  ...
+# Subtest: both Office phases have twenty active real figures and saves retain checkpoint identity
+ok 153 - both Office phases have twenty active real figures and saves retain checkpoint identity
+  ---
+  duration_ms: 6.568833
+  type: 'test'
+  ...
+# Subtest: the Office crowd leaves space between positional cries instead of starting a chorus
+ok 154 - the Office crowd leaves space between positional cries instead of starting a chorus
+  ---
+  duration_ms: 19.828125
+  type: 'test'
+  ...
+# Subtest: converging clerks keep body clearance, stop on look-away and ignore inactive bodies
+ok 155 - converging clerks keep body clearance, stop on look-away and ignore inactive bodies
+  ---
+  duration_ms: 4.162292
+  type: 'test'
+  ...
+# Subtest: edition preferences survive reload without sharing bindings or changing progress
+ok 156 - edition preferences survive reload without sharing bindings or changing progress
+  ---
+  duration_ms: 3.030917
+  type: 'test'
+  ...
+# Subtest: conflict handling swaps atomically and preserves a reachable key for each action
+ok 157 - conflict handling swaps atomically and preserves a reachable key for each action
+  ---
+  duration_ms: 0.471709
+  type: 'test'
+  ...
+# Subtest: legacy default X migrates in each edition, and new X custom bindings stay saved
+ok 158 - legacy default X migrates in each edition, and new X custom bindings stay saved
+  ---
+  duration_ms: 0.745292
+  type: 'test'
+  ...
+# Subtest: adding the roof strike does not overwrite a legacy F binding or change Classic
+ok 159 - adding the roof strike does not overwrite a legacy F binding or change Classic
+  ---
+  duration_ms: 0.178625
+  type: 'test'
+  ...
+# Subtest: damaged data and blocked storage preserve default controls and a working session
+ok 160 - damaged data and blocked storage preserve default controls and a working session
+  ---
+  duration_ms: 0.715583
+  type: 'test'
+  ...
+# Subtest: roof migration finds a non-letter binding when a legacy profile uses every letter
+ok 161 - roof migration finds a non-letter binding when a legacy profile uses every letter
+  ---
+  duration_ms: 0.357584
+  type: 'test'
+  ...
+# Subtest: stable platform identities do not depend on frame copies or phase
+ok 162 - stable platform identities do not depend on frame copies or phase
+  ---
+  duration_ms: 1.332209
+  type: 'test'
+  ...
+# Subtest: downward-moving support carries faster than gravity without dropping its passenger
+ok 163 - downward-moving support carries faster than gravity without dropping its passenger
+  ---
+  duration_ms: 0.461083
+  type: 'test'
+  ...
+# Subtest: horizontal platform carry is swept against real side walls
+ok 164 - horizontal platform carry is swept against real side walls
+  ---
+  duration_ms: 0.229334
+  type: 'test'
+  ...
+# Subtest: watcher has a facing cone but retains close peripheral warning
+ok 165 - watcher has a facing cone but retains close peripheral warning
+  ---
+  duration_ms: 0.34375
+  type: 'test'
+  ...
+# Subtest: configured ghost collision shape governs both contact and phase rejection
+ok 166 - configured ghost collision shape governs both contact and phase rejection
+  ---
+  duration_ms: 0.142083
+  type: 'test'
+  ...
+# Subtest: office upper checkpoint, door and save are genuine simulation objects
+ok 167 - office upper checkpoint, door and save are genuine simulation objects
+  ---
+  duration_ms: 8.441292
+  type: 'test'
+  ...
+# Subtest: known emergency lamp can heal on interaction without erasing completed work
+ok 168 - known emergency lamp can heal on interaction without erasing completed work
+  ---
+  duration_ms: 0.798583
+  type: 'test'
+  ...
+# Subtest: completed task emits bounded mechanical noise for hearing enemies
+ok 169 - completed task emits bounded mechanical noise for hearing enemies
+  ---
+  duration_ms: 3.870792
+  type: 'test'
+  ...
+# Subtest: cloth springs produce the same response at 30, 60 and 144 Hz
+ok 170 - cloth springs produce the same response at 30, 60 and 144 Hz
+  ---
+  duration_ms: 1.523375
+  type: 'test'
+  ...
+# Subtest: cloth preserves follow-through on a reversal and settles without runaway
+ok 171 - cloth preserves follow-through on a reversal and settles without runaway
+  ---
+  duration_ms: 0.673667
+  type: 'test'
+  ...
+# Subtest: paused frames preserve cloth state and long frame gaps remain bounded
+ok 172 - paused frames preserve cloth state and long frame gaps remain bounded
+  ---
+  duration_ms: 0.344625
+  type: 'test'
+  ...
+# Subtest: duty-room service route has a complete sequence of jumps and airborne switches
+ok 173 - duty-room service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 16.791417
+  type: 'test'
+  ...
+# Subtest: loading service route has a complete sequence of jumps and airborne switches
+ok 174 - loading service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 13.45725
+  type: 'test'
+  ...
+# Subtest: steam-hall service route has a complete sequence of jumps and airborne switches
+ok 175 - steam-hall service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 19.397083
+  type: 'test'
+  ...
+# Subtest: cooling-shaft service route has a complete sequence of jumps and airborne switches
+ok 176 - cooling-shaft service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 13.487041
+  type: 'test'
+  ...
+# Subtest: return-bridge service route has a complete sequence of jumps and airborne switches
+ok 177 - return-bridge service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 11.108541
+  type: 'test'
+  ...
+# Subtest: valve-hall service route has a complete sequence of jumps and airborne switches
+ok 178 - valve-hall service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 11.242458
+  type: 'test'
+  ...
+# Subtest: lift-lobby service route has a complete sequence of jumps and airborne switches
+ok 179 - lift-lobby service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 19.218167
+  type: 'test'
+  ...
+# Subtest: work-maze service route has a complete sequence of jumps and airborne switches
+ok 180 - work-maze service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 10.19975
+  type: 'test'
+  ...
+# Subtest: archive service route has a complete sequence of jumps and airborne switches
+ok 181 - archive service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 11.18775
+  type: 'test'
+  ...
+# Subtest: pantry service route has a complete sequence of jumps and airborne switches
+ok 182 - pantry service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 9.265792
+  type: 'test'
+  ...
+# Subtest: fire-corridor service route has a complete sequence of jumps and airborne switches
+ok 183 - fire-corridor service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 9.5855
+  type: 'test'
+  ...
+# Subtest: gary-office service route has a complete sequence of jumps and airborne switches
+ok 184 - gary-office service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 7.784667
+  type: 'test'
+  ...
+# Subtest: machine-room service route has a complete sequence of jumps and airborne switches
+ok 185 - machine-room service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 5.439666
+  type: 'test'
+  ...
+# Subtest: water-tower service route has a complete sequence of jumps and airborne switches
+ok 186 - water-tower service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 6.475667
+  type: 'test'
+  ...
+# Subtest: greenhouse service route has a complete sequence of jumps and airborne switches
+ok 187 - greenhouse service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 6.728666
+  type: 'test'
+  ...
+# Subtest: exterior service route has a complete sequence of jumps and airborne switches
+ok 188 - exterior service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 11.386459
+  type: 'test'
+  ...
+# Subtest: antenna service route has a complete sequence of jumps and airborne switches
+ok 189 - antenna service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 9.347417
+  type: 'test'
+  ...
+# Subtest: beacon service route has a complete sequence of jumps and airborne switches
+ok 190 - beacon service route has a complete sequence of jumps and airborne switches
+  ---
+  duration_ms: 5.266125
+  type: 'test'
+  ...
+# Subtest: the written story follows the discovered timeline without revealing later rooms at clock-in
+ok 191 - the written story follows the discovered timeline without revealing later rooms at clock-in
+  ---
+  duration_ms: 2.584292
+  type: 'test'
+  ...
+# Subtest: existing archive, chase and roof saves reconstruct the chain without extra persisted flags
+ok 192 - existing archive, chase and roof saves reconstruct the chain without extra persisted flags
+  ---
+  duration_ms: 7.96625
+  type: 'test'
+  ...
+# Subtest: all five records remain bilingual, ordered, reusable and separate from the six evidence requirements
+ok 193 - all five records remain bilingual, ordered, reusable and separate from the six evidence requirements
+  ---
+  duration_ms: 0.850333
+  type: 'test'
+  ...
+# Subtest: complete journal context alone cannot earn the complete ending; evidence and independent power still matter
+ok 194 - complete journal context alone cannot earn the complete ending; evidence and independent power still matter
+  ---
+  duration_ms: 10.919125
+  type: 'test'
+  ...
+# Subtest: inactive platform output exactly equals deletion, even during colour transition
+ok 195 - inactive platform output exactly equals deletion, even during colour transition
+  ---
+  duration_ms: 329.80525
+  type: 'test'
+  ...
+# Subtest: phase authority is atomic; disappearing foot platform causes real fall
+ok 196 - phase authority is atomic; disappearing foot platform causes real fall
+  ---
+  duration_ms: 2.071041
+  type: 'test'
+  ...
+# Subtest: phase refuses newly appearing platform/ghost overlap without damage
+ok 197 - phase refuses newly appearing platform/ghost overlap without damage
+  ---
+  duration_ms: 0.143667
+  type: 'test'
+  ...
+# Subtest: HP damage immunity never prevents ghost kill; death count is idempotent
+ok 198 - HP damage immunity never prevents ghost kill; death count is idempotent
+  ---
+  duration_ms: 0.131333
+  type: 'test'
+  ...
+# Subtest: dying and respawning are separate, paused state does not advance, total 1.55 seconds
+ok 199 - dying and respawning are separate, paused state does not advance, total 1.55 seconds
+  ---
+  duration_ms: 0.853375
+  type: 'test'
+  ...
+# Subtest: respawn resets enemies, effects and stale interactions at a real emergency lamp
+ok 200 - respawn resets enemies, effects and stale interactions at a real emergency lamp
+  ---
+  duration_ms: 0.197708
+  type: 'test'
+  ...
+# Subtest: ghost swept collision catches crossing but ignores decorative aura
+ok 201 - ghost swept collision catches crossing but ignores decorative aura
+  ---
+  duration_ms: 0.193042
+  type: 'test'
+  ...
+# Subtest: watcher alerts before pursuit, loses sight behind solid wall, respects safe lamp
+ok 202 - watcher alerts before pursuit, loses sight behind solid wall, respects safe lamp
+  ---
+  duration_ms: 0.467916
+  type: 'test'
+  ...
+# Subtest: listener responds to running but not silence
+ok 203 - listener responds to running but not silence
+  ---
+  duration_ms: 2.198208
+  type: 'test'
+  ...
+# Subtest: door opening blocks until wide enough; threshold closing reopens
+ok 204 - door opening blocks until wide enough; threshold closing reopens
+  ---
+  duration_ms: 0.353208
+  type: 'test'
+  ...
+# Subtest: side wall and ceiling collisions are solid, not visual-only
+ok 205 - side wall and ceiling collisions are solid, not visual-only
+  ---
+  duration_ms: 0.304834
+  type: 'test'
+  ...
+# Subtest: moving platforms carry grounded passenger and release cleanly when phase vanishes
+ok 206 - moving platforms carry grounded passenger and release cleanly when phase vanishes
+  ---
+  duration_ms: 0.166542
+  type: 'test'
+  ...
+# Subtest: legacy save migration preserves original and backs up before writing schema v3
+ok 207 - legacy save migration preserves original and backs up before writing schema v3
+  ---
+  duration_ms: 0.349291
+  type: 'test'
+  ...
+# Subtest: future-schema and failed migration backup do not overwrite saves
+ok 208 - future-schema and failed migration backup do not overwrite saves
+  ---
+  duration_ms: 0.0645
+  type: 'test'
+  ...
+# Subtest: tasks persist through death; interaction is safe and emits completion only once
+ok 209 - tasks persist through death; interaction is safe and emits completion only once
+  ---
+  duration_ms: 0.818292
+  type: 'test'
+  ...
+# Subtest: fixed simulation outcomes match render rates 30/60/120
+ok 210 - fixed simulation outcomes match render rates 30/60/120
+  ---
+  duration_ms: 3.065209
+  type: 'test'
+  ...
+# Subtest: 3D level coordinates match centered cells and the authored markers are unique
+ok 211 - 3D level coordinates match centered cells and the authored markers are unique
+  ---
+  duration_ms: 5.390209
+  type: 'test'
+  ...
+# Subtest: all stations, evidence and the rooftop power switch can be reached using phase routes
+ok 212 - all stations, evidence and the rooftop power switch can be reached using phase routes
+  ---
+  duration_ms: 78.613167
+  type: 'test'
+  ...
+# Subtest: Office has thirty separated phase-aware clerks without occupying its complete safe route
+ok 213 - Office has thirty separated phase-aware clerks without occupying its complete safe route
+  ---
+  duration_ms: 20.518333
+  type: 'test'
+  ...
+# Subtest: each chapter's alternate corridor allows a complete route
+ok 214 - each chapter's alternate corridor allows a complete route
+  ---
+  duration_ms: 48.445333
+  type: 'test'
+  ...
+# Subtest: active hazards and ghost spawns give each emergency lamp a neutral buffer
+ok 215 - active hazards and ghost spawns give each emergency lamp a neutral buffer
+  ---
+  duration_ms: 0.961666
+  type: 'test'
+  ...
+1..215
+# tests 215
+# suites 0
+# pass 215
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1918.438333

@@ -2,6 +2,11 @@
 @media(max-width:599px),(max-height:500px){.topbar{padding:10px 13px}.top-actions{gap:4px}.top-actions button{padding:.37rem .5rem}.screen{padding:55px 24px 22px}.screen h1{font-size:clamp(3.2rem,14vw,5rem);margin:.5rem 0}.subtitle{margin:.8rem 0}.story{line-height:1.45;font-size:.94rem}.status-bar{top:53px;left:8px;right:8px}.status-card{padding:.35rem .45rem}.status-card .label{font-size:.68rem}.room-title{font-size:1.12rem}.objective{font-size:.75rem}.phase-badge{min-width:90px;font-size:.59rem;padding:.36rem .45rem}.phase-badge span:first-child{font-size:1.15rem}.bottom-bar{inset-inline:10px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){.stamina div{transition:none}}
 
+#model-loading { position:absolute; inset:0; z-index:12; display:grid; place-items:center; padding:24px; background:#0c1014ed; }
+#model-loading > div { width:min(420px,100%); border-left:2px solid #79574f; padding:12px 24px; }
+#model-loading h2 { color:#d8d2c7; font-size:1.45rem; font-weight:500; }
+#model-loading p { color:#b2b3ac; line-height:1.6; }
+#model-loading button { margin:8px 8px 0 0; min-height:44px; }
 #scene:active {
   cursor: grabbing;
 }

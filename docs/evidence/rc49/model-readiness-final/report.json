@@ -1,0 +1,4378 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "name": "office-delay",
+      "chapter": "office",
+      "kind": "delay",
+      "passed": true,
+      "frozenBefore": {
+        "time": 0,
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "phase": "day",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "13/2",
+            "x": 32.4,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "key": "17/10",
+            "x": 42,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "3/12",
+            "x": 8.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "7/1",
+            "x": 18,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "10/1",
+            "x": 25.2,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "14/1",
+            "x": 34.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "17/1",
+            "x": 42,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "19/1",
+            "x": 46.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "1/3",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "7/3",
+            "x": 18,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "9/3",
+            "x": 22.8,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "13/3",
+            "x": 32.4,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "22/3",
+            "x": 54,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "3/5",
+            "x": 8.4,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "key": "7/6",
+            "x": 18,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "13/6",
+            "x": 32.4,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "22/6",
+            "x": 54,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "12/7",
+            "x": 30,
+            "y": 0,
+            "z": 18
+          },
+          {
+            "key": "1/8",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 20.4
+          },
+          {
+            "key": "9/9",
+            "x": 22.8,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "22/9",
+            "x": 54,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "7/10",
+            "x": 18,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "19/10",
+            "x": 46.8,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "4/11",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 27.599999999999998
+          },
+          {
+            "key": "8/12",
+            "x": 20.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "13/12",
+            "x": 32.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "16/12",
+            "x": 39.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "17/12",
+            "x": 42,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "21/12",
+            "x": 51.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "1/14",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 34.8
+          }
+        ]
+      },
+      "frozenAfterInput": {
+        "time": 0,
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "phase": "day",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "13/2",
+            "x": 32.4,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "key": "17/10",
+            "x": 42,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "3/12",
+            "x": 8.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "7/1",
+            "x": 18,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "10/1",
+            "x": 25.2,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "14/1",
+            "x": 34.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "17/1",
+            "x": 42,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "19/1",
+            "x": 46.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "1/3",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "7/3",
+            "x": 18,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "9/3",
+            "x": 22.8,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "13/3",
+            "x": 32.4,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "22/3",
+            "x": 54,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "3/5",
+            "x": 8.4,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "key": "7/6",
+            "x": 18,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "13/6",
+            "x": 32.4,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "22/6",
+            "x": 54,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "12/7",
+            "x": 30,
+            "y": 0,
+            "z": 18
+          },
+          {
+            "key": "1/8",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 20.4
+          },
+          {
+            "key": "9/9",
+            "x": 22.8,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "22/9",
+            "x": 54,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "7/10",
+            "x": 18,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "19/10",
+            "x": 46.8,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "4/11",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 27.599999999999998
+          },
+          {
+            "key": "8/12",
+            "x": 20.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "13/12",
+            "x": 32.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "16/12",
+            "x": 39.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "17/12",
+            "x": 42,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "21/12",
+            "x": 51.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "1/14",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 34.8
+          }
+        ]
+      },
+      "waitingAssets": {
+        "status": "loading",
+        "attempts": 1,
+        "error": null
+      },
+      "resumed": {
+        "chapter": 1,
+        "scene": "office",
+        "mode": "playing",
+        "phase": "day",
+        "difficulty": "normal",
+        "simulationTime": 0.11666666666666665,
+        "creatureAssets": {
+          "status": "ready",
+          "attempts": 1,
+          "error": null
+        },
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "yaw": 0,
+        "pitch": 0,
+        "mouseLocked": false,
+        "hp": 3,
+        "deaths": 0,
+        "work": [],
+        "evidence": [],
+        "life": "alive",
+        "deathCause": null,
+        "capture": null,
+        "roofCombat": null,
+        "chase": null,
+        "gaze": {
+          "amount": 0,
+          "direct": false,
+          "noteRead": false,
+          "figures": [
+            {
+              "key": "13/2",
+              "x": 32.4,
+              "y": 0,
+              "z": 6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/10",
+              "x": 42,
+              "y": 0,
+              "z": 25.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "3/12",
+              "x": 8.4,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/1",
+              "x": 18,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "10/1",
+              "x": 25.2,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "14/1",
+              "x": 34.8,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/1",
+              "x": 42,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "19/1",
+              "x": 46.8,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/3",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/3",
+              "x": 18,
+              "y": 0,
+              "z": 8.4,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "9/3",
+              "x": 22.8,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/3",
+              "x": 32.4,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/3",
+              "x": 54,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "3/5",
+              "x": 8.4,
+              "y": 0,
+              "z": 13.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/6",
+              "x": 18,
+              "y": 0,
+              "z": 15.6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/6",
+              "x": 32.4,
+              "y": 0,
+              "z": 15.6,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/6",
+              "x": 54,
+              "y": 0,
+              "z": 15.6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "12/7",
+              "x": 30,
+              "y": 0,
+              "z": 18,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/8",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 20.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "9/9",
+              "x": 22.8,
+              "y": 0,
+              "z": 22.8,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/9",
+              "x": 54,
+              "y": 0,
+              "z": 22.8,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/10",
+              "x": 18,
+              "y": 0,
+              "z": 25.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "19/10",
+              "x": 46.8,
+              "y": 0,
+              "z": 25.2,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "4/11",
+              "x": 10.799999999999999,
+              "y": 0,
+              "z": 27.599999999999998,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "8/12",
+              "x": 20.4,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/12",
+              "x": 32.4,
+              "y": 0,
+              "z": 30,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "16/12",
+              "x": 39.6,
+              "y": 0,
+              "z": 30,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/12",
+              "x": 42,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "21/12",
+              "x": 51.6,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/14",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 34.8,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            }
+          ]
+        },
+        "dialogue": {
+          "id": "mourningGuide",
+          "playing": true
+        },
+        "fps": 46.23253983867794,
+        "resolutionScale": 1,
+        "webgl": true,
+        "ending": null
+      },
+      "attempts": 1,
+      "models": {
+        "scene": "office",
+        "actors": [
+          {
+            "key": "13/2",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "17/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "3/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "10/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "14/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "17/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "1/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "22/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "3/5",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "13/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "12/7",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/8",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "22/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "4/11",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "8/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "16/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "21/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "1/14",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "office-first503",
+      "chapter": "office",
+      "kind": "first503",
+      "passed": true,
+      "frozenBefore": {
+        "time": 0,
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "phase": "day",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "13/2",
+            "x": 32.4,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "key": "17/10",
+            "x": 42,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "3/12",
+            "x": 8.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "7/1",
+            "x": 18,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "10/1",
+            "x": 25.2,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "14/1",
+            "x": 34.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "17/1",
+            "x": 42,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "19/1",
+            "x": 46.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "1/3",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "7/3",
+            "x": 18,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "9/3",
+            "x": 22.8,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "13/3",
+            "x": 32.4,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "22/3",
+            "x": 54,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "3/5",
+            "x": 8.4,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "key": "7/6",
+            "x": 18,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "13/6",
+            "x": 32.4,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "22/6",
+            "x": 54,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "12/7",
+            "x": 30,
+            "y": 0,
+            "z": 18
+          },
+          {
+            "key": "1/8",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 20.4
+          },
+          {
+            "key": "9/9",
+            "x": 22.8,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "22/9",
+            "x": 54,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "7/10",
+            "x": 18,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "19/10",
+            "x": 46.8,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "4/11",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 27.599999999999998
+          },
+          {
+            "key": "8/12",
+            "x": 20.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "13/12",
+            "x": 32.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "16/12",
+            "x": 39.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "17/12",
+            "x": 42,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "21/12",
+            "x": 51.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "1/14",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 34.8
+          }
+        ]
+      },
+      "frozenAfterInput": {
+        "time": 0,
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "phase": "day",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "13/2",
+            "x": 32.4,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "key": "17/10",
+            "x": 42,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "3/12",
+            "x": 8.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "7/1",
+            "x": 18,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "10/1",
+            "x": 25.2,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "14/1",
+            "x": 34.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "17/1",
+            "x": 42,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "19/1",
+            "x": 46.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "1/3",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "7/3",
+            "x": 18,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "9/3",
+            "x": 22.8,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "13/3",
+            "x": 32.4,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "22/3",
+            "x": 54,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "3/5",
+            "x": 8.4,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "key": "7/6",
+            "x": 18,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "13/6",
+            "x": 32.4,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "22/6",
+            "x": 54,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "12/7",
+            "x": 30,
+            "y": 0,
+            "z": 18
+          },
+          {
+            "key": "1/8",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 20.4
+          },
+          {
+            "key": "9/9",
+            "x": 22.8,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "22/9",
+            "x": 54,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "7/10",
+            "x": 18,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "19/10",
+            "x": 46.8,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "4/11",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 27.599999999999998
+          },
+          {
+            "key": "8/12",
+            "x": 20.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "13/12",
+            "x": 32.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "16/12",
+            "x": 39.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "17/12",
+            "x": 42,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "21/12",
+            "x": 51.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "1/14",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 34.8
+          }
+        ]
+      },
+      "waitingAssets": {
+        "status": "loading",
+        "attempts": 2,
+        "error": "Creature model HTTP 503: archive-nurse"
+      },
+      "resumed": {
+        "chapter": 1,
+        "scene": "office",
+        "mode": "playing",
+        "phase": "day",
+        "difficulty": "normal",
+        "simulationTime": 0.09999999999999999,
+        "creatureAssets": {
+          "status": "ready",
+          "attempts": 2,
+          "error": null
+        },
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "yaw": 0,
+        "pitch": 0,
+        "mouseLocked": false,
+        "hp": 3,
+        "deaths": 0,
+        "work": [],
+        "evidence": [],
+        "life": "alive",
+        "deathCause": null,
+        "capture": null,
+        "roofCombat": null,
+        "chase": null,
+        "gaze": {
+          "amount": 0,
+          "direct": false,
+          "noteRead": false,
+          "figures": [
+            {
+              "key": "13/2",
+              "x": 32.4,
+              "y": 0,
+              "z": 6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/10",
+              "x": 42,
+              "y": 0,
+              "z": 25.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "3/12",
+              "x": 8.4,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/1",
+              "x": 18,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "10/1",
+              "x": 25.2,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "14/1",
+              "x": 34.8,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/1",
+              "x": 42,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "19/1",
+              "x": 46.8,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/3",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/3",
+              "x": 18,
+              "y": 0,
+              "z": 8.4,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "9/3",
+              "x": 22.8,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/3",
+              "x": 32.4,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/3",
+              "x": 54,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "3/5",
+              "x": 8.4,
+              "y": 0,
+              "z": 13.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/6",
+              "x": 18,
+              "y": 0,
+              "z": 15.6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/6",
+              "x": 32.4,
+              "y": 0,
+              "z": 15.6,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/6",
+              "x": 54,
+              "y": 0,
+              "z": 15.6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "12/7",
+              "x": 30,
+              "y": 0,
+              "z": 18,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/8",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 20.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "9/9",
+              "x": 22.8,
+              "y": 0,
+              "z": 22.8,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/9",
+              "x": 54,
+              "y": 0,
+              "z": 22.8,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/10",
+              "x": 18,
+              "y": 0,
+              "z": 25.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "19/10",
+              "x": 46.8,
+              "y": 0,
+              "z": 25.2,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "4/11",
+              "x": 10.799999999999999,
+              "y": 0,
+              "z": 27.599999999999998,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "8/12",
+              "x": 20.4,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/12",
+              "x": 32.4,
+              "y": 0,
+              "z": 30,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "16/12",
+              "x": 39.6,
+              "y": 0,
+              "z": 30,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/12",
+              "x": 42,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "21/12",
+              "x": 51.6,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/14",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 34.8,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            }
+          ]
+        },
+        "dialogue": {
+          "id": "mourningGuide",
+          "playing": true
+        },
+        "fps": 26,
+        "resolutionScale": 1,
+        "webgl": true,
+        "ending": null
+      },
+      "attempts": 2,
+      "models": {
+        "scene": "office",
+        "actors": [
+          {
+            "key": "13/2",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "3/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "10/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "14/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "3/5",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "12/7",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/8",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "22/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "4/11",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "8/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "16/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "21/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "1/14",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "office-permanent",
+      "chapter": "office",
+      "kind": "permanent",
+      "passed": true,
+      "frozenBefore": {
+        "time": 0,
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "phase": "day",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "13/2",
+            "x": 32.4,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "key": "17/10",
+            "x": 42,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "3/12",
+            "x": 8.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "7/1",
+            "x": 18,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "10/1",
+            "x": 25.2,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "14/1",
+            "x": 34.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "17/1",
+            "x": 42,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "19/1",
+            "x": 46.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "1/3",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "7/3",
+            "x": 18,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "9/3",
+            "x": 22.8,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "13/3",
+            "x": 32.4,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "22/3",
+            "x": 54,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "3/5",
+            "x": 8.4,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "key": "7/6",
+            "x": 18,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "13/6",
+            "x": 32.4,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "22/6",
+            "x": 54,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "12/7",
+            "x": 30,
+            "y": 0,
+            "z": 18
+          },
+          {
+            "key": "1/8",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 20.4
+          },
+          {
+            "key": "9/9",
+            "x": 22.8,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "22/9",
+            "x": 54,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "7/10",
+            "x": 18,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "19/10",
+            "x": 46.8,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "4/11",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 27.599999999999998
+          },
+          {
+            "key": "8/12",
+            "x": 20.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "13/12",
+            "x": 32.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "16/12",
+            "x": 39.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "17/12",
+            "x": 42,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "21/12",
+            "x": 51.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "1/14",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 34.8
+          }
+        ]
+      },
+      "frozenAfterInput": {
+        "time": 0,
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "phase": "day",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "13/2",
+            "x": 32.4,
+            "y": 0,
+            "z": 6
+          },
+          {
+            "key": "17/10",
+            "x": 42,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "3/12",
+            "x": 8.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "7/1",
+            "x": 18,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "10/1",
+            "x": 25.2,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "14/1",
+            "x": 34.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "17/1",
+            "x": 42,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "19/1",
+            "x": 46.8,
+            "y": 0,
+            "z": 3.5999999999999996
+          },
+          {
+            "key": "1/3",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "7/3",
+            "x": 18,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "9/3",
+            "x": 22.8,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "13/3",
+            "x": 32.4,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "22/3",
+            "x": 54,
+            "y": 0,
+            "z": 8.4
+          },
+          {
+            "key": "3/5",
+            "x": 8.4,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "key": "7/6",
+            "x": 18,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "13/6",
+            "x": 32.4,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "22/6",
+            "x": 54,
+            "y": 0,
+            "z": 15.6
+          },
+          {
+            "key": "12/7",
+            "x": 30,
+            "y": 0,
+            "z": 18
+          },
+          {
+            "key": "1/8",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 20.4
+          },
+          {
+            "key": "9/9",
+            "x": 22.8,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "22/9",
+            "x": 54,
+            "y": 0,
+            "z": 22.8
+          },
+          {
+            "key": "7/10",
+            "x": 18,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "19/10",
+            "x": 46.8,
+            "y": 0,
+            "z": 25.2
+          },
+          {
+            "key": "4/11",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 27.599999999999998
+          },
+          {
+            "key": "8/12",
+            "x": 20.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "13/12",
+            "x": 32.4,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "16/12",
+            "x": 39.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "17/12",
+            "x": 42,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "21/12",
+            "x": 51.6,
+            "y": 0,
+            "z": 30
+          },
+          {
+            "key": "1/14",
+            "x": 3.5999999999999996,
+            "y": 0,
+            "z": 34.8
+          }
+        ]
+      },
+      "waitingAssets": {
+        "status": "error",
+        "attempts": 2,
+        "error": "Creature model HTTP 503: archive-nurse"
+      },
+      "resumed": {
+        "chapter": 1,
+        "scene": "office",
+        "mode": "playing",
+        "phase": "day",
+        "difficulty": "normal",
+        "simulationTime": 0.11666666666666665,
+        "creatureAssets": {
+          "status": "ready",
+          "attempts": 1,
+          "error": null
+        },
+        "x": 25.2,
+        "y": 0,
+        "z": 37.199999999999996,
+        "yaw": 0,
+        "pitch": 0,
+        "mouseLocked": false,
+        "hp": 3,
+        "deaths": 0,
+        "work": [],
+        "evidence": [],
+        "life": "alive",
+        "deathCause": null,
+        "capture": null,
+        "roofCombat": null,
+        "chase": null,
+        "gaze": {
+          "amount": 0,
+          "direct": false,
+          "noteRead": false,
+          "figures": [
+            {
+              "key": "13/2",
+              "x": 32.4,
+              "y": 0,
+              "z": 6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/10",
+              "x": 42,
+              "y": 0,
+              "z": 25.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "3/12",
+              "x": 8.4,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/1",
+              "x": 18,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "10/1",
+              "x": 25.2,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "14/1",
+              "x": 34.8,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/1",
+              "x": 42,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "19/1",
+              "x": 46.8,
+              "y": 0,
+              "z": 3.5999999999999996,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/3",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/3",
+              "x": 18,
+              "y": 0,
+              "z": 8.4,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "9/3",
+              "x": 22.8,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/3",
+              "x": 32.4,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/3",
+              "x": 54,
+              "y": 0,
+              "z": 8.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "3/5",
+              "x": 8.4,
+              "y": 0,
+              "z": 13.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/6",
+              "x": 18,
+              "y": 0,
+              "z": 15.6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/6",
+              "x": 32.4,
+              "y": 0,
+              "z": 15.6,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/6",
+              "x": 54,
+              "y": 0,
+              "z": 15.6,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "12/7",
+              "x": 30,
+              "y": 0,
+              "z": 18,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/8",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 20.4,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "9/9",
+              "x": 22.8,
+              "y": 0,
+              "z": 22.8,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "22/9",
+              "x": 54,
+              "y": 0,
+              "z": 22.8,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "7/10",
+              "x": 18,
+              "y": 0,
+              "z": 25.2,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "19/10",
+              "x": 46.8,
+              "y": 0,
+              "z": 25.2,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "4/11",
+              "x": 10.799999999999999,
+              "y": 0,
+              "z": 27.599999999999998,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "8/12",
+              "x": 20.4,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "13/12",
+              "x": 32.4,
+              "y": 0,
+              "z": 30,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "16/12",
+              "x": 39.6,
+              "y": 0,
+              "z": 30,
+              "active": false,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "17/12",
+              "x": 42,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "21/12",
+              "x": 51.6,
+              "y": 0,
+              "z": 30,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            },
+            {
+              "key": "1/14",
+              "x": 3.5999999999999996,
+              "y": 0,
+              "z": 34.8,
+              "active": true,
+              "watching": false,
+              "charging": false,
+              "surface": "floor"
+            }
+          ]
+        },
+        "dialogue": {
+          "id": "mourningGuide",
+          "playing": true
+        },
+        "fps": null,
+        "resolutionScale": 1,
+        "webgl": true,
+        "ending": null
+      },
+      "attempts": 3,
+      "models": {
+        "scene": "office",
+        "actors": [
+          {
+            "key": "13/2",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "3/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "10/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "14/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "3/5",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "12/7",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/8",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "22/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "4/11",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "8/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "16/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "21/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "1/14",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "crimson-delay",
+      "chapter": "crimson",
+      "kind": "delay",
+      "passed": true,
+      "frozenBefore": {
+        "time": 0,
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "phase": "night",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "4/2",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 6
+          }
+        ]
+      },
+      "frozenAfterInput": {
+        "time": 0,
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "phase": "night",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "4/2",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 6
+          }
+        ]
+      },
+      "waitingAssets": {
+        "status": "loading",
+        "attempts": 1,
+        "error": null
+      },
+      "resumed": {
+        "chapter": 1,
+        "scene": "crimson-archive",
+        "mode": "playing",
+        "phase": "night",
+        "difficulty": "normal",
+        "simulationTime": 0.09166666666666666,
+        "creatureAssets": {
+          "status": "ready",
+          "attempts": 1,
+          "error": null
+        },
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "yaw": 0,
+        "pitch": 0,
+        "mouseLocked": false,
+        "hp": 3,
+        "deaths": 0,
+        "work": [],
+        "evidence": [],
+        "life": "alive",
+        "deathCause": null,
+        "capture": null,
+        "roofCombat": null,
+        "chase": null,
+        "gaze": {
+          "amount": 0,
+          "direct": false,
+          "noteRead": false,
+          "figures": [
+            {
+              "key": "4/2",
+              "x": 10.799999999999999,
+              "y": 0,
+              "z": 6,
+              "active": true,
+              "watching": true,
+              "charging": false,
+              "surface": "floor"
+            }
+          ]
+        },
+        "dialogue": {
+          "id": null,
+          "playing": false
+        },
+        "fps": 27.542789691127282,
+        "resolutionScale": 1,
+        "webgl": true,
+        "ending": null
+      },
+      "attempts": 1,
+      "models": {
+        "scene": "crimson-archive",
+        "actors": [
+          {
+            "key": "4/2",
+            "crimson": true,
+            "authored": true,
+            "pose": true,
+            "meshes": 1,
+            "skins": 1,
+            "culledSkins": 0,
+            "textured": 1,
+            "visibleMeshes": 1,
+            "visible": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "crimson-first503",
+      "chapter": "crimson",
+      "kind": "first503",
+      "passed": true,
+      "frozenBefore": {
+        "time": 0,
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "phase": "night",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "4/2",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 6
+          }
+        ]
+      },
+      "frozenAfterInput": {
+        "time": 0,
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "phase": "night",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "4/2",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 6
+          }
+        ]
+      },
+      "waitingAssets": {
+        "status": "loading",
+        "attempts": 2,
+        "error": "Creature model HTTP 503: kuntilanak-merah"
+      },
+      "resumed": {
+        "chapter": 1,
+        "scene": "crimson-archive",
+        "mode": "playing",
+        "phase": "night",
+        "difficulty": "normal",
+        "simulationTime": 0.09999999999999999,
+        "creatureAssets": {
+          "status": "ready",
+          "attempts": 2,
+          "error": null
+        },
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "yaw": 0,
+        "pitch": 0,
+        "mouseLocked": false,
+        "hp": 3,
+        "deaths": 0,
+        "work": [],
+        "evidence": [],
+        "life": "alive",
+        "deathCause": null,
+        "capture": null,
+        "roofCombat": null,
+        "chase": null,
+        "gaze": {
+          "amount": 0,
+          "direct": false,
+          "noteRead": false,
+          "figures": [
+            {
+              "key": "4/2",
+              "x": 10.799999999999999,
+              "y": 0,
+              "z": 6,
+              "active": true,
+              "watching": true,
+              "charging": false,
+              "surface": "floor"
+            }
+          ]
+        },
+        "dialogue": {
+          "id": null,
+          "playing": false
+        },
+        "fps": 29.51013181192209,
+        "resolutionScale": 1,
+        "webgl": true,
+        "ending": null
+      },
+      "attempts": 2,
+      "models": {
+        "scene": "crimson-archive",
+        "actors": [
+          {
+            "key": "4/2",
+            "crimson": true,
+            "authored": true,
+            "pose": true,
+            "meshes": 1,
+            "skins": 1,
+            "culledSkins": 0,
+            "textured": 1,
+            "visibleMeshes": 1,
+            "visible": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "crimson-permanent",
+      "chapter": "crimson",
+      "kind": "permanent",
+      "passed": true,
+      "frozenBefore": {
+        "time": 0,
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "phase": "night",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "4/2",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 6
+          }
+        ]
+      },
+      "frozenAfterInput": {
+        "time": 0,
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "phase": "night",
+        "hp": 3,
+        "deaths": 0,
+        "life": "alive",
+        "figures": [
+          {
+            "key": "4/2",
+            "x": 10.799999999999999,
+            "y": 0,
+            "z": 6
+          }
+        ]
+      },
+      "waitingAssets": {
+        "status": "error",
+        "attempts": 2,
+        "error": "Creature model HTTP 503: kuntilanak-merah"
+      },
+      "resumed": {
+        "chapter": 1,
+        "scene": "crimson-archive",
+        "mode": "playing",
+        "phase": "night",
+        "difficulty": "normal",
+        "simulationTime": 0.075,
+        "creatureAssets": {
+          "status": "ready",
+          "attempts": 1,
+          "error": null
+        },
+        "x": 10.799999999999999,
+        "y": 0,
+        "z": 22.8,
+        "yaw": 0,
+        "pitch": 0,
+        "mouseLocked": false,
+        "hp": 3,
+        "deaths": 0,
+        "work": [],
+        "evidence": [],
+        "life": "alive",
+        "deathCause": null,
+        "capture": null,
+        "roofCombat": null,
+        "chase": null,
+        "gaze": {
+          "amount": 0,
+          "direct": false,
+          "noteRead": false,
+          "figures": [
+            {
+              "key": "4/2",
+              "x": 10.799999999999999,
+              "y": 0,
+              "z": 6,
+              "active": true,
+              "watching": true,
+              "charging": false,
+              "surface": "floor"
+            }
+          ]
+        },
+        "dialogue": {
+          "id": null,
+          "playing": false
+        },
+        "fps": null,
+        "resolutionScale": 1,
+        "webgl": true,
+        "ending": null
+      },
+      "attempts": 3,
+      "models": {
+        "scene": "crimson-archive",
+        "actors": [
+          {
+            "key": "4/2",
+            "crimson": true,
+            "authored": true,
+            "pose": true,
+            "meshes": 1,
+            "skins": 1,
+            "culledSkins": 0,
+            "textured": 1,
+            "visibleMeshes": 1,
+            "visible": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "office-unrelated503",
+      "chapter": "office",
+      "kind": "unrelated503",
+      "passed": true,
+      "models": {
+        "scene": "office",
+        "actors": [
+          {
+            "key": "13/2",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "3/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "10/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "14/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/1",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/3",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "3/5",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "22/6",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "12/7",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "1/8",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "9/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "22/9",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "7/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "19/10",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "4/11",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "8/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 14,
+            "visible": true,
+            "error": null
+          },
+          {
+            "key": "13/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "16/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "17/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "21/12",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          },
+          {
+            "key": "1/14",
+            "crimson": false,
+            "authored": true,
+            "pose": true,
+            "meshes": 14,
+            "skins": 14,
+            "culledSkins": 14,
+            "textured": 6,
+            "visibleMeshes": 0,
+            "visible": false,
+            "error": null
+          }
+        ]
+      },
+      "activeAssets": {
+        "status": "ready",
+        "attempts": 1,
+        "error": null
+      },
+      "attempts": 2
+    },
+    {
+      "name": "crimson-unrelated503",
+      "chapter": "crimson",
+      "kind": "unrelated503",
+      "passed": true,
+      "models": {
+        "scene": "crimson-archive",
+        "actors": [
+          {
+            "key": "4/2",
+            "crimson": true,
+            "authored": true,
+            "pose": true,
+            "meshes": 1,
+            "skins": 1,
+            "culledSkins": 0,
+            "textured": 1,
+            "visibleMeshes": 1,
+            "visible": true,
+            "error": null
+          }
+        ]
+      },
+      "activeAssets": {
+        "status": "ready",
+        "attempts": 1,
+        "error": null
+      },
+      "attempts": 2
+    }
+  ],
+  "requests": [
+    {
+      "scenario": "office-delay",
+      "file": "late-worker.glb",
+      "at": 1796145888304,
+      "status": 200
+    },
+    {
+      "scenario": "office-delay",
+      "file": "archive-nurse.glb",
+      "at": 1796145889045,
+      "status": 200,
+      "attempt": 1
+    },
+    {
+      "scenario": "office-first503",
+      "file": "late-worker.glb",
+      "at": 1796145902164,
+      "status": 200
+    },
+    {
+      "scenario": "office-first503",
+      "file": "archive-nurse.glb",
+      "at": 1796145902584,
+      "status": 503,
+      "attempt": 1
+    },
+    {
+      "scenario": "office-first503",
+      "file": "archive-nurse.glb",
+      "at": 1796145902866,
+      "status": 200,
+      "attempt": 2
+    },
+    {
+      "scenario": "office-permanent",
+      "file": "late-worker.glb",
+      "at": 1796145904785,
+      "status": 200
+    },
+    {
+      "scenario": "office-permanent",
+      "file": "archive-nurse.glb",
+      "at": 1796145905198,
+      "status": 503,
+      "attempt": 1
+    },
+    {
+      "scenario": "office-permanent",
+      "file": "archive-nurse.glb",
+      "at": 1796145905496,
+      "status": 503,
+      "attempt": 2
+    },
+    {
+      "scenario": "office-permanent",
+      "file": "archive-nurse.glb",
+      "at": 1796145906511,
+      "status": 200,
+      "attempt": 3
+    },
+    {
+      "scenario": "crimson-delay",
+      "file": "late-worker.glb",
+      "at": 1796145907222,
+      "status": 200
+    },
+    {
+      "scenario": "crimson-delay",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145907885,
+      "status": 200,
+      "attempt": 1
+    },
+    {
+      "scenario": "crimson-first503",
+      "file": "late-worker.glb",
+      "at": 1796145909847,
+      "status": 200
+    },
+    {
+      "scenario": "crimson-first503",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145910251,
+      "status": 503,
+      "attempt": 1
+    },
+    {
+      "scenario": "crimson-first503",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145910517,
+      "status": 200,
+      "attempt": 2
+    },
+    {
+      "scenario": "crimson-permanent",
+      "file": "late-worker.glb",
+      "at": 1796145912334,
+      "status": 200
+    },
+    {
+      "scenario": "crimson-permanent",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145912946,
+      "status": 503,
+      "attempt": 1
+    },
+    {
+      "scenario": "crimson-permanent",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145913199,
+      "status": 503,
+      "attempt": 2
+    },
+    {
+      "scenario": "crimson-permanent",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145914252,
+      "status": 200,
+      "attempt": 3
+    },
+    {
+      "scenario": "office-unrelated503",
+      "file": "late-worker.glb",
+      "at": 1796145914658,
+      "status": 200
+    },
+    {
+      "scenario": "office-unrelated503",
+      "file": "archive-nurse.glb",
+      "at": 1796145915048,
+      "status": 200
+    },
+    {
+      "scenario": "office-unrelated503",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145916141,
+      "status": 503,
+      "attempt": 1
+    },
+    {
+      "scenario": "office-unrelated503",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145916235,
+      "status": 503,
+      "attempt": 2
+    },
+    {
+      "scenario": "crimson-unrelated503",
+      "file": "late-worker.glb",
+      "at": 1796145916781,
+      "status": 200
+    },
+    {
+      "scenario": "crimson-unrelated503",
+      "file": "kuntilanak-merah.glb",
+      "at": 1796145917193,
+      "status": 200
+    },
+    {
+      "scenario": "crimson-unrelated503",
+      "file": "archive-nurse.glb",
+      "at": 1796145917886,
+      "status": 503,
+      "attempt": 1
+    },
+    {
+      "scenario": "crimson-unrelated503",
+      "file": "archive-nurse.glb",
+      "at": 1796145917886,
+      "status": 503,
+      "attempt": 2
+    }
+  ],
+  "errors": [],
+  "shaderErrors": [],
+  "failure": null
+}

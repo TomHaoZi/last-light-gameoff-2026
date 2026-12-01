@@ -12,6 +12,7 @@ import { activateMobilePlay, clearMobileMotion, isMobilePlay, mobileMotion } fro
 import { PRACTICE_CHAPTERS, practiceRun } from './chapter-practice.js';
 import { bindMobileHud } from './mobile-hud.js';
 import { TILE } from './levels.js';
+import { storyRecordsFor, storyEndingCopy, STORY_TRANSITIONS } from './story-records.js';
 import { SHIFT_SHOTS, ordinaryLifeShot, shiftShot } from './shift-cinematics.js';
 
 const $ = id => document.getElementById(id);
@@ -160,6 +161,8 @@ let overlayMode = '';
 let cinematic = null;
 let settledSuccess = null;
 let campaignState = null;
+let modelBlocked = false;
+let modelStatus = '';
 const chapterDialog = $('chapter-picker');
 const t = () => strings[lang];
 const screenText = (id, value) => { $(id).textContent = value; };
@@ -266,7 +269,7 @@ function updateScreen(force = false) {
   if (mode === 'menu' && lang === 'en') $('screen-title').replaceChildren('LAST ', document.createElement('br'), 'LIGHT');
   else screenText('screen-title', mode === 'paused' ? copy.paused : mode === 'won' ? (state.ending === 'complete' ? copy.fullTitle : copy.normalTitle) : copy.title);
   screenText('screen-subtitle', copy.subtitle);
-  screenText('screen-story', mode === 'error' ? copy.fps : mode === 'paused' ? copy.pausedStory : mode === 'won' ? (state.ending === 'complete' ? copy.full : copy.normal) : copy.intro);
+  screenText('screen-story', mode === 'error' ? copy.fps : mode === 'paused' ? copy.pausedStory : mode === 'won' ? storyEndingCopy(state.ending, lang) : copy.intro);
   screenText('start', mode === 'won' ? copy.journal : mode === 'paused' ? copy.resume : storedRun.progress ? copy.resumeSave : copy.start);
   screenText('screen-tip', storedRun.issue ? copy[storedRun.issue] : copy.tip);
 }
@@ -378,6 +381,8 @@ function loadChapter() {
   lastChapter = state.level.id;
   previousHUD = '';
   notice(lang === 'zh' ? state.level.subtitleZh : state.level.subtitle, 5);
+  const bridge = state.level.crimson ? 'archive' : state.chase ? 'transfer' : state.level.id === 'roof' ? 'roof' : null;
+  if (bridge) notice(STORY_TRANSITIONS[bridge][Number(lang === 'zh')], 9);
   updateScreen(true);
 }
 
@@ -769,6 +774,20 @@ function showPanel(view) {
       article.textContent = state.levels[index].clues?.[id]?.[lang === 'zh' ? 1 : 0] ?? record;
       list.append(article);
     }
+    const notes = storyRecordsFor(state.progress, lang);
+    if (notes.length) {
+      const heading = document.createElement('h3');
+      heading.textContent = lang === 'zh' ? '交班补记' : 'Handover notes';
+      list.append(heading);
+      for (const note of notes) {
+        const article = document.createElement('article');
+        const title = document.createElement('h4'), body = document.createElement('p');
+        title.textContent = note.title;
+        body.textContent = note.body;
+        article.append(title, body);
+        list.append(article);
+      }
+    }
   }
   if (!$('panel').open) $('panel').showModal();
 }
@@ -784,7 +803,7 @@ function soundState() {
       obstacle: part && part.at >= run.distance && part.at - run.distance <= BACKROOMS_TRACK.speed ? part.id : null,
       obstacleType: part?.kind ?? null } : null,
     level: state.levelIndex, tension: state.tension, ghosts: state.ghosts, crimson: Boolean(state.level.crimson),
-    paused: state.mode === 'paused' || state.mode === 'menu' || document.hidden || Boolean(error)
+    paused: modelBlocked || state.mode === 'paused' || state.mode === 'menu' || document.hidden || Boolean(error)
   };
 }
 
@@ -794,6 +813,8 @@ $('journal').onclick = () => showPanel('journal');
 $('close-panel').onclick = () => $('panel').close();
 $('panel').addEventListener('close', () => { controls.cancelCapture(); clearInput(); });
 $('pause').onclick = pause;
+$('model-retry').onclick = () => { visual?.retryCreatureAsset(); };
+$('model-back').onclick = pause;
 $('mouse-look').onclick = () => { focusScene(); requestMouseLook(); };
 $('phase-badge').onclick = () => { edges.shift = true; focusScene(); };
 $('language').onclick = () => {
@@ -860,7 +881,7 @@ document.addEventListener('pointerlockchange', () => {
   freeMouse = null;
   if (locked && state.mode !== 'playing' && !starting) document.exitPointerLock();
   if (!locked && wasLocked) {
-    if (state.mode === 'playing') pause();
+    if (state.mode === 'playing' && !modelBlocked) pause();
     else requestAnimationFrame(focusResume);
   }
   updateMouseLook();
@@ -869,6 +890,7 @@ document.addEventListener('pointerlockerror', () => {
   if (state.mode === 'playing') notice(t().captureFailed, 5);
 });
 function mouseLook(dx, dy) {
+  if (modelBlocked) return;
   const delta = mouseLookDelta(dx, dy, mouseSensitivity);
   if (delta) state.look(delta.yaw, delta.pitch);
 }
@@ -903,6 +925,7 @@ function pressBinding(code, repeat = false) {
     if (!repeat) (state.mode === 'playing' ? pause : start)();
     return true;
   }
+  if (modelBlocked) return Boolean(action);
   if (state.mode !== 'playing' || !action) return false;
   if (!repeat && !keys.has(code)) {
     if (!held(action) && edgeActions.has(action)) edges[action] = true;
@@ -941,7 +964,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) trans
 for (const button of document.querySelectorAll('[data-touch]')) {
   const action = button.dataset.touch;
   button.addEventListener('pointerdown', event => {
-    if (state.mode !== 'playing' || state.life !== 'alive' || event.button !== 0) return;
+    if (modelBlocked || state.mode !== 'playing' || state.life !== 'alive' || event.button !== 0) return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
     if (!held(action) && edgeActions.has(action)) edges[action] = true;
@@ -959,12 +982,13 @@ for (const button of document.querySelectorAll('[data-touch]')) {
     });
   }
   button.addEventListener('click', event => {
-    if (state.mode === 'playing' && state.life === 'alive' && event.detail === 0 && edgeActions.has(action)) {
+    if (!modelBlocked && state.mode === 'playing' && state.life === 'alive' && event.detail === 0 && edgeActions.has(action)) {
       edges[action] = true;
     }
   });
 }
 canvas.addEventListener('pointerdown', event => {
+  if (modelBlocked) return;
   if (state.mode === 'playing' && state.life === 'alive' && state.roofCombat && !state.departing &&
       event.button === 0 && event.pointerType === 'mouse' && !isMobilePlay()) edges.attack = true;
   if (state.mode !== 'playing' || event.button !== 0 || document.pointerLockElement === canvas || dragging) return;
@@ -978,6 +1002,7 @@ canvas.addEventListener('click', event => {
   if (event.pointerType === 'mouse' || (!event.pointerType && !coarsePointer.matches)) requestMouseLook();
 });
 canvas.addEventListener('pointermove', event => {
+  if (modelBlocked) return;
   if (event.pointerType === 'mouse') {
     if (state.mode !== 'playing' || isMobilePlay() || document.pointerLockElement === canvas) {
       freeMouse = null;
@@ -1014,7 +1039,33 @@ function frame(time) {
   const elapsed = lastFrame ? (time - lastFrame) / 1000 : 0;
   const dt = Math.min(.067, elapsed);
   lastFrame = time;
-  if (state.mode === 'playing' && !error) {
+  const asset = visual?.creatureReadiness();
+  const blocked = state.mode === 'playing' && asset?.status !== 'ready' && Boolean(visual) && !error;
+  if (blocked !== modelBlocked) {
+    clearInput();
+    accumulator = 0;
+    previousCamera = null;
+    modelBlocked = blocked;
+    if (blocked) {
+      dialogue.pause();
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+    }
+    else if (state.mode === 'playing') dialogue.resume();
+  }
+  const status = blocked ? asset.status + '/' + lang : '';
+  if (status !== modelStatus) {
+    modelStatus = status;
+    $('model-loading').hidden = !blocked;
+    if (blocked) {
+      const failed = asset.status === 'error', zh = lang === 'zh';
+      screenText('model-loading-title', failed ? (zh ? '场景未能载入' : 'The scene could not load') : (zh ? '正在准备场景' : 'Preparing the scene'));
+      screenText('model-loading-copy', failed ? (zh ? '连接中断了。重试载入后继续，当前进度已保留。' : 'The connection was interrupted. Retry to continue from here. Your progress is preserved.') : (zh ? '还差一点，楼里的脚步也会等你。' : 'One moment. The footsteps in the building will wait too.'));
+      screenText('model-retry', zh ? '重试载入' : 'Retry loading');
+      screenText('model-back', zh ? '返回暂停菜单' : 'Back to pause menu');
+      $('model-retry').hidden = !failed;
+    }
+  }
+  if (state.mode === 'playing' && !error && !modelBlocked) {
     if (state.departing && cinematic?.kind !== 'departure') beginCinematic('departure');
     if (state.level.crimson) state.viewAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     accumulator += dt;
@@ -1026,6 +1077,8 @@ function frame(time) {
       if (!(cinematic?.kind === 'threshold' && cinematic.time < .40)) {
         previousCamera = cameraSnapshot(state);
         state.step(keyboardInput());
+        // Chapter assets must be checked before any step in the new room.
+        if (lastChapter !== state.level.id) { accumulator = 0; break; }
       }
       accumulator -= STEP;
       if (departing && (!state.departing || state.mode === 'won')) {
@@ -1039,7 +1092,7 @@ function frame(time) {
   if (state.mode === 'won' && document.pointerLockElement === canvas) document.exitPointerLock();
   updateScreen();
   updateHUD();
-  const shot = advanceCinematic(dt);
+  const shot = advanceCinematic(modelBlocked ? 0 : dt);
   if (time >= noticeUntil) $('notice').hidden = true;
   if (state.mode === 'playing') renderedCamera = cameraPosition(state, previousCamera, accumulator / STEP);
   else if (state.mode !== 'paused') renderedCamera = null;
@@ -1060,6 +1113,7 @@ refreshTouchLayout=bindMobileHud({isMobilePlay,open:pause,close:()=>{if(!documen
 window.lastLight3D = Object.freeze({
   snapshot: () => ({
     chapter: state.levelIndex, scene: state.level.id, mode: state.mode, phase: state.night ? 'night' : 'day', difficulty: state.difficulty,
+    simulationTime: state.time, creatureAssets: visual?.creatureReadiness() ?? null,
     x: state.x, y: state.y, z: state.z, yaw: state.yaw, pitch: state.pitch,
     mouseLocked: document.pointerLockElement === canvas, hp: state.hp, deaths: state.progress.deaths,
     work: [...state.completed], evidence: [...state.progress.evidence], life: state.life, deathCause: state.life === 'dying' ? state.deathCause : null,

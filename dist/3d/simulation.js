@@ -122,9 +122,11 @@ export class Simulation3D {
       mourningCapture: null
     });
     this.roofCombat = this.level.id === 'roof' && this.levelIndex === this.levels.length - 1 ? createRoofCombat() : null;
+    this.nextMourningCry = this.time;
     this.ghosts = this.map.ghosts.map((tile, i) => ({
       x: tile.x, z: tile.z, home: tile, key: this.tileKey(tile), index: i,
-      ...(tile.creature === 'mourning' ? { kind: 'mourning', gaze: 0, watching: false, charging: false, lockTime: 0, nextCry: this.time } : {}),
+      ...(tile.creature === 'mourning' ? { kind: 'mourning', gaze: 0, watching: false, charging: false, lockTime: 0,
+        nextCry: this.time + (i < 3 ? 0 : .3 + (i % 9) * .45) } : {}),
       phase: tile.phase ?? (tile.kind === 'G' ? 'day' : tile.kind === 'H' ? 'night' : null),
       alert: 0, active: false, target: null, refresh: 0, roam: i
     }));

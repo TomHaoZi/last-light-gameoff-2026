@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-01T17:49:50.059298+00:00",
+  "status": "passed",
+  "cdnBase": "https://html-classic.itch.zone/html/20999243/",
+  "cdnBuild": "20999243",
+  "observedBuild": {
+    "edition": "LAST LIGHT 3D",
+    "version": "3.0.0-rc.49",
+    "status": "Release candidate"
+  },
+  "expectedFiles": 228,
+  "exactByteMatches": 226,
+  "htmlMatchesAfterPermittedNormalization": [
+    {
+      "path": "classic/index.html",
+      "ignoredInjectedScripts": 1,
+      "zipBytes": 5976,
+      "cdnBytes": 6063
+    },
+    {
+      "path": "index.html",
+      "ignoredInjectedScripts": 1,
+      "zipBytes": 11254,
+      "cdnBytes": 11341
+    }
+  ],
+  "matchedFiles": 228,
+  "failedFiles": [],
+  "allFilesVerified": true,
+  "packageBytes": 82723202,
+  "packageSha256": "8f969781705aace979791f058ca9716f1875da97a26c71b00053c166eb9a1057",
+  "expectedNormalizedManifestSha256": "c9c5ba7acbd0c3f944a0e1809cc88d1fb680a1bc010be9b5290482c80185fe6b",
+  "cdnNormalizedManifestSha256": "c9c5ba7acbd0c3f944a0e1809cc88d1fb680a1bc010be9b5290482c80185fe6b",
+  "requestAttempts": 228,
+  "firstPassFailures": [],
+  "retryLimit": 1,
+  "transport": "curl HTTP/1.1, 8 parallel streams; 20 s connect timeout and 120 s overall timeout per file",
+  "normalization": "Only index.html and classic/index.html allow removal of exactly one injected script whose src is https://static.itch.io/htmlgame.js plus trailing whitespace. All other files require identical byte length and SHA-256.",
+  "scope": "All 228 files streamed independently from CDN build 20999243. No cached prior-build responses reused, no response bodies saved to disk; only the two HTML entries and BUILD.json were buffered in memory."
+}

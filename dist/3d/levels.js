@@ -121,6 +121,17 @@ const office = plan(25, 18, [
   ["N", 9, 14], ["A", 11, 2], ["1", 8, 2], ["B", 20, 8], ["2", 21, 7],
   ["C", 2, 7], ["E", 21, 2], ["G", 13, 2], ["H", 17, 10],
   ["J", 3, 12], ["!", 4, 6], ["~", 4, 10],
+  // Thirty separate clerks: ten day, ten night and ten persistent memories.
+  // The existing work/evidence route, lamps, bridges and lift remain clear.
+  ["G", 7, 1], ["H", 10, 1], ["J", 14, 1],
+  ["H", 7, 3], ["J", 9, 3], ["G", 13, 3], // Public register
+  ["J", 7, 6], ["H", 13, 6], ["G", 9, 9], ["H", 7, 10],
+  ["G", 12, 7], ["J", 8, 12], ["H", 13, 12], // File-room perimeter
+  ["G", 22, 6], ["J", 17, 12], ["H", 22, 9],
+  ["G", 19, 10], ["H", 16, 12], ["J", 21, 12], // Gary's wing
+  ["G", 1, 3], ["H", 3, 5], ["J", 1, 8],
+  ["G", 4, 11], ["J", 1, 14], // Oral-history alcove and lunchroom
+  ["H", 17, 1], ["J", 19, 1], ["G", 22, 3], // Upper lift lobby
 ], { shortcut: shortcuts[1] });
 
 const roof = plan(27, 19, [
@@ -200,7 +211,7 @@ export const LEVELS = [
       C: ["You hold the lid shut and slide the lunchbox onto the shelf. Warm light comes on under the door.", "你按住盒盖，将饭盒推上置物架。门底下亮起一小块暖光。"],
     },
     clues: {
-      1: ["PUBLIC REGISTER · GARY — EVACUATED. There is no signature.", "公开名单 · Gary——已撤离。这一栏没有签名。"],
+      1: ["PUBLIC REGISTER · GARY — EVACUATED. There is no signature. An unfiled roster lists two sisters: the evacuation clerk upstairs and the keeper of the original records below.", "公开名单 · Gary——已撤离。这一栏没有签名。一张未归档的值班页记着两姐妹：楼上负责疏散登记，楼下保管原始档案。"],
       2: ["HANDOVER · Gary wrote that Eli should take the stairs. He would stay at the interlock until the others were out.", "交班簿 · Gary 让伊莱走楼梯。他会守在联锁旁，等其他人全部撤离。"],
     },
   },
@@ -295,6 +306,12 @@ export function decodeLevel(spec) {
   // Relocating a rooftop apparition must not silently change its patrol seed,
   // body variant or spatial voice slot because of row-major scanning.
   if (spec.id === 'roof') ghosts.sort((a,b) => 'GHJ'.indexOf(a.kind) - 'GHJ'.indexOf(b.kind));
+  if (spec.id === 'office') {
+    // Existing encounter/voice seeds stay stable when the crowd is expanded.
+    const original = ['G13-2', 'H17-10', 'J3-12'];
+    const rank = tile => { const index=original.indexOf(tile.id); return index < 0 ? 3 : index; };
+    ghosts.sort((a,b) => rank(a)-rank(b));
+  }
   const get = (col, row) => cells[row]?.[col] ?? null;
   const shortcut = spec.shortcut && {
     title: spec.shortcut.title,

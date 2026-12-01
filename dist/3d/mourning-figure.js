@@ -13,43 +13,112 @@ const bounds = new Sphere(new Vector3(0, .9, 0), 1.55);
 const worldPoint = new Vector3();
 let preparedOffice = null;
 let preparedCrimson = null;
-let request = null;
-let prepareGeometry = null;
+const figureAssets = [
+  { file: 'archive-nurse', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() },
+  { file: 'kuntilanak-merah', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() }
+];
+const MODEL_TIMEOUT_MS = 30000;
 
-export function preloadMourningFigure(warmGeometry) {
-  if (warmGeometry && !preparedOffice) prepareGeometry ??= warmGeometry;
-  if (!request) {
-    const asset = file => new URL('./assets/creature/' + file + '.glb', import.meta.url).href;
-    request = Promise.all([
-      loader.loadAsync(asset('archive-nurse')),
-      loader.loadAsync(asset('kuntilanak-merah')),
-    ]).then(async ([nurse, crimsonGltf]) => {
-      const office = nurse.scene;
-      const crimson = crimsonGltf.scene;
-      office.traverse(object => { if (object.isMesh) shared.add(object.geometry); });
-      crimson.traverse(object => { if (object.isMesh) shared.add(object.geometry); });
-      try {
-        await prepareGeometry?.(office);
-      } catch {
-        // A reset or unavailable warmup leaves the normal draw path usable.
-      }
-      prepareGeometry = null;
-      preparedOffice = office;
-      preparedCrimson = crimson;
-      return true;
-    }).catch(error => {
-      console.warn('The mourning figure could not load.', error);
-      request = null;
-      return false;
-    });
+async function loadFigureAsset(asset, retry) {
+  const url = new URL('./assets/creature/' + asset.file + '.glb', import.meta.url);
+  const controller = new AbortController();
+  let timer;
+  // Fetch directly so a stalled transfer can be aborted before the one retry.
+  // GLTFLoader's shared FileLoader otherwise joins the still-pending old URL.
+  const timedOut = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('Creature model request timed out: ' + asset.file));
+    }, MODEL_TIMEOUT_MS);
+  });
+  try {
+    const decode = async () => {
+      const response = await fetch(url.href, { signal: controller.signal, cache: retry ? 'reload' : 'default' });
+      if (!response.ok) throw new Error('Creature model HTTP ' + response.status + ': ' + asset.file);
+      return loader.parseAsync(await response.arrayBuffer(), new URL('./', url).href);
+    };
+    return await Promise.race([decode(), timedOut]);
+  } finally {
+    clearTimeout(timer);
   }
-  return request;
+}
+
+function requestFigure(crimson) {
+  const asset = figureAssets[Number(crimson)];
+  if (asset.status === 'ready') return Promise.resolve(true);
+  // Background material preparation asks once per actor. A failed request must
+  // stay failed until the player explicitly retries, rather than multiply the
+  // network retry budget by the number of actors or render warmups.
+  if (asset.status === 'error') return Promise.resolve(false);
+  if (asset.request) return asset.request;
+  asset.status = 'loading';
+  asset.error = null;
+  asset.attempts = 0;
+  asset.request = (async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      asset.attempts++;
+      try {
+        const { scene } = await loadFigureAsset(asset, attempt > 0);
+        let meshes = 0;
+        scene.traverse(object => { if (object.isMesh) { shared.add(object.geometry); meshes++; } });
+        if (!meshes) throw new Error('Creature model contains no meshes: ' + asset.file);
+        if (crimson) preparedCrimson = scene;
+        else preparedOffice = scene;
+        asset.status = 'ready';
+        asset.error = null;
+        for (const reference of asset.waitingActors) {
+          const actor = reference.deref();
+          if (!actor) continue;
+          try {
+            attachMourningFigure(actor);
+            actor.assetError = null;
+            actor.ready = Promise.resolve(Boolean(actor.pose));
+          } catch (error) {
+            actor.assetError = error;
+            console.warn('The mourning figure could not be assembled.', error);
+          }
+        }
+        asset.waitingActors.clear();
+        // Geometry/material staging is an optional optimisation. It must never
+        // hold a visible actor hostage to idle callbacks, a paused tab or the
+        // other chapter's model. Normal drawing remains available immediately.
+        const warm = asset.warmGeometry;
+        asset.warmGeometry = null;
+        if (warm) void Promise.resolve().then(() => warm(scene)).catch(() => {});
+        return true;
+      } catch (error) {
+        asset.error = error;
+      }
+    }
+    asset.status = 'error';
+    console.warn('The mourning figure could not load: ' + asset.file, asset.error);
+    return false;
+  })().finally(() => { asset.request = null; });
+  return asset.request;
+}
+
+export function preloadMourningFigure(warmGeometry, crimson = null) {
+  if (warmGeometry && !preparedOffice) figureAssets[0].warmGeometry ??= warmGeometry;
+  if (crimson !== null) return requestFigure(Boolean(crimson));
+  return Promise.all([requestFigure(false), requestFigure(true)]).then(results => results.every(Boolean));
 }
 
 export const isSharedMourningGeometry = geometry => shared.has(geometry);
+export const isMourningFigureReady = (crimson = false) => Boolean(crimson ? preparedCrimson : preparedOffice);
+
+export function mourningFigureLoadState(crimson = false) {
+  const { status, attempts, error } = figureAssets[Number(Boolean(crimson))];
+  return { status, attempts, error: error?.message ?? null };
+}
+
+export function retryMourningFigure(crimson = false) {
+  const asset = figureAssets[Number(Boolean(crimson))];
+  if (asset.status === 'error') asset.status = 'idle';
+  return requestFigure(Boolean(crimson));
+}
 
 export function prepareMourningTextures(renderer) {
-  void preloadMourningFigure().then(ready => {
+  void preloadMourningFigure(undefined, false).then(ready => {
     if (ready) prepareOfficeTextures(renderer, preparedOffice);
   });
 }
@@ -223,6 +292,9 @@ export function attachMourningFigure(actor) {
     if (object.isSkinnedMesh) {
       const original = object.skeleton;
       object.boundingSphere = bounds;
+      // This centimetre rig shrinks the metre-sized shared sphere to 1.8 cm;
+      // keep its single animated mesh visible, including shader-driven cloth.
+      if (actor.crimson) object.frustumCulled = false;
       if (!skins.has(original)) {
         skins.set(original, new Skeleton(original.bones.map(bone => joints.get(boneLabel(bone))), original.boneInverses));
       }
@@ -248,8 +320,24 @@ export function createMourningFigure(group, seed, theme, renderer, crimson = fal
   const actor = { body, group, seed, theme, renderer, crimson, kind: 'mourning', movementTime: 0,
     performance: {role:'grief',age:0} };
   const prepared = crimson ? preparedCrimson : preparedOffice;
-  if (prepared) attachMourningFigure(actor);
-  else void preloadMourningFigure();
+  if (prepared) {
+    attachMourningFigure(actor);
+    actor.ready = Promise.resolve(Boolean(actor.pose));
+  } else {
+    // Attach on completion even while paused, invisible or between render frames.
+    // Previously an empty actor could stay empty until its first active pose.
+    const waiting = figureAssets[Number(crimson)].waitingActors;
+    for (const reference of waiting) if (!reference.deref()) waiting.delete(reference);
+    waiting.add(new WeakRef(actor));
+    actor.ready = preloadMourningFigure(undefined, crimson).then(ready => {
+      if (ready) attachMourningFigure(actor);
+      return Boolean(actor.pose);
+    }).catch(error => {
+      actor.assetError = error;
+      console.warn('The mourning figure could not be assembled.', error);
+      return false;
+    });
+  }
   return actor;
 }
 

@@ -82,6 +82,8 @@ export function updateMourningClerks(state, dt, tileSize, sanctuary, rules, supp
   const lookX = Math.sin(state.yaw) * cosPitch;
   const lookY = Math.sin(state.pitch);
   const lookZ = -Math.cos(state.yaw) * cosPitch;
+  const crowded = state.ghosts.length > 3;
+  let nextVoice = null, voiceRange = Infinity;
 
   for (const ghost of state.ghosts) {
     const wasCharging = ghost.charging;
@@ -131,7 +133,15 @@ export function updateMourningClerks(state, dt, tileSize, sanctuary, rules, supp
       const move = Math.min(range, CHARGE_SPEED * rules.gazeSpeed * dt);
       const x = ghost.x - dx / range * move;
       const z = ghost.z - dz / range * move;
-      if (supported(x, z) && !state.blocks(x, z, .24) && !state.ghostSanctuary(x, z)) {
+      // Converging charges queue behind real bodies instead of collapsing
+      // many full-sized meshes into the same point. Looking away still stops
+      // every charge immediately, and inactive-phase figures do not obstruct.
+      const overlaps = crowded && state.ghosts.some(other => {
+        if (other === ghost || !other.active) return false;
+        const next = (other.x-x)**2 + (other.z-z)**2;
+        return next < 1.21 && next < (other.x-ghost.x)**2 + (other.z-ghost.z)**2;
+      });
+      if (!overlaps && supported(x, z) && !state.blocks(x, z, .24) && !state.ghostSanctuary(x, z)) {
         ghost.x = x;
         ghost.z = z;
       }
@@ -146,8 +156,14 @@ export function updateMourningClerks(state, dt, tileSize, sanctuary, rules, supp
       scheduleClerkFlinch(ghost,state.time,true,range,(...event)=>state.emit(...event));
     }
     if (!ghost.watching && range < 12 && state.time >= ghost.nextCry) {
-      state.emit('sound', { name: 'mourning-cry', position: ghost });
-      ghost.nextCry = state.time + 5.4 + ghost.index * .89;
+      if (range < voiceRange) { nextVoice = ghost; voiceRange = range; }
     }
+  }
+  // A roomful of whispers needs space between voices. Keep the nearest eligible
+  // positional cry, while preserving urgent stare/rush/release feedback above.
+  if (nextVoice && state.time >= (state.nextMourningCry ?? 0)) {
+    state.emit('sound', { name: 'mourning-cry', position: nextVoice });
+    nextVoice.nextCry = state.time + 5.4 + (nextVoice.index % 7) * .89;
+    state.nextMourningCry = state.time + (crowded ? 1.35 : .45);
   }
 }

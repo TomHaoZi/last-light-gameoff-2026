@@ -1,0 +1,796 @@
+{
+  "testDist": "/Users/a1/Documents/商业项目库/QFF2026/GameOff2026/last-light/dist",
+  "scope": "Shipped-model component render; not a gameplay capture or performance benchmark",
+  "audit": [
+    {
+      "crimson": false,
+      "surface": "floor",
+      "models": [
+        {
+          "name": "Archive_shoes",
+          "vertices": 1738,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.00006385064489772274,
+              0.12206251862209266,
+              0.09120059760046678
+            ],
+            "radius": 0.3809083983639405
+          },
+          "outOfBounds": 0,
+          "samples": 869,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Continuous_face_and_body",
+          "vertices": 9634,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              -0.12403207664928476,
+              0.9165322089891026,
+              0.1410988447590943
+            ],
+            "radius": 0.9075988888006674
+          },
+          "outOfBounds": 0,
+          "samples": 603,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Continuous_under-wrap_head_sculpt",
+          "vertices": 3120,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.012904196552717212,
+              1.6938451476374143,
+              0.14699941302733976
+            ],
+            "radius": 0.2300535151400242
+          },
+          "outOfBounds": 0,
+          "samples": 624,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Crown_|_folded_ward_cap",
+          "vertices": 174,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.02573064673251286,
+              1.800109533396888,
+              0.19580638624394503
+            ],
+            "radius": 0.13193941499876885
+          },
+          "outOfBounds": 0,
+          "samples": 174,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Aged_layered_face_wraps",
+          "vertices": 6615,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.011220550877445931,
+              1.6890773681595341,
+              0.1474361904093765
+            ],
+            "radius": 0.23862647078594937
+          },
+          "outOfBounds": 0,
+          "samples": 602,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Faded_ward_embroidery",
+          "vertices": 32,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.006970481958280539,
+              1.7747127124923723,
+              0.2569659949723113
+            ],
+            "radius": 0.021458768555722655
+          },
+          "outOfBounds": 0,
+          "samples": 32,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Shadowed_wrap_seams",
+          "vertices": 3360,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.01245879977452842,
+              1.6766228136370118,
+              0.14340528778628275
+            ],
+            "radius": 0.22614380780685445
+          },
+          "outOfBounds": 0,
+          "samples": 672,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Tarnished_pewter_hardware",
+          "vertices": 216,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.003597360463986791,
+              1.1543880968726978,
+              0.18505785772453792
+            ],
+            "radius": 0.2114846334143348
+          },
+          "outOfBounds": 0,
+          "samples": 216,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Undyed_gauze_selvage",
+          "vertices": 3690,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.01262777934267982,
+              1.696023073044075,
+              0.14703502937209484
+            ],
+            "radius": 0.2442671246563728
+          },
+          "outOfBounds": 0,
+          "samples": 615,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Uniform_dye_|_folded_placket",
+          "vertices": 128,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.014124549845946889,
+              1.1760670940343045,
+              0.1617721432559979
+            ],
+            "radius": 0.3538757753136769
+          },
+          "outOfBounds": 0,
+          "samples": 128,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Uniform_dye_|_piping_and_stitching",
+          "vertices": 3410,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.004499652508347274,
+              1.1931714076799844,
+              0.09474931539517599
+            ],
+            "radius": 0.42055306928513125
+          },
+          "outOfBounds": 0,
+          "samples": 682,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Uniform_dye_|_woven_twill",
+          "vertices": 5975,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              -0.008080998581219717,
+              1.038604897873484,
+              0.003984835012131552
+            ],
+            "radius": 0.5799980110260421
+          },
+          "outOfBounds": 0,
+          "samples": 664,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Nurse_|_Worn_nail_plates",
+          "vertices": 370,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              -0.1243171476693441,
+              1.12044738586972,
+              0.29299605992139377
+            ],
+            "radius": 0.5589076903290764
+          },
+          "outOfBounds": 0,
+          "samples": 370,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        },
+        {
+          "name": "Teeth",
+          "vertices": 4494,
+          "views": 72,
+          "frustumCulled": true,
+          "worldSphere": {
+            "center": [
+              0,
+              0.9016734662324325,
+              0
+            ],
+            "radius": 1.55
+          },
+          "actual": {
+            "center": [
+              0.021907960535946583,
+              1.5924882853252786,
+              0.1478152016256915
+            ],
+            "radius": 0.06350536436794466
+          },
+          "outOfBounds": 0,
+          "samples": 642,
+          "meshScale": [
+            1,
+            1,
+            1
+          ],
+          "oldFalseCulls": [],
+          "currentFalseCulls": []
+        }
+      ]
+    },
+    {
+      "crimson": true,
+      "surface": "floor",
+      "models": [
+        {
+          "name": "Object_31",
+          "vertices": 30728,
+          "views": 72,
+          "frustumCulled": false,
+          "worldSphere": {
+            "center": [
+              0,
+              -0.02294728529802127,
+              -0.010734904619040461
+            ],
+            "radius": 0.018487891288347626
+          },
+          "actual": {
+            "center": [
+              -0.028306899096789406,
+              0.9704003296076879,
+              -0.061702181678566004
+            ],
+            "radius": 1.1862821743757301
+          },
+          "outOfBounds": 603,
+          "samples": 603,
+          "meshScale": [
+            0.011927668896600884,
+            0.011927671798933953,
+            0.011927671798933953
+          ],
+          "oldFalseCulls": [
+            {
+              "distance": 1.2,
+              "azimuth": 0,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0.8,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0.8,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 1.6,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 1.6,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 2.4,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 2.4,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 3.2,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 3.2,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 4.8,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 4.8,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 0,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 0.8,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 1.6,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 2.4,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 3.2,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 4.8,
+              "aimOffset": 1
+            }
+          ],
+          "currentFalseCulls": []
+        }
+      ],
+      "pixels": {
+        "oldCulling": 0,
+        "fixedCulling": 43608,
+        "view": {
+          "distance": 1.2,
+          "azimuth": 0,
+          "aimOffset": 0
+        },
+        "oldImage": "crimson-floor-old.png",
+        "fixedImage": "crimson-floor-fixed.png"
+      }
+    },
+    {
+      "crimson": true,
+      "surface": "wall",
+      "models": [
+        {
+          "name": "Object_31",
+          "vertices": 30728,
+          "views": 72,
+          "frustumCulled": false,
+          "worldSphere": {
+            "center": [
+              0,
+              1.812752203982337,
+              -0.021896785685774835
+            ],
+            "radius": 0.01848789128834763
+          },
+          "actual": {
+            "center": [
+              -0.02676492028103386,
+              1.6689579609499132,
+              0.9366903677691193
+            ],
+            "radius": 1.1975778564835078
+          },
+          "outOfBounds": 603,
+          "samples": 603,
+          "meshScale": [
+            0.011927668896600884,
+            0.011927671798933955,
+            0.011927671798933955
+          ],
+          "oldFalseCulls": [
+            {
+              "distance": 1.2,
+              "azimuth": 2.4,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 2.4,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 2.4,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 3.2,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 3.2,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 2.4,
+              "aimOffset": 1
+            },
+            {
+              "distance": 2,
+              "azimuth": 3.2,
+              "aimOffset": -1
+            }
+          ],
+          "currentFalseCulls": []
+        }
+      ],
+      "pixels": {
+        "oldCulling": 0,
+        "fixedCulling": 45974,
+        "view": {
+          "distance": 1.2,
+          "azimuth": 2.4,
+          "aimOffset": -1
+        },
+        "oldImage": "crimson-wall-old.png",
+        "fixedImage": "crimson-wall-fixed.png"
+      }
+    },
+    {
+      "crimson": true,
+      "surface": "ceiling",
+      "models": [
+        {
+          "name": "Object_31",
+          "vertices": 30728,
+          "views": 72,
+          "frustumCulled": false,
+          "worldSphere": {
+            "center": [
+              0,
+              3.152365276739842,
+              0.014790549605564548
+            ],
+            "radius": 0.01848789128834763
+          },
+          "actual": {
+            "center": [
+              -0.030620302169489355,
+              2.2361779659207883,
+              -0.2722533588347992
+            ],
+            "radius": 1.222161952723043
+          },
+          "outOfBounds": 603,
+          "samples": 603,
+          "meshScale": [
+            0.011927668896600884,
+            0.011927671798933955,
+            0.011927671798933955
+          ],
+          "oldFalseCulls": [
+            {
+              "distance": 1.2,
+              "azimuth": 0,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0.8,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0.8,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 0.8,
+              "aimOffset": 1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 1.6,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 1.6,
+              "aimOffset": 0
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 2.4,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 3.2,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 4.8,
+              "aimOffset": -1
+            },
+            {
+              "distance": 1.2,
+              "azimuth": 4.8,
+              "aimOffset": 0
+            },
+            {
+              "distance": 2,
+              "azimuth": 0,
+              "aimOffset": -1
+            },
+            {
+              "distance": 2,
+              "azimuth": 0.8,
+              "aimOffset": -1
+            },
+            {
+              "distance": 2,
+              "azimuth": 1.6,
+              "aimOffset": -1
+            },
+            {
+              "distance": 2,
+              "azimuth": 4.8,
+              "aimOffset": -1
+            }
+          ],
+          "currentFalseCulls": []
+        }
+      ],
+      "pixels": {
+        "oldCulling": 0,
+        "fixedCulling": 35834,
+        "view": {
+          "distance": 1.2,
+          "azimuth": 0,
+          "aimOffset": -1
+        },
+        "oldImage": "crimson-ceiling-old.png",
+        "fixedImage": "crimson-ceiling-fixed.png"
+      }
+    }
+  ],
+  "errors": [],
+  "shaderErrors": [],
+  "passed": true
+}

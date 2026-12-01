@@ -81,6 +81,22 @@ test("all stations, evidence and the rooftop power switch can be reached using p
   }
 });
 
+test('Office has thirty separated phase-aware clerks without occupying its complete safe route', () => {
+  const map=decodeLevel(LEVELS[1]);
+  assert.equal(map.ghosts.length,30);
+  assert.equal(new Set(map.ghosts.map(t=>`${t.col}/${t.row}`)).size,30);
+  for(const kind of ['G','H','J'])assert.equal(map.ghosts.filter(t=>t.kind===kind).length,10);
+  assert.deepEqual(map.ghosts.slice(0,3).map(t=>t.id),['G13-2','H17-10','J3-12']);
+  for(const [i,ghost] of map.ghosts.entries()){
+    assert.equal(ghost.creature,'mourning');
+    for(const other of map.ghosts.slice(i+1))assert.ok(Math.hypot(ghost.x-other.x,ghost.z-other.z)>=TILE-.0001);
+    for(const safe of [map.spawn,...map.lamps,...map.stations,...map.clues,map.exit])
+      assert.ok(Math.hypot(ghost.x-safe.x,ghost.z-safe.z)>=TILE-.0001,'work, clues and safe lamps keep contact clearance');
+  }
+  assert.ok(search(map,{collectClues:true,omit:tile=>'GHJ'.includes(tile.kind)}),
+    'all tasks, both records and the exit remain connected while avoiding every clerk home tile');
+});
+
 test("each chapter's alternate corridor allows a complete route", () => {
   const mainCorridors = [
     tile => tile.kind === "d" && tile.col >= 9 && tile.col <= 11 && tile.row <= 8,

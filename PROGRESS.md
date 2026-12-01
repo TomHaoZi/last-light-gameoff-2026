@@ -1,5 +1,9 @@
 # Progress · 2.0.0-rc.1
 
+## 3.0.0-rc.49 · Visible creatures and complete handover
+
+Independent model loading and a safe loading/retry gate fix invisible actors after slow or failed requests. Crimson skinned-mesh culling no longer rejects its visible body. The Office has thirty real figures with reserved routes and controlled voices. Five written records complete the timeline and endings. See docs/releases-rc49.md for actual component, fault, route and performance evidence. RC49 is live as itch build 20999243. All 228 public files match the ZIP; native Chrome confirmed the visible Red Archive model and both edition entries.
+
 ## 3.0.0-rc.48 · Classic menu dismissal
 
 The public RC47 smoke found the Classic title overlay still covering the opening and gameplay. The menu CSS matched a hidden overlay. RC48 narrows that selector and adds actual visibility and input hit-testing to startup acceptance. Eight layouts and eight startup cases passed, with a failing control against the old RC47 package. The public page serves RC48 build 20901495; both editions passed native Chrome smoke and all 227 published files match the package.

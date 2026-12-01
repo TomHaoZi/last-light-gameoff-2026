@@ -1,5 +1,9 @@
 # Engineering / design decisions
 
+## RC49: visibility is a gameplay precondition
+
+A damaging apparition must have its own assembled model before its chapter advances. Other chapters and optional idle warmups must not hold it hostage. Model visibility acceptance includes actual rendered pixels and failure injection, rather than relying on group.visible alone. The Office crowd preserves task lanes and uses measured native resolution; thirty denotes total placed figures, with twenty active in each phase.
+
 ## RC48: honor hidden menu state
 
 A menu presentation selector must include visibility, not only a retained data-mode attribute. Acceptance must check computed display and hit targets after actual start/resume, because a hidden class alone does not prove that CSS hides the menu.

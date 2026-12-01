@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.0.0-rc.48"
+VERSION = "3.0.0-rc.49"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
@@ -17,7 +17,7 @@ HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
 REQUIRED_FILES = {
     "index.html", "style.css", "game.js", "visual.js", "audio.js", "levels.js", "mobile-hud.js", "creature-pressure.js", "wound-finish.js",
     "shift-cinematics.js", "dressing-visibility.js", "classic/cinematic-art.js",
-    "archive-access.js", "render-resolution.js", "camera-motion.js", "secondary-motion.js", "assets/env/threshold-detail-rc46.glb",
+    "archive-access.js", "render-resolution.js", "camera-motion.js", "secondary-motion.js", "story-records.js", "assets/env/threshold-detail-rc46.glb",
     "simulation.js", "save.js", "lighting.js", "models.js", "surfaces.js",
     "creature.js", "creature-body.js", "creature-head.js", "creature-voice.js",
     "creature-textures.js", "render-idle.js", "office-phase-programs.js", "set-dressing.js", "architectural-details.js",

@@ -1,0 +1,225 @@
+{
+  "ghosts": 30,
+  "samples": [
+    {
+      "name": "day-turn",
+      "frames": 252,
+      "p50": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "p99": 16.80000000000109,
+      "max": 16.80000000000109,
+      "over33": 0,
+      "over50": 0,
+      "cpuP95": 2.899999976158142,
+      "maxVisible": 10,
+      "maxActive": 20,
+      "width": 2560,
+      "height": 1440,
+      "quality": "high",
+      "scale": 1
+    },
+    {
+      "name": "first-night-turn",
+      "frames": 256,
+      "p50": 16.69999999999891,
+      "p95": 16.799999999999272,
+      "p99": 16.80000000000109,
+      "max": 16.80000000000109,
+      "over33": 0,
+      "over50": 0,
+      "cpuP95": 2.9000000953674316,
+      "maxVisible": 10,
+      "maxActive": 20,
+      "width": 2560,
+      "height": 1440,
+      "quality": "high",
+      "scale": 1
+    },
+    {
+      "name": "return-day-turn",
+      "frames": 256,
+      "p50": 16.69999999999891,
+      "p95": 16.799999999999272,
+      "p99": 16.799999999999272,
+      "max": 16.80000000000291,
+      "over33": 0,
+      "over50": 0,
+      "cpuP95": 3.0999999046325684,
+      "maxVisible": 10,
+      "maxActive": 20,
+      "width": 2560,
+      "height": 1440,
+      "quality": "high",
+      "scale": 1
+    }
+  ],
+  "exceptions": [],
+  "recovery": {
+    "passed": true,
+    "deaths": 1,
+    "checkpoint": [
+      10,
+      13
+    ]
+  },
+  "route": {
+    "chapter": 1,
+    "tilesWalked": 64,
+    "phaseChanges": [
+      {
+        "x": 27.566666666666787,
+        "z": 6.048749999998998,
+        "phase": "night"
+      },
+      {
+        "x": 25.14083333333333,
+        "z": 8.356249999998978,
+        "phase": "day"
+      },
+      {
+        "x": 25.14083333333333,
+        "z": 15.574583333332304,
+        "phase": "night"
+      },
+      {
+        "x": 39.57750000000086,
+        "z": 20.367083333332523,
+        "phase": "day"
+      },
+      {
+        "x": 49.16250000000135,
+        "z": 20.367083333332523,
+        "phase": "night"
+      },
+      {
+        "x": 49.16250000000135,
+        "z": 18.059583333332405,
+        "phase": "day"
+      }
+    ],
+    "interactions": [
+      {
+        "marker": "A",
+        "x": 27.566666666666787,
+        "z": 6.048749999998998,
+        "work": [
+          "A"
+        ],
+        "records": [],
+        "hudBefore": {
+          "prompt": "[E] Operate station",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "0 / 3 stations completed"
+        },
+        "hudAfter": {
+          "prompt": "Handover logged.",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "1 / 3 stations completed"
+        }
+      },
+      {
+        "marker": "1",
+        "x": 20.466666666666423,
+        "z": 6.048749999998998,
+        "work": [
+          "A"
+        ],
+        "records": [
+          "1/1"
+        ],
+        "hudBefore": {
+          "prompt": "[E] Read evidence",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "1 / 3 stations completed"
+        },
+        "hudAfter": {
+          "prompt": "[E] Reread journal entry",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "1 / 3 stations completed"
+        }
+      },
+      {
+        "marker": "C",
+        "x": 6.029999999999617,
+        "z": 17.941249999999066,
+        "work": [
+          "A",
+          "C"
+        ],
+        "records": [
+          "1/1"
+        ],
+        "hudBefore": {
+          "prompt": "[E] Operate station",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "1 / 3 stations completed"
+        },
+        "hudAfter": {
+          "prompt": "Handover logged.",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "2 / 3 stations completed"
+        }
+      },
+      {
+        "marker": "B",
+        "x": 49.16250000000135,
+        "z": 20.367083333332523,
+        "work": [
+          "A",
+          "C",
+          "B"
+        ],
+        "records": [
+          "1/1"
+        ],
+        "hudBefore": {
+          "prompt": "[E] Operate station",
+          "objective": " · Recover the public register, correct Gary’s record, and leave his lunch.",
+          "work": "2 / 3 stations completed"
+        },
+        "hudAfter": {
+          "prompt": "Handover logged.",
+          "objective": " · Take the lift beyond Gary’s wing.",
+          "work": "3 / 3 stations completed"
+        }
+      },
+      {
+        "marker": "2",
+        "x": 51.58833333333481,
+        "z": 18.059583333332405,
+        "work": [
+          "A",
+          "C",
+          "B"
+        ],
+        "records": [
+          "1/1",
+          "1/2"
+        ],
+        "hudBefore": {
+          "prompt": "[E] Read evidence",
+          "objective": " · Take the lift beyond Gary’s wing.",
+          "work": "3 / 3 stations completed"
+        },
+        "hudAfter": {
+          "prompt": "[E] Reread journal entry",
+          "objective": " · Take the lift beyond Gary’s wing.",
+          "work": "3 / 3 stations completed"
+        }
+      }
+    ],
+    "officeLookPitch": -0.38000000000000017,
+    "durationMs": 41979,
+    "work": [
+      "A",
+      "C",
+      "B"
+    ],
+    "records": [
+      "1/1",
+      "1/2"
+    ],
+    "exit": "crimson-archive",
+    "deaths": 0
+  }
+}

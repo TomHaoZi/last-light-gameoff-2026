@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TILE, LEVELS, decodeLevel } from '../dist/3d/levels.js';
 import { BACKROOMS_TRACK } from '../dist/3d/backrooms-track.js';
 import { runTransfer } from './play-3d-transfer.mjs';
-import { play3DJourney, walkCrimson } from './play-3d-journey.mjs';
+import { play3DJourney, playOfficeChapter, walkCrimson } from './play-3d-journey.mjs';
 import { PlaythroughRecording } from './record-3d-playthrough.mjs';
 import { installMixTap, saveMix } from './record-browser-mix.mjs';
 
@@ -110,6 +110,7 @@ const input = async (code, down) => {
   });
 };
 async function hold(codes, run) {
+  await until(async () => (await snapshot())?.creatureAssets?.status === 'ready', 'chapter creature ready before held input', 65000);
   for (const key of codes) await input(key, true);
   try { return await run(); }
   finally { for (const key of [...codes].reverse()) await input(key, false); }
@@ -468,6 +469,67 @@ async function showOfficeNurse() {
   await delay(430);
   await aim('yaw', 0);
   await moveTo('x', start.x);
+}
+
+async function verifyOfficeCrowd(directory) {
+  await mkdir(directory,{recursive:true});
+  await startChapter(1);
+  await until(async()=> (await snapshot()).creatureAssets?.status==='ready' && (await snapshot()).simulationTime>.5,'Office models and reveal ready',30000);
+  const count=(await snapshot()).gaze.figures.length;
+  assert.equal(count,Number(process.env.EXPECTED_OFFICE_GHOSTS || 30));
+  const installed=await send('Runtime.evaluate',{awaitPromise:true,expression:`import('./visual.js').then(({Visual})=>{
+    window.officeFrames=[];window.officeRecording=false;window.officeRender=null;
+    const render=Visual.prototype.render;
+    Visual.prototype.render=function(...args){
+      const began=performance.now(),result=render.apply(this,args),state=args[0];
+      window.officeRender={cpu:performance.now()-began,width:this.renderer.domElement.width,height:this.renderer.domElement.height,
+        quality:this.renderQuality,scale:this.frameBudget.scale,scene:state.level.id,phase:state.night?'night':'day',
+        active:state.ghosts.filter(g=>g.active).length,visible:[...this.ghosts.values()].filter(a=>a.group.visible).length};
+      return result;
+    };
+    requestAnimationFrame(function sample(at){if(window.officeRecording&&window.officeRender)window.officeFrames.push({at,...window.officeRender});requestAnimationFrame(sample);});
+  })`});
+  assert.equal(installed.exceptionDetails,undefined);
+  await approach(10,13);await tap('KeyE');
+  await moveTo('x',tileCentre(11));await moveTo('z',tileCentre(10));await moveTo('x',tileCentre(12));
+  await tap('KeyE');
+  const safe=await snapshot();
+  const samples=[];
+  for(const [name,phase] of [['day-turn','day'],['first-night-turn','night'],['return-day-turn','day']]){
+    await read('window.officeFrames=[];window.officeRecording=true');
+    await phaseTo(phase);
+    await hold(['ArrowRight'],()=>delay(4200));
+    await read('window.officeRecording=false');
+    const frames=await read('window.officeFrames');
+    assert.ok(frames.length>30,name+' enough actual animation frames');
+    assert.ok(frames.every(f=>f.width===2560&&f.height===1440&&f.quality==='high'&&f.scale===1),'native 1440p High is retained');
+    const gaps=frames.slice(1).map((f,i)=>f.at-frames[i].at).sort((a,b)=>a-b);
+    const cpu=frames.map(f=>f.cpu).sort((a,b)=>a-b),quantile=(list,p)=>list[Math.floor((list.length-1)*p)];
+    const end=await snapshot();assert.equal(end.life,'alive');assert.equal(end.deaths,safe.deaths);
+    assert.ok(Math.hypot(end.x-safe.x,end.z-safe.z)<.01,'the checkpoint keeps the measurement camera stationary');
+    const sample={name,frames:frames.length,p50:quantile(gaps,.5),p95:quantile(gaps,.95),p99:quantile(gaps,.99),max:gaps.at(-1),
+      over33:gaps.filter(x=>x>33.5).length,over50:gaps.filter(x=>x>50).length,cpuP95:quantile(cpu,.95),
+      maxVisible:Math.max(...frames.map(f=>f.visible)),maxActive:Math.max(...frames.map(f=>f.active)),width:2560,height:1440,quality:'high',scale:1};
+    samples.push(sample);
+    const image=await send('Page.captureScreenshot',{format:'jpeg',quality:90});
+    await writeFile(join(directory,name+'.jpg'),Buffer.from(image.data,'base64'));
+  }
+  const report={ghosts:count,samples,exceptions};
+  await writeFile(join(directory,'profile.json'),JSON.stringify(report,null,2));
+  console.log(JSON.stringify({officeCrowd:report}));
+  if(process.env.OFFICE_CROWD_RECOVERY){
+    process.env.MOURNING_STILLS=join(directory,'recovery');
+    await playMourning();
+    report.recovery={passed:true,deaths:(await snapshot()).deaths,checkpoint:[10,13]};
+    await writeFile(join(directory,'profile.json'),JSON.stringify(report,null,2));
+  }
+  if(process.env.OFFICE_CROWD_ROUTE){
+    await startChapter(1);
+    await until(async()=> (await snapshot()).creatureAssets?.status==='ready' && (await snapshot()).simulationTime>.5,'Office route models and reveal ready',30000);
+    report.route=await playOfficeChapter({snapshot,whenPlaying,moveTo,hold,tap,aim,readHud},'complete');
+    await writeFile(join(directory,'profile.json'),JSON.stringify(report,null,2));
+    console.log(JSON.stringify({officeRoute:report.route}));
+  }
 }
 
 async function playMourning() {
@@ -2769,7 +2831,9 @@ try {
   await send('Page.bringToFront');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: Number(process.env.QA_WIDTH || 1280), height: Number(process.env.QA_HEIGHT || 720), deviceScaleFactor: 1, mobile: false });
-  if (process.env.CAMERA_STABILITY_PROOF) {
+  if (process.env.OFFICE_CROWD_PROOF) {
+    await verifyOfficeCrowd(process.env.OFFICE_CROWD_PROOF);
+  } else if (process.env.CAMERA_STABILITY_PROOF) {
     await verifyCameraStability(process.env.CAMERA_STABILITY_PROOF);
   } else if (process.env.CHECK_BINDINGS) {
     await playBindings();
