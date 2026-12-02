@@ -43,13 +43,13 @@ const strings = {
     crimsonArrival: 'She only moves when you cannot see her. Keep her in the frame.',
     mourningArrival: 'Someone is crying. There’s a gramophone by the lift.',
     mourningNote: 'Play the gramophone',
-    mourningRule: 'Look directly at the Mourning Clerk and she rushes you. Look down or turn away to break her charge, then keep your distance.',
+    mourningRule: 'If the centre of your view meets her body, she rushes you at any distance. Look at the floor or turn until your crosshair clears her whole body. Keep your distance as you pass.',
     mourningLook: 'LOOK AWAY',
     mourningCharge: 'LOOK AWAY · SHE’S COMING',
     mourningBreak: 'KEEP LOOKING AWAY', mourningAggression: 'Mourning Clerk aggression',
     mourningContact: 'YOU GOT TOO CLOSE',
     gaze: 'IT CAUGHT YOUR EYE',
-    mourningRevival: 'Use the sound to find it. Keep your eyes low.',
+    mourningRevival: 'Listen for her. Aim at the floor until your crosshair clears her whole body.',
     roofExit: 'The roof exit is open. Leave when you’re ready.',
     roofCircuit: 'The exit is open. Its independent light is still off.',
     strike: 'Strike', tool: 'Pipe wrench', toolReady: 'Aim at an apparition at close range', toolSwing: 'Swinging',
@@ -95,13 +95,13 @@ const strings = {
     crimsonArrival: '看不见她时，她才会动。别让她离开画面。',
     mourningArrival: '有人在哭。电梯旁放着一台留声机。',
     mourningNote: '播放留声机录音',
-    mourningRule: '直视默哀档案员，她会冲过来。低头或转开视线能让她停下，绕行时记得保持距离。',
+    mourningRule: '准星中心对上她的身体，无论多远，她都会冲来。看脚下地面，或转开直到准星完全离开她的身体。绕行时保持距离。',
     mourningLook: '移开视线',
     mourningCharge: '快移开视线 · 她在靠近',
     mourningBreak: '继续避开视线', mourningAggression: '默哀档案员的攻击性',
     mourningContact: '你离它太近了',
     gaze: '它抓住了你的视线',
-    mourningRevival: '听哭声辨位。把视线放低。',
+    mourningRevival: '听哭声辨位。看脚下地面，让准星完全离开她的身体。',
     roofExit: '屋顶出口已打开。准备好就可以离开。',
     roofCircuit: '屋顶出口已打开，门边的独立应急灯还没通电。',
     strike: '挥击', tool: '管钳', toolReady: '靠近并对准显形的鬼影', toolSwing: '挥击中',
@@ -389,6 +389,12 @@ function loadChapter() {
 function interactionPrompt({ type, id, tile }) {
   const copy = t();
   const use = promptKey('interact');
+  if (type === 'scene-door') {
+    const side = lang === 'zh'
+      ? (tile.open ? '关门' : '开门')
+      : (tile.open ? 'Close door' : 'Open door');
+    return use + side;
+  }
   if (type==='room-door') return use+(tile.open ? (lang==='zh'?'关门':'Close room door') : (lang==='zh'?'开门':'Open room door'));
   if (type === 'station') {
     if (state.completed.has(id)) return copy.workDone;
@@ -527,7 +533,7 @@ function processEvents() {
       sound.cue(event.name, event.position);
       if (event.name === 'ending') beginCinematic('success');
       if (event.name === 'door' && state.departing) beginCinematic('departure');
-      if (['interact', 'pickup', 'door', 'room-door'].includes(event.name)) visual?.janitorHands.operate();
+      if (['interact', 'pickup', 'door', 'room-door', 'scene-door'].includes(event.name)) visual?.janitorHands.operate();
       if (event.name === 'mourning-bind' || event.name === 'mourning-floor') {
         visual?.air?.captureDust(state, event.name === 'mourning-floor');
         if (event.name === 'mourning-bind') visual?.air?.contactBlood(state,state.pursuer,10);

@@ -3,7 +3,6 @@ import { difficultyRules } from './player-settings.js';
 
 const chargeSpeed = 216;
 const floorOffset = 33;
-const lookRange = 123;
 const cryRange = 175;
 
 export const MOURNING_CAPTURE = Object.freeze({
@@ -66,17 +65,18 @@ export function updateMourningGaze(ghost, world, dt, atLamp) {
   const eyeX = player.x + 7 + player.dir * 3, eyeY = player.y + 8;
   // The larger Clerk sprite and Eli share a corridor sight line when standing
   // on the same support. Upper walkways and jumps take Eli out of that lane.
-  const dx = ghost.xNow - eyeX, dy = ghost.yNow + 13 - eyeY;
+  const dx = ghost.xNow - eyeX;
   const alive = player.lifeState === 'alive' || player.lifeState === 'hurt';
-  const near = alive && Math.hypot(dx, dy) < cryRange;
+  const near = alive && Math.hypot(dx, ghost.yNow + 13 - eyeY) < cryRange;
 
   const wasCharging = ghost.charging;
   ghost.cryCooldown = Math.max(0, (ghost.cryCooldown || 0) - dt);
   const inFront = dx * player.dir >= 0;
-  const atEyeLevel = Math.abs(dy) <= Math.min(32, 17 + Math.abs(dx) * .14);
-  const looking = alive && !atLamp && !player.eyesDown && inFront && atEyeLevel &&
-    Math.hypot(dx, dy) < lookRange * rules.gazeRange &&
-    !solids.some(block => phaseActive(block, world.night) && crossesBlock(eyeX, eyeY, dx, dy, block));
+  const foot = ghost.yNow + floorOffset;
+  const head = ghost.yNow + 2;
+  const onBody = eyeY >= head - 8 && eyeY <= foot + 8;
+  const looking = alive && !atLamp && !player.eyesDown && inFront && onBody &&
+    !solids.some(block => phaseActive(block, world.night) && crossesBlock(eyeX, eyeY, dx, (ghost.yNow + 16) - eyeY, block));
   ghost.lockTime = looking ? (ghost.lockTime || 0) + dt : 0;
   ghost.gaze = atLamp ? 0 : Math.max(0, Math.min(1, (ghost.gaze || 0) + dt * (looking ? 2 : -4)));
   ghost.looking = looking;

@@ -1,8 +1,36 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { OfflineAudioContext } from 'node-web-audio-api';
 import { HorrorAudio } from '../dist/3d/audio.js';
+
+// Deterministic control clock: schedule the real graph before native rendering.
+// suspend() registration itself is asynchronous in the Node WebAudio backend.
+function offlineTimeline(context) {
+  let clock = 0;
+  const graph = new Proxy(context, { get(target, key) {
+    if (key === 'currentTime') return clock;
+    const value = Reflect.get(target, key, target);
+    return typeof value === 'function' ? value.bind(target) : value;
+  }});
+  return { graph, render(events) {
+    events.forEach(([at, action], index) => { clock = at; action(index); });
+    return context.startRendering();
+  }};
+}
+
+// Run both time-sensitive graphs once in Chromium. Its suspend() observes the
+// actual AudioParam timeline; pre-scheduling through a synthetic clock cannot.
+let browserMetrics;
+function browserAudioMetrics() {
+  browserMetrics ??= promisify(execFile)(process.execPath, [
+    fileURLToPath(new URL('../scripts/browser-audio-regression.mjs', import.meta.url))
+  ], { timeout: 90000, maxBuffer: 1024 * 1024 }).then(({ stdout }) => JSON.parse(stdout));
+  return browserMetrics;
+}
 
 test('audio directions follow the rotating listener and distant sounds decay', () => {
   const sound = new HorrorAudio();
@@ -98,62 +126,21 @@ test('a three-room cue timeline with threats and overlapping effects produces bo
 });
 
 test('a live howl follows the listener and stays silent after the ghost changes phase', async () => {
-  const rate = 24_000;
-  const context = new OfflineAudioContext(2, 3 * rate, rate);
-  const audio = new HorrorAudio();
-  audio.initialize(context);
-  audio.roomBus.disconnect();
-  audio.scoreBus.gain.value = 0;
-  // Room reflections can ring out after the dry positional emitter stops.
-  audio.wet.disconnect();
-
-  const ghost = { x: 11, z: 0, key: 'ghost-0', active: true };
-  const transitions = [
-    [0.16, () => {
-      audio.update({ ghosts: [ghost] });
-      audio.cue('howl', ghost);
-    }],
-    [0.41, () => {
-      audio.cue('howl', ghost);
-      assert.equal(audio.vocalEmitters.size, 1, 'a second call inside cooldown spawned another howl');
-    }],
-    [1.18, () => audio.update({ yaw: Math.PI, ghosts: [ghost] })],
-    [1.83, () => {
-      ghost.active = false;
-      audio.update({ yaw: Math.PI, ghosts: [ghost] });
-    }],
-    [2.08, () => {
-      ghost.active = true;
-      audio.update({ yaw: Math.PI, ghosts: [ghost] });
-    }],
-  ];
-
-  const updates = transitions.map(([time, apply]) => context.suspend(time).then(() => {
-    apply();
-    return context.resume();
-  }));
-  const [rendered] = await Promise.all([context.startRendering(), ...updates]);
-
-  function energy(channel, start, end) {
-    const samples = rendered.getChannelData(channel);
-    const first = Math.round(start * rate);
-    const last = Math.round(end * rate);
-    let total = 0;
-    for (let i = first; i < last; i++) total += samples[i] ** 2;
-    return total / (last - first);
-  }
-  assert.ok(energy(1, .66, .95) > .00005, 'distant vocal is inaudible');
-  assert.ok(energy(1, .66, .95) > 3 * energy(0, .66, .95), 'source did not start to the right');
-  assert.ok(energy(0, 1.39, 1.66) > 3 * energy(1, 1.39, 1.66), 'source did not move left on listener rotation');
-  assert.ok(energy(0, 1.98, 2.07) < energy(0, 1.39, 1.66) / 250, 'inactive ghost continues calling');
-  assert.ok(energy(0, 2.23, 2.40) < energy(0, 1.39, 1.66) / 250, 'an interrupted call resumed after a second shift');
+  const { howl } = await browserAudioMetrics();
+  assert.equal(howl.cooldownEmitters, 1, 'a second call inside cooldown spawned another howl');
+  assert.ok(howl.rightBefore > .00005, 'distant vocal is inaudible');
+  assert.ok(howl.rightBefore > 3 * howl.leftBefore, 'source did not start to the right');
+  assert.ok(howl.leftAfter > 3 * howl.rightAfter, 'source did not move left on listener rotation');
+  assert.ok(howl.inactive < howl.leftAfter / 250, 'inactive ghost continues calling');
+  assert.ok(howl.reactivated < howl.leftAfter / 250, 'an interrupted call resumed after a second shift');
 });
 
 test('packaged recordings decode and play in place of procedural effects on the game graph', async () => {
   const rate = 32_000;
   const context = new OfflineAudioContext(2, 10 * rate, rate);
+  const timeline = offlineTimeline(context);
   const sound = new HorrorAudio();
-  sound.initialize(context);
+  sound.initialize(timeline.graph);
   const folder = new URL('../dist/3d/audio/', import.meta.url);
   const clips = (await readdir(folder)).filter(name => name.endsWith('.m4a'));
   const essential = [
@@ -188,12 +175,10 @@ test('packaged recordings decode and play in place of procedural effects on the 
     [5.77, () => sound.update({ level: 1 })],
     [7.53, () => sound.update({ level: 2, night: true })],
   ];
-  const updates = scene.map(([time, action], index) => context.suspend(time).then(() => {
+  const rendered = await timeline.render(scene.map(([time, action], index) => [time, () => {
     if (index < 6) sound.update({ ghosts: [ghost], level: 0, night: true });
     action();
-    return context.resume();
-  }));
-  const [rendered] = await Promise.all([context.startRendering(), ...updates]);
+  }]));
   assert.equal(sound.vocalBuffers.size, 0, 'recorded monster cues fell through to synthesis');
   let peak = 0;
   for (let channel = 0; channel < 2; channel++) {
@@ -206,41 +191,11 @@ test('packaged recordings decode and play in place of procedural effects on the 
 });
 
 test('room audio ducks under speech and recovers when the line is interrupted', async () => {
-  const rate = 24_000;
-  const context = new OfflineAudioContext(2, 2 * rate, rate);
-  const sound = new HorrorAudio();
-  sound.initialize(context);
-  sound.roomBus.disconnect();
-  sound.wet.disconnect();
-  const drone = context.createBuffer(2, rate, rate);
-  for (let channel = 0; channel < 2; channel++) {
-    const samples = drone.getChannelData(channel);
-    for (let i = 0; i < samples.length; i++) {
-      samples[i] = .09 * Math.sin(i * 2 * Math.PI * 260 / rate);
-    }
-  }
-  sound.attachRoomRecording(0, drone);
-  const line = context.createBuffer(1, rate, rate);
-  let source;
-  const updates = [
-    [.62, () => { source = sound.playDialogue(line); assert.ok(source); }],
-    [1.15, () => sound.stopDialogue(source)],
-  ].map(([at, action]) => context.suspend(at).then(() => {
-    action();
-    return context.resume();
-  }));
-  const [rendered] = await Promise.all([context.startRendering(), ...updates]);
-  const samples = rendered.getChannelData(0);
-  const rms = (start, end) => {
-    const section = samples.subarray(Math.round(start * rate), Math.round(end * rate));
-    return Math.sqrt(section.reduce((sum, sample) => sum + sample ** 2, 0) / section.length);
-  };
-  const before = rms(.55, .60);
-  const during = rms(.78, 1.10);
-  const after = rms(1.60, 1.90);
-  assert.ok(before > .02, 'the recorded room should be audible');
-  assert.ok(during < before * .5, 'room bed still masks the dialogue');
-  assert.ok(after > before * .9, 'room bed remained ducked after interruption');
+  const { room } = await browserAudioMetrics();
+  assert.ok(room.started, 'the dialogue source should start');
+  assert.ok(room.before > .02, 'the recorded room should be audible');
+  assert.ok(room.during < room.before * .5, 'room bed still masks the dialogue');
+  assert.ok(room.after > room.before * .9, 'room bed remained ducked after interruption');
 });
 
 test('a short voice transient has no repeated tap in any channel', async () => {
@@ -278,8 +233,14 @@ test('a short voice transient has no repeated tap in any channel', async () => {
 test('the same human sob localizes to opposite ears when the listener turns', async () => {
   const rate = 24_000;
   const context = new OfflineAudioContext(2, 7 * rate, rate);
+  let clock = 0;
+  const clocked = new Proxy(context, { get(target, key) {
+    if (key === 'currentTime') return clock;
+    const value = Reflect.get(target, key, target);
+    return typeof value === 'function' ? value.bind(target) : value;
+  }});
   const audio = new HorrorAudio();
-  audio.initialize(context);
+  audio.initialize(clocked);
   audio.roomBus.disconnect();
   audio.wet.disconnect();
   audio.scoreBus.gain.value = 0;
@@ -289,12 +250,14 @@ test('the same human sob localizes to opposite ears when the listener turns', as
   audio.recordings.set('mourning-sob-soft', sample);
   audio.recordings.set('mourning-sob-held', sample);
   const mourner = { x: 3, z: -1, active: true, kind: 'mourning' };
-  const timings = [[.15, 0], [3.22, Math.PI]].map(([seconds, yaw]) => context.suspend(seconds).then(() => {
+  // Schedule both real cues before offline rendering. Native suspend() registers
+  // asynchronously and can lose its second deadline while rendering races ahead.
+  for (const [seconds, yaw] of [[.15, 0], [3.22, Math.PI]]) {
+    clock = seconds;
     audio.player.yaw = yaw;
     audio.cue('mourning-cry', mourner);
-    return context.resume();
-  }));
-  const [rendered] = await Promise.all([context.startRendering(), ...timings]);
+  }
+  const rendered = await context.startRendering();
   const power = (channel, start) => rendered.getChannelData(channel)
     .subarray(Math.round(start * rate), Math.round((start + 1.3) * rate))
     .reduce((sum, sample) => sum + sample ** 2, 0);

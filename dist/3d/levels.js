@@ -201,8 +201,8 @@ export const LEVELS = [
     spawnYaw: 0,
     mourning: true,
     guide: [
-      "KEEP YOUR EYES LOW. Stare straight at the Mourning Clerk and she rushes you. Turn your head or look down to stop her. Listen for her crying and leave room as you pass.",
-      "视线放低。直视默哀档案员时，她会朝你冲过来。转头或低头就能让她停下。听哭声辨位，绕行时留出一点距离。",
+      "KEEP YOUR EYES LOW. If the centre of your view meets her body, at any distance, she rushes you. Turn away or look down until she leaves the centre. Listen for her crying and leave room as you pass.",
+      "视线放低。准星中心对上她的身体，无论多远，她都会冲过来。转开，或低头到她离开准星。听哭声辨位，绕行时留出距离。",
     ],
     requiredPhase: { B: NIGHT },
     messages: {

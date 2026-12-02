@@ -1,5 +1,9 @@
 # Engineering / design decisions
 
+## RC50: scene doors share one physical frame
+
+Door render placement must use the simulation plan’s actual world plane and span rather than reconstructing a different tile boundary. Cached GLB geometry stays shared and protected; cloned stage materials and stage-owned wood maps are disposed on departure. Actual input traversal and repeated chapter loads verify these contracts.
+
 ## RC49: visibility is a gameplay precondition
 
 A damaging apparition must have its own assembled model before its chapter advances. Other chapters and optional idle warmups must not hold it hostage. Model visibility acceptance includes actual rendered pixels and failure injection, rather than relying on group.visible alone. The Office crowd preserves task lanes and uses measured native resolution; thirty denotes total placed figures, with twenty active in each phase.

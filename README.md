@@ -1,11 +1,11 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## HTML5 release candidate · 3.0.0-rc.49
+## HTML5 release candidate · 3.0.0-rc.50
 
 [Play online](https://tomhao.itch.io/last-light) · [RC47 camera, interface and motion fixes](docs/releases-rc47.md)
 
-RC49 fixes invisible female apparitions, expands the Office to thirty figures and completes the written story chain. [Changes and verification](docs/releases-rc49.md). RC49 is live on itch.io; both editions open from the public menu.
+RC50 checks and completes the new operable doors, scanned shutters, wood materials, movement inertia and distant body-gaze rules. [Changes and acceptance](docs/releases-rc50.md). Publication is pending final verification. [RC49 visibility and story verification](docs/releases-rc49.md).
 
 [UHD, detailed archive doors and stairs](docs/releases-rc46.md) · [HD chapter transitions and the expanded archive](docs/releases-rc45.md) · [Modeled wall/ceiling movement and human speech](docs/releases-rc44.md) · [Clerk wardrobe, detail and performance](docs/releases-rc43.md) · [The Red Archive / 红色档案室](docs/releases-rc42.md) · [Choose Chapter / 选择关卡](docs/releases-rc41.md). Jump directly into any of five 3D entries without changing your campaign save.
 
@@ -27,6 +27,8 @@ npm test
 npm run check
 python3 scripts/package-3d.py
 ```
+
+The live audio-automation regressions in `npm test` use an installed Chrome or Chromium. Set `CHROME` to its executable if it is outside the usual installation paths.
 
 - Right-click the game view or click the phase button to switch day and night. WASD moves, the mouse looks around, E interacts, Space jumps, Shift sprints, C walks quietly, J opens the journal, M mutes and Esc pauses. The first bridge exists at night. Starting or resuming captures the mouse. Esc pauses and releases it. On touch screens, drag the scene to look and tap the phase button to switch.
 - On desktop, press Enter to resume from pause. Set mouse sensitivity from 50% to 200% in Settings. If the browser releases the mouse, click the scene to capture it again. The browser's Escape shortcut also releases a captured mouse when you bind Pause to a different key.

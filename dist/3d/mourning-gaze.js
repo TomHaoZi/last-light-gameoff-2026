@@ -1,13 +1,30 @@
 import { scheduleClerkFlinch } from './clerk-surfaces.js';
+import { sceneGateOccludes } from './scene-doors.js';
 
 // These values track the first-person eye and the authored model's face.
 export const EYE_HEIGHT = 1.66;
 const FACE_HEIGHT = 1.65;
-const REACH = 10.4;
 const CHARGE_SPEED = 8.8;
 const CONTACT_RADIUS = .62;
-const FACE_CONE = Math.cos(Math.PI * 9 / 180);
 const MODEL_FOOTPRINT = 1.55;
+const BODY_RADIUS = 0.34;
+const BODY_HEIGHTS = [0.72, 0.94, 1.16, 1.38, 1.58, 1.76];
+
+// The crosshair is one ray. It meets her if that ray passes through the body,
+// from the hips to the head, at any distance. The old face-only cone missed
+// a look that was already on her chest.
+export function crosshairMeetsBody(eye, dir, ghost) {
+  for (const height of BODY_HEIGHTS) {
+    const vx = ghost.x - eye.x;
+    const vy = (ghost.y ?? 0) + height - eye.y;
+    const vz = ghost.z - eye.z;
+    const along = vx * dir.x + vy * dir.y + vz * dir.z;
+    if (along <= 0.2) continue;
+    const miss = vx * vx + vy * vy + vz * vz - along * along;
+    if (miss <= BODY_RADIUS * BODY_RADIUS) return true;
+  }
+  return false;
+}
 
 export function firstSightWall(map, ax, az, bx, bz, tileSize, intersectsHeight) {
   const dx = bx - ax;
@@ -100,14 +117,16 @@ export function updateMourningClerks(state, dt, tileSize, sanctuary, rules, supp
     }
     const dx = ghost.x - state.x;
     const dz = ghost.z - state.z;
-    const dy = (ghost.y ?? 0) + FACE_HEIGHT - (state.y + EYE_HEIGHT);
     const range = Math.hypot(dx, dz);
-    const faceRange = Math.hypot(range, dy);
-    const centred = faceRange > .001 &&
-      (dx * lookX + dy * lookY + dz * lookZ) > FACE_CONE * faceRange;
-    const lineClear = (centred || range < CONTACT_RADIUS) &&
-      !firstSightWall(state.map, state.x, state.z, ghost.x, ghost.z, tileSize);
-    ghost.watching = centred && faceRange <= REACH * rules.gazeRange && lineClear;
+    const aimed = crosshairMeetsBody(
+      { x: state.x, y: state.y + EYE_HEIGHT, z: state.z },
+      { x: lookX, y: lookY, z: lookZ },
+      ghost
+    );
+    const lineClear = (aimed || range < CONTACT_RADIUS) &&
+      !firstSightWall(state.map, state.x, state.z, ghost.x, ghost.z, tileSize) &&
+      !sceneGateOccludes(state.sceneDoors ?? [], state, ghost, state.y + EYE_HEIGHT, (ghost.y ?? 0) + FACE_HEIGHT);
+    ghost.watching = aimed && lineClear;
     ghost.lockTime = ghost.watching ? ghost.lockTime + dt : 0;
     ghost.gaze = Math.max(0, Math.min(1, ghost.gaze + dt * (ghost.watching ? 2 : -4)));
     ghost.alert = ghost.gaze;

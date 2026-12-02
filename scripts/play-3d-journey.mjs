@@ -5,8 +5,8 @@ const journeys = [
   `* N6 * W N W N @A
     N4 @1
     S E S E S E S E S E S E11 @B
-    S W2 S3 E S E @2
-    * W N W N W N11 E N E @C
+    S W2 * @door:duty-annex S3 E S E @2
+    W N W N W N11 E N E @C
     E3 @E`,
   `N E N12 @A
     * W3 @1
@@ -54,7 +54,9 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, read
   if (pauseAndReadGuide) proof.pauseGuide = await pauseAndReadGuide();
   if (start.gaze) {
     await showOfficeNote?.();
-    await aim('pitch', -.42);
+    // The current clerk rule includes her torso, not only her face. Keep the
+    // ordinary camera aimed at the floor while crossing the crowded office.
+    await aim('pitch', -.9);
     proof.officeLookPitch = (await snapshot()).pitch;
   }
   const started = performance.now();
@@ -68,6 +70,14 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, read
         const shifted = await whenPlaying(state => state.phase !== before.phase, 'accepted phase switch');
         proof.phaseChanges.push({ x: shifted.x, z: shifted.z, phase: shifted.phase });
         if (chapter === 2) await recordRoofBeat?.('north-night-crossing', shifted);
+        continue;
+      }
+      if (command.startsWith('@door:')) {
+        const hudBefore=await readHud?.();
+        if(hudBefore) assert.match(hudBefore.prompt,/Open door/,'the closed shutter is within ordinary interaction reach');
+        await tap('KeyE');
+        await whenPlaying(state=>state.simulationTime>=before.simulationTime+1.5,'passage shutter finishes opening',4000);
+        proof.interactions.push({door:command.slice(6),x:before.x,z:before.z,hudBefore});
         continue;
       }
       if (command.startsWith('@')) {

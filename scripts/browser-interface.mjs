@@ -63,6 +63,7 @@ async function assertClassicOverlayHidden(label) {
     const element = document.getElementById('overlay');
     return {
       mode: window.lastLight.snapshot().mode,
+      scene: window.lastLight.snapshot().scene?.id ?? null,
       hiddenClass: element.classList.contains('hidden'),
       display: getComputedStyle(element).display,
       boxes: element.getClientRects().length,
@@ -96,13 +97,18 @@ async function assertPointerTarget(selector) {
 }
 
 async function verifyClassicLaunch(entry, launch, width, height) {
-  await send('Storage.clearDataForOrigin', {origin, storageTypes: 'local_storage'});
+  // Unload first so an old page cannot save again after clearing the private
+  // profile's authoritative IndexedDB slot and its localStorage mirror.
+  await send('Page.navigate', {url: 'about:blank'});
+  await until("location.href==='about:blank'");
+  await send('Storage.clearDataForOrigin', {origin, storageTypes: 'local_storage,indexeddb'});
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: origin + entry});
   await until("window.lastLight?.snapshot().mode==='menu'");
   await click(launch === 'mobile' ? '#play-mobile' : '#start');
   await until("window.lastLight.snapshot().mode==='playing'");
   const opening = await assertClassicOverlayHidden(launch + ' opening ' + width);
+  assert.equal(opening.scene, 'clock', 'Every launch must exercise the fresh opening');
   await until("!window.lastLight.snapshot().scene");
   const playing = await assertClassicOverlayHidden(launch + ' playing ' + width);
   const controls = [];

@@ -8,13 +8,16 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.0.0-rc.49"
+VERSION = "3.0.0-rc.50"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
     "mourning-clerk", "mourning-clerk-human", "mourning-wings",
 )}
 REQUIRED_FILES = {
+    "inertia.js", "scene-doors.js", "scene-door-presentation.js", "sourced-doors.js",
+    "assets/env/fire-shutter.glb", "assets/surfaces/door-wood-color.jpg",
+    "assets/surfaces/door-wood-normal.jpg", "assets/surfaces/door-wood-rough.jpg",
     "index.html", "style.css", "game.js", "visual.js", "audio.js", "levels.js", "mobile-hud.js", "creature-pressure.js", "wound-finish.js",
     "shift-cinematics.js", "dressing-visibility.js", "classic/cinematic-art.js",
     "archive-access.js", "render-resolution.js", "camera-motion.js", "secondary-motion.js", "story-records.js", "assets/env/threshold-detail-rc46.glb",

@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "runtimeChanges": [
+    "real double-width boiler annex shutter and nearest-leaf interaction",
+    "fully-open closing guard prevents trapping player or active ghost",
+    "responsive grounded inertia with gradual air steering",
+    "null-safe ghost path neighbours",
+    "checkpoint respawn clears velocity"
+  ],
+  "tests": {
+    "passed": 231,
+    "failed": 0,
+    "log": "tests.log"
+  },
+  "campaigns": {
+    "normal": {
+      "report": "journey-normal/report.json",
+      "deaths": 0,
+      "records": 0,
+      "handoverNotes": 5,
+      "savedAndReopened": true,
+      "returnedFromClassic": true,
+      "backroomsMetres": 333.6,
+      "backroomsSeconds": 45.85833333333137,
+      "obstaclesPassed": 28
+    },
+    "complete": {
+      "report": "journey-complete/report.json",
+      "deaths": 0,
+      "records": 6,
+      "handoverNotes": 5,
+      "savedAndReopened": true,
+      "returnedFromClassic": true,
+      "backroomsMetres": 333.6,
+      "backroomsSeconds": 45.87499999999804,
+      "obstaclesPassed": 28
+    }
+  },
+  "earlierRuns": [
+    {
+      "log": "journey-failed/normal-body-gaze.log",
+      "result": "failed",
+      "reason": "Old face-only camera route looked at torso under the new user-authored whole-body gaze rule; stopped after three permitted local checkpoint retries. No gaze thresholds changed."
+    },
+    {
+      "log": "journey-failed/normal-obsolete-journal-assertion.log",
+      "result": "gameplay and ending reload passed, journal test failed",
+      "reason": "Old test counted five existing handover-note articles as collected evidence. Final tests validate notes and evidence separately, including exact note text."
+    }
+  ],
+  "limitations": [
+    "No subjective headphone listening or physical mobile test in this gameplay pass.",
+    "Functional native 2560x1440 High playthroughs; not a frame-time benchmark."
+  ]
+}

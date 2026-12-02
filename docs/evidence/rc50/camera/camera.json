@@ -1,0 +1,13 @@
+{
+  "liveMenu": true,
+  "liveChapterPicker": true,
+  "pausedGameplayClock": true,
+  "exactPauseCamera": true,
+  "pointerLockWarpTested": true,
+  "resumedRightClick": true,
+  "fullResolution": [
+    2560,
+    1440
+  ],
+  "browserExceptions": 0
+}

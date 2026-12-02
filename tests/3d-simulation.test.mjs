@@ -2,11 +2,26 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Simulation3D, STEP, floorActive } from "../dist/3d/simulation.js";
 import { LEVELS, decodeLevel } from '../dist/3d/levels.js';
-import { mourningHiddenByPartition } from "../dist/3d/mourning-gaze.js";
+import { crosshairMeetsBody, mourningHiddenByPartition } from "../dist/3d/mourning-gaze.js";
 import { CLERK_CAPTURE_TIME, CLERK_REVIVAL_TIME } from "../dist/3d/mourning-capture.js";
 
 import { transferControls } from '../scripts/play-3d-transfer.mjs';
 import { BACKROOMS_TRACK, chaseBlocked, chaseFloor } from '../dist/3d/backrooms-track.js';
+
+test("the centre of the view meets her body at any distance and misses a look beside her", () => {
+  const eye = { x: 0, y: 1.66, z: 0 };
+  const ghost = { x: 0, y: 0, z: 48 };
+  const ahead = { x: 0, y: 0, z: 1 };
+  const atChest = { x: 0, y: (1.16 - 1.66) / 48, z: 1 };
+  const length = Math.hypot(atChest.x, atChest.y, atChest.z);
+  const chest = { x: atChest.x / length, y: atChest.y / length, z: atChest.z / length };
+  assert.equal(crosshairMeetsBody(eye, ahead, ghost), true);
+  assert.equal(crosshairMeetsBody(eye, chest, ghost), true);
+  const beside = { x: Math.sin(0.23), y: 0, z: Math.cos(0.23) };
+  assert.equal(crosshairMeetsBody(eye, beside, ghost), false);
+  const down = { x: 0, y: Math.sin(-0.46), z: Math.cos(-0.46) };
+  assert.equal(crosshairMeetsBody(eye, down, { x: 0, y: 0, z: 3.8 }), false);
+});
 
 test("office occlusion culls only a distant Clerk fully behind a solid wall strip", () => {
   const tiles = new Map([["4/3", {kind: "#", col: 4, row: 3}], ["5/3", {kind: "#", col: 5, row: 3}]]);
@@ -72,11 +87,11 @@ function nextCell(sim, direction, sprint = false) {
   const current = sim.map.at(sim.x, sim.z);
   const target = sim.map.get(current.col + dx, current.row + dz);
   assert.ok(target, `A route leaves ${sim.level.id} at ${current.col},${current.row}`);
-  sim.look(Math.atan2(target.x - sim.x, sim.z - target.z) - sim.yaw, (sim.level.mourning ? -.41 : 0) - sim.pitch);
-  for (let i = 0; i < Math.ceil(1.6 / STEP); i++) {
+  for (let i = 0; i < Math.ceil(2.2 / STEP); i++) {
     const distance = Math.hypot(target.x - sim.x, target.z - sim.z);
     if (distance < .054 || sim.life !== "alive") break;
-    sim.step({ forward: Math.min(1, distance * 12), sprint });
+    sim.look(Math.atan2(target.x - sim.x, sim.z - target.z) - sim.yaw, (sim.level.mourning ? -.41 : 0) - sim.pitch);
+    sim.step({ forward: Math.min(1, distance * 4), sprint: sprint && distance > .8 });
   }
   assert.equal(sim.life, "alive", `${sim.level.id}: ${sim.deathCause} near ${target.col},${target.row}`);
   assert.ok(Math.hypot(target.x - sim.x, target.z - sim.z) < .06,
@@ -157,6 +172,7 @@ test("office gaze does not see through a wall, but touching an active figure sti
 
   const open = start([corridor("gaze", "#S.G.E#", { mourning: true })]);
   nextCell(open, "E");
+  open.look(0, 1.15 - open.pitch);
   for (let i = 0; i < 140 && open.life === "alive"; i++) open.step({ forward: 1 });
   assert.equal(open.deathCause, "ghost");
   assert.equal(open.gaze, 0);
@@ -221,6 +237,7 @@ test("a shift flips support, and station interaction respects the active phase",
   nextCell(sim, "E");
   assert.equal(sim.grounded, true, "the night route supports walking");
 
+  advance(sim, .4);
   sim.step({ jump: true });
   assert.ok(sim.y > 0);
   advance(sim, .7);
@@ -310,8 +327,8 @@ const completeRoutes = [
   `* N6 * W N W N @A
     N4 @1
     S E S E S E S E S E S E11 @B
-    S W2 S3 E S E @2
-    * W N W N W N11 E N E @C
+    S W2 * @door:duty-annex S3 E S E @2
+    W N W N W N11 E N E @C
     E3 @E`,
   `N E N12 @A
     W3 @1
@@ -331,6 +348,12 @@ function playRoute(sim, route) {
       assert.equal(sim.shiftCooldown, 0, "the route must allow enough time between shifts");
       sim.step({ shift: true });
       assert.equal(sim.night, !wasNight);
+    } else if (command.startsWith('@door:')) {
+      const id=command.slice(6);
+      assert.equal(sim.getInteraction()?.id,id,'reach the closed passage shutter');
+      sim.step({interact:true});
+      advance(sim,1.5);
+      assert.equal(sim.sceneDoors.find(door=>door.id===id).progress,1,JSON.stringify({life:sim.life,cause:sim.deathCause,x:sim.x,z:sim.z}));
     } else if (command.startsWith("@")) {
       interact(sim, command[1]);
     } else {

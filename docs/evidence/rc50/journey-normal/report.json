@@ -1,0 +1,273 @@
+{
+  "passed": true,
+  "input": "ordinary CDP keyboard/mouse; clean campaign from New Game, no chapter fixtures or teleports",
+  "viewport": {
+    "width": 2560,
+    "height": 1440,
+    "quality": "high",
+    "adaptive": false
+  },
+  "ending": "normal",
+  "deaths": 0,
+  "records": [],
+  "saved": true,
+  "reopenedEnding": "normal",
+  "journalCount": 0,
+  "handoverNotes": 5,
+  "returnedFromClassic": true,
+  "chapters": [
+    {
+      "chapter": 0,
+      "tilesWalked": 67,
+      "durationMs": 49545
+    },
+    {
+      "chapter": 1,
+      "tilesWalked": 64,
+      "crimson": {
+        "latches": 2,
+        "backwardsToExit": true,
+        "nightOnly": true
+      },
+      "transfer": {
+        "metres": 333.6,
+        "elapsed": 45.85833333333137,
+        "wallSeconds": 46.276,
+        "minimumLead": 5.02966330628643,
+        "sideWallVerified": false,
+        "passed": [
+          {
+            "id": "transfer-1",
+            "kind": "hurdle",
+            "phase": "day",
+            "y": 0.8224999999999993,
+            "x": 6,
+            "elapsed": 1.741666666666663
+          },
+          {
+            "id": "transfer-2",
+            "kind": "gap",
+            "phase": "day",
+            "y": 0.8224999999999993,
+            "x": 6,
+            "elapsed": 2.9083333333333257
+          },
+          {
+            "id": "transfer-3",
+            "kind": "bridge",
+            "phase": "night",
+            "y": 0.21874999999999883,
+            "x": 6,
+            "elapsed": 4.341666666666672
+          },
+          {
+            "id": "transfer-4",
+            "kind": "rack",
+            "phase": "night",
+            "y": 0,
+            "x": 3.640620757652577,
+            "elapsed": 6.408333333333442
+          },
+          {
+            "id": "transfer-5",
+            "kind": "rack",
+            "phase": "night",
+            "y": 0,
+            "x": 8.540488967281428,
+            "elapsed": 7.941666666666851
+          },
+          {
+            "id": "transfer-6",
+            "kind": "hurdle",
+            "phase": "night",
+            "y": 0.8224999999999993,
+            "x": 8.540870367063818,
+            "elapsed": 9.40833333333344
+          },
+          {
+            "id": "transfer-7",
+            "kind": "gap",
+            "phase": "night",
+            "y": 0.7962499999999995,
+            "x": 8.540870367063977,
+            "elapsed": 10.441666666666714
+          },
+          {
+            "id": "transfer-8",
+            "kind": "bridge",
+            "phase": "day",
+            "y": 0.21874999999999883,
+            "x": 8.540870367063977,
+            "elapsed": 11.874999999999966
+          },
+          {
+            "id": "transfer-9",
+            "kind": "rack",
+            "phase": "day",
+            "y": 0,
+            "x": 3.549877328486796,
+            "elapsed": 14.341666666666493
+          },
+          {
+            "id": "transfer-10",
+            "kind": "gap",
+            "phase": "day",
+            "y": 0.8437499999999993,
+            "x": 3.5498750031889297,
+            "elapsed": 15.79166666666641
+          },
+          {
+            "id": "transfer-11",
+            "kind": "hurdle",
+            "phase": "day",
+            "y": 0.7962499999999995,
+            "x": 3.5498750031889297,
+            "elapsed": 16.941666666666347
+          },
+          {
+            "id": "transfer-12",
+            "kind": "bridge",
+            "phase": "night",
+            "y": 0.21874999999999883,
+            "x": 3.5498750031889297,
+            "elapsed": 18.508333333332924
+          },
+          {
+            "id": "transfer-13",
+            "kind": "rack",
+            "phase": "night",
+            "y": 0,
+            "x": 8.540862646803177,
+            "elapsed": 20.841666666666125
+          },
+          {
+            "id": "transfer-14",
+            "kind": "rack",
+            "phase": "night",
+            "y": 0,
+            "x": 3.5499601049854523,
+            "elapsed": 22.54166666666603
+          },
+          {
+            "id": "transfer-15",
+            "kind": "hurdle",
+            "phase": "night",
+            "y": 0.8099999999999994,
+            "x": 3.5498750031889186,
+            "elapsed": 24.099999999999273
+          },
+          {
+            "id": "transfer-16",
+            "kind": "gap",
+            "phase": "night",
+            "y": 0.7962499999999995,
+            "x": 3.5498750031889186,
+            "elapsed": 25.14166666666588
+          },
+          {
+            "id": "transfer-17",
+            "kind": "bridge",
+            "phase": "day",
+            "y": 0.1349999999999988,
+            "x": 3.5498750031889186,
+            "elapsed": 26.724999999999124
+          },
+          {
+            "id": "transfer-18",
+            "kind": "rack",
+            "phase": "day",
+            "y": 0,
+            "x": 8.351719007397579,
+            "elapsed": 28.78333333333234
+          },
+          {
+            "id": "transfer-19",
+            "kind": "hurdle",
+            "phase": "day",
+            "y": 0.7962499999999995,
+            "x": 8.359379626559885,
+            "elapsed": 30.333333333332252
+          },
+          {
+            "id": "transfer-20",
+            "kind": "gap",
+            "phase": "day",
+            "y": 0.8224999999999993,
+            "x": 8.359379626560472,
+            "elapsed": 31.383333333332192
+          },
+          {
+            "id": "transfer-21",
+            "kind": "bridge",
+            "phase": "night",
+            "y": 0.21874999999999883,
+            "x": 8.359379626560472,
+            "elapsed": 33.066666666665434
+          },
+          {
+            "id": "transfer-22",
+            "kind": "rack",
+            "phase": "night",
+            "y": 0,
+            "x": 3.4592445083445313,
+            "elapsed": 35.283333333331974
+          },
+          {
+            "id": "transfer-23",
+            "kind": "rack",
+            "phase": "night",
+            "y": 0,
+            "x": 8.450099364644213,
+            "elapsed": 36.96666666666521
+          },
+          {
+            "id": "transfer-24",
+            "kind": "hurdle",
+            "phase": "night",
+            "y": 0.7962499999999995,
+            "x": 8.450124996812887,
+            "elapsed": 38.26666666666514
+          },
+          {
+            "id": "transfer-25",
+            "kind": "gap",
+            "phase": "night",
+            "y": 0.8224999999999993,
+            "x": 8.450124996813058,
+            "elapsed": 39.31666666666508
+          },
+          {
+            "id": "transfer-26",
+            "kind": "bridge",
+            "phase": "day",
+            "y": 0.2974999999999989,
+            "x": 8.450124996813058,
+            "elapsed": 40.733333333331665
+          },
+          {
+            "id": "transfer-27",
+            "kind": "rack",
+            "phase": "day",
+            "y": 0,
+            "x": 4.102476221349304,
+            "elapsed": 42.599999999998225
+          },
+          {
+            "id": "transfer-28",
+            "kind": "hurdle",
+            "phase": "day",
+            "y": 0.8224999999999993,
+            "x": 3.54987497789003,
+            "elapsed": 43.81666666666482
+          }
+        ]
+      },
+      "durationMs": 100847
+    },
+    {
+      "chapter": 2,
+      "tilesWalked": 56,
+      "durationMs": 32063
+    }
+  ]
+}

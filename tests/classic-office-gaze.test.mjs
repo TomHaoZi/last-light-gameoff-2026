@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Simulation, FIXED_DT } from '../dist/simulation.js';
 import { freshSave } from '../dist/save.js';
 import { damage } from '../dist/player-state.js';
-import { MOURNING_CAPTURE } from '../dist/mourning-clerk.js';
+import { MOURNING_CAPTURE, updateMourningGaze } from '../dist/mourning-clerk.js';
 import { mourningShot } from '../dist/mourning-capture-art.js';
 
 function encounter() {
@@ -160,4 +160,26 @@ test('second floor guide is repeatable via the normal interact action', () => {
   assert.ok(world.drain().some(event => event.type === 'mourning-guide' && event.manual));
   world.loadSector(2, 0);
   assert.equal(world.officeGuide, null);
+});
+
+test('classic body-facing works beyond the old sight radius but cover and different floors still stop the charge', () => {
+  for (const distance of [200, 800, 1400]) {
+    const player = { x: 100, y: 200, dir: 1, lifeState: 'alive', eyesDown: false };
+    const ghost = { xNow: player.x + distance, yNow: 195, seed: 0 };
+    const world = { player, difficulty: 'normal', night: true, time: 0,
+      walls: [], platforms: [{ x: 0, y: 228, w: 1800 }] };
+    for (let tick = 0; tick < 40; tick++) updateMourningGaze(ghost, world, FIXED_DT, false);
+    assert.equal(ghost.looking, true, 'body-facing at distance ' + distance);
+    assert.equal(ghost.charging, true);
+    assert.ok(ghost.xNow < player.x + distance, 'real movement, not only an alert flag');
+    for (const block of ['eyesDown', 'wall', 'above', 'below', 'lamp']) {
+      const x = ghost.xNow;
+      player.eyesDown = block === 'eyesDown';
+      player.y = block === 'above' ? 160 : block === 'below' ? 240 : 200;
+      world.walls = block === 'wall' ? [{ x: 150, y: 160, w: 8, h: 90 }] : [];
+      updateMourningGaze(ghost, world, FIXED_DT, block === 'lamp');
+      assert.equal(ghost.looking, false, block + ' prevents distant eye contact');
+      assert.equal(ghost.xNow, x, block + ' stops actual movement');
+    }
+  }
 });

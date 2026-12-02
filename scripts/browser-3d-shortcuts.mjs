@@ -11,6 +11,7 @@ import { runTransfer } from './play-3d-transfer.mjs';
 import { play3DJourney, playOfficeChapter, walkCrimson } from './play-3d-journey.mjs';
 import { PlaythroughRecording } from './record-3d-playthrough.mjs';
 import { installMixTap, saveMix } from './record-browser-mix.mjs';
+import { storyRecordsFor } from '../dist/3d/story-records.js';
 
 // Browser inputs are delivered through CDP. Only the chapter is preselected;
 // the approach, checkpoint, deliberate fall, jumps and phase flips all use
@@ -2881,7 +2882,7 @@ try {
         const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:91});
         await writeFile(join(process.env.ROOF_ROUTE_STILLS,name+'.jpg'),Buffer.from(shot.data,'base64'));
       } : undefined,
-      onChapter: showcase ? (chapter, state) => console.log(`Playthrough chapter ${chapter + 1}: ${state}`) : undefined,
+      onChapter: (chapter, state) => console.log(JSON.stringify({stage:'chapter',chapter:chapter+1,state})),
       runTransfer:()=>runTransfer({snapshot,input}) }, process.env.JOURNEY);
     if (presentation) {
       await until(() => read(`(() => {
@@ -2904,10 +2905,14 @@ try {
       return state?.webgl && state.mode === 'won' && state;
     }, 'reopened the saved ending');
     assert.equal(reopened.ending, proof.ending);
+    console.log(JSON.stringify({stage:'ending-reloaded',ending:proof.ending,deaths:proof.deaths,records:proof.records,chapters:proof.chapters.length}));
     await clickVisible('#start');
     await until(() => read("document.querySelector('#panel').open"), 'opening the saved journal');
-    const journalCount = await read("document.querySelectorAll('#journal-list article').length");
+    const journal = await read("[...document.querySelectorAll('#journal-list article')].map(article=>({title:article.querySelector('h4')?.textContent??null,body:article.querySelector('p')?.textContent??article.textContent}))");
+    const journalCount = journal.filter(article=>article.title===null).length;
     assert.equal(journalCount, proof.records.length);
+    assert.deepEqual(journal.filter(article=>article.title!==null),storyRecordsFor(saved,'en').map(({title,body})=>({title,body})),
+      'all unlocked handover notes survive ending reload alongside collected evidence');
     await clickVisible('#close-panel');
     await until(() => read("!document.querySelector('#panel').open"), 'closed ending journal');
     await clickVisible('#classic-link');
@@ -2915,7 +2920,7 @@ try {
     await clickVisible('#play-3d');
     await until(async () => (await snapshot())?.ending === proof.ending, 'returned from classic to the same 3D ending');
     assert.deepEqual(await read("JSON.parse(localStorage.getItem('last-light-3d-v1'))"), saved);
-    console.log(JSON.stringify({ ...proof, saved: true, reopenedEnding: reopened.ending, journalCount, returnedFromClassic: true }));
+    console.log(JSON.stringify({ ...proof, saved: true, reopenedEnding: reopened.ending, journalCount, handoverNotes:journal.length-journalCount, returnedFromClassic: true }));
   } else if (process.env.TRANSFER_RECOVERY) {
     await startChapter(1,true);
     const waiting = await snapshot();

@@ -16,6 +16,9 @@ import { trackBoilerBatch, updateBoilerBatches } from './dressing-visibility.js'
 import { mountRoofSkyline, updateRoofSkyline } from './roof-skyline.js';
 import { mountArchitecture, mountCityGround, mountDetail, mountFit, mountJunctions, mountRoofCorners, mountRoofSplices, mountSignTrays, mountThresholdDetail, mountUtilities } from './architecture-kit.js';
 import { ARCHIVE_STAIR, createArchiveDoors } from './archive-access.js';
+import { sceneDoorPlans } from './scene-doors.js';
+import { sceneDoorFrame } from './scene-door-presentation.js';
+import { mountSourcedDoors, isSharedSourcedDoorGeometry } from './sourced-doors.js';
 import { isDetailedQuality, renderResolution } from './render-resolution.js';
 import { planCityGround } from './city-ground-layout.js';
 import { evidenceModel, evidenceStand, mountInspectionDetails } from './inspection-details.js';
@@ -574,6 +577,7 @@ export class Visual {
     this.kinetics = [];
     this.safeLamps = [];
     this.roomLeaves = [];
+    this.sceneDoorHolders = [];
     this.stairCameraY = null;
     this.localTextures = [];
     this.last = null;
@@ -659,6 +663,7 @@ export class Visual {
     for (const hazard of decoded.hazards) this.makeHazard(hazard);
     this.air = new AirEffects(this.stage);
     this.liftLeaves = null;
+    this.makeSceneDoors(level, decoded);
     this.makeDoor(decoded.exit);
     this.skyline = null;
     if (this.theme === 2) this.makeSkyline();
@@ -686,10 +691,11 @@ export class Visual {
       mountArchitecture(this), mountInspectionDetails(this), mountJunctions(this), mountUtilities(this), mountDetail(this), mountFit(this), mountSignTrays(this), mountRoofCorners(this), mountRoofSplices(this), mountCityGround(this), mountThresholdDetail(this)
     ]);
     this.surfacesReady = mountPhotoSurfaces(this);
+    this.sourcedDoorsReady = mountSourcedDoors(this);
     const stage = this.stage;
     const redraw = () => { if (this.stage === stage) this.overlayFrame = null; };
     const creature = level.mourning ? this.mourningAsset : preloadCreatureAsset();
-    for (const ready of [this.environmentReady, this.workstationsReady, this.surfacesReady, creature]) ready.then(redraw, redraw);
+    for (const ready of [this.environmentReady, this.workstationsReady, this.surfacesReady, this.sourcedDoorsReady, creature]) ready.then(redraw, redraw);
     // Sculpt both phases at chapter entry so Shift never has to build a mesh.
     decoded.ghosts.forEach((tile, index) => this.addCreature(tile.col + '/' + tile.row, index, level.mourning ? 'mourning' : null));
   }
@@ -778,7 +784,7 @@ export class Visual {
     this.stage.traverse(object => {
       if (object.isInstancedMesh) object.dispose();
       if (object.isSkinnedMesh) skeletons.add(object.skeleton);
-      if (object.geometry && !isSharedCreatureGeometry(object.geometry) &&
+      if (object.geometry && !isSharedCreatureGeometry(object.geometry) && !isSharedSourcedDoorGeometry(object.geometry) &&
         ![unitBox, unitCylinder, unitSphere, unitPlane].includes(object.geometry)) {
         transientGeometries.add(object.geometry);
       }
@@ -972,10 +978,7 @@ export class Visual {
         sash.box(m.frosted,x+dx*.132,1.89,z+dz*.132,1.38,.93,.034,angle);
         sash.box(m.bone,x+dx*.113,1.29,z+dz*.113,1.64,.074,.17,angle);
       } else if (pattern === 1 || pattern === 7) {
-        const door = this.architecturePoint('ArchiveDoor',x,0,z,dx,dz);
-        door.box(m.accent,x+dx*.035,1.18,z+dz*.035,.94,2.35,.09,angle);
-        door.box(m.low,x+dx*.084,1.13,z+dz*.084,.76,2.16,.04,angle);
-        door.box(m.frosted,x+dx*.110,1.82,z+dz*.110,.48,.71,.018,angle);
+        // The leaf is an interactive door, built with the other scene doors.
       }
     }
   }
@@ -1607,6 +1610,61 @@ export class Visual {
     holder.scale.y=1-progress;
   }
 
+  makeSceneDoors(level, map) {
+    const specs = sceneDoorPlans(level, map);
+    if (!specs?.length) return;
+    const m = this.materials;
+    for (const spec of specs) {
+      const kind = spec.finish === 'wood' ? 'wood' : 'shutter';
+      const hinge = sceneDoorFrame(spec);
+      const frame = this.thresholdPoint(`SceneDoor-${spec.id}`, hinge.x, 0, hinge.z, hinge.yaw);
+      for (const side of [-1, 1]) {
+        frame.box(m.low,
+          hinge.x + hinge.tangentX * side * hinge.halfSpan, 1.22,
+          hinge.z + hinge.tangentZ * side * hinge.halfSpan,
+          .1, 2.48, .22, hinge.yaw);
+      }
+      frame.box(m.steel, hinge.x, 2.52, hinge.z, hinge.halfSpan * 2 + .12, .12, .28, hinge.yaw);
+      const holder = new THREE.Group();
+      holder.position.set(hinge.x, 0, hinge.z);
+      holder.rotation.y = hinge.yaw;
+      this.stage.add(holder);
+      const leaf = new THREE.Group();
+      leaf.name = 'leaf';
+      if (kind === 'wood') leaf.position.set(-hinge.width / 2, 0, 0);
+      holder.add(leaf);
+      const width = hinge.width;
+      const center = kind === 'shutter' ? 0 : width / 2;
+      mesh(leaf, unitBox, m.steel, [center, 1.18, 0], [width, 2.32, .07]);
+      mesh(leaf, unitBox, kind === 'wood' ? m.accent : m.dark, [center, 1.05, -.04], [width - .12, 1.86, .02]);
+      if (kind === 'wood') mesh(leaf, unitBox, m.brass, [width - .16, .98, -.05], [.045, .22, .04]);
+      holder.userData.doorId = spec.id;
+      holder.userData.kind = kind;
+      holder.userData.leafWidth = width;
+      holder.userData.swing = Math.PI / 2 * 0.96 * (spec.swingSign ?? 1);
+      holder.userData.top = 2.4;
+      this.sceneDoorHolders.push(holder);
+    }
+  }
+
+  poseSceneDoor(holder, progress) {
+    if (holder.userData.pose === progress && holder.userData.curtainReady) return;
+    holder.userData.pose = progress;
+    const eased = progress * progress * (3 - 2 * progress);
+    if (holder.userData.kind === 'shutter') {
+      const curtain = holder.userData.curtain || holder.getObjectByName('leaf');
+      if (!curtain) return;
+      const scale = Math.max(0.04, 1 - eased * 0.94);
+      curtain.scale.y = scale;
+      curtain.position.y = (holder.userData.top || 2.4) * (1 - scale);
+      curtain.visible = scale > 0.05;
+      return;
+    }
+    const leaf = holder.getObjectByName('leaf');
+    if (!leaf) return;
+    leaf.rotation.y = -eased * holder.userData.swing;
+  }
+
   exitFace(tile) {
     return FACES.find(([dx,dz])=>{
       const next=this.decoded.get(tile.col+dx,tile.row+dz);
@@ -2129,10 +2187,24 @@ export class Visual {
     this.updateLights(state, time, night, exposure);
     updateBoilerBatches(this);
     for(const [i,holder] of this.roomLeaves.entries())this.poseArchiveLeaf(holder,state.roomDoors[i]?.progress??0);
+    for (const [i, holder] of this.sceneDoorHolders.entries()) {
+      const door = state.sceneDoors?.[i];
+      if (door) this.poseSceneDoor(holder, door.progress);
+    }
     const door = Math.min(1, Math.max(0, state.door || 0));
     const slide = door * door * (3 - 2 * door);
     if (this.liftLeaves) poseServiceLift(this.liftLeaves, door);
-    if (this.door) {
+    if (this.door?.userData.curtain) {
+      const scale = Math.max(0.04, 1 - slide * 0.94);
+      const curtain = this.door.userData.curtain;
+      curtain.scale.y = scale;
+      curtain.position.y = 2.4 * (1 - scale);
+      curtain.visible = slide < 0.98;
+      this.door.position.y = 0;
+      this.door.scale.y = 1;
+      this.door.visible = true;
+      this.doorLight.scale.setScalar(.78 + slide * .12);
+    } else if (this.door) {
       this.door.position.y = slide * 2.28;
       this.door.scale.y = 1 - slide * .91;
       this.door.visible = door < .99;

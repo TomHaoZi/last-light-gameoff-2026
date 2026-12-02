@@ -8,3 +8,4 @@ LAST LIGHT uses WebP copies of the original color, OpenGL normal and packed ambi
 - Archive ceramic by Dimitrios Savva. [Worn Tile Floor](https://polyhaven.com/a/worn_tile_floor).
 - Archive plaster by Dimitrios Savva and Rico Cilliers. [Concrete Wall 003](https://polyhaven.com/a/concrete_wall_003).
 - Rooftop surfacing by Dimitrios Savva. [Tarred Gravel](https://polyhaven.com/a/tarred_gravel).
+- Office passage doors use Dimitrios Savva’s [Wooden Garage Door](https://polyhaven.com/a/wooden_garage_door) color, OpenGL normal and roughness maps at 1K. The leaf thickness and pull are fitted in the game; the photograph covers the door face.

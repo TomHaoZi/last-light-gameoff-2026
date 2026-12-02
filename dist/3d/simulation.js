@@ -4,10 +4,12 @@ import { firstSightWall, updateMourningClerks } from './mourning-gaze.js';
 import { CRIMSON_ARCHIVE, hasCrimsonArchive } from './crimson-archive.js';
 import { updateCrimsonClerk } from './crimson-gaze.js';
 import { advanceArchiveDoors, archiveGateBlocks, archiveGateOccludes, archiveStairHeight, createArchiveDoors } from './archive-access.js';
+import { advanceSceneDoors, createSceneDoors, sceneDoorInteractionPoint, sceneGateBlocks, sceneGateOccludes } from './scene-doors.js';
 import { CLERK_CAPTURE_CUES, CLERK_CAPTURE_TIME, CLERK_REVIVAL_TIME } from './mourning-capture.js';
 import { hazardBeat, hazardDischarging, hazardInPhase } from './machinery-motion.js';
 import { difficultyRules } from '../player-settings.js';
 import { createRoofCombat, updateRoofCombat } from './roof-combat.js';
+import { steerPlanar, stopAxis } from './inertia.js';
 
 export const SAVE_KEY = 'last-light-3d-v1';
 export const STEP = 1 / 120;
@@ -87,7 +89,9 @@ export class Simulation3D {
     this.level = crimson ? CRIMSON_ARCHIVE : backrooms ? BACKROOMS_LEVEL : this.levels[index];
     this.map = decodeLevel(this.level);
     this.roomDoors = createArchiveDoors(crimson);
+    this.sceneDoors = createSceneDoors(this.level, this.map);
     this.interactionTargets = [
+      ...this.sceneDoors.map((door) => ({ type: 'scene-door', tile: door })),
       ...this.roomDoors.map(tile=>({type:'room-door',tile})),
       ...this.map.stations.map(tile => ({ type: 'station', tile })),
       ...this.map.clues.map(tile => ({ type: 'clue', tile })),
@@ -114,7 +118,7 @@ export class Simulation3D {
 
   spawnPlayer() {
     Object.assign(this, {
-      x: this.checkpoint.x, z: this.checkpoint.z, y: 0, vy: 0,
+      x: this.checkpoint.x, z: this.checkpoint.z, y: 0, vy: 0, vx: 0, vz: 0,
       yaw: this.checkpoint === this.map.spawn ? (this.checkpoint.yaw ?? this.level.spawnYaw ?? this.startYaw()) : 0,
       pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, grounded: true, coyote: .1,
       jumpBuffer: 0, moving: false, sprint: false, sprintExhausted: false, quiet: false, stamina: 1,
@@ -230,6 +234,7 @@ export class Simulation3D {
   blocks(x, z, radius = PLAYER_RADIUS) {
     if (this.chase) return chaseBlocked(x, z, this.y, radius);
     if (archiveGateBlocks(this.roomDoors,x,z,radius)) return true;
+    if (sceneGateBlocks(this.sceneDoors,x,z,radius)) return true;
     for (const [dx, dz] of [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]]) {
       if (this.map.at(x + dx, z + dz)?.kind === '#') return true;
     }
@@ -240,6 +245,7 @@ export class Simulation3D {
 
   canSee(a, b) {
     if (archiveGateOccludes(this.roomDoors,a,b,(a.y||0)+1.66,(b.y||0)+1.32)) return false;
+    if (sceneGateOccludes(this.sceneDoors,a,b,(a.y||0)+1.66,(b.y||0)+1.32)) return false;
     return !firstSightWall(this.map, a.x, a.z, b.x, b.z, TILE);
   }
 
@@ -248,9 +254,11 @@ export class Simulation3D {
     let best = null;
     for (const target of this.interactionTargets) {
       const { tile } = target;
-      const range = distance(this, tile);
-      if (range > 1.68 || (best && range >= best.range) || !this.canSee(this, tile)) continue;
-      best = { ...target, range, id: key(tile) };
+      const point = target.type === 'scene-door' ? sceneDoorInteractionPoint(tile, this) : tile;
+      const range = distance(this, point);
+      const reach = tile.reach ?? 1.68;
+      if (range > reach || (best && range >= best.range) || !this.canSee(this, point)) continue;
+      best = { ...target, range, id: target.type === 'scene-door' ? tile.id : key(tile) };
     }
     return best;
   }
@@ -267,6 +275,15 @@ export class Simulation3D {
     const target = this.getInteraction();
     if (!target) return;
     const { tile, id, type } = target;
+    if (type === 'scene-door') {
+      tile.open = !tile.open;
+      this.emit('sound', { name: 'room-door', position: tile });
+      if (tile.open && tile.story && !tile.narrated) {
+        tile.narrated = true;
+        this.emit('story', { pair: tile.story, id: 'sceneDoor', door: tile.id });
+      }
+      return;
+    }
     if (type === 'room-door') {
       tile.open = !tile.open;
       this.emit('sound',{name:'room-door',position:tile});
@@ -318,7 +335,9 @@ export class Simulation3D {
       const at = queue[i];
       for (const [dx, dz] of cardinals) {
         const next = this.map.get(at.col + dx, at.row + dz);
-        if (!floorActive(next, this.night) || seen.has(next) || archiveGateBlocks(this.roomDoors,(at.x+next.x)/2,(at.z+next.z)/2,.24)) continue;
+        if (!floorActive(next, this.night) || seen.has(next)) continue;
+        const midX = (at.x + next.x) / 2, midZ = (at.z + next.z) / 2;
+        if (archiveGateBlocks(this.roomDoors,midX,midZ,.24) || sceneGateBlocks(this.sceneDoors,midX,midZ,.24)) continue;
         seen.set(next, at);
         if (next === to) {
           let step = next;
@@ -409,27 +428,32 @@ export class Simulation3D {
     else if (this.stamina >= .30) this.sprintExhausted = false;
     this.sprint = this.chase ? this.moving && !this.quiet :
       !!input.sprint && this.moving && !this.quiet && !this.sprintExhausted;
-    if (this.moving) {
+    const airborne = !this.grounded || this.y > this.groundAt(this.x, this.z) + 0.08;
+    let wishX = 0, wishZ = 0;
+    if (length > .08) {
+      const scale = Math.min(1, length);
+      const nx = (Math.sin(this.yaw) * forward + Math.cos(this.yaw) * side) / length;
+      const nz = (-Math.cos(this.yaw) * forward + Math.sin(this.yaw) * side) / length;
       const sprintSpeed = this.chase ? BACKROOMS_TRACK.speed : 6.1;
       const speed = this.quiet ? 1.75 : this.sprint ? sprintSpeed : 3.55;
-      const amount = dt * speed / Math.max(1, length);
-      const dx = (Math.sin(this.yaw) * forward + Math.cos(this.yaw) * side) * amount;
-      const dz = (-Math.cos(this.yaw) * forward + Math.sin(this.yaw) * side) * amount;
-      const previousX = this.x, previousZ = this.z;
-      if (!this.blocks(this.x + dx, this.z)) this.x += dx;
-      if (!this.blocks(this.x, this.z + dz)) this.z += dz;
-      const travelled = Math.hypot(this.x - previousX, this.z - previousZ);
-      this.moving = travelled > .0001;
-      this.sprint &&= this.moving;
-      this.stepDistance = this.moving ? this.stepDistance + travelled : 0;
-      if (this.grounded && this.stepDistance >= (this.quiet ? 1.65 : this.sprint ? 1.12 : 1.48)) {
-        this.stepDistance = 0;
-        const kind = this.map.at(this.x, this.z)?.kind;
-        const surface = this.chase ? 'carpet' : kind === 'd' || kind === 'n' ? 'grate' : 'concrete';
-        this.emit('sound', { name: 'step', position: { surface } });
-      }
-    } else {
+      wishX = nx * speed * scale;
+      wishZ = nz * speed * scale;
+    }
+    const step = steerPlanar(this, wishX, wishZ, dt, airborne);
+    const previousX = this.x, previousZ = this.z;
+    if (!this.blocks(this.x + step.x, this.z)) this.x += step.x;
+    else stopAxis(this, 'x');
+    if (!this.blocks(this.x, this.z + step.z)) this.z += step.z;
+    else stopAxis(this, 'z');
+    const travelled = Math.hypot(this.x - previousX, this.z - previousZ);
+    this.moving = travelled > .0001;
+    this.sprint &&= this.moving;
+    this.stepDistance = this.moving ? this.stepDistance + travelled : 0;
+    if (this.grounded && this.moving && this.stepDistance >= (this.quiet ? 1.65 : this.sprint ? 1.12 : 1.48)) {
       this.stepDistance = 0;
+      const kind = this.map.at(this.x, this.z)?.kind;
+      const surface = this.chase ? 'carpet' : kind === 'd' || kind === 'n' ? 'grate' : 'concrete';
+      this.emit('sound', { name: 'step', position: { surface } });
     }
     this.stamina = this.chase ? 1 : clamp(this.stamina + dt * (this.sprint ? -.24 : .32), 0, 1);
     const tile = this.map.at(this.x, this.z);
@@ -476,6 +500,7 @@ export class Simulation3D {
     this.shield = Math.max(0, this.shield - dt);
     if (this.life !== 'alive') { this.lifeStep(dt); return; }
     if (this.roomDoors.length) advanceArchiveDoors(this.roomDoors,this,this.ghosts,dt);
+    if (this.sceneDoors.length) advanceSceneDoors(this.sceneDoors,this,this.ghosts,dt);
     if (this.departing) {
       this.door = Math.min(1, this.door + dt / 1.27);
       if (this.door >= 1) {

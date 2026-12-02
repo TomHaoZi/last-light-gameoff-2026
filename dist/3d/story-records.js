@@ -29,8 +29,8 @@ const RECORDS = [
     unlock: progress => found(progress, '1/1') || progress.crimson === true || progress.crimsonWork?.length > 0 || chapterPassed(progress, 1),
     title: ['An unfiled roster — two sisters', '未归档的值班页——两姐妹'],
     body: [
-      'One sister helped the injured and counted evacuees in the upstairs office. The younger kept the original handovers in the red archive below. The switchboard calls asking for a sister never connected. Neither woman was entered as still inside. Upstairs, the same white figure repeats along the evacuation route: thirty traces of the clerk trying to count everybody, not thirty different sisters. Meeting any trace’s eyes makes her rush you: look away and keep clear. In the red archive, the keeper moves when she is out of sight: keep her on screen. Their cries belong to the same night; their rules are different.',
-      '姐姐在楼上的办公室照料伤者、登记撤离人数；妹妹在下层红色档案室保管原始交班簿。总机里寻找姐姐的呼叫始终没有接通。两人都没有被登记为仍在楼内。楼上，白色身影沿疏散通道反复出现：三十道残影，是档案员一次次清点人数留下的记忆，不是三十位姐妹。直视任何一道残影，她都会冲来；要移开视线，并保持距离。下层的守档者会在离开画面后移动，要让她留在视野里。同一夜留下的哭声，却有相反的规则。'
+      'One sister helped the injured and counted evacuees in the upstairs office. The younger kept the original handovers in the red archive below. The switchboard calls asking for a sister never connected. Neither woman was entered as still inside. Upstairs, the same white figure repeats along the evacuation route: thirty traces of the clerk trying to count everybody, not thirty different sisters. If the centre of your view meets any trace’s body, however far away, she rushes you: look away and keep clear. In the red archive, the keeper moves when she is out of sight: keep her on screen. Their cries belong to the same night; their rules are different.',
+      '姐姐在楼上的办公室照料伤者、登记撤离人数；妹妹在下层红色档案室保管原始交班簿。总机里寻找姐姐的呼叫始终没有接通。两人都没有被登记为仍在楼内。楼上，白色身影沿疏散通道反复出现：三十道残影，是档案员一次次清点人数留下的记忆，不是三十位姐妹。准星中心对上任何一道残影的身体，无论多远，她都会冲来；要移开视线，并保持距离。下层的守档者会在离开画面后移动，要让她留在视野里。同一夜留下的哭声，却有相反的规则。'
     ]
   },
   {

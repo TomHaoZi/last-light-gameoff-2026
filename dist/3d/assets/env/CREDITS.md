@@ -30,6 +30,8 @@ RC36 retained Poly Haven's source geometry and 1K PBR maps (CC0 1.0) for five ne
 - [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) by GurJas Studios (rusted display variant only).
 - [Korean Fire Extinguisher 01](https://polyhaven.com/a/korean_fire_extinguisher_01) by UM JOORIN.
 
+The fire shutters on the boiler annex and service lift use MP’s [Roller Shutter Door](https://polyhaven.com/a/rollershutter_door), CC0 1.0, 1K maps. `fire-shutter.glb` keeps the worn steel curtain and leaves out the graffiti twin. Adjacent copies fit each bay’s actual opening, preserving its height and surface detail. The lift uses one leaf fitted to the existing frame.
+
 RC35 roof straight fascia splice and soffit fasteners are original LAST LIGHT geometry. Editable source: `art/blender/roof-splices-rc35.blend`; builder: `art/blender/build_roof_splices_rc35.py`.
 
 RC35 city-grade, crossing, sidewalk, streetlight, low-rise, park, service yard and tower foundation meshes are original LAST LIGHT geometry. Editable source: `art/blender/city-ground-rc35.blend`; builder: `art/blender/build_city_ground_rc35.py`.

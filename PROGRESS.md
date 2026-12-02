@@ -1,5 +1,15 @@
 # Progress · 2.0.0-rc.1
 
+## 3.0.0-rc.50 · Final acceptance
+
+Reviewed the local scene-door, inertia, gaze and typography update against RC49. Fixed door render/collision alignment and fitted widths, stage-local material/texture ownership and cached shutter geometry reuse, the actual annex entrance, anti-crush behavior, air steering and edge-tile pathfinding. All 231 tests and 166-module syntax checks passed. Both endings in both editions cleared with zero deaths in the final runs, including native 1440p High 3D. Final package camera, eight layout and eight fresh-start checks passed. Publication and public CDN verification are pending; see docs/releases-rc50.md.
+
+## Scene doors · player-operable interior leaves (local)
+
+3D main chapters now place hinged scene doors on named choke points: the boiler duty annex and office oral-history wing start latched; corridor doors on the file crossing, lunch hatch and roof service rim start open so authored routes still clear. **E** toggles each door with the same room-door audio; closed leaves block movement and mourning sight. First opening of a story door drops a bilingual journal beat tying Gary’s handover to the space.
+
+The boiler annex, roof rim and service lift no longer use a flat steel box. They load MP’s CC0 roller shutter (`dist/3d/assets/env/fire-shutter.glb`, graffiti twin removed) and retract it upward. A bay uses two unstretched copies; the lift uses one leaf widened to the existing frame. Office passage leaves use Dimitrios Savva’s photographed wooden garage-door maps on a fitted slab and metal pull. Box leaves stay only until those files arrive. This is scanned metal and wood in the real-time scene, not a path-traced film frame. Source glTF is in `art/sourced/polyhaven-doors/`. No commit.
+
 ## 3.0.0-rc.49 · Visible creatures and complete handover
 
 Independent model loading and a safe loading/retry gate fix invisible actors after slow or failed requests. Crimson skinned-mesh culling no longer rejects its visible body. The Office has thirty real figures with reserved routes and controlled voices. Five written records complete the timeline and endings. See docs/releases-rc49.md for actual component, fault, route and performance evidence. RC49 is live as itch build 20999243. All 228 public files match the ZIP; native Chrome confirmed the visible Red Archive model and both edition entries.
