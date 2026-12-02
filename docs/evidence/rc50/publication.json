@@ -1,0 +1,29 @@
+{
+  "version": "3.0.0-rc.50",
+  "sourceCommit": "9a0c408e1b42ea50155b7cd634473676623cc246",
+  "sourceRuntimeFilesComparedToPublicationIndex": 236,
+  "sourceRuntimeAllMatch": true,
+  "githubPush": "passed",
+  "itchUpload": "passed",
+  "publicSmoke": "passed in actual Chrome incognito",
+  "cdnVerification": "236/236 passed",
+  "pageMetadataCorrections": [
+    "Desktop High fixed resolution default: saved and public verified",
+    "current GitHub owner link: saved and public verified"
+  ],
+  "checkedAt": "2026-12-02T10:34:34.770085+00:00",
+  "itchBrowserBuild": "21020679",
+  "nativePublicChecks": [
+    "3D title and chapter picker",
+    "Office female ghost meshes visible",
+    "movement and right-click phase change",
+    "pause and mode switch",
+    "Classic opening dismissed and gameplay visible",
+    "Classic right-click phase change and pause",
+    "2D to 3D return link"
+  ],
+  "limitations": [
+    "Functional 1440p High acceptance, not a new frame-time benchmark",
+    "No subjective headphone listening or physical mobile test in this pass"
+  ]
+}

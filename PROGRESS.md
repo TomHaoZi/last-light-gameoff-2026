@@ -2,13 +2,13 @@
 
 ## 3.0.0-rc.50 · Final acceptance
 
-Reviewed the local scene-door, inertia, gaze and typography update against RC49. Fixed door render/collision alignment and fitted widths, stage-local material/texture ownership and cached shutter geometry reuse, the actual annex entrance, anti-crush behavior, air steering and edge-tile pathfinding. All 231 tests and 166-module syntax checks passed. Both endings in both editions cleared with zero deaths in the final runs, including native 1440p High 3D. Final package camera, eight layout and eight fresh-start checks passed. Publication and public CDN verification are pending; see docs/releases-rc50.md.
+Reviewed the local scene-door, inertia, gaze and typography update against RC49. Fixed door render/collision alignment and fitted widths, stage-local material/texture ownership and cached shutter geometry reuse, the actual annex entrance, anti-crush behavior, air steering and edge-tile pathfinding. All 231 tests and 166-module syntax checks passed. Both endings in both editions cleared with zero deaths in the final runs, including native 1440p High 3D. Final package camera, eight layout and eight Classic fresh-start checks passed. RC50 is live as itch build 21020679; all 236 public files match the package. Native Chrome incognito confirmed both edition entries, the visible Office models and right-click phase switching. See docs/releases-rc50.md.
 
-## Scene doors · player-operable interior leaves (local)
+## Scene doors · player-operable interior leaves (RC50)
 
-3D main chapters now place hinged scene doors on named choke points: the boiler duty annex and office oral-history wing start latched; corridor doors on the file crossing, lunch hatch and roof service rim start open so authored routes still clear. **E** toggles each door with the same room-door audio; closed leaves block movement and mourning sight. First opening of a story door drops a bilingual journal beat tying Gary’s handover to the space.
+The boiler duty annex and Office oral-history wing start latched; corridor doors on the file crossing and lunch hatch start open. **E** toggles each door with the same room-door audio; closed leaves block movement and mourning sight. First opening of a story door drops a bilingual journal beat tying Gary’s handover to the space. The roof keeps its existing route without extra scene gates.
 
-The boiler annex, roof rim and service lift no longer use a flat steel box. They load MP’s CC0 roller shutter (`dist/3d/assets/env/fire-shutter.glb`, graffiti twin removed) and retract it upward. A bay uses two unstretched copies; the lift uses one leaf widened to the existing frame. Office passage leaves use Dimitrios Savva’s photographed wooden garage-door maps on a fitted slab and metal pull. Box leaves stay only until those files arrive. This is scanned metal and wood in the real-time scene, not a path-traced film frame. Source glTF is in `art/sourced/polyhaven-doors/`. No commit.
+The boiler annex and service lift load MP’s CC0 roller shutter (`dist/3d/assets/env/fire-shutter.glb`, graffiti twin removed) and retract it upward. Copies fit each doorway’s leaf width, including the two-tile annex. Office passage leaves use Dimitrios Savva’s photographed wooden garage-door maps on a fitted slab and metal pull. Simple leaves remain as a loading fallback. Source glTF is in `art/sourced/polyhaven-doors/`; credits are bundled with the game.
 
 ## 3.0.0-rc.49 · Visible creatures and complete handover
 

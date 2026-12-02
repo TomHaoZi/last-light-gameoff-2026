@@ -21,4 +21,12 @@ The local update adds operable scene doors, photographed wood and scanned shutte
 - The final 3D normal and complete routes each completed all chapters, both Red Archive latches, all 28 Annex obstacles and the roof with zero deaths. The complete route collected six records and powered the roof light. Ending reload, evidence and five ordered written notes, and the round trip through Classic preserved each run. Both ran at native 2560×1440 High with adaptive resolution disabled.
 - The final extracted package passed the native 2560×1440 camera sequence: live menu and chapter backgrounds leave the gameplay clock stopped, pointer-capture recentering does not warp aim, pause preserves the exact camera, and right-click phase switching works after resume. No browser exceptions occurred. This is a camera acceptance check, not a new frame-rate benchmark.
 
-Public CDN verification is pending publication. Failed old-route/fixture attempts are retained separately and are not counted as passed acceptance.
+## Publication
+
+RC50 is live at https://tomhao.itch.io/last-light, served from itch build **21020679**. Source and the tested ZIP were published in GitHub commit `9a0c408e1b42ea50155b7cd634473676623cc246`.
+
+All **236** public files were independently fetched and verified: 234 match raw byte length and SHA-256; the two HTML entries match after removing only the exact itch loader injection and trailing whitespace. No requests required a retry. See [the complete CDN receipt](evidence/rc50/cdn-verification.json).
+
+Native Chrome incognito confirmed the 3D title and chapter picker, visible Office figures, playable controls and right-click phase change, the Classic opening and unobstructed gameplay, and both edition links. The public description’s desktop High resolution default and current source link were corrected and checked again after reload.
+
+Failed old-route/fixture attempts are retained separately and are not counted as passed acceptance. This pass did not include subjective headphone listening or physical mobile testing.

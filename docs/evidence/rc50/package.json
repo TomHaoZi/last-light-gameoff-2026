@@ -4,5 +4,5 @@
   "bytes": 86124122,
   "sha256": "be5ff60b411d151663845c0801d5afad9d1ecd27914ff068043b92aac0f7bcfb",
   "allSourceFilesMatch": true,
-  "acceptance": "final local acceptance passed; public verification pending"
+  "acceptance": "passed; public build 21020679 verified"
 }

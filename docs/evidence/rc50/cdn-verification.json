@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-12-02T10:32:06.413018+00:00",
+  "status": "passed",
+  "cdnBase": "https://html-classic.itch.zone/html/21020679/",
+  "cdnBuild": "21020679",
+  "observedBuild": {
+    "edition": "LAST LIGHT 3D",
+    "version": "3.0.0-rc.50",
+    "status": "Release candidate"
+  },
+  "expectedFiles": 236,
+  "exactByteMatches": 234,
+  "htmlMatchesAfterPermittedNormalization": [
+    {
+      "path": "classic/index.html",
+      "ignoredInjectedScripts": 1,
+      "zipBytes": 5976,
+      "cdnBytes": 6063
+    },
+    {
+      "path": "index.html",
+      "ignoredInjectedScripts": 1,
+      "zipBytes": 11254,
+      "cdnBytes": 11341
+    }
+  ],
+  "matchedFiles": 236,
+  "failedFiles": [],
+  "allFilesVerified": true,
+  "packageBytes": 86124122,
+  "packageSha256": "be5ff60b411d151663845c0801d5afad9d1ecd27914ff068043b92aac0f7bcfb",
+  "expectedNormalizedManifestSha256": "971e20d1fee14ec4ea1512723a4a00309b3499aa61cad71d33f169d13d5fe14f",
+  "cdnNormalizedManifestSha256": "971e20d1fee14ec4ea1512723a4a00309b3499aa61cad71d33f169d13d5fe14f",
+  "requestAttempts": 236,
+  "htmlInspectionRequestsBeforeVerification": 1,
+  "firstPassFailures": [],
+  "retryLimit": 1,
+  "transport": "curl HTTP/1.1, 8 parallel streams; 20 s connect timeout and 120 s total per file",
+  "normalization": "Only index.html and classic/index.html may remove exactly one literal <script defer src=\"https://static.itch.io/htmlgame.js\" type=\"text/javascript\"></script> and trailing whitespace. All other files require identical byte length and SHA-256.",
+  "scope": "All 236 files independently requested from build 21020679 with Cache-Control: no-cache. No prior-build downloads reused; no response bodies saved to disk; only two HTML files and BUILD.json buffered in memory."
+}
