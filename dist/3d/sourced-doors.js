@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, TextureLoader, Vector2 } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, TextureLoader, Vector2 } from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
 const shutterUrl = new URL('./assets/env/fire-shutter.glb', import.meta.url).href;
@@ -48,6 +48,10 @@ async function mountShutters(visual, stage) {
     if (!part.isMesh) return;
     part.castShadow = true;
     part.receiveShadow = true;
+    if (part.material) {
+      part.material.envMapIntensity = .55;
+      part.material.needsUpdate = true;
+    }
   });
   for (const holder of visual.sceneDoorHolders) {
     if (holder.userData.kind !== 'shutter') continue;
@@ -89,8 +93,8 @@ async function mountWood(visual, stage) {
     texture.needsUpdate = true;
   }
   const wood = new MeshStandardMaterial({
-    map, normalMap, roughnessMap, roughness: 1, metalness: 0,
-    normalScale: new Vector2(.7, .7)
+    map, normalMap, roughnessMap, roughness: .92, metalness: .04,
+    normalScale: new Vector2(1.05, 1.05), envMapIntensity: .42
   });
   const edge = visual.materials.low;
   for (const holder of visual.sceneDoorHolders) {
@@ -104,10 +108,27 @@ async function mountWood(visual, stage) {
     slab.castShadow = true;
     slab.receiveShadow = true;
     leaf.add(slab);
-    const pull = new Mesh(new BoxGeometry(0.034, 0.2, 0.042), visual.materials.brass);
-    pull.position.set(width * 0.8, 1.02, 0.042);
-    pull.castShadow = true;
-    leaf.add(pull);
+    const stile = visual.materials.lacquer;
+    // Both faces stay modeled: a return trip must not expose an unfinished
+    // reverse face or a handle that exists only on the corridor side.
+    for (const side of [-1,1]) {
+      for (const y of [1.72, .72]) {
+        const rail = new Mesh(new BoxGeometry(width * .78, .07, .02), stile);
+        rail.position.set(width / 2, y, side * .034); rail.castShadow = true; leaf.add(rail);
+      }
+      const kick = new Mesh(new BoxGeometry(width * .86, .16, .018), visual.materials.dark);
+      kick.position.set(width / 2, .22, side * .032); kick.castShadow = true; leaf.add(kick);
+      const plate = new Mesh(new BoxGeometry(.064,.26,.012),visual.materials.steel);
+      plate.position.set(width*.8,1.02,side*.036); leaf.add(plate);
+      const pull = new Mesh(new BoxGeometry(.034, .2, .042), visual.materials.brass);
+      pull.position.set(width * .8, 1.02, side * .062); pull.castShadow = true; leaf.add(pull);
+    }
+    for (const y of [.32,1.16,2.04]) {
+      const pin = new Mesh(new CylinderGeometry(.014,.014,.12,12),visual.materials.brass);
+      pin.position.set(.015,y,0);pin.castShadow=true;leaf.add(pin);
+      const hinge = new Mesh(new BoxGeometry(.06,.10,.012),visual.materials.steel);
+      hinge.position.set(.032,y,-.035);leaf.add(hinge);
+    }
   }
 }
 

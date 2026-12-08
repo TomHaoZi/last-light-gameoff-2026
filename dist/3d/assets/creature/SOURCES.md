@@ -60,9 +60,21 @@ To regenerate, download the [source Crow GLB](https://vinish-models.pages.dev/bi
 blender -b --python-exit-code 1 -P art/blender/build_mourning_wings.py -- /path/to/crow.glb
 ```
 
-### RC46 follow-up · Crimson Archive red ghost (Kuntilanak Merah)
+### Local 2026-12-08 · Detailed ward-nurse family (not published)
 
-The Red Archive actor no longer uses the burgundy-dyed `archive-nurse.glb`. The Office clerk is unchanged and still uses that mesh, wardrobe and procedural performance.
+Office and Crimson Archive now both load `archive-nurse-detailed.glb`, an original ward-nurse redesign using the MakeHuman CC0 foundation above. The nurse silhouette, wrapped asymmetric head, cap and fitted uniform are the horror reference; this is **not** a Konami model or an extracted Silent Hill asset. The historical assets and their credits remain retained, but Kuntilanak is no longer the active female apparition.
+
+Editable source: `art/blender/archive-nurse-detailed.blend`; reproducible refinement: `art/blender/refine_archive_nurse.py`, with `archive-nurse.blend` retained as its input. Blender 4.5.17 LTS refines actual anatomy/cloth curvature, geometric folds, asymmetric layered wraps and weighted loose ends, textile edge thickness and roughness. Garment ease and concealed skin removal address fitted sleeve/bodice intersections. Existing UVs, licensed skin maps and weights remain. Runtime motion is procedural with IK and bounded secondary motion, not motion capture or full cloth simulation.
+
+Measured final GLB: **31,279,284 bytes**, one 163-joint skin, 14 near meshes / **351,602 triangles**, 14 distance meshes / **84,282 triangles**. SHA-256: `dac06e5bfa59519d3c073022bfe7729fcb9527a4b0f0c398fbf880647e8e57f9`. Both variants share geometry/maps and one source request, with independent skeletons/materials. Near detail is retained during contact; distance switching uses 8/10 m hysteresis. Triangle counts are asset measurements, not a guarantee of perceived quality or performance.
+
+```bash
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python art/blender/refine_archive_nurse.py
+```
+
+### RC46 follow-up · Historical Crimson red ghost (Kuntilanak Merah)
+
+At RC46, the Red Archive actor used the separately credited red-dress model below. That runtime choice is superseded by the detailed nurse family above; the source and license records are retained.
 
 `kuntilanak-merah.glb` is a game-ready transcode of **Kuntilanak Merah (Scary)** by [fdhlan21](https://sketchfab.com/fdhlan21), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Official page: [sketchfab.com/3d-models/kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e](https://sketchfab.com/3d-models/kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e). The official description: a female ghost believed to be very aggressive, dangerous and full of revenge; a rig is included.
 

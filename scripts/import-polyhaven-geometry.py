@@ -23,6 +23,7 @@ ASSETS = {
     'portable_generator': 'boiler-service-generator',
     'utility_box_01': 'archive-wall-utility-box',
     'garden_hose_wall_mounted_01': 'roof-irrigation-wall-hose',
+    'rollershutter_door': 'fire-shutter',
 }
 
 
@@ -31,7 +32,7 @@ def fetch(url):
     if expected.scheme != 'https' or expected.hostname not in {'api.polyhaven.com', 'dl.polyhaven.org'}:
         raise ValueError('Unexpected Poly Haven URL: '+url)
     request = Request(url, headers={'User-Agent':'LAST-LIGHT-Asset-Import/1.0'})
-    with urlopen(request, timeout=17) as response:
+    with urlopen(request, timeout=90) as response:
         data = response.read(12_000_001)
     if len(data)>12_000_000:
         raise ValueError('Source exceeds the 12 MB per-file budget')
@@ -58,6 +59,15 @@ def pack(source, target, directory):
         # the rusted can, with its separate lid and handles, in the Annex.
         for scene in gltf['scenes']:
             scene['nodes']=[i for i in scene['nodes'] if 'rust' in gltf['nodes'][i]['name']]
+    if source=='rollershutter_door':
+        # The published file pairs a worn steel curtain with a graffiti twin.
+        # Keep the steel door. The painted twin is the wrong building.
+        gltf['scenes'][0]['nodes']=[0]
+        gltf['nodes']=[gltf['nodes'][0]]
+        gltf['meshes']=[gltf['meshes'][0]]
+        gltf['materials']=[gltf['materials'][0]]
+        gltf['textures']=gltf['textures'][:3]
+        gltf['images']=[image for image in gltf['images'] if 'graffiti' not in image.get('uri','')]
     binary_entry, = gltf['buffers']
     entry_path = binary_entry.pop('uri')
     images = [image['uri'] for image in gltf.get('images', [])]

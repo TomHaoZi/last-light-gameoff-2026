@@ -1,4 +1,5 @@
 import { TILE } from './levels.js';
+import { annexDoorways, annexRoomAt, annexWallBlocks } from './annex-doorways.js';
 
 // Both the renderer and collision simulation use these edges, measured from
 // the lift threshold towards the fire door. Forward travel decreases world Z.
@@ -52,12 +53,13 @@ export const BACKROOMS_LEVEL = {
   subtitle: 'B½ / OUTGOING FILES', subtitleZh: '地下夹层 / 待转交档案',
   objective: 'Keep moving to the fire door. Jump low barriers and gaps, steer around shelving, and switch for missing bridges.',
   objectiveZh: '沿走廊持续奔向防火门。跳过矮栏和断口，绕过高架，切换昼夜接通长桥。',
-  rows, spawnYaw: 0
+  rows, spawnYaw: 0, doorways: annexDoorways(BACKROOMS_TRACK)
 };
 
 export const runDistance = z => startZ - z;
 
-export function chaseFloor(distance, night) {
+export function chaseFloor(distance, night, x = centerX) {
+  if (annexRoomAt(BACKROOMS_TRACK,x,startZ-distance)) return true;
   for (const part of BACKROOMS_TRACK.obstacles) {
     if (distance < part.at) break;
     if (distance >= part.at + part.length) continue;
@@ -69,10 +71,14 @@ export function chaseFloor(distance, night) {
 export function chaseBlocked(x, z, y, radius) {
   const localX = x - centerX;
   const travelled = runDistance(z);
-  if (Math.abs(localX) + radius > halfWidth || travelled < -4) return true;
-  // Outside the actual doorway the far wall stops the runner. At the central
-  // threshold the hinged leaf starts opening one stride before contact.
-  if (travelled >= BACKROOMS_TRACK.length && Math.abs(localX) + radius > .86) return true;
+  if (annexWallBlocks(BACKROOMS_TRACK,x,z,radius)) return true;
+  // Match the two rendered lift portals, not the old row-centre wall. The
+  // central recess is supported but bounded; actual boarding belongs to the
+  // physical lift passenger animation, not walking into an unbounded void.
+  const rearPlane = startZ + TILE + .76;
+  const exitPlane = endZ - .76;
+  if ((z + radius >= rearPlane || z - radius <= exitPlane) && Math.abs(localX) + radius > .86) return true;
+  if (z + radius > rearPlane + 1.65 || z - radius < exitPlane - 1.65) return true;
   return BACKROOMS_TRACK.obstacles.some(part =>
     part.height > y + .012 && travelled + radius > part.at && travelled - radius < part.at + part.length &&
     localX + radius > part.left && localX - radius < part.right);
@@ -83,10 +89,12 @@ export function nextChaseObstacle(distance) {
 }
 
 export function beginPursuit(sim) {
-  const lead = 10.5;
-  sim.chase = { started: false, elapsed: 0, distance: 0, danger: 0, headStart: lead };
+  // Start inside the actual rear landing, not ten metres beyond its wall.
+  // The delayed release preserves the running head start without wall phasing.
+  const lead = 2.35;
+  sim.chase = { started: false, elapsed: 0, releaseDelay: 1.08, distance: 0, danger: 0, headStart: lead };
   sim.ghosts = [{
-    key: 'transfer-pursuer', index: 0, phase: 'both', active: true, alert: .9,
+    key: 'transfer-pursuer', index: 0, phase: 'both', active: true, alert: 0,
     x: centerX, z: startZ + lead, y: 0, home: sim.checkpoint
   }];
 }
@@ -99,6 +107,32 @@ export function advancePursuit(sim, dt) {
   run.elapsed += dt;
 
   const ghost = sim.ghosts[0];
+  if (run.elapsed < run.releaseDelay) {
+    run.headStart = Math.hypot(ghost.x-sim.x,ghost.z-sim.z);
+    return;
+  }
+  ghost.alert = .9;
+  const playerRoom=annexRoomAt(BACKROOMS_TRACK,sim.x,sim.z);
+  const ghostRoom=annexRoomAt(BACKROOMS_TRACK,ghost.x,ghost.z);
+  if(playerRoom||ghostRoom) {
+    const room=playerRoom??ghostRoom;
+    const atHall=Math.abs(ghost.x-centerX)<halfWidth-.35;
+    const target=playerRoom
+      ? atHall&&Math.abs(ghost.z-room.z)>.25 ? {x:room.x-room.side*.65,z:room.z} : sim
+      : {x:room.x-room.side*.65,z:room.z};
+    const dx=target.x-ghost.x,dz=target.z-ghost.z,distance=Math.hypot(dx,dz);
+    const step=Math.min(distance,(BACKROOMS_TRACK.speed-.48)*dt);
+    if(distance>.001) {
+      const x=ghost.x+dx/distance*step,z=ghost.z+dz/distance*step;
+      if(!sim.blocks(x,ghost.z,.24))ghost.x=x;
+      if(!sim.blocks(ghost.x,z,.24))ghost.z=z;
+    }
+    ghost.y=0;
+    const lead=Math.hypot(ghost.x-sim.x,ghost.z-sim.z);
+    run.headStart=lead;run.danger=Math.max(0,Math.min(1,(12-lead)/11));sim.tension=.55+.45*run.danger;
+    if(lead<=.68&&sim.canSee(ghost,sim))sim.startDeath('ghost',ghost);
+    return;
+  }
   // A clean runner can regain ground; the pursuer stays within earshot.
   const runSpeed = BACKROOMS_TRACK.speed;
   const speed = Math.min(runSpeed + .61, runSpeed - .48 + Math.max(0, ghost.z - sim.z - 7.1) * .35);

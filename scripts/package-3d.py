@@ -8,13 +8,18 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.0.0-rc.50"
+VERSION = "3.0.0-rc.51"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
     "mourning-clerk", "mourning-clerk-human", "mourning-wings",
+    "archive-nurse", "kuntilanak-merah",
 )}
+DEVELOPMENT_FILES = {"nurse-review.html"}
 REQUIRED_FILES = {
+    "door-topology.js", "annex-doorways.js", "building-lift.js", "lift-ride.js",
+    "lift-passenger.js", "lift-cab.js", "blood-moon.js", "moon-state.js",
+    "assets/creature/archive-nurse-detailed.glb",
     "inertia.js", "scene-doors.js", "scene-door-presentation.js", "sourced-doors.js",
     "assets/env/fire-shutter.glb", "assets/surfaces/door-wood-color.jpg",
     "assets/surfaces/door-wood-normal.jpg", "assets/surfaces/door-wood-rough.jpg",
@@ -37,7 +42,7 @@ REQUIRED_FILES = {
     "assets/CREDITS.md", "assets/creature/late-worker.glb",
     "assets/creature/SOURCES.md", "assets/env/CREDITS.md",
     "mourning-audio.js", "mourning-figure.js", "mourning-gaze.js", "mourning-capture.js", "creature-rig.js",
-    "classic/mourning-clerk.js", "classic/mourning-capture-art.js", "assets/creature/archive-nurse.glb", "assets/creature/kuntilanak-merah.glb",
+    "classic/mourning-clerk.js", "classic/mourning-capture-art.js",
     "assets/env/office-phonograph.glb",
     "audio/mourning-sob-soft.m4a", "audio/mourning-sob-held.m4a",
     "assets/dialogue/CREDITS.md", "assets/surfaces/CREDITS.md",
@@ -97,7 +102,7 @@ def collect_runtime():
         relative = path.relative_to(scene)
         if relative.parent.as_posix() == "assets/dialogue" and relative.name.endswith("-zh.m4a"):
             continue  # Historical Mandarin masters are not part of the game package.
-        if relative.as_posix() not in HISTORIC_MODELS and path.is_file() and not path.is_symlink() and all(
+        if relative.as_posix() not in HISTORIC_MODELS | DEVELOPMENT_FILES and path.is_file() and not path.is_symlink() and all(
             not part.startswith(".") for part in relative.parts
         ):
             files[relative.as_posix()] = path.read_bytes()
@@ -150,8 +155,10 @@ def collect_runtime():
     files["BUILD.json"] = (json.dumps({
         "edition": "LAST LIGHT 3D",
         "version": VERSION,
-        "status": "Release candidate",
+        "status": "Release candidate — scoped verification",
+        "releaseNotes": "RELEASE_NOTES.md",
     }, indent=2) + "\n").encode("utf-8")
+    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc51.md").read_bytes()
     return files
 
 

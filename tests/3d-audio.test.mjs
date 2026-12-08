@@ -6,6 +6,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { OfflineAudioContext } from 'node-web-audio-api';
 import { HorrorAudio } from '../dist/3d/audio.js';
+import { LIFT_RIDE_CUES, LIFT_WALK_STEPS, liftRidePose } from '../dist/3d/lift-ride.js';
 
 // Deterministic control clock: schedule the real graph before native rendering.
 // suspend() registration itself is asynchronous in the Node WebAudio backend.
@@ -31,6 +32,60 @@ function browserAudioMetrics() {
   ], { timeout: 90000, maxBuffer: 1024 * 1024 }).then(({ stdout }) => JSON.parse(stdout));
   return browserMetrics;
 }
+
+test('physical lift cues render finite, bounded audio from the shared ride clock', async () => {
+  const rate = 24_000;
+  const context = new OfflineAudioContext(2, 6 * rate, rate);
+  const timeline = offlineTimeline(context);
+  const audio = new HorrorAudio();
+  audio.initialize(timeline.graph);
+  const scheduled = new Set();
+  const beats = [...LIFT_RIDE_CUES, ...LIFT_WALK_STEPS.map(step => ({ ...step, name: 'step' }))];
+  const events = Array.from({ length: 101 }, (_, index) => {
+    const elapsed = index * .05;
+    return [elapsed, () => {
+      const pose = liftRidePose({ elapsed, direction: 'up', stops: ['B2', 'F4'] }, true);
+      audio.update({ hp: 1, level: 1, lift: elapsed < 3.85 ? { elapsed, phase: pose.phase, moved: pose.moving } : null });
+      for (const beat of beats) {
+        if (elapsed < beat.at || scheduled.has(beat)) continue;
+        scheduled.add(beat);
+        audio.cue(beat.name, { surface: beat.surface });
+      }
+    }];
+  });
+  const buffer = await timeline.render(events);
+  let peak = 0, energy = 0;
+  for (let channel = 0; channel < 2; channel++) {
+    for (const sample of buffer.getChannelData(channel)) {
+      assert.ok(Number.isFinite(sample));
+      peak = Math.max(peak, Math.abs(sample));
+      energy += sample * sample;
+    }
+  }
+  assert.equal(scheduled.size, beats.length);
+  assert.ok(peak > .02 && peak < .98, `Lift mix peak ${peak}`);
+  assert.ok(energy > .1, 'Lift and low-health cues produced no signal');
+});
+
+test('blood-night ambience uses a gated bus that closes in day and inside the cab', async () => {
+  const context = new OfflineAudioContext(2, 24_000, 24_000);
+  const timeline = offlineTimeline(context);
+  const audio = new HorrorAudio();
+  audio.initialize(timeline.graph);
+  const targets = [], ambience = [];
+  const ramp = audio.bloodBus.gain.linearRampToValueAtTime.bind(audio.bloodBus.gain);
+  audio.bloodBus.gain.linearRampToValueAtTime = (value, at) => { targets.push(value); return ramp(value, at); };
+  audio.noise = (...args) => { if (args[5] === audio.bloodBus) ambience.push(args); };
+  audio.tone = (...args) => { if (args[5] === audio.bloodBus) ambience.push(args); };
+  audio.nextBloodGust = 0;
+  await timeline.render([
+    [.10, () => audio.update({ bloodMoon: true, night: true, level: 2 })],
+    [.30, () => audio.update({ bloodMoon: false, night: false, level: 2 })],
+    [.50, () => audio.update({ bloodMoon: true, night: true, level: 2, lift: { phase: 'close', moved: false, elapsed: 1.2 } })],
+  ]);
+  assert.deepEqual(targets, [1, 0, 0]);
+  assert.equal(ambience.length, 4, 'Gust and both delayed sirens share the phase gate');
+});
 
 test('audio directions follow the rotating listener and distant sounds decay', () => {
   const sound = new HorrorAudio();

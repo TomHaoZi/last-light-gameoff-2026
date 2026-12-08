@@ -45,15 +45,15 @@ export function updateCrimsonClerk(state, dt, tileSize, sanctuary, rules, suppor
   const wasCharging = ghost.charging;
   ghost.watching = frozen;
   ghost.unseen = frozen || sanctuary ? 0 : (ghost.unseen ?? 0) + dt;
-  ghost.charging = ghost.unseen > .09;
+  ghost.charging = ghost.unseen > .065;
   ghost.alert = ghost.charging ? 1 : 0;
   state.watching = false; // The original Clerk warning must not say "look away" here.
-  state.tension = Math.min(1, .26 + .62 * Math.max(0, 1 - range / 13) + (ghost.charging ? .25 : 0));
+  state.tension = Math.min(1, .28 + .64 * Math.max(0, 1 - range / 14) + (ghost.charging ? .25 : 0));
   if (ghost.charging && !wasCharging) state.emit('sound', { name: 'mourning-rush', position: ghost });
   if (frozen && wasCharging) state.emit('sound', { name: 'mourning-release', position: ghost });
-  if (!frozen && !sanctuary && range < 16 && state.time >= ghost.nextCry) {
+  if (!frozen && !sanctuary && range < 18 && state.time >= ghost.nextCry) {
     state.emit('sound', { name: 'mourning-cry', position: ghost });
-    ghost.nextCry = state.time + 3.15;
+    ghost.nextCry = state.time + 2.75;
   }
   scheduleClerkFlinch(ghost,state.time,frozen,range,(...event)=>state.emit(...event),true);
   if (!ghost.charging) return;
@@ -63,7 +63,8 @@ export function updateCrimsonClerk(state, dt, tileSize, sanctuary, rules, suppor
     const tx = target.x - ghost.x, tz = target.z - ghost.z;
     const dist = Math.hypot(tx, tz);
     if (dist > .001) {
-      const speed = 10.2 * Math.max(.80, Math.min(1.14, rules.gazeSpeed));
+      const escalation = 1 + (state.completed?.size ?? 0) * .05;
+      const speed = 9.6 * escalation * Math.max(.82, Math.min(1.18, rules.gazeSpeed));
       const amount = Math.min(dist, speed * dt);
       const x = ghost.x + tx * amount / dist, z = ghost.z + tz * amount / dist;
       if (supported(x,z) && !state.blocks(x,z,.42) && !state.ghostSanctuary(x,z)) {

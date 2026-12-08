@@ -14,6 +14,15 @@ import { bindMobileHud } from './mobile-hud.js';
 import { TILE } from './levels.js';
 import { storyRecordsFor, storyEndingCopy, STORY_TRANSITIONS } from './story-records.js';
 import { SHIFT_SHOTS, ordinaryLifeShot, shiftShot } from './shift-cinematics.js';
+import { liftRidePose } from './lift-ride.js';
+import {
+  LIFT_DIRECTORY_ORDER,
+  LIFT_SWAP_TIME,
+  floorById,
+  floorProgressSummary,
+  transitBanner,
+  travelDirection,
+} from './building-lift.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('scene');
@@ -40,6 +49,14 @@ const strings = {
     firstSteps: 'Save at the emergency lamp. Switch to night for the first bridge.',
     exitReady: 'Take the lift beside the fire interlock.',
     archiveExit: 'Take the lift beyond Gary’s wing.',
+    bloodMoon: 'The moon has risen red. The building knows you are still inside.',
+    finishedObjective: 'The shift is complete. The service lift can take you back to any floor.',
+    liftCall: 'Call service lift · choose any floor',
+    liftBoard: 'Boarding · doors closing',
+    liftArrive: 'Doors opening',
+    liftMoving: 'Travelling · doors locked',
+    buildingLocked: 'Other floors still need their handover. Take the service lift back to finish them.',
+    returnInside: 'Open the exit door and step back inside',
     crimsonArrival: 'She only moves when you cannot see her. Keep her in the frame.',
     mourningArrival: 'Someone is crying. There’s a gramophone by the lift.',
     mourningNote: 'Play the gramophone',
@@ -92,6 +109,14 @@ const strings = {
     firstSteps: '在应急灯处存档。切到黑夜，就能看见第一座桥。',
     exitReady: '去消防联锁旁搭电梯。',
     archiveExit: '穿过 Gary 的办公区，去尽头搭电梯。',
+    bloodMoon: '月亮升起来了，是红的。大楼知道你还在里面。',
+    finishedObjective: '交班已经完成。大楼服务电梯可以带你回任何一层。',
+    liftCall: '呼叫服务电梯 · 选择楼层',
+    liftBoard: '正在进电梯 · 门要关了',
+    liftArrive: '门正在打开',
+    liftMoving: '电梯运行中 · 门已锁闭',
+    buildingLocked: '其他楼层还有交接工作没完成。搭服务电梯回去处理。',
+    returnInside: '重新开门，走回楼里',
     crimsonArrival: '看不见她时，她才会动。别让她离开画面。',
     mourningArrival: '有人在哭。电梯旁放着一台留声机。',
     mourningNote: '播放留声机录音',
@@ -164,6 +189,8 @@ let campaignState = null;
 let modelBlocked = false;
 let modelStatus = '';
 const chapterDialog = $('chapter-picker');
+const liftDialog = $('lift-panel');
+let liftDialogSource = 'arrival';
 const t = () => strings[lang];
 const screenText = (id, value) => { $(id).textContent = value; };
 const primaryBindings = new Map();
@@ -216,13 +243,25 @@ canvas.addEventListener('webglcontextlost', event => {
 });
 canvas.addEventListener('webglcontextrestored', () => {
   error = null;
+  if (!visual) readyVisual();
   updateScreen(true);
 });
+
+function startupErrorText(reason) {
+  const message = reason?.message ?? String(reason);
+  if (message.includes('Error creating WebGL context')) return t().fps;
+  if (message === 'WebGL context lost') return lang === 'zh'
+    ? '浏览器的图形连接已中断。如果画面没有恢复，请刷新此页。'
+    : 'The graphics context was lost. Reload this page if the scene does not recover.';
+  return lang === 'zh' ? `3D 场景加载失败：${message}` : `The 3D scene could not load: ${message}`;
+}
 
 function currentObjective() {
   const { level, completed, map, progress } = state;
   if (state.chase && state.departing) return lang === 'zh' ? '门开了。你可以喘口气了。' : 'The door gives. You can breathe.';
   if (state.chase?.started) return lang === 'zh' ? '奔向绿灯防火门。' : 'Reach the green fire door.';
+  if (progress.finished && !state.chase && completed.size >= map.stations.length) return t().finishedObjective;
+  if (level.id === 'roof' && completed.size >= map.stations.length && !state.handoverReady()) return t().buildingLocked;
   if (level.crimson && completed.size === map.stations.length) return lang === 'zh' ? '门闩已开。看着她，倒退到身后的门。' : 'Latches released. Watch her as you back toward the door.';
   if (level.id === 'roof' && !state.chase) {
     const zh = lang === 'zh';
@@ -258,6 +297,7 @@ function updateScreen(force = false) {
   $('screen-tip').hidden = mode !== 'menu';
   $('start').hidden = mode === 'error';
   $('choose-chapter').hidden = active || mode === 'error';
+  $('reenter-building').hidden = active || mode !== 'won';
   $('leave-practice').hidden = active || !campaignState;
   $('practice-badge').hidden = !active || !campaignState;
   updateMouseLook();
@@ -269,7 +309,7 @@ function updateScreen(force = false) {
   if (mode === 'menu' && lang === 'en') $('screen-title').replaceChildren('LAST ', document.createElement('br'), 'LIGHT');
   else screenText('screen-title', mode === 'paused' ? copy.paused : mode === 'won' ? (state.ending === 'complete' ? copy.fullTitle : copy.normalTitle) : copy.title);
   screenText('screen-subtitle', copy.subtitle);
-  screenText('screen-story', mode === 'error' ? copy.fps : mode === 'paused' ? copy.pausedStory : mode === 'won' ? storyEndingCopy(state.ending, lang) : copy.intro);
+  screenText('screen-story', mode === 'error' ? startupErrorText(error) : mode === 'paused' ? copy.pausedStory : mode === 'won' ? storyEndingCopy(state.ending, lang) : copy.intro);
   screenText('start', mode === 'won' ? copy.journal : mode === 'paused' ? copy.resume : storedRun.progress ? copy.resumeSave : copy.start);
   screenText('screen-tip', storedRun.issue ? copy[storedRun.issue] : copy.tip);
 }
@@ -286,9 +326,16 @@ function beginCinematic(kind) {
   cinematicSkip.hidden = !['arrival','threshold'].includes(kind);
   cinematicCopy.hidden = kind === 'success';
   const title = lang === 'zh' ? state.level.zh : state.level.title;
+  const currentFloor = floorById(state.floorId?.());
+  const thresholdCaption = currentFloor
+    ? `${currentFloor.code} · ${currentFloor.title[Number(lang === 'zh')]}`
+    : title;
+  const departureCaption = state.pendingTransit
+    ? transitBanner(state.pendingTransit, lang)
+    : (lang === 'zh' ? `离开 · ${title}` : `LEAVING · ${title}`);
   cinematicCopy.textContent = kind === 'arrival' ?
     (lang === 'zh' ? '17:59。值完这班，把出口那盏灯留着。' : '17:59. Finish the handover. Leave the exit light on.') :
-    kind === 'threshold' ? title : kind === 'departure' ? (lang === 'zh' ? `离开 · ${title}` : `LEAVING · ${title}`) : '';
+    kind === 'threshold' ? thresholdCaption : kind === 'departure' ? departureCaption : '';
   const first = shiftShot(kind,0,state.reduceMotion);
   cinematicLayer.style.setProperty('--scene-black', first.black.toFixed(3));
   cinematicLayer.style.setProperty('--scene-caption', first.caption.toFixed(3));
@@ -337,6 +384,7 @@ function labels() {
   controls.update(lang);
   [
     ['choose-chapter', lang === 'zh' ? '选择关卡' : 'Choose Chapter'],
+    ['reenter-building', copy.returnInside],
     ['leave-practice', lang === 'zh' ? '返回主线' : 'Return to Campaign'],
     ['practice-badge', lang === 'zh' ? '关卡练习 · 不计入主线' : 'Practice · Not saved'],
     ['language', lang === 'en' ? '中文' : 'EN'], ['mute', muted ? copy.off : copy.on], ['pause', copy.pause],
@@ -396,6 +444,9 @@ function interactionPrompt({ type, id, tile }) {
     return use + side;
   }
   if (type==='room-door') return use+(tile.open ? (lang==='zh'?'关门':'Close room door') : (lang==='zh'?'开门':'Open room door'));
+  if (type === 'arrival-lift') {
+    return use + t().liftCall;
+  }
   if (type === 'station') {
     if (state.completed.has(id)) return copy.workDone;
     const phase = state.requiredPhase(id);
@@ -408,12 +459,13 @@ function interactionPrompt({ type, id, tile }) {
   if (type === 'lamp') return use + copy.lampAction;
 
   const stationsLeft = state.map.stations.length - state.completed.size;
-  if (stationsLeft) return copy.remainingStations(stationsLeft);
+  const liftHint = state.level.id === 'roof' ? '' : lang === 'zh' ? ' · G 选层直达' : ' · G Select floor';
+  if (stationsLeft) return copy.remainingStations(stationsLeft) + (state.floorId?.() ? liftHint : '');
   let text = use + copy.lift;
   const unread = state.map.clues.reduce((count, tile) => count + Number(!state.hasRecord(tile.key)), 0);
   if (unread) text += ' · ' + copy.remainingRecords(unread);
   if (state.map.power && !state.progress.powered) text += ' · ' + copy.lightOff;
-  return text;
+  return text + (state.floorId?.() ? liftHint : '');
 }
 
 function promptKey(action) {
@@ -443,18 +495,31 @@ function updateHUD() {
   const objective = state.chase && !state.chase.started
     ? (lang === 'zh' ? '电梯停在夹层。你出来时，身后又响起了脚步声。' : 'The lift stopped between floors. A second pair of footsteps followed you out.')
     : currentObjective();
-  const status = [state.level.id, state.chase?.started, state.departing, state.chase ? Math.floor(state.chase.distance / 2) : '', state.night, state.hp, state.completed.size, objective].join('/');
+  const status = [state.level.id, state.chase?.started, state.departing, state.liftRide ? Math.floor(state.liftRide.elapsed / .25) : '',
+    state.chase ? Math.floor(state.chase.distance / 2) : '', state.night, state.hp, state.completed.size, objective].join('/');
   if (status !== previousHUD) {
     const copy = t();
     previousHUD = status;
     $('hud').classList.toggle('pursuit', Boolean(state.chase));
     const { level, levelIndex, completed, map, night, hp } = state;
-    screenText('floor-label', state.chase ? 'B½' : copy.chapter + ' ' + (state.level.crimson ? 3 : levelIndex === 2 ? 4 : levelIndex + 1) + ' / 4');
-    screenText('room-title', lang === 'zh' ? level.zh : level.title);
-    screenText('station-progress', state.chase ? Math.max(0, Math.ceil(BACKROOMS_TRACK.length - state.chase.distance)) + ' m' : completed.size + ' / ' + map.stations.length + ' ' + copy.workCount);
-    screenText('objective', ' · ' + objective);
+    if (state.liftRide) {
+      const from = floorById(state.liftRide.from);
+      const to = floorById(state.liftRide.to);
+      const arrow = state.liftRide.direction === 'down' ? '▼' : '▲';
+      screenText('floor-label', `${arrow} ${from?.code ?? ''} → ${to?.code ?? ''}`);
+      screenText('room-title', lang === 'zh' ? '大楼服务电梯' : 'BUILDING SERVICE LIFT');
+      const phase = liftRidePose(state.liftRide, true).phase;
+      screenText('station-progress', phase === 'exit' ? copy.liftArrive : phase === 'move' ? copy.liftMoving : copy.liftBoard);
+      screenText('objective', ' · ' + (lang === 'zh' ? '站稳，扶住扶手。' : 'Hold the handrail.'));
+    } else {
+      screenText('floor-label', state.chase ? 'B½' : copy.chapter + ' ' + (state.level.crimson ? 3 : levelIndex === 2 ? 4 : levelIndex + 1) + ' / 4');
+      screenText('room-title', lang === 'zh' ? level.zh : level.title);
+      screenText('station-progress', state.chase ? Math.max(0, Math.ceil(BACKROOMS_TRACK.length - state.chase.distance)) + ' m' : completed.size + ' / ' + map.stations.length + ' ' + copy.workCount);
+      screenText('objective', ' · ' + objective);
+    }
     screenText('phase-time', night ? '18:00' : '17:59');
-    screenText('phase-label', night ? copy.after : copy.before);
+    screenText('phase-label', night && level.id === 'roof'
+      ? (lang === 'zh' ? '黑夜 · 血月' : 'NIGHT · BLOOD MOON') : night ? copy.after : copy.before);
     $('phase-key').hidden = Boolean(state.level.fixedNight);
     $('phase-badge').setAttribute('aria-disabled', String(Boolean(state.level.fixedNight)));
     screenText('phase-action', state.level.fixedNight ? (lang === 'zh' ? '时钟停摆' : 'Clock stopped') : night ? copy.toDay : copy.toNight);
@@ -487,7 +552,8 @@ function updateHUD() {
   const shortcut = state.map.shortcut;
   const atShortcut = state.mode === 'playing' && state.life === 'alive' && shortcut &&
     state.map.at(state.x, state.z) === shortcut.pads[0];
-  const prompt = state.chase && state.life === 'alive' && !state.departing && state.mode === 'playing' ? pursuitPrompt() : target ? interactionPrompt(target) :
+  const prompt = target?.type === 'scene-door' ? interactionPrompt(target) :
+    state.chase && (state.chase.started || !target) && state.life === 'alive' && !state.departing && state.mode === 'playing' ? pursuitPrompt() : target ? interactionPrompt(target) :
     atShortcut ? shortcut.title[Number(lang === 'zh')] + ' · ' + (isMobilePlay() ? t().shortcutTouch :
       t().shortcutKeys(binding('sprint'), binding('jump'), binding('shift'))) : '';
   if ($('interaction').textContent !== prompt) screenText('interaction', prompt);
@@ -532,7 +598,7 @@ function processEvents() {
     if (event.type === 'sound') {
       sound.cue(event.name, event.position);
       if (event.name === 'ending') beginCinematic('success');
-      if (event.name === 'door' && state.departing) beginCinematic('departure');
+      if (event.name === 'door' && state.departing && !state.liftRide) beginCinematic('departure');
       if (['interact', 'pickup', 'door', 'room-door', 'scene-door'].includes(event.name)) visual?.janitorHands.operate();
       if (event.name === 'mourning-bind' || event.name === 'mourning-floor') {
         visual?.air?.captureDust(state, event.name === 'mourning-floor');
@@ -541,6 +607,7 @@ function processEvents() {
     }
     if (event.type === 'roof-impact') visual?.air?.roofImpact(state, event);
     if (event.type === 'warning') { sound.cue('warning', event.ghost); notice(t().warning, 2.6); }
+    if (event.type === 'blood-moon') notice(t().bloodMoon, 7);
     if (event.type === 'notice') {
       const firstLamp = event.id === 'lamp' && state.levelIndex === 0 && state.completed.size === 0 && !state.night;
       notice(t()[event.id] + (firstLamp ? ' ' + t().lampSteps : ''), firstLamp || event.id === 'mourningArrival' ? 6 : 3);
@@ -549,10 +616,17 @@ function processEvents() {
       notice(event.pair?.[lang === 'zh' ? 1 : 0] ?? t()[event.id], 6);
     }
     if (event.type === 'save') saveProgress();
+    if (event.type === 'lift-panel') openLiftPanel(event.source ?? 'arrival');
+    if (event.type === 'lift-arrive') {
+      finishCinematic();
+      previousCamera = null;
+      clearInput();
+    }
     if (event.type === 'chapter' || event.type === 'backrooms') {
       const fromDoor = cinematic?.kind === 'departure';
+      const riding = Boolean(event.riding || state.liftRide);
       loadChapter();
-      if (fromDoor && state.mode === 'playing') beginCinematic('threshold');
+      if (!riding && fromDoor && state.mode === 'playing') beginCinematic('threshold');
     }
     if (event.type === 'mourning-guide' && event.manual) {
       noticeUntil = 0;
@@ -718,6 +792,101 @@ function openChapterPicker() {
 
 $('choose-chapter').onclick = openChapterPicker;
 $('chapter-close').onclick = () => chapterDialog.close();
+$('reenter-building').onclick = () => {
+  if (starting || error) return;
+  if (state.reenterBuilding('roof')) {
+    lastChapter = -1;
+    loadChapter();
+    finishCinematic();
+    settledSuccess = null;
+    updateScreen(true);
+    focusScene();
+    requestMouseLook(true);
+    beginCinematic('threshold');
+  }
+};
+
+function selectLiftFloor(targetId) {
+  if (!liftDialog.open) return;
+  liftDialog.close();
+  focusScene();
+  requestMouseLook(true);
+  sound.cue('lift-call');
+  visual?.janitorHands.operate();
+  if (state.travelTo(targetId, { source: liftDialogSource })) {
+    // No screen-wide fade: the physical cab and its boarding walk are the
+    // transition. The arrival threshold reveal follows when the ride ends.
+    updateHUD();
+  }
+}
+
+function openLiftPanel(source = 'arrival') {
+  if (starting || error || liftDialog.open || state.mode !== 'playing' || state.departing) return;
+  const currentId = state.floorId?.();
+  if (!currentId) return;
+  liftDialogSource = source;
+  clearInput();
+  sound.cue('lift-call');
+  visual?.janitorHands.operate();
+  const zh = lang === 'zh';
+  const currentFloor = floorById(currentId);
+  screenText('lift-panel-title', zh ? '大楼服务电梯 · 楼层直达' : 'Building Service Lift');
+  screenText('lift-panel-status', currentFloor
+    ? `${currentFloor.code} · ${currentFloor.title[Number(zh)]} · ${zh ? '载重 630 kg · 服务电梯' : '630 kg · SERVICE LIFT'}`
+    : '');
+  screenText('lift-panel-note', zh
+    ? '各层由同一部电梯贯通。按钮亮起后进轿厢，关门、运行、到站开门；所有交接与线索进度都会保留（按 1–5 快捷选层）。'
+    : 'Every floor opens onto the same cab. Press a floor, board, and ride with the doors closed; all tasks and records stay (keys 1–5).');
+  $('lift-close').setAttribute('aria-label', zh ? '关闭' : 'Close');
+  const buttons = LIFT_DIRECTORY_ORDER.map((id, index) => {
+    const floor = floorById(id);
+    const current = id === currentId;
+    const summary = floorProgressSummary(floor, state.progress, state.levels);
+    const dir = travelDirection(currentId, id);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.floorId = id;
+    button.dataset.current = String(current);
+    button.disabled = current;
+    const code = document.createElement('span');
+    code.className = 'lift-code';
+    code.textContent = `${index + 1} · ${floor.code}`;
+    const meta = document.createElement('span');
+    meta.className = 'lift-meta';
+    const title = document.createElement('strong');
+    title.textContent = floor.title[+zh];
+    const detail = document.createElement('small');
+    if (summary.chase) {
+      detail.textContent = zh ? '地下转运追逐走廊 · 直通 R3 屋顶' : 'Transfer corridor · Leads to R3 Rooftop';
+    } else {
+      const workText = zh ? `交接 ${summary.done}/${summary.total}` : `Tasks ${summary.done}/${summary.total}`;
+      const clueText = summary.cluesTotal
+        ? (zh ? ` · 线索 ${summary.cluesFound}/${summary.cluesTotal}` : ` · Records ${summary.cluesFound}/${summary.cluesTotal}`)
+        : '';
+      detail.textContent = workText + clueText;
+    }
+    meta.append(title, detail);
+    const badge = document.createElement('span');
+    badge.className = 'lift-dir';
+    badge.textContent = current
+      ? (zh ? '● 当前楼层' : '● HERE')
+      : dir === 'up' ? (zh ? '▲ 上楼' : '▲ UP') : (zh ? '▼ 下楼' : '▼ DOWN');
+    button.append(code, meta, badge);
+    if (!current) button.onclick = () => selectLiftFloor(id);
+    return button;
+  });
+  $('lift-floor-list').replaceChildren(...buttons);
+  liftDialog.showModal();
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+  (buttons.find(btn => !btn.disabled) ?? buttons[0])?.focus();
+}
+
+$('lift-close').onclick = () => {
+  liftDialog.close();
+  focusScene();
+  requestMouseLook(true);
+};
+liftDialog.addEventListener('close', () => { clearInput(); });
 $('leave-practice').onclick = () => {
   if (!campaignState || starting) return;
   const main = campaignState;
@@ -804,6 +973,15 @@ function soundState() {
   const part = active && nextChaseObstacle(run.distance);
   return {
     x: state.x, y:state.y, z: state.z, yaw: state.yaw, night: state.night,
+    hp: state.hp, stamina: state.stamina, sprinting: Boolean(state.sprint),
+    lift: state.liftRide ? {
+      elapsed: state.liftRide.elapsed,
+      direction: state.liftRide.direction,
+      phase: liftRidePose(state.liftRide, true).phase,
+      moved: liftRidePose(state.liftRide, true).moving,
+      to: state.liftRide.to,
+    } : null,
+    bloodMoon: Boolean(state.night && state.level.id === 'roof'),
     chase: active ? { progress: Math.min(1, run.distance / BACKROOMS_TRACK.length), elapsed: run.elapsed,
       danger: run.danger, threat: state.ghosts[0],
       obstacle: part && part.at >= run.distance && part.at - run.distance <= BACKROOMS_TRACK.speed ? part.id : null,
@@ -887,8 +1065,8 @@ document.addEventListener('pointerlockchange', () => {
   freeMouse = null;
   if (locked && state.mode !== 'playing' && !starting) document.exitPointerLock();
   if (!locked && wasLocked) {
-    if (state.mode === 'playing' && !modelBlocked) pause();
-    else requestAnimationFrame(focusResume);
+    if (state.mode === 'playing' && !modelBlocked && !liftDialog.open) pause();
+    else if (!liftDialog.open) requestAnimationFrame(focusResume);
   }
   updateMouseLook();
 });
@@ -944,6 +1122,17 @@ function releaseBinding(code) {
   if (keys.delete(code)) releaseJump(action);
 }
 window.addEventListener('keydown', event => {
+  if (liftDialog.open) {
+    const digit = /^Digit([1-5])$/.exec(event.code)?.[1];
+    if (digit) {
+      const floorId = LIFT_DIRECTORY_ORDER[Number(digit) - 1];
+      if (floorId && floorId !== state.floorId?.()) {
+        event.preventDefault();
+        selectLiftFloor(floorId);
+      }
+    }
+    return;
+  }
   if (!event.defaultPrevented && event.code === 'Enter' && ['arrival','threshold'].includes(cinematic?.kind) && !$('panel').open) {
     cinematicSkip.click();
     event.preventDefault();
@@ -953,6 +1142,14 @@ window.addEventListener('keydown', event => {
   if (event.defaultPrevented || chapterDialog.open || $('panel').open || $('touch-layout-editor').open || event.isComposing || event.metaKey || event.altKey ||
     (event.ctrlKey && code !== 'ControlLeft' && code !== 'ControlRight') ||
     target.closest?.('input,select,textarea,[contenteditable]')) return;
+  if (code === 'KeyG' && !repeat && state.mode === 'playing' && !modelBlocked) {
+    const near = state.getInteraction();
+    if (near && ((near.type === 'door' && state.level.id !== 'roof') || near.type === 'arrival-lift')) {
+      event.preventDefault();
+      openLiftPanel(near.type === 'arrival-lift' ? 'arrival' : 'exit');
+      return;
+    }
+  }
   if ((code === 'Space' || code === 'Enter' || code === 'NumpadEnter') && target.closest?.('button,a,summary')) return;
   if (pressBinding(code, repeat)) {
     event.preventDefault();
@@ -1010,7 +1207,7 @@ canvas.addEventListener('click', event => {
 canvas.addEventListener('pointermove', event => {
   if (modelBlocked) return;
   if (event.pointerType === 'mouse') {
-    if (state.mode !== 'playing' || isMobilePlay() || document.pointerLockElement === canvas) {
+    if (state.mode !== 'playing' || isMobilePlay() || document.pointerLockElement === canvas || liftDialog.open) {
       freeMouse = null;
       return;
     }
@@ -1046,7 +1243,13 @@ function frame(time) {
   const dt = Math.min(.067, elapsed);
   lastFrame = time;
   const asset = visual?.creatureReadiness();
-  const blocked = state.mode === 'playing' && asset?.status !== 'ready' && Boolean(visual) && !error;
+  // A lift ride is already a bounded loading corridor: the destination stage is
+  // rebuilt behind closed steel doors while the cab keeps moving.  Do not cover
+  // that physical transition with the generic model gate.  If an asset is still
+  // unavailable after the doors finish opening, the next frame falls back to
+  // the normal blocking overlay before the player regains control.
+  state.liftReady = asset?.status === 'ready';
+  const blocked = state.mode === 'playing' && (!state.liftRide || asset?.status === 'error') && asset?.status !== 'ready' && Boolean(visual) && !error;
   if (blocked !== modelBlocked) {
     clearInput();
     accumulator = 0;
@@ -1071,8 +1274,8 @@ function frame(time) {
       $('model-retry').hidden = !failed;
     }
   }
-  if (state.mode === 'playing' && !error && !modelBlocked) {
-    if (state.departing && cinematic?.kind !== 'departure') beginCinematic('departure');
+  if (state.mode === 'playing' && !error && !modelBlocked && !liftDialog.open) {
+    if (state.departing && !state.liftRide && cinematic?.kind !== 'departure') beginCinematic('departure');
     if (state.level.crimson) state.viewAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     accumulator += dt;
     while (accumulator >= STEP) {
@@ -1123,6 +1326,13 @@ window.lastLight3D = Object.freeze({
     x: state.x, y: state.y, z: state.z, yaw: state.yaw, pitch: state.pitch,
     mouseLocked: document.pointerLockElement === canvas, hp: state.hp, deaths: state.progress.deaths,
     work: [...state.completed], evidence: [...state.progress.evidence], life: state.life, deathCause: state.life === 'dying' ? state.deathCause : null,
+    entryPoint: state.entryPoint, finished: Boolean(state.progress.finished),
+    lift: state.liftRide ? {
+      from: state.liftRide.from, to: state.liftRide.to, direction: state.liftRide.direction,
+      elapsed: state.liftRide.elapsed, swapped: state.liftRide.swapped,
+      stops: state.liftRide.stops,
+    } : null,
+    moon: visual?.moonBlood ?? 0,
     capture: state.mourningCapture ? {beat: clerkCaptureFrame(state)?.beat, time: state.lifeTimer} : null,
     roofCombat: state.roofCombat ? { ...state.roofCombat, figures: state.ghosts.map(ghost => ({
       key: ghost.key, x: ghost.x, z: ghost.z, phase: ghost.phase, active: ghost.active,

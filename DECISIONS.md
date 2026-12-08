@@ -1,5 +1,25 @@
 # Engineering / design decisions
 
+## Local 2026-12-08: walkable doors and an actual nurse rig
+
+A human-sized visible door must own a real supported route, not a model over a grid wall. Retain the old door identities in explicit topology; carve actual openings and enclosed space without translating saved anchors or replacing phase/task markers. Renderer, floor support, masonry cheeks, leaf collision and sight share the decoded plan. Annex uses a shared room envelope rather than pretending its old narrow map supports side rooms. Its branch must not bypass scene-door collision or replace nearby E prompts with generic pursuit advice. Use actual lift portal planes at both ends, and spawn pursuers inside physical boundaries with a bounded release rather than behind a wall.
+
+Persist validated per-scene leaf states as an additive schema-1 field. Model reverse faces and operating hardware for return visits. New neutral service links genuinely change some Office retracing; preserve mandatory phase switching/night B and record the layout change instead of claiming the shortest route is unchanged.
+
+Rebuild the retained, editable CC0-derived nurse into one detailed female apparition family. Do not extract Konami assets or represent a color swap as detailed modeling. Preserve historical assets/credits; adapt procedural motion to MakeHuman bone rest frames instead of the previous red model's bone axes. Contact orientation must follow the actual middle-finger chain, not an arbitrary first thumb/metacarpal. Use shared geometry/maps, independent skeleton/material state, distance hysteresis and close-contact detail. Keep gaze/death/save semantics authoritative; secondary motion is bounded, not cloth simulation.
+
+A test passing is not visual acceptance. Distinguish isolated cross-and-return fixtures, renderer-geometry clearance rays, selected screenshots, natural encounter progression, render-only performance and full campaign runs. Never call these universal bug-free, full device acceptance or human audio listening. Details: [docs/door-nurse-local.md](docs/door-nurse-local.md).
+
+## Local 2026-12-08: one physical lift frame, state-driven optics, honest acceptance
+
+Use a shared portal transform for both cab geometry and passenger camera: local +Z is inside, local -Z is the hall, and the final pose exactly matches the landing and gameplay eye height. Keep the cab outside the disposable floor stage. Stream destination geometry only behind closed metal doors; asset readiness holds the doors shut. This is a connected playable lift network, not a claim that every floor is simultaneously resident in one mesh. Camera, doors, indicators, footsteps and motor/chime events use the same simulation clock. No transition blackout substitutes for boarding or hides the ride.
+
+Revisits preserve task/evidence/power keys and the existing save schema. Reopening the ending starts at the rooftop exterior door. A validated completed/exploring marker permits Continue after reload. The freely selectable directory must not allow an unfinished building to produce a finished save that validation would later reject; preserve the canonical handover requirement and independent practice setup.
+
+Do not use always-on temporal screen grain to suggest horror or realism. Interference requires a nearby alerted creature, smoothly enters/exits, and is zero in reduced-effects mode. Use stable volumetric sampling and moving-caster shadow refresh. Bloom must not create separated copies of bright geometry; ordinary routes stay in focus while damage/fatigue/phase motion own the stronger lens effects. Keep phase grading on every quality tier and never let presentation feed back into collision/damage. Gate delayed blood-night ambience when its environment ends.
+
+Separate real-input browser traversal from injected completed-save and presentation fixtures, and simulation full-route tests from a fresh browser full playthrough. Numerical audio checks are not human listening. Local acceptance is not publication or a promise of perfect rendering on untested devices. See [docs/building-lift-light-local.md](docs/building-lift-light-local.md).
+
 ## RC50: scene doors share one physical frame
 
 Door render placement must use the simulation plan’s actual world plane and span rather than reconstructing a different tile boundary. Cached GLB geometry stays shared and protected; cloned stage materials and stage-owned wood maps are disposed on departure. Actual input traversal and repeated chapter loads verify these contracts.
@@ -214,3 +234,11 @@ For rc.8, the rooftop sky uses scene depth to avoid shading opaque foreground pi
 For rc.9, prepare Office creature bitmaps in short strips during idle frames. Shader preparation shares the same per-frame queue. A live actor uses a staged texture only after every strip and mip is ready. The original image supplies the fallback and context restoration. Office shader preparation includes the existing shadow-depth variants without extra draws. Immutable authored geometry is shared across live actors and remains reusable across chapters.
 
 For rc.10, make edition choice explicit at the title screen. The combined package resolves both menu links within the same bundle. The standalone 2D package links to the public game page for 3D.
+
+## 2026-12-08 · Return through the building, not a chapter teleport
+
+A completed 3D save re-enters at the rooftop exit in live play. It does not reset progression or silently place the player inside the lift. The service-lift panel is the explicit route to previously visited floors, and each destination keeps its existing tasks, records, power and checkpoint semantics.
+
+Treat the lift as a physical transition and a bounded loading corridor. Board, close the doors, swap the destination stage while steel occludes it, continue cab motion and audio, then open onto the new landing. Do not cover an active ride with the generic model-loading screen. If a required destination model remains unavailable after the ride ends, block play with the existing retryable loading screen before controls return.
+
+Blood-moon, blur, heartbeat and lift shake are presentation state only. They may read live simulation values but cannot alter collision, damage, saves or phase authority. Reduced Effects attenuates motion and blur without hiding the blood-moon gameplay state or changing which phase is active.

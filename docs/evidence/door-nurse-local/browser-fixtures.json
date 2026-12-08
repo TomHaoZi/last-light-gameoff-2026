@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-08",
+  "status": "local-not-published",
+  "scope": "43 isolated browser engine movement fixtures. Approach placement is injected; leaf interaction, closed blocking, crossing and return use normal Simulation3D.step input. This is not a continuous campaign or 43 individually reviewed visual sequences.",
+  "browser": "Desktop Browser pane / Chromium / WebGL",
+  "result": {"tested":43,"passed":43,"failed":0,"closedBlocks":true,"correctEInteraction":true,"rearWalkMetresMinimum":2.391,"returnAlive":true},
+  "scenes": {"office":15,"crimson-archive":24,"backrooms":4},
+  "method": {"approachMetres":1.18,"closedForwardSteps":96,"openSteps":180,"crossSteps":102,"returnSteps":102,"stepHz":120,"unrelatedDoorsOpen":true,"enemiesIsolated":true,"stopAfterFailures":3},
+  "asset": {"file":"archive-nurse-detailed.glb","bytes":31279284,"sha256":"dac06e5bfa59519d3c073022bfe7729fcb9527a4b0f0c398fbf880647e8e57f9","joints":163,"nearTriangles":351602,"distanceTriangles":84282,"nearMeshes":14,"distanceMeshes":14},
+  "limitations": ["Isolated placement is not route-to-door reachability from the chapter spawn.","Simulation pass is not visual clearance acceptance for every frame or furniture item.","No human final-mix listening or physical mobile acceptance."]
+}

@@ -34,6 +34,12 @@ import { mountBackroomsSet, preloadBackroomsSet } from './backrooms-set.js';
 import { BACKROOMS_TRACK } from './backrooms-track.js';
 import { AirEffects } from './air-effects.js';
 import { mountServiceLift, poseServiceLift } from './service-lift.js';
+import { LiftCab } from './lift-cab.js';
+import { liftLandingPose, liftRidePose } from './lift-ride.js';
+import { liftPassenger } from './lift-passenger.js';
+import { createBloodMoon, updateBloodMoon } from './blood-moon.js';
+import { MOON_DIRECTION } from './moon-state.js';
+import { visionState, heartbeat } from './vision.js';
 import { mountStationTrace } from './station-traces.js';
 import { mountWorkstations, updateWorkstation } from './workstation-models.js';
 import { hazardBeat, hazardInPhase, hazardPressure, rotorStep, stationAge, stationPose } from './machinery-motion.js';
@@ -47,6 +53,7 @@ import { mountPlantSets, updatePlantSets } from './plant-sets.js';
 import { dressArchitecture, makeChamferedBox } from './architectural-details.js';
 import { mountCheckpointLamps } from './checkpoint-lamp.js';
 import { ROOF_WALL_HEIGHT } from './levels.js';
+import { arrivalLiftFor, exitLiftFace, liftPortal, LIFT_RIDE_DURATION } from './building-lift.js';
 
 const TILE = 2.4;
 const HALF = TILE / 2;
@@ -63,6 +70,7 @@ const COLD = new THREE.Color('#9bcfea');
 const YELLOW = new THREE.Color('#ffb95a');
 const PALE = new THREE.Color('#b8e8ff');
 const SAFE = new THREE.Color('#72e6bf');
+const BLOOD = new THREE.Color('#8d1c16');
 const OFFICE_LIGHT = new THREE.Color('#e3ead4');
 const OFFICE_EMERGENCY = new THREE.Color('#e56849');
 const STATION_TITLES = [
@@ -245,6 +253,7 @@ void main() {
 `;
 const SKY_FRAGMENT = `
 uniform float night;
+uniform float blood;
 uniform float time;
 varying vec3 direction;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -269,15 +278,17 @@ void main() {
   float h = max(d.y, 0.0);
   // The amber break stays low under an ash front, not an open sunset.
   vec3 sunset = mix(vec3(.31,.165,.091), vec3(.045,.075,.093), smoothstep(.04,.64,sqrt(h)));
-  vec3 darkness = mix(vec3(.030,.060,.066), vec3(.004,.013,.021), smoothstep(0.,.63,sqrt(h)));
+  vec3 darkness = mix(vec3(.11,.025,.022), vec3(.035,.006,.008), smoothstep(0.,.63,sqrt(h)));
   vec3 sun = normalize(vec3(-.64,.15,-.75));
-  vec3 moon = normalize(vec3(.28,.44,-.75));
+  vec3 moon = normalize(vec3(${MOON_DIRECTION.x},${MOON_DIRECTION.y},${MOON_DIRECTION.z}));
   float sundot = max(dot(d,sun),0.0);
   float moondot = max(dot(d,moon),0.0);
   sunset += vec3(.45,.19,.058) * pow(sundot,8.0) * (1.0 - h * .68);
   sunset += vec3(5.0,2.45,.85) * smoothstep(.99954,.99976,sundot);
-  darkness += vec3(.048,.083,.141) * pow(moondot,24.);
-  darkness += vec3(.91,1.20,1.40) * smoothstep(.99978,.99989,moondot);
+  darkness += mix(vec3(.42,.045,.03), vec3(.92,.06,.038), blood) * pow(moondot,14.0);
+  darkness += mix(vec3(1.55,.18,.11), vec3(2.75,.155,.075), blood) * smoothstep(.99962,.99984,moondot);
+  float corona = pow(moondot, 4.0) * smoothstep(.12, .55, h);
+  darkness += mix(vec3(.28,.035,.025), vec3(.70,.05,.032), blood) * corona;
   vec3 sky = mix(sunset,darkness,night);
 
   vec2 plane = d.xz / max(d.y + .115, .08);
@@ -287,13 +298,14 @@ void main() {
   float obliqueLight = max(0.0, clumps - fbm(p + vec2(.19,.13))) * 3.2;
   float underlit = pow(sundot,6.) * (1.0-smoothstep(.08,.37,h));
   vec3 cloudDay = mix(vec3(.038,.048,.051),vec3(.36,.224,.151),clamp(obliqueLight * .43 + underlit * .48,0.,1.));
-  vec3 cloudNight = mix(vec3(.006,.017,.020),vec3(.032,.067,.075),clamp(obliqueLight,0.,1.));
+  vec3 cloudNight = mix(vec3(.045,.012,.012),vec3(.16,.045,.038),clamp(obliqueLight,0.,1.));
+  cloudNight = mix(cloudNight, cloudNight * vec3(1.45,.72,.64) + vec3(.025,.002,.001), blood * .45);
   sky = mix(sky, mix(cloudDay,cloudNight,night), front * .95);
   float highSheet = smoothstep(.46,.73, fbm(plane * vec2(4.9, .92) - vec2(time * .015,11.0)));
   sky += highSheet * smoothstep(.04,.13,h) * mix(vec3(.041,.046,.044),vec3(.008,.022,.025),night) * (1.0-front);
   vec2 stars = vec2(atan(d.z,d.x)/6.283185 + .5,h) * vec2(860.0,385.0);
   float star = (1.0 - smoothstep(.04,.15,length(fract(stars)-.5))) * step(.993,hash(floor(stars)));
-  sky += vec3(.26,.36,.61) * star * night * smoothstep(.12,.31,h) * (1.0-front);
+  sky += mix(vec3(.45,.16,.14), vec3(.62,.10,.07), blood) * star * night * smoothstep(.12,.31,h) * (1.0-front);
   gl_FragColor = vec4(sky,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -314,9 +326,17 @@ uniform float shafts;
 uniform float effects;
 uniform float night;
 uniform float shift;
+uniform float time;
 uniform float life;
 uniform float lifeJitter;
 uniform float danger;
+uniform float blood;
+uniform float bloodMoon;
+uniform float motion;
+uniform float blur;
+uniform float pulse;
+uniform float lowHealth;
+uniform float interference;
 varying vec2 coords;
 // The same six directions as cos/sin(.37), stepping by 1.0472 radians.
 const vec2 contactDirections[6] = vec2[6](
@@ -329,19 +349,22 @@ float eyeDepth(vec2 uv) {
   return nearPlane * farPlane / (farPlane - d * (farPlane - nearPlane));
 }
 float contact(vec2 uv, float depth) {
-  vec2 radius = texel * clamp(45.0 / max(depth, 1.2), 2.5, 20.0);
-  float result = 0.0;
+  vec2 nearR = texel * clamp(20.0 / max(depth, 1.0), 1.5, 9.0);
+  vec2 wideR = texel * clamp(56.0 / max(depth, 1.2), 3.0, 24.0);
+  float nearOccl = 0.0;
+  float wideOccl = 0.0;
   for (int i = 0; i < 6; i++) {
-    vec2 offset = contactDirections[i] * radius;
-    float delta = depth - eyeDepth(uv + offset);
-    result += smoothstep(.04, .17, delta) * (1.0 - smoothstep(.38, .98, delta));
+    float dn = depth - eyeDepth(uv + contactDirections[i] * nearR);
+    nearOccl += smoothstep(.022, .11, dn) * (1.0 - smoothstep(.24, .65, dn));
+    float dw = depth - eyeDepth(uv + contactDirections[i] * wideR);
+    wideOccl += smoothstep(.05, .20, dw) * (1.0 - smoothstep(.45, 1.18, dw));
   }
-  return result / 6.0;
+  return clamp((nearOccl * .62 + wideOccl * .46) / 6.0, 0.0, 1.0);
 }
 vec3 glowSample(vec2 uv) {
   vec3 color = texture2D(frameTex, uv).rgb;
   float brightness = max(max(color.r,color.g),color.b);
-  return color * smoothstep(.55, 2.2, brightness);
+  return color * smoothstep(.52, 2.1, brightness);
 }
 void main() {
   vec2 uv = coords;
@@ -356,10 +379,27 @@ void main() {
   vec2 jitter = center * (lifeJitter + .014 * ripple);
   vec2 sampleUv = uv + jitter;
   vec3 base = texture2D(frameTex, sampleUv).rgb;
-  float spread = .0038 * ripple + .0025 * life;
+  float edgeAberration = effects > .5 ? smoothstep(.28, .78, range) * .0016 : 0.0;
+  float spread = .0038 * ripple + .0025 * life + edgeAberration;
   if (spread > .0001) {
     base.r = texture2D(frameTex,sampleUv+center*spread).r;
     base.b = texture2D(frameTex,sampleUv-center*spread).b;
+  }
+  if (blur > .004) {
+    // Radial lens softness: strongest at the edge of the eye and stronger still
+    // as integrity, breath or blood pressure fail. One bounded 8-tap ring.
+    float amount = blur * (.0068 + .012 * range);
+    vec3 soft = base;
+    for (int i = 0; i < 8; i++) {
+      float angle = float(i) * .78539816 + .31;
+      float reach = amount * (1.0 + .34 * float(i - (i / 2) * 2));
+      soft += texture2D(frameTex, sampleUv + vec2(cos(angle), sin(angle)) * reach).rgb;
+    }
+    base = soft / 9.0;
+    if (blur > .42) {
+      // A faint displaced image, like a pulse behind the eyes.
+      base = mix(base, texture2D(frameTex, sampleUv + center * .013 * blur).rgb, .13 * smoothstep(.42, .9, blur));
+    }
   }
   if (shift > .15 && effects > .5) {
     // A brief change in reflected light travels along the surfaces in this phase.
@@ -371,22 +411,70 @@ void main() {
   }
   if (effects > .5) {
     float depth = eyeDepth(sampleUv);
-    if (depth < 21.0) base *= 1.0 - contact(sampleUv, depth) * .36;
+    // Keep walkable routes in focus. A centre-weighted, short kernel softens
+    // only the distant skyline instead of making four displaced silhouettes.
+    float farBlur = smoothstep(24.0, 76.0, depth);
+    vec2 kick = texel * farBlur * 2.0;
+    vec3 soft = texture2D(frameTex, sampleUv).rgb * .4 + (
+      texture2D(frameTex, sampleUv + vec2(kick.x, 0.0)).rgb +
+      texture2D(frameTex, sampleUv - vec2(kick.x, 0.0)).rgb +
+      texture2D(frameTex, sampleUv + vec2(0.0, kick.y)).rgb +
+      texture2D(frameTex, sampleUv - vec2(0.0, kick.y)).rgb
+    ) * .15;
+    base = mix(base, soft, farBlur * .32);
+    if (depth < 23.0) {
+      float ao = contact(sampleUv, depth);
+      base *= mix(vec3(1.0), vec3(.44, .48, .54), ao * .62);
+    }
   }
-  // Aspect-correct halation with a tight core and broader, warmer scatter.
-  // Reuse four scene taps even at high quality; no extra full-screen pass.
-  vec2 glowRadius = (texel / texel.y) * .006;
-  vec3 core = glowSample(sampleUv + vec2(glowRadius.x, 0.0))
-            + glowSample(sampleUv - vec2(glowRadius.x, 0.0));
-  vec3 tail = glowSample(sampleUv + vec2(0.0, glowRadius.y * 1.7))
-            + glowSample(sampleUv - vec2(0.0, glowRadius.y * 1.7));
-  base += core * .057 + tail * mix(vec3(.040,.030,.025), vec3(.026,.037,.042), night);
-  if (shafts > .5) base += texture2D(shaftsTex, sampleUv).rgb;
-  float vignette = 1.0 - smoothstep(.24,.76,range) * (.19+.13*night+.27*life);
+  // Compact normalized bloom. Widely separated bright taps used to draw
+  // obvious duplicate lamp/window edges, even with a perfectly still camera.
+  vec2 glowRadius = texel * 1.6;
+  vec3 glow = glowSample(sampleUv) * .16;
+  for (int i = 1; i <= 3; i++) {
+    float weight = i == 1 ? .12 : i == 2 ? .065 : .025;
+    vec2 offset = glowRadius * float(i);
+    glow += (glowSample(sampleUv + vec2(offset.x, 0.0))
+           + glowSample(sampleUv - vec2(offset.x, 0.0))
+           + glowSample(sampleUv + vec2(0.0, offset.y))
+           + glowSample(sampleUv - vec2(0.0, offset.y))) * weight;
+  }
+  base += glow * mix(vec3(.16, .12, .085), vec3(.10, .14, .17), night);
+  if (shafts > .5) base += texture2D(shaftsTex, sampleUv).rgb * 1.38;
+  float luma = dot(base, vec3(.299, .587, .114));
+  // Filmic split-toning: cool steel shadows, warm tungsten highlights.
+  vec3 shadowTone = mix(vec3(.88, .94, 1.04), vec3(.78, .92, 1.08), night);
+  vec3 highlightTone = mix(vec3(1.06, 1.01, .94), vec3(.93, 1.01, 1.08), night);
+  base *= mix(shadowTone, highlightTone, smoothstep(.04, .58, luma));
+  base *= mix(.76, 1.15, smoothstep(.012, .32, luma));
+  float vignette = 1.0 - smoothstep(.22,.77,range) * (.22+.13*night+.27*life);
   base *= vignette;
-  base = mix(base,base*vec3(.81,1.01,1.12),night*.41);
+  base = mix(base, base * vec3(1.22, .58, .52), blood * .62);
+  // Failing integrity drains colour from the eye and pushes a pulse into the
+  // edges of the frame. Both are bounded presentation, never a damage change.
+  vec3 drained = vec3(luma) * vec3(1.04, .86, .82);
+  base = mix(base, drained, lowHealth * .20);
+  float pulseEdge = smoothstep(.10, .82, range) * pulse;
+  base = mix(base, base * vec3(.60, .33, .33), pulseEdge * .36);
+  base = mix(base, base * vec3(1.34, .79, .72), bloodMoon * .16);
+  if (motion > .05 && effects > .5) {
+    vec2 smear = vec2(texel.x * 2.2, texel.y * 8.0) * motion;
+    vec3 dragged = (
+      texture2D(frameTex, sampleUv + smear).rgb +
+      texture2D(frameTex, sampleUv - smear).rgb
+    ) * .5;
+    base = mix(base, dragged, .34 * motion);
+  }
+  base = mix(base,base*vec3(.81,1.01,1.12),night*.38 * (1.0 - blood));
   base += mix(vec3(.085, .052, .028), vec3(.019, .053, .073), night) * ripple;
   base = mix(base,base*vec3(1.29,.59,.56),smoothstep(.26,.71,range)*danger*.56);
+  if (interference > .001) {
+    // Only when a creature is closing. Quantize the cue to 12 Hz and keep it
+    // below dark-detail luminance; never blanket the quiet scene in TV static.
+    float tick = floor(time * 12.0);
+    float grain = fract(sin(dot(floor(uv / texel / 1.5) + tick, vec2(12.9898, 78.233))) * 43758.5453);
+    base += (grain - .5) * .006 * interference;
+  }
   gl_FragColor = vec4(max(base,0.),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -478,8 +566,8 @@ export class Visual {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.14;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.shadowTime = -1;
     this.shadowPosition = new THREE.Vector3();
@@ -495,18 +583,37 @@ export class Visual {
     this.probes = new Map();
     this.atmosphere = makeAtmosphere();
     this.janitorHands = new JanitorHands(this.camera);
+    this.liftCab = new LiftCab();
+    this.scene.add(this.liftCab.group);
+    this.bloodMoon = createBloodMoon();
+    this.scene.add(this.bloodMoon.group);
+    this.moonBlood = 0;
+    this.interference = 0;
+    this.bloodFog = new THREE.Color('#4a1418');
+    this.liftMotion = 0;
     this.rig = new THREE.Group();
     this.scene.add(this.rig, this.camera);
-    this.fill = new THREE.HemisphereLight('#c9dae2', '#362e29', 1.01);
-    this.rim = new THREE.DirectionalLight('#ffd9a4', 1.55);
+    this.fill = new THREE.HemisphereLight('#b7c6cf', '#2a221c', .68);
+    this.rim = new THREE.DirectionalLight('#ffd9a4', 1.6);
     this.rim.position.set(-24, 39, -42);
-    this.rig.add(this.fill, this.rim);
-    this.lamp = new THREE.SpotLight('#fff0d3', 14, 27, Math.PI / 4.8, .85, 1.75);
-    this.lamp.shadow.mapSize.set(768, 768);
-    this.lamp.shadow.bias = -.00085;
-    this.lamp.shadow.normalBias = .028;
+    this.rim.shadow.mapSize.set(1024, 1024);
+    this.rim.shadow.bias = -.0005;
+    this.rim.shadow.normalBias = .03;
+    this.rim.shadow.radius = 2.4;
+    this.rim.shadow.camera.near = 6;
+    this.rim.shadow.camera.far = 110;
+    this.rim.shadow.camera.left = -24;
+    this.rim.shadow.camera.right = 24;
+    this.rim.shadow.camera.top = 24;
+    this.rim.shadow.camera.bottom = -24;
+    this.rig.add(this.fill, this.rim, this.rim.target);
+    this.lamp = new THREE.SpotLight('#fff0d3', 14, 28, Math.PI / 4.6, .74, 1.72);
+    this.lamp.shadow.mapSize.set(2048, 2048);
+    this.lamp.shadow.bias = -.00048;
+    this.lamp.shadow.normalBias = .024;
+    this.lamp.shadow.radius = 2.6;
     this.lamp.shadow.camera.near = .11;
-    this.lamp.shadow.camera.far = 22;
+    this.lamp.shadow.camera.far = 24;
     this.rig.add(this.lamp, this.lamp.target);
     this.eyeFill = new THREE.PointLight('#bbb294', .8, 4.6, 1.3);
     this.rig.add(this.eyeFill);
@@ -531,8 +638,10 @@ export class Visual {
         depthTex: { value: this.frameTarget.depthTexture }, shaftsTex: { value: this.atmosphere.target.texture },
         nearPlane: { value: this.camera.near }, farPlane: { value: this.camera.far },
         shafts: { value: 0 }, effects: { value: 1 },
-        night: { value: 0 }, shift: { value: 0 }, life: { value: 0 },
-        lifeJitter: { value: 0 }, danger: { value: 0 }
+        night: { value: 0 }, shift: { value: 0 }, time: { value: 0 },         life: { value: 0 },
+        lifeJitter: { value: 0 }, danger: { value: 0 },
+        blood: { value: 0 }, bloodMoon: { value: 0 }, motion: { value: 0 },
+        blur: { value: 0 }, pulse: { value: 0 }, lowHealth: { value: 0 }, interference: { value: 0 }
       },
       vertexShader: POST_VERTEX, fragmentShader: POST_FRAGMENT,
       depthTest: false, depthWrite: false
@@ -556,6 +665,8 @@ export class Visual {
     this.frameBudget.resetMeasurement();
     this.overlayFrame = null;
     this.phasePrograms = null;
+    this.sky = null;
+    this.bloodMoon.group.visible = false;
     this.decoded = decoded;
     this.crimson = Boolean(level.crimson);
     this.requiresMourningFigure = Boolean(level.mourning);
@@ -571,6 +682,12 @@ export class Visual {
     this.stage.matrixAutoUpdate = false;
     this.scene.add(this.stage);
     this.objects = new Map();
+    const arrival = arrivalLiftFor(level, decoded);
+    this.liftPortals = [
+      ...(arrival ? [{ tile: decoded.get(arrival.col, arrival.row), face: arrival.face }] : []),
+      { tile: decoded.exit, face: exitLiftFace(decoded) },
+    ];
+    this.departureLift = null;
     this.ambience = [];
     this.nearestFixtures = [];
     this.fixtureSearchTime = -Infinity;
@@ -578,6 +695,7 @@ export class Visual {
     this.safeLamps = [];
     this.roomLeaves = [];
     this.sceneDoorHolders = [];
+    this.thresholdDetail = new Map();
     this.stairCameraY = null;
     this.localTextures = [];
     this.last = null;
@@ -613,11 +731,18 @@ export class Visual {
       this.fogCold.set('#384c50');
       this.air = new AirEffects(this.stage);
       this.liftLeaves = this.door = this.doorMount = this.doorLight = null;
+      this.arrivalDoorMount = this.arrivalDoorLeft = this.arrivalDoorRight = this.arrivalDoorLight = null;
+      this.sky = null;
+      if (this.bloodMoon) this.bloodMoon.group.visible = false;
       this.backroomsSet = mountBackroomsSet(this, BACKROOMS_TRACK);
+      this.makeSceneDoors(level, decoded);
+      if (arrival) this.makeArrivalLift(arrival);
+      this.makeArrivalLift({ tileX: decoded.exit.x, tileZ: decoded.exit.z, face: [0, -1], code: 'B½' }, true);
       Object.values(this.batches).forEach(batch => batch.build());
       this.addCreature('transfer-pursuer', 0);
       this.workstationsReady = this.surfacesReady = Promise.resolve();
-      this.environmentReady = this.backroomsSet.ready;
+      this.sourcedDoorsReady = mountSourcedDoors(this);
+      this.environmentReady = Promise.all([this.backroomsSet.ready, this.sourcedDoorsReady]);
       const stage = this.stage;
       this.environmentReady.then(() => { if (this.stage === stage) this.overlayFrame = null; });
       return;
@@ -663,8 +788,12 @@ export class Visual {
     for (const hazard of decoded.hazards) this.makeHazard(hazard);
     this.air = new AirEffects(this.stage);
     this.liftLeaves = null;
+    this.arrivalDoorMount = this.arrivalDoorLeft = this.arrivalDoorRight = this.arrivalDoorLight = null;
     this.makeSceneDoors(level, decoded);
+    this.makeDoorRooms(decoded);
     this.makeDoor(decoded.exit);
+    const arrivalLift = arrivalLiftFor(level, decoded);
+    if (arrivalLift) this.makeArrivalLift(arrivalLift);
     this.skyline = null;
     if (this.theme === 2) this.makeSkyline();
     Object.values(this.batches).forEach(batch => batch.build());
@@ -835,6 +964,18 @@ export class Visual {
     const b = this.batches.neutral;
     const roof = this.theme === 2;
     const height = roof ? ROOF_WALL_HEIGHT : 3.28;
+    // Leave an actual hole behind a lift portal instead of hiding a solid
+    // wall inside the moving cab. Collision stays on the closed landing gate.
+    const socket = this.liftPortals.find(({tile, face:[dx,dz]}) => tile.col + dx === col && tile.row + dz === row);
+    if (socket) {
+      const [dx, dz] = socket.face;
+      const angle = Math.atan2(dx, dz);
+      for (const side of [-1, 1]) {
+        b.box(m.wall, x + dz * side * 1.11, height / 2, z - dx * side * 1.11, .22, height, TILE + .025, angle);
+      }
+      if (height > 2.62) b.box(m.wall, x, (height + 2.62) / 2, z, TILE, height - 2.62, TILE + .025);
+      return;
+    }
     b.box(m.wall, x, height / 2 - .13, z, TILE + .025, height + .26, TILE + .025, 0, tint(random(col * 771 + row * 297)()));
     const exposed = (dx,dz) => {
       const neighbor = this.decoded.get(col+dx,row+dz);
@@ -1452,20 +1593,12 @@ export class Visual {
         b.box(m.brass, x - dx * .28, .285 + i * .14, z - dz * .28, .105, .035, .023, angle);
       }
       if (id === 'B') {
-        const desk = new THREE.Group();
-        desk.position.set(x + .24, 0, z + .24);
-        this.stage.add(desk);
-        doorLeaf = new THREE.Group();
-        doorLeaf.name = 'Gary office door on a spring hinge';
-        doorLeaf.position.set(-.59, 0, .38);
-        desk.add(doorLeaf);
-        mesh(doorLeaf, unitBox, m.accent, [.59, 1.01, 0], [1.18, 2.01, .12]);
-        mesh(doorLeaf, unitBox, m.steel, [.59, 1.06, -.073], [.93, 1.81, .031]);
-        mesh(doorLeaf, unitBox, m.brass, [.92, .90, -.115], [.085, .09, .072]);
-        const plaque = spriteText('GARY', '#e6d5ab');
-        this.localTextures.push(plaque);
-        const name = mesh(doorLeaf, unitPlane, new THREE.MeshBasicMaterial({ map: plaque }), [.69, 1.53, -.101], [.42, .105, 1]);
-        name.rotation.y = Math.PI;
+        // The station is a records cabinet, not a human-sized fake office door.
+        b.box(m.steel, x + .24, .72, z + .25, .51, .86, .18, angle);
+        for (const y of [.43, .70, .97]) {
+          b.box(m.accent, x + .24, y, z + .15, .44, .24, .025, angle);
+          b.box(m.brass, x + .24, y, z + .13, .12, .024, .035, angle);
+        }
       }
     } else {
       b.box(m.steel, x, .59, z, .47, 1.18, .43, angle);
@@ -1618,6 +1751,15 @@ export class Visual {
       const kind = spec.finish === 'wood' ? 'wood' : 'shutter';
       const hinge = sceneDoorFrame(spec);
       const frame = this.thresholdPoint(`SceneDoor-${spec.id}`, hinge.x, 0, hinge.z, hinge.yaw);
+      if (spec.aperture) {
+        const width = spec.wallSpan - hinge.halfSpan;
+        for (const side of [-1, 1]) {
+          const offset = side * (hinge.halfSpan + width / 2);
+          frame.box(m.wall, hinge.x + hinge.tangentX * offset, 1.64,
+            hinge.z + hinge.tangentZ * offset, width, 3.28, .32, hinge.yaw);
+        }
+        frame.box(m.wall, hinge.x, 2.96, hinge.z, hinge.halfSpan * 2, .64, .32, hinge.yaw);
+      }
       for (const side of [-1, 1]) {
         frame.box(m.low,
           hinge.x + hinge.tangentX * side * hinge.halfSpan, 1.22,
@@ -1644,6 +1786,36 @@ export class Visual {
       holder.userData.swing = Math.PI / 2 * 0.96 * (spec.swingSign ?? 1);
       holder.userData.top = 2.4;
       this.sceneDoorHolders.push(holder);
+    }
+  }
+
+  makeDoorRooms(map) {
+    const m = this.materials, used = new Set();
+    for (const room of map.rooms ?? []) {
+      const spec = map.doorways.find(door => door.id === room.id);
+      if (!spec) continue;
+      // The landing and the centre line stay clear; furnishings live at a real
+      // back/side wall and cannot pretend to be another human-sized doorway.
+      const label = spriteText(room.title[0], '#ded0b7', room.kind === 'passage' ? 'SERVICE PASSAGE' : 'STAFF ROOM');
+      this.localTextures.push(label);
+      const plate = mesh(this.stage, unitPlane, new THREE.MeshBasicMaterial({ map: label }),
+        [spec.x + spec.dx * .19, 2.80, spec.z + spec.dz * .19], [1.28, .27, 1]);
+      plate.rotation.y = Math.atan2(spec.dx, spec.dz);
+      const candidates = room.cells.map(([col,row]) => map.get(col,row)).filter(Boolean);
+      const far = candidates.sort((a,b) => Math.hypot(b.x-spec.x,b.z-spec.z)-Math.hypot(a.x-spec.x,a.z-spec.z))[0];
+      if (!far || used.has(`${far.col}/${far.row}`)) continue;
+      used.add(`${far.col}/${far.row}`);
+      this.fixture(far.x, 2.98, far.z, 'general');
+      if (room.kind !== 'room') continue;
+      const edge = this.edgeOffset(far, .95), yaw = Math.atan2(edge.dx, edge.dz);
+      const b = this.thresholdPoint('FurnishedDoorRoom', edge.x, 0, edge.z, yaw);
+      const x = edge.x, z = edge.z;
+      for (const y of [.16,.82,1.48,2.14]) b.box(m.accent,x,y,z,1.32,.045,.34,yaw);
+      for (const side of [-1,1]) b.box(m.steel,x+edge.dz*side*.64,1.13,z-edge.dx*side*.64,.035,2.30,.34,yaw);
+      for (let i=0;i<7;i++) {
+        const offset=(i-3)*.16;
+        b.box(i%3 ? m.bone : m.dark,x+edge.dz*offset,.99,z-edge.dx*offset,.13,.28,.25,yaw);
+      }
     }
   }
 
@@ -1675,9 +1847,10 @@ export class Visual {
   makeDoor(tile) {
     const { x, z } = tile;
     const m = this.materials;
-    const [dx,dz] = this.exitFace(tile);
+    const [dx,dz] = exitLiftFace(this.decoded);
     const g = new THREE.Group();
-    g.position.set(x + dx * .71, 0, z + dz * .71);
+    const portal = liftPortal(tile, [dx, dz]);
+    g.position.set(portal.x, 0, portal.z);
     g.rotation.y = Math.atan2(dx, dz);
     this.stage.add(g);
     this.doorMount = g;
@@ -1723,9 +1896,75 @@ export class Visual {
     this.doorLight = this.lightSource(x - dx * .18, 2.37, z - dz * .18, 13, 'safe', .83);
   }
 
+  makeArrivalLift(spec, departure = false) {
+    const m = this.materials;
+    const [dx, dz] = spec.face;
+    const x = spec.tileX, z = spec.tileZ;
+    const g = new THREE.Group();
+    g.name = `ArrivalLift:${spec.code}`;
+    g.position.set(x + dx * .76, 0, z + dz * .76);
+    g.rotation.y = Math.atan2(dx, dz);
+    this.stage.add(g);
+    if (!departure) this.arrivalDoorMount = g;
+
+    const frame = new Batch(g);
+    // Steel jambs, lintel, sill and warm interior cab recess.
+    for (const edge of [-1, 1]) {
+      frame.box(m.dark, .90 * edge, 1.24, 0, .20, 2.48, .28);
+      frame.box(m.steel, .91 * edge, 1.25, -.145, .11, 2.24, .048);
+      frame.box(m.brass, .83 * edge, 1.24, -.172, .028, 2.22, .034);
+    }
+    frame.box(m.dark, 0, 2.52, 0, 2.02, .24, .34);
+    frame.box(m.steel, 0, 2.48, -.165, 1.84, .16, .08);
+    frame.box(m.dark, 0, .032, -.03, 1.86, .064, .32);
+    frame.box(m.brass, 0, .066, -.15, 1.56, .016, .052);
+    // Open recess: the real cab sits behind these leaves during boarding.
+    // No decorative backboard may cut through the passenger at the threshold.
+    // Brass floor-call button box mounted on the right jamb.
+    frame.box(m.dark, -1.06, 1.18, -.15, .16, .34, .06);
+    frame.box(m.brass, -1.06, 1.18, -.185, .11, .26, .022);
+    frame.box(m.safe, -1.06, 1.23, -.198, .042, .042, .014);
+    frame.box(m.lamp, -1.06, 1.13, -.198, .042, .042, .014);
+
+    if (spec.outdoorHeadhouse) {
+      // Rooftop lift headhouse enclosure so the shaft rises organically above the deck.
+      frame.box(m.wall, -1.16, 1.48, 1.14, .24, 2.96, 2.62);
+      frame.box(m.wall, 1.16, 1.48, 1.14, .24, 2.96, 2.62);
+      frame.box(m.wall, 0, 1.48, 2.40, 2.56, 2.96, .24);
+      frame.box(m.steel, 0, 2.98, 1.14, 2.68, .18, 2.74);
+      frame.box(m.dark, 0, 3.16, .74, 1.24, .24, .92);
+      frame.box(m.unsafe, 0, 3.36, .74, .14, .18, .14);
+    }
+    frame.build();
+
+    const makeLeaf = side => {
+      const leaf = new THREE.Group();
+      leaf.position.set(side * .395, 0, -.02);
+      g.add(leaf);
+      const b = new Batch(leaf);
+      b.box(m.steel, 0, 1.22, 0, .775, 2.38, .078);
+      b.box(m.dark, -side * .37, 1.22, -.042, .045, 2.36, .026);
+      for (const y of [.46, 1.22, 1.94]) {
+        b.box(m.dark, 0, y, -.044, .66, .036, .022);
+      }
+      b.box(m.brass, -side * .28, 1.16, -.052, .032, .26, .024);
+      b.build();
+      return leaf;
+    };
+    const left = makeLeaf(-1), right = makeLeaf(1);
+    if (departure) this.departureLift = { mount: g, left, right };
+    else { this.arrivalDoorLeft = left; this.arrivalDoorRight = right; }
+
+    const signTex = spriteText(`${spec.code} · LIFT`, '#f2d99b', 'ALL FLOORS CONNECTED');
+    this.localTextures.push(signTex);
+    const panel = mesh(g, unitPlane, new THREE.MeshBasicMaterial({ map: signTex }), [0, 2.50, -.208], [.82, .20, 1]);
+    panel.rotation.y = Math.PI;
+    this.arrivalDoorLight = this.lightSource(x - dx * .16, 2.36, z - dz * .16, 11, 'general', .72);
+  }
+
   makeSkyline() {
     const skyMaterial = new THREE.ShaderMaterial({
-      uniforms: { night: { value: 0 }, time: { value: 0 } },
+      uniforms: { night: { value: 0 }, blood: { value: 0 }, time: { value: 0 } },
       vertexShader: SKY_VERTEX, fragmentShader: SKY_FRAGMENT,
       side: THREE.BackSide, depthWrite: false, fog: false
     });
@@ -1897,15 +2136,14 @@ export class Visual {
         if (!ghost.watching) actor.group.quaternion.slerp(clerkTargetRotation,1-Math.exp(-Math.max(0,dt)*18));
       }
       actor.group.position.set(x, ghost.y || 0, z);
-      // The Crimson skirt and hair are much wider than the Office 0.32 m wall standoff.
-      // Keep her origin farther from the wall while seeking or climbing so the
-      // skirt is not already in the solid before the climb pitch is applied.
+      // The fitted nurse no longer needs the old red dress/hair berth. Leave
+      // room for bent knees when seeking, then let contact IK own the crawl.
       if (this.crimson && ghost.climb?.normal && ghost.climb.mode !== 'overhead') {
         const [nx, nz] = ghost.climb.normal;
         const leave = ghost.climb.surface === 'corner' ? Math.min(1, (ghost.climb.age || 0) / .33) : 0;
         // Keep the wide seek berth, then close in so a four-limb crawl can actually plant.
         const flatten = ghost.climb.mode === 'climb' ? THREE.MathUtils.smoothstep(ghost.climb.age, 0, .28) : 0;
-        const extra = (.26 - .14 * flatten) * (1 - leave);
+        const extra = (.10 - .08 * flatten) * (1 - leave);
         if (extra > 0 && (ghost.climb.mode === 'seek' || surface === 'wall' || surface === 'corner' || surface === 'drop')) {
           actor.group.position.x += nx * extra;
           actor.group.position.z += nz * extra;
@@ -1964,8 +2202,15 @@ export class Visual {
       if (this.archiveBulkhead) this.archiveBulkhead.emissiveIntensity *= .68;
     }
     this.scene.environmentIntensity = this.crimson ? .105 : roof ? .63 - night * .31 : office ? .34 - night * .09 : .57 - night * .19;
-    this.rim.color.set(roof ? '#ffd0a6' : '#ffd8a5').lerp(COLD, night);
-    this.rim.intensity = roof ? 1.85 - night * .61 : office ? .20 - night * .08 : .64 - night * .12;
+    this.rim.color.set(roof ? '#ffd0a6' : '#ffd8a5').lerp(roof ? BLOOD : COLD, night);
+    this.rim.intensity = roof ? 1.98 - night * .56 : office ? .22 - night * .08 : .66 - night * .12;
+    if (roof) {
+      const sunX = THREE.MathUtils.lerp(-26, 16, night);
+      const sunY = THREE.MathUtils.lerp(24, 34, night);
+      const sunZ = THREE.MathUtils.lerp(-32, -28, night);
+      this.rim.position.set(state.x + sunX, sunY, state.z + sunZ);
+      this.rim.target.position.set(state.x, 0, state.z);
+    }
     this.lamp.color.copy(WARM).lerp(PALE, night);
     this.lamp.position.copy(this.camera.position);
     // Mount the beam beside the left temple. Off-axis highlights reveal the
@@ -1983,12 +2228,19 @@ export class Visual {
       night * (office ? 16.2 : 13.5) + (steady ? 0 : Math.sin(time * 18) * .15 * night)) * exposure;
     this.eyeFill.position.copy(this.camera.position);
     this.eyeFill.intensity = ((office ? .24 : .55) + night * .66) * exposure;
+    const atm = this.atmosphere.uniforms;
+    atm.lampPos.value.copy(this.lamp.position);
+    atm.lampDir.value.copy(this.view);
+    atm.lampColor.value.copy(this.lamp.color);
+    atm.lampStrength.value = (this.crimson ? 1.35 : roof ? (.35 + night * .55) : office ? (.72 + night * .58) : (.95 + night * .52)) * exposure;
     if (time < this.fixtureSearchTime || time - this.fixtureSearchTime >= .12) {
       this.fixtureSearchTime = time;
       this.nearestFixtures = this.ambience
         .map(source => ({ source, distance: (source.x - state.x) ** 2 + (source.z - state.z) ** 2 }))
         .filter(({ source, distance }) => distance < (office ? 14 : 20) ** 2 &&
-          (!office || !firstSightWall(this.decoded, state.x, state.z, source.x, source.z, TILE)))
+          (roof || (state.chase
+            ? state.canSee({x:state.x,z:state.z,y:0}, {x:source.x,z:source.z,y:source.y-1.32})
+            : !firstSightWall(this.decoded, state.x, state.z, source.x, source.z, TILE))))
         .sort((a, b) => a.distance - b.distance).slice(0, this.nearLights.length);
     }
     const near = this.nearestFixtures;
@@ -2075,10 +2327,24 @@ export class Visual {
     this.nightBlend = THREE.MathUtils.lerp(this.nightBlend, target, Math.min(1, dt * 13.5));
     const night = this.nightBlend;
     const shift = Math.min(1, Math.max(0, state.shiftFx || 0));
+    const completion = this.decoded?.stations?.length
+      ? Math.min(1, (state.completed?.size ?? 0) / this.decoded.stations.length) : 0;
+    const vision = visionState({
+      hp: state.hp, stamina: state.stamina, tension: state.tension, shift,
+      liftMotion: this.liftMotion, sprint: state.sprint, reduced,
+      threatDistance: Math.min(Infinity, ...(state.ghosts ?? []).filter(g => g.active && !g.banished && (g.alert > .35 || g.charging))
+        .map(g => Math.hypot(g.x - state.x, g.z - state.z))),
+    });
+    const beat = heartbeat(vision.lowHealth, time);
+    const targetInterference = state.mode === 'playing' && state.life === 'alive' && !state.liftRide ? vision.grain : 0;
+    this.interference = reduced ? 0 : THREE.MathUtils.lerp(this.interference, targetInterference, 1 - Math.exp(-dt * 7));
+    if (this.interference < .001) this.interference = 0;
+    this.moonBlood = night * (this.theme === 2 ? .86 + .14 * completion : .30);
     this.groups.day.visible = !state.night;
     this.groups.night.visible = Boolean(state.night);
     this.scene.background.copy(this.fogWarm).lerp(this.fogCold, night);
     this.scene.fog.color.copy(this.scene.background);
+    if (night > .04) this.scene.fog.color.lerp(this.bloodFog, Math.min(.92, this.moonBlood * (this.theme === 2 ? 1.15 : 1.25)));
     this.scene.fog.density = this.crimson ? .056 : state.chase ? .032 + night * .012 : (this.theme === 2 ? .019 : .037) + night * (this.theme === 2 ? .004 : .024);
 
     const position = interpolated ?? state;
@@ -2105,6 +2371,11 @@ export class Visual {
     let yaw = state.yaw || 0;
     if (menuBackdrop && !reduced) yaw += Math.sin(this.menuTime * .13) * .085;
     let pitch = (state.pitch || 0) + (shot?.pitch ?? 0) + (capture ? (reduced ? 0 : -.26 * descent) : lifeShot?.pitch ?? 0);
+    const distress = reduced ? 0 : vision.lowHealth * .75 + vision.danger * .25;
+    if (distress > .001) {
+      // Breathing that no longer settles as integrity falls.
+      pitch += Math.sin(time * 1.63) * distress * .014;
+    }
     if (menuBackdrop && !reduced) pitch += Math.sin(this.menuTime * .17) * .022;
     const faceExposure = this.updateGhosts(state, dt, reduced, capture);
     if (caught && state.pursuer && capture && !reduced) {
@@ -2153,8 +2424,10 @@ export class Visual {
       const headPitch = Math.atan2(target.y - this.camera.position.y, Math.max(.25, Math.hypot(dx, dz)));
       pitch = THREE.MathUtils.lerp(pitch, headPitch, hold);
     }
-    if (shot?.target && this.doorMount) {
-      const dx=this.doorMount.position.x-state.x, dz=this.doorMount.position.z-state.z;
+    const activeDoorMount = (state.pendingTransit?.source === 'arrival' && this.arrivalDoorMount)
+      ? this.arrivalDoorMount : this.doorMount;
+    if (shot?.target && activeDoorMount) {
+      const dx=activeDoorMount.position.x-state.x, dz=activeDoorMount.position.z-state.z;
       const distance=Math.hypot(dx,dz);
       if (distance>.24) {
         const angle=Math.atan2(dx,-dz)-yaw;
@@ -2172,7 +2445,8 @@ export class Visual {
       }
     }
     this.camera.lookAt(delta.copy(this.camera.position).add(this.view));
-    this.camera.rotateZ(lean + (reduced ? 0 : capture?.roll ?? lifeShot?.roll ?? shot?.roll ?? 0));
+    this.camera.rotateZ(lean + (reduced ? 0 : capture?.roll ?? lifeShot?.roll ?? shot?.roll ?? 0) +
+      (distress > .001 ? Math.sin(time * 1.17) * distress * .022 : 0));
     const fov = this.crimson ? CRIMSON_FOV : 65 + (state.sprint || state.sprinting ? 4 : 0) + shift * (reduced ? 0 : 2.5) +
       (reduced ? 0 : capture?.lens ?? 0);
     if (Math.abs(this.camera.fov - fov) > .01) {
@@ -2184,6 +2458,7 @@ export class Visual {
     this.creatureExposure = THREE.MathUtils.lerp(this.creatureExposure, faceExposure, Math.min(1, dt * 13));
     const exposure = capture ? (capture.lamp ?? 1) * (1 - .71 * (capture.grip ?? 0)) * (this.crimson ? .61 : .80) :
       caught ? 1 - .94 * THREE.MathUtils.smoothstep(lifeTime, .015, .19) : this.creatureExposure;
+    this.applyLiftRide(state, reduced, time);
     this.updateLights(state, time, night, exposure);
     updateBoilerBatches(this);
     for(const [i,holder] of this.roomLeaves.entries())this.poseArchiveLeaf(holder,state.roomDoors[i]?.progress??0);
@@ -2191,9 +2466,22 @@ export class Visual {
       const door = state.sceneDoors?.[i];
       if (door) this.poseSceneDoor(holder, door.progress);
     }
-    const door = Math.min(1, Math.max(0, state.door || 0));
+    if (!state.liftRide && !state.liftArrival) {
+    const usingArrival = state.pendingTransit?.source === 'arrival';
+    const arrivalSettle = shot?.kind === 'threshold' && state.entryPoint !== 'exit'
+      ? Math.max(0, 1 - (shot.progress ?? 1) * 1.45) : 0;
+    const exitSettle = shot?.kind === 'threshold' && state.entryPoint === 'exit'
+      ? Math.max(0, 1 - (shot.progress ?? 1) * 1.45) : 0;
+    const door = Math.min(1, Math.max(0, usingArrival ? exitSettle : Math.max(state.door || 0, exitSettle)));
+    const arrivalOpen = Math.min(1, Math.max(0, usingArrival ? (state.door || 0) : arrivalSettle));
     const slide = door * door * (3 - 2 * door);
     if (this.liftLeaves) poseServiceLift(this.liftLeaves, door);
+    if (this.arrivalDoorLeft && this.arrivalDoorRight) {
+      const aSlide = arrivalOpen * arrivalOpen * (3 - 2 * arrivalOpen);
+      this.arrivalDoorLeft.position.x = -.395 - aSlide * .68;
+      this.arrivalDoorRight.position.x = .395 + aSlide * .68;
+      this.arrivalDoorLight?.scale.setScalar(.72 + aSlide * .18);
+    }
     if (this.door?.userData.curtain) {
       const scale = Math.max(0.04, 1 - slide * 0.94);
       const curtain = this.door.userData.curtain;
@@ -2210,6 +2498,7 @@ export class Visual {
       this.door.visible = door < .99;
       this.doorLight.scale.setScalar(.78 + slide * .12);
     }
+    }
     this.backroomsSet?.update(state, dt);
     updatePlantSets(this, time, state.night, reduced);
     this.updateProps(state, time, reduced);
@@ -2217,7 +2506,12 @@ export class Visual {
     if (this.sky) {
       this.sky.position.copy(this.camera.position);
       this.sky.material.uniforms.night.value = night;
+      this.sky.material.uniforms.blood.value = this.moonBlood;
       this.sky.material.uniforms.time.value = reduced ? 0 : time;
+      updateBloodMoon(this.bloodMoon, {
+        night, blood: this.theme === 2 ? Math.min(1, this.moonBlood * 1.1) : this.moonBlood * .55,
+        camera: this.camera, time, reduced,
+      });
       this.materials.street.color.set('#463938').lerp(this.fogCold, night);
       if(this.cityLamp)this.cityLamp.emissiveIntensity=.37+night*1.28;
       this.materials.windows.color.setRGB(.29 + night * .95, .21 + night * .66, .11 + night * .25);
@@ -2233,14 +2527,20 @@ export class Visual {
       this.renderQuality = quality;
       this.renderer.shadowMap.enabled = detailed;
       this.lamp.castShadow = detailed;
+      this.rim.castShadow = detailed && this.theme === 2;
       this.frameTarget.resolveDepthBuffer = detailed;
+      this.shadowTime = -1;
+    } else if (this.rim.castShadow !== (detailed && this.theme === 2)) {
+      this.rim.castShadow = detailed && this.theme === 2;
       this.shadowTime = -1;
     }
     const shadowAge = time - this.shadowTime;
-    const lightMoved = this.camera.position.distanceToSquared(this.shadowPosition) > .008 ||
-      Math.abs(yaw - this.shadowYaw) > .023 || Math.abs(pitch - this.shadowPitch) > .023;
+    const lightMoved = this.camera.position.distanceToSquared(this.shadowPosition) > .00001 ||
+      Math.abs(yaw - this.shadowYaw) > .001 || Math.abs(pitch - this.shadowPitch) > .001;
+    const movingCaster = state.liftRide || state.liftArrival || state.ghosts?.some(g => g.active && Math.hypot(g.x-state.x, g.z-state.z) < 14) ||
+      state.sceneDoors?.some(d => d.progress > 0 && d.progress < 1) || state.roomDoors?.some(d => d.progress > 0 && d.progress < 1);
     if (detailed && (shadowAge < 0 || this.shadowPhase !== state.night ||
-      (shadowAge >= .043 && lightMoved) || shadowAge >= .13)) {
+      (shadowAge > 0 && (lightMoved || movingCaster)) || shadowAge >= .13)) {
       this.renderer.shadowMap.needsUpdate = true;
       this.shadowTime = time;
       this.shadowPhase = state.night;
@@ -2250,6 +2550,7 @@ export class Visual {
     }
     const uniforms = this.grade.uniforms;
     uniforms.night.value = night;
+    uniforms.time.value = time;
     uniforms.shift.value = shift * (reduced ? .14 : 1);
     uniforms.life.value = capture ? .3 * capture.veil : (dying || revival ? .7 : 0) * (reduced ? .35 : 1);
     uniforms.lifeJitter.value = capture ? (reduced ? 0 : (capture.grit ?? 0) * .007) :
@@ -2257,16 +2558,18 @@ export class Visual {
     const gazeTint = state.watching ? .12 + (state.gaze || 0) * .75 : 0;
     uniforms.danger.value = capture ? (capture.grip ?? 0) * .42 :
       dying ? 1 : hurt ? .6 : Math.max(gazeTint, Math.max(0, 3 - (state.hp ?? 3)) * .19);
-    if (quality === 'low') {
-      this.renderer.setRenderTarget(null);
-      this.renderer.render(this.scene, this.camera);
-      return;
-    }
+    uniforms.blood.value = Math.min(1, this.moonBlood + (this.theme === 2 && state.night ? .22 : night * .34));
+    uniforms.bloodMoon.value = this.moonBlood;
+    uniforms.blur.value = vision.blur;
+    uniforms.pulse.value = reduced ? 0 : beat;
+    uniforms.lowHealth.value = vision.lowHealth;
+    uniforms.interference.value = this.interference;
+    uniforms.motion.value = reduced ? 0 : Math.max(this.liftMotion, state.sprint ? .30 : 0);
     const cinematic = detailed;
     this.renderer.setRenderTarget(this.frameTarget);
     this.renderer.render(this.scene, this.camera);
     const mist = this.atmosphere;
-    const hasShafts = cinematic && mist.uniforms.bulbs.value.some(bulb => bulb.w !== 0);
+    const hasShafts = cinematic && !state.liftRide && (mist.uniforms.bulbs.value.some(bulb => bulb.w !== 0) || mist.uniforms.lampStrength.value > .001);
     if (hasShafts) {
       mist.uniforms.sceneDepth.value = this.frameTarget.depthTexture;
       mist.uniforms.inverseProjection.value.copy(this.camera.projectionMatrixInverse);
@@ -2281,6 +2584,48 @@ export class Visual {
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.postScene, this.postCamera);
     if (cinematic) this.preparePhasePrograms();
+  }
+
+  applyLiftRide(state, reduced, time) {
+    const arrival = state.liftArrival;
+    const ride = state.liftRide ?? arrival?.ride;
+    if (!ride) {
+      this.liftMotion = 0;
+      this.liftCab.hide();
+      return;
+    }
+    const destination = Boolean(ride.swapped);
+    const useArrival = destination ? ride.entry !== 'exit' : ride.source === 'arrival';
+    const mount = useArrival ? this.arrivalDoorMount : this.departureLift?.mount ?? this.doorMount;
+    if (!mount) { this.liftCab.hide(); return; }
+    const portal = { x: mount.position.x, z: mount.position.z, yaw: mount.rotation.y };
+    const passenger = liftPassenger(ride, portal, reduced);
+    const pose = arrival ? liftLandingPose(arrival, reduced) : passenger.pose;
+    this.liftCab.attachTo(mount.position, portal.yaw);
+    this.liftCab.update(pose, ride, time, this.moonBlood, reduced);
+    if (!arrival) {
+      this.camera.position.set(passenger.x, passenger.y, passenger.z);
+      this.view.set(Math.sin(passenger.yaw) * Math.cos(passenger.pitch), Math.sin(passenger.pitch),
+        -Math.cos(passenger.yaw) * Math.cos(passenger.pitch));
+      this.camera.lookAt(delta.copy(this.camera.position).add(this.view));
+      this.camera.rotateZ(passenger.roll);
+    }
+    const slide = pose.doorOpen * pose.doorOpen * (3 - 2 * pose.doorOpen);
+    const leaves = useArrival ? {left: this.arrivalDoorLeft, right: this.arrivalDoorRight} : this.departureLift;
+    if (leaves?.left) {
+      leaves.left.position.x = -.395 - slide * .68;
+      leaves.right.position.x = .395 + slide * .68;
+    } else {
+      if (this.liftLeaves) poseServiceLift(this.liftLeaves, pose.doorOpen);
+      if (this.door?.userData.curtain) {
+        const curtain = this.door.userData.curtain;
+        const scale = Math.max(.04, 1 - slide * .94);
+        curtain.scale.y = scale;
+        curtain.position.y = 2.4 * (1 - scale);
+        curtain.visible = slide < .98;
+      }
+    }
+    this.liftMotion = !reduced && pose.moving ? 1 : 0;
   }
 
   updateProps(state, time, reduced) {

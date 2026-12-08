@@ -1,0 +1,8 @@
+{
+  "scope":"Office render-only fixture; physics paused for inspection. Not a full-game or device benchmark.",
+  "placedActors":30,"phaseActiveActors":20,"visibleNearActors":2,"visibleDistanceActors":10,
+  "viewport":[1280,900],"drawingBuffer":[2048,1440],"sampleFrames":180,
+  "medianFrameMs":16.70000000001164,"p95FrameMs":17.5,
+  "mainSceneDrawCalls":79,"mainSceneTriangles":707218,
+  "notes":["Normal visibility culling and 8/10 m LOD switching were retained.","Renderer statistics were captured immediately after the main scene pass, not the two-triangle postprocessing pass.","Vsync-limited Browser-pane observations do not certify mobile or other GPUs.","Natural gaze encounter progressed through charge/contact/death; hold screenshot is a deliberately frozen 0.30 s pose inspection."]
+}

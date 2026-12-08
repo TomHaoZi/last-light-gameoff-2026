@@ -37,7 +37,7 @@ globalThis.fetch = async request => {
   return new Response(result);
 };
 const { Group, Matrix4, Vector3 } = await import('three');
-const { createMourningFigure, preloadMourningFigure, poseCrimsonFigure } = await import('../dist/3d/mourning-figure.js');
+const { createMourningFigure, preloadMourningFigure, poseCrimsonFigure, poseMourningFigure } = await import('../dist/3d/mourning-figure.js');
 assert.equal(await preloadMourningFigure(), true);
 globalThis.fetch = originalFetch;
 
@@ -125,5 +125,25 @@ test('shipped crawl rig places hands close to the ceiling contact plane', () => 
   const contact=clerkSurfaceContact(ghost);
   for(let i=0;i<180;i++)pose(figure,i/60,{surface:'ceiling',surfaceWeight:1,surfaceContact:contact,travel:0,moving:false});
   const gaps=figure.pose.arms.map(arm=>ARCHIVE_CEILING-arm.wrist.object.getWorldPosition(new Vector3()).y);
-  assert.ok(gaps.every(gap=>gap>=0 && gap<.15),JSON.stringify(gaps));
+  const nearPlane=[];
+  figure.pose.figure.traverse(node=>{if(node.isBone)nearPlane.push([node.name,node.getWorldPosition(new Vector3()).y]);});
+  assert.ok(gaps.every(gap=>gap>=0 && gap<.15),JSON.stringify({gaps,body:figure.body.group.position.toArray(),nearPlane:nearPlane.sort((a,b)=>b[1]-a[1]).slice(0,12)}));
+});
+
+test('Office nurse flattens along wall and ceiling instead of hanging perpendicular to the plane',()=>{
+ for(const surface of ['wall','ceiling']){
+  const figure=createMourningFigure(new Group(),1,1,null,false);
+  const ghost={facing:0,climb:{surface,angle:surface==='wall'?Math.PI/2:Math.PI,normal:[0,1],anchor:{x:0,z:0}}};
+  const basis=clerkSurfaceBasis(ghost);
+  figure.group.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(...['right','up','forward'].map(k=>new Vector3(...basis[k]))));
+  figure.group.position.set(0,surface==='ceiling'?3.13:1.2,surface==='wall'?.32:0);
+  const contact=surface==='ceiling'?{normal:[0,-1,0],offset:-3.265}:{normal:[0,0,1],offset:0};
+  for(let i=0;i<180;i++)poseMourningFigure(figure,{time:i/60,dt:1/60,gaze:0,watching:false,charging:false,attack:0,reduced:false,travel:0,moving:false,surface,surfaceWeight:1,surfaceContact:contact});
+  assert.ok(Math.abs(figure.body.group.rotation.x-Math.PI/2)<.01,'torso aligns with the plane');
+  const head=figure.pose.head.object.getWorldPosition(new Vector3());
+  const depth=new Vector3(...contact.normal).dot(head)-contact.offset;
+  assert.ok(depth>.05&&depth<.65,`${surface}: head is not hanging a body length off the plane: ${depth}`);
+  const hands=figure.pose.arms.map(a=>new Vector3(...contact.normal).dot(a.wrist.object.getWorldPosition(new Vector3()))-contact.offset);
+  assert.ok(hands.every(gap=>gap>=.03&&gap<.25),surface+JSON.stringify(hands));
+ }
 });

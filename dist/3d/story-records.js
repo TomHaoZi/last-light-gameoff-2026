@@ -36,7 +36,7 @@ const RECORDS = [
   {
     id: 'the-transfer-route',
     unlock: progress => progress.backrooms === true ||
-      ['A', 'B'].every(id => progress.crimsonWork?.includes(id)) || atRoof(progress),
+      ['A', 'B', 'C'].every(id => progress.crimsonWork?.includes(id)) || atRoof(progress),
     title: ['Records transfer — do not seal the last door', '档案转运——别封上最后一扇门'],
     body: [
       'The sealed archive opens into the records transfer floor. This was the remaining evacuation route, not a way back to the offices. Its long corridor repeats the closure order. The pursuing shadow is that unfinished order, not Gary or either sister. Carry the corrected account forward. Keep moving, clear the obstacles, and cross the green-lit fire door; only then does this part of the route stop repeating.',

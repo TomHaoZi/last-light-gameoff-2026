@@ -1,0 +1,8 @@
+{
+  "scope":"Offscreen Visual component fixture using the actual level renderer, loaded environment/surface/door assets and phase visibility. Not a full-width passage sweep or a campaign run.",
+  "browser":"Browser pane / Chromium / WebGL",
+  "result":{"sceneDoors":47,"clear":47,"blocked":0},
+  "scenes":{"boiler":1,"office":18,"crimson-archive":24,"backrooms":4},
+  "ray":{"heightMetres":1.45,"startOffsetMetres":0.65,"crossingLengthMetres":1.3,"normal":"authored door normal","leaves":"open, rendered pose updated","filter":"visible mesh descendants, including instanced meshes"},
+  "notes":["This catches a visible solid wall or closed-looking modeled slab across the centre of an otherwise collision-clear door.","An initial inspection-only probe omitted the raycaster camera and failed on a Sprite; after supplying the camera, the complete 47-door probe returned zero blocked centres.","Selected actual main-game screenshots complement, but do not turn this into per-door visual playthrough acceptance."]
+}

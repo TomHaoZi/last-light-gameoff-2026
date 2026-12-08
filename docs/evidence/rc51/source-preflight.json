@@ -1,0 +1,20 @@
+{
+  "sourceBaseCommit": "6196d3ff15f618db18f72c58a39b046652541cac",
+  "strategy": "Curated source delta on existing remote history; no local history rewrite or force push.",
+  "publicNurseSource": {
+    "publicCopy": "archive-nurse-detailed.blend",
+    "homeRecordsRedacted": 0,
+    "bytes": 25313794,
+    "sha256": "a0bbbc6581fc956b89217c0b510ddccc1879cbf8b515a932c28ed46c8bf7d36b",
+    "reopenedGeometryRigImagesMatch": true
+  },
+  "publicCopyHomeMarkerCheck": true,
+  "exclusions": [
+    "local tools and credential settings",
+    "oversized historical local source blob",
+    "untracked gameplay movies",
+    "historical reports with private paths",
+    "unchanged old release archives from new source payload"
+  ],
+  "retained": "Remote historical files and local originals remain intact."
+}

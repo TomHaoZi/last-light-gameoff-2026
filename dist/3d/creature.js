@@ -8,7 +8,7 @@ import { applyPreparedCreatureTextures } from './creature-textures.js';
 import { creaturePressure } from './creature-pressure.js';
 import { faceDetails, installWoundFinish, woundKind } from './wound-finish.js';
 
-import { createMourningFigure, isSharedMourningGeometry, poseMourningFigure, prepareMourningTextures } from './mourning-figure.js';
+import { createMourningFigure, isSharedMourningGeometry, poseMourningFigure, prepareMourningTextures, setMourningDetail } from './mourning-figure.js';
 
 const { smoothstep } = MathUtils;
 
@@ -182,6 +182,7 @@ export function updateCreature(actor, { time, threat = 0, attack = 0, night = fa
   distance = 10, reduced = false, moving = false, dt = 0, travel = 0, gazeLock = 0, watching = false,
   charging = false, capture = null, stagger = 0, transfer = null, surface = null, surfaceWeight = 1, surfaceContact = null, flinch:clerkFlinch = null }) {
   if (actor.kind === 'mourning') {
+    setMourningDetail(actor, distance, Boolean(capture || attack));
     poseMourningFigure(actor, { time, gaze: gazeLock, watching, charging, attack, reduced, moving, travel, capture, surface, surfaceWeight, surfaceContact, flinch:clerkFlinch, dt });
     return;
   }

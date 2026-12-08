@@ -37,6 +37,7 @@
           <button class="primary" id="start">Play 3D</button>
           <button id="play-mobile" class="mobile-launch" type="button">Play in Mobile</button>
           <button id="choose-chapter" type="button">Choose Chapter</button>
+          <button id="reenter-building" type="button" hidden>Return to Building</button>
           <button id="leave-practice" type="button" hidden>Return to Campaign</button>
           <a class="edition-choice" href="../" id="classic-link">Play 2D</a>
           <button id="settings-button">Settings</button>
@@ -133,6 +134,12 @@
       <p id="chapter-picker-note"></p>
       <div id="chapter-list"></div>
       <label class="chapter-mobile"><input id="chapter-mobile" type="checkbox"><span id="chapter-mobile-label">Use mobile controls</span></label>
+    </dialog>
+    <dialog id="lift-panel" aria-labelledby="lift-panel-title" aria-describedby="lift-panel-note">
+      <div class="panel-header"><h2 id="lift-panel-title">Service Lift</h2><button id="lift-close" type="button" aria-label="Close">×</button></div>
+      <p id="lift-panel-status"></p>
+      <p id="lift-panel-note"></p>
+      <div id="lift-floor-list"></div>
     </dialog>
     <dialog id="panel" aria-labelledby="panel-title">
       <div class="panel-header">

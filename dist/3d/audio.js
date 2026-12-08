@@ -134,6 +134,10 @@ export class HorrorAudio {
     this.night = false;
     this.level = -1;
     this.tension = 0;
+    this.hp = 3;
+    this.stamina = 1;
+    this.lift = null;
+    this.bloodMoon = false;
     this.player = { x: 0, z: 0, yaw: 0 };
     this.lastFrame = -Infinity;
     this.lastCues = new Map();
@@ -200,6 +204,10 @@ export class HorrorAudio {
     this.worldBus.connect(this.master);
     this.scoreBus.connect(this.dialogueMusic).connect(this.master);
     this.roomBus.connect(this.dialogueRoom).connect(this.master);
+    // Scheduled gust/siren tails must not leak into day or the next floor.
+    this.bloodBus = context.createGain();
+    this.bloodBus.gain.value = 0;
+    this.bloodBus.connect(this.roomBus);
     this.roomRecordingFilter.connect(this.dialogueRoom);
     this.roomMusicGate = context.createGain();
     this.dayBus.connect(this.roomMusicGate);
@@ -253,9 +261,21 @@ export class HorrorAudio {
     this.engine = this.drone(47, 0.041, this.roomBus, 'triangle');
     this.engineMod = this.drone(47.23, 0.034, this.roomBus);
     this.nightSub = this.drone(35.5, 0, this.roomBus);
+    // The cab has its own dry, enclosed motor and ventilation bed. It is
+    // independent of room tone so a ride sounds like being inside the lift.
+    this.cabin = {
+      motor: this.drone(53, 0, this.closeBus, 'sawtooth'),
+      rumble: this.texture(context.createGain(), 'lowpass', 190, .7, 0, this.closeBus),
+      air: this.texture(context.createGain(), 'bandpass', 880, .82, 0, this.closeBus),
+    };
+    this.cabinDoor = this.texture(context.createGain(), 'lowpass', 640, .9, 0, this.closeBus);
     this.setRoom(0, context.currentTime);
     this.nextScore = context.currentTime + 0.15;
     this.nextHeartbeat = this.nextScore;
+    this.nextTinnitus = context.currentTime + 4.2;
+    this.nextHealthBreath = context.currentTime + 3.4;
+    this.nextLowBeat = context.currentTime + .6;
+    this.nextBloodGust = context.currentTime + 6.5;
     this.nextRoomEvent = this.nextScore + 3.5;
     this.nextHowl = context.currentTime + 3.4;
     this.nextSnarl = context.currentTime + 1.0;
@@ -479,10 +499,14 @@ export class HorrorAudio {
     this.nextRoomEvent = now + 3.5;
   }
 
-  update({ x = 0, y = 0, z = 0, yaw = 0, night = false, level = 0, tension = 0, ghosts = [], paused = false, chase = null, crimson = false } = {}) {
+  update({ x = 0, y = 0, z = 0, yaw = 0, night = false, level = 0, tension = 0, ghosts = [], paused = false, chase = null, crimson = false, hp = 3, stamina = 1, lift = null, bloodMoon = false } = {}) {
     this.player = { x: finite(x), y: finite(y), z: finite(z), yaw: finite(yaw) };
     this.clerkPosition?.();
     this.tension = clamp(finite(tension), 0, 1);
+    this.hp = clamp(finite(hp, 3), 0, 3);
+    this.stamina = clamp(finite(stamina, 1), 0, 1);
+    this.lift = lift && typeof lift === 'object' ? lift : null;
+    this.bloodMoon = Boolean(bloodMoon);
     if (this.paused !== paused) {
       this.paused = paused;
       this.syncMaster();
@@ -503,6 +527,15 @@ export class HorrorAudio {
       ramp(this.roomRecordingFilter.frequency, now, night ? 2800 : 6800, 0.18);
     }
     this.setChase(!paused && !this.muted ? chase : null);
+    ramp(this.bloodBus.gain, now, this.bloodMoon && !this.lift ? 1 : 0, .18);
+    const insideCab = Boolean(this.lift);
+    const cabMoving = Boolean(this.lift?.moved);
+    ramp(this.cabin.motor.gain.gain, now, cabMoving ? .013 : 0, .16);
+    ramp(this.cabin.rumble.gain.gain, now, insideCab ? (cabMoving ? .055 : .012) : 0, .16);
+    ramp(this.cabin.air.gain.gain, now, insideCab ? .030 : 0, .24);
+    ramp(this.cabinDoor.gain.gain, now, insideCab && (this.lift.phase === 'enter' || this.lift.phase === 'close' || this.lift.elapsed > 3.08) ? .018 : 0, .12);
+    this.cabin.motor.source.frequency.setTargetAtTime(
+      53 + Math.sin(now * .74) * 1.7 + (cabMoving ? 5 : 0), now, .18);
     if (paused || now - this.lastFrame < 0.045) return;
     this.lastFrame = now;
 
@@ -511,7 +544,34 @@ export class HorrorAudio {
         this.random() * .74, 2.8);
       this.nextEliBreath = now + 7 + this.random() * 1.6;
     }
-    this.updateCreatureSounds(now, this.chaseScore.live ? [] : ghosts);
+    this.updateCreatureSounds(now, this.chaseScore.live || insideCab ? [] : ghosts);
+    const lowHealth = (3 - this.hp) / 3;
+    if (!this.muted && lowHealth > .02 && now >= this.nextLowBeat &&
+      !(this.chaseScore.live && this.tension > .17)) {
+      const power = .032 + lowHealth * .075;
+      this.tone(now, 55 - lowHealth * 6, 31, .20, power, this.closeBus);
+      this.tone(now + .14, 48, 26, .15, power * .6, this.closeBus);
+      this.nextLowBeat = now + 1.55 - lowHealth * .58;
+    }
+    if (!this.muted && lowHealth > .42 && now >= this.nextTinnitus) {
+      // A thin ringing left behind by a hit, not a continuous screech.
+      this.tone(now, 4680 + lowHealth * 420, 4520, 2.7, .0048 + lowHealth * .0026, this.closeBus, 'sine', .55);
+      this.tone(now + .01, 6270, 6100, 2.4, .0022, this.closeBus, 'sine', .7);
+      this.nextTinnitus = now + 9.5 + this.random() * 5.5;
+    }
+    if (!this.muted && lowHealth > .12 && now >= this.nextHealthBreath) {
+      this.playRecording('eli-breath', now, this.closeBus, .15 + lowHealth * .08,
+        .92 + this.random() * .08, this.random() * .74, 2.6);
+      this.nextHealthBreath = now + 4.6 + this.random() * 2.2;
+    }
+    if (!this.muted && this.bloodMoon && !insideCab && now >= this.nextBloodGust) {
+      // Air moving across the roof under a low red sky, then a far siren.
+      this.noise(now, 2.6, .034, 165, .5, this.bloodBus, .55, 82);
+      this.tone(now + .24, 61, 43, 2.1, .020, this.bloodBus, 'sine', .5);
+      this.tone(now + 3.2, 414, 326, 2.3, .010, this.bloodBus, 'sine', .45);
+      this.tone(now + 5.6, 356, 281, 2.0, .008, this.bloodBus, 'sine', .45);
+      this.nextBloodGust = now + 16 + this.random() * 12;
+    }
     if (this.chaseScore.live) return;
     if (now + 0.09 >= this.nextScore) {
       if (!crimson) this.score(Math.max(now + 0.02, this.nextScore));
@@ -841,7 +901,7 @@ export class HorrorAudio {
       this.duck(at, 0.33, 1.18);
       return;
     }
-    const local = ['step', 'jump', 'land', 'death', 'revive', 'blocked', 'shift', 'hit', 'ending', 'roof-swing'].includes(name);
+    const local = ['step', 'jump', 'land', 'death', 'revive', 'blocked', 'shift', 'hit', 'ending', 'roof-swing', 'lift-call', 'lift-arrive', 'lift-door-open', 'lift-door-close', 'lift-motor', 'lift-stop', 'lift-chime', 'blood-moon'].includes(name);
     let bus = local ? this.closeBus : this.worldBus;
     if (Number.isFinite(position?.x) && Number.isFinite(position?.z)) {
       bus = this.positionBus(position, at, name === 'ending' ? 3.5 : 2.4);
@@ -862,8 +922,9 @@ export class HorrorAudio {
         }
         const surface = SURFACES[surfaceName] ?? SURFACES.concrete;
         const variation = 0.89 + this.random() * 0.22;
-        tone(0, surface.tread * variation, 56, 0.095, 0.078, 'triangle');
-        noise(0.017, 0.12, 0.085, surface.grit * variation, 0.9, 0.013, surface.grit * 0.67);
+        tone(0, 54, 36, 0.045, 0.04);
+        tone(0.012, surface.tread * variation, 48, 0.08, 0.07, 'triangle');
+        noise(0.02, 0.09, 0.07, surface.grit * variation, 0.9, 0.01, surface.grit * 0.55);
         if (surface.ring) tone(0.013, surface.ring * variation, surface.ring * 0.97, 0.24, 0.047);
         break;
       }
@@ -951,9 +1012,11 @@ export class HorrorAudio {
         noise(0, 0.64, 0.102, 210, 0.7, 0.16, 1290);
         break;
       case 'room-door':
-        tone(0,105,73,.74,.052,'triangle');
-        noise(.018,.76,.16,830,1.1,.040,290);
-        tone(.72,114,42,.14,.076);
+        tone(0, 168, 92, .42, .07, 'triangle', .02);
+        noise(.01, .55, .11, 640, .7, .03, 220);
+        tone(.38, 210, 140, .18, .04, 'triangle');
+        noise(.62, .06, .14, 1800, 1.4, .004, 900);
+        tone(.64, 96, 48, .12, .09);
         break;
       case 'door':
         if (this.playRecording('door-steel', at, bus, .63, .97)) {
@@ -968,15 +1031,72 @@ export class HorrorAudio {
         tone(0.67, 118, 44, 0.30, 0.15);
         this.duck(at, 0.64, 0.95);
         break;
+      case 'lift-travel':
+        // Marker only: mechanical sounds are emitted from the simulation's
+        // actual ride clock, not scheduled seconds ahead through a pause/load.
+        this.duck(at, .68, .6);
+        break;
+      case 'lift-door-open':
+      case 'lift-door-close':
+        this.playRecording('door-steel', at, bus, .18, name === 'lift-door-close' ? .94 : 1.02, 0, .45);
+        noise(0, .42, .075, 840, .75, .04, 300);
+        tone(.39, 87, 43, .13, .07);
+        break;
+      case 'lift-motor':
+        tone(0, 43, 59, .42, .07, 'sine', .10);
+        noise(.015, .23, .065, 180, .65, .04, 310);
+        break;
+      case 'lift-stop':
+        tone(0, 68, 39, .22, .12);
+        noise(0, .18, .065, 700, .7, .02, 260);
+        break;
+      case 'lift-chime':
+        this.bell(at, freq(81), .049, bus, .9);
+        this.bell(at + .14, freq(76), .037, bus, .8);
+        noise(.03, .32, .065, 960, .82, .04, 320);
+        break;
+      case 'lift-call':
+        // A hall-call button and its relay, close and dry.
+        noise(0, 0.026, 0.055, 3300, 1.2, 0.002, 1050);
+        tone(0.008, 1160, 1090, 0.075, 0.030, 'square');
+        tone(0.105, 704, 680, 0.045, 0.018);
+        tone(0.16, 84, 49, 0.20, 0.055);
+        noise(0.17, 0.09, 0.035, 620, 1.1, 0.01, 240);
+        break;
+      case 'lift-arrive':
+        this.bell(at, freq(81), 0.055, bus, 1.55);
+        this.bell(at + 0.15, freq(76), 0.043, bus, 1.35);
+        tone(.34, 61, 40, .24, .05, 'sine');
+        break;
+      case 'blood-moon': {
+        // The sky changes colour and the building answers low in its chest.
+        this.duck(at, .45, 2.9);
+        tone(0, 41, 28, 3.6, .20, 'sine', .55);
+        tone(.20, 73, 52, 2.9, .075, 'triangle', .32);
+        noise(0, 3.4, .085, 230, .48, .65, 105);
+        noise(1.10, 1.8, .045, 1180, .6, .3, 330);
+        [0, 3, 7].forEach((note, i) => this.bell(at + 1.35 + i * .34, freq(50 + note), .052, this.closeBus, 2.6));
+        break;
+      }
+      case 'blood-night': {
+        const moon = position?.moon === true;
+        tone(0, moon ? 78 : 58, moon ? 42 : 36, 1.7, moon ? .15 : .09, 'sine', .18);
+        noise(.03, 1.25, moon ? .1 : .055, 160, .48, .16, 70);
+        tone(.12, moon ? 214 : 146, moon ? 128 : 88, 1.15, moon ? .045 : .02, 'triangle', .08);
+        if (moon) this.duck(at, .55, 1.35);
+        break;
+      }
       case 'jump':
         tone(0, 110, 70, 0.13, 0.062, 'triangle');
         noise(0, 0.21, 0.088, 1320, 0.7, 0.017, 640);
         break;
-      case 'land':
-        this.playRecording('step-stone', at, bus, .34, .82, STEP_CLIP, STEP_CLIP);
-        tone(0, 99, 37, 0.22, 0.122);
-        noise(0.008, 0.18, 0.154, 860, 0.72, 0.012, 430);
+      case 'land': {
+        const weight = Math.max(.7, Math.min(1.8, (position?.impact ?? 6) / 7));
+        this.playRecording('step-stone', at, bus, .28 * weight, .78, STEP_CLIP, STEP_CLIP);
+        tone(0, 86, 32, 0.16 + weight * .06, 0.09 * weight);
+        noise(0.006, 0.16, 0.12 * weight, 720, 0.7, 0.01, 360);
         break;
+      }
       case 'ending':
         this.duck(at, 0.28, 2.5);
         tone(0, 70, 55, 2.7, 0.10, 'sine', 0.4);

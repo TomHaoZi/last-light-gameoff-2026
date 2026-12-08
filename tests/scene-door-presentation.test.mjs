@@ -14,12 +14,15 @@ test('every rendered door uses the collision plane and fitted span, including of
       assert.equal(frame.width, (door.span ?? 1.2) * 2 * .94);
       if (door.id.startsWith('wall-')) {
         wallDoors++;
-        assert.ok(frame.width < 1, 'a narrow wall leaf must not become a corridor-wide door');
+        assert.ok(frame.width > 1.2 && frame.width < 1.5, 'a real human doorway clears the player without becoming corridor-wide');
       }
       const closed = { ...door, open: false, progress: 0 };
       assert.equal(sceneGateBlocks([closed], frame.x, frame.z, .1), true);
-      assert.equal(sceneGateBlocks([closed], frame.x + frame.tangentX * (frame.halfSpan + .2),
-        frame.z + frame.tangentZ * (frame.halfSpan + .2), .1), false);
+      const outside=(door.wallSpan ?? frame.halfSpan)+.2;
+      assert.equal(sceneGateBlocks([closed], frame.x + frame.tangentX * outside,
+        frame.z + frame.tangentZ * outside, .1), false);
+      if(door.aperture) assert.equal(sceneGateBlocks([{...door,progress:1}],
+        frame.x+frame.tangentX*(frame.halfSpan+.14),frame.z+frame.tangentZ*(frame.halfSpan+.14),.1),true,'masonry cheek stays solid');
     }
   }
   assert.ok(wallDoors > 8, 'actual Office wall-door plans are exercised');

@@ -78,49 +78,13 @@ function hingeWorld(spec) {
   };
 }
 
-const WALL_SKIP = new Set(['12/5/0/1', '7/15/1/0', '16/2/1/0', '12/17/0/-1']);
-
-function officeWalls(level) {
-  return level?.id === 'office' || level?.theme === 'office' || level?.id === 'crimson-archive';
-}
-
-function wallPattern(col, row, dx, dz) {
-  return (row * 19 + col * 13 + (dx + 2) * 7 + dz * 17) % 19;
-}
-
-/** Every door drawn on an office wall, plus the authored passage doors. */
+/** Every scene door is backed by authored, decoded walkable topology. */
 export function sceneDoorPlans(level, map) {
   const authored = SCENE_DOOR_SPECS[level?.id] ?? [];
-  if (!officeWalls(level) || !map?.walls) return authored.map(spec => ({ ...spec }));
-  const plans = authored.map(spec => ({ ...hingeWorld(spec), ...spec }));
-  const taken = (x, z) => plans.some(door => Math.hypot(door.x - x, door.z - z) < 1.35);
-  for (const tile of map.walls) {
-    if (tile.col === 9 && tile.row === 0) continue;
-    for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
-      const next = map.get(tile.col + dx, tile.row + dz);
-      if (!next || next.kind === '#') continue;
-      const key = `${tile.col}/${tile.row}/${dx}/${dz}`;
-      if (WALL_SKIP.has(key)) continue;
-      const pattern = wallPattern(tile.col, tile.row, dx, dz);
-      if (pattern !== 1 && pattern !== 7) continue;
-      const x = tile.x + dx * (TILE / 2 + 0.22);
-      const z = tile.z + dz * (TILE / 2 + 0.22);
-      if (taken(x, z)) continue;
-      plans.push({
-        id: `wall-${tile.col}-${tile.row}-${dx}-${dz}`,
-        col: tile.col, row: tile.row, dx, dz,
-        axis: dx ? 'ew' : 'ns',
-        finish: 'wood',
-        initial: true,
-        swingSign: dx || dz,
-        span: 0.48,
-        reach: 1.15,
-        x, z,
-        story: null,
-      });
-    }
-  }
-  return plans;
+  return [
+    ...authored.map(spec => ({ ...hingeWorld(spec), ...spec })),
+    ...(map?.doorways ?? []).map(spec => ({ ...spec })),
+  ];
 }
 
 export function createSceneDoors(level, map) {
@@ -147,7 +111,17 @@ function occupies(door, x, z, r) {
   return Math.abs(z - door.z) < 0.16 + r && Math.abs(x - door.x) < span + r;
 }
 
-export const sceneGateBlocks = (doors, x, z, r) => doors.some((d) => d.progress < OPEN_THRESHOLD && occupies(d, x, z, r));
+// Permanent masonry cheeks own the part outside the clear opening. Opening a
+// narrow door cannot create a walk-around gap beside its leaf.
+export function sceneFrameBlocks(door, x, z, r) {
+  if (!door.aperture) return false;
+  const along = door.axis === 'ew' ? x - door.x : z - door.z;
+  const across = Math.abs(door.axis === 'ew' ? z - door.z : x - door.x);
+  return Math.abs(along) < .16 + r && across + r > door.span - .045 && across - r < door.wallSpan;
+}
+
+export const sceneGateBlocks = (doors, x, z, r) => doors.some(d =>
+  sceneFrameBlocks(d, x, z, r) || d.progress < OPEN_THRESHOLD && occupies(d, x, z, r));
 
 // Reach the nearest part of a wide leaf, including from either entrance lane.
 export function sceneDoorInteractionPoint(door, actor) {
@@ -159,7 +133,7 @@ export function sceneDoorInteractionPoint(door, actor) {
 
 export function sceneGateOccludes(doors, a, b, eye = 1.66, target = 1.32) {
   for (const door of doors) {
-    if (door.solid === false || door.progress >= OPEN_THRESHOLD) continue;
+    if (door.solid === false) continue;
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     if (door.axis === 'ew') {
@@ -168,18 +142,18 @@ export function sceneGateOccludes(doors, a, b, eye = 1.66, target = 1.32) {
       const t = (door.x - a.x) / denom;
       if (t <= 0.0001 || t >= 0.9999) continue;
       const z = a.z + dz * t;
-      if (Math.abs(z - door.z) >= (door.span ?? TILE / 2)) continue;
       const h = eye + (target - eye) * t;
-      if (h >= 0.12 && h <= 2.44) return true;
+      if (h >= .12 && h <= 2.44 && (sceneFrameBlocks(door, door.x, z, 0) ||
+        door.progress < OPEN_THRESHOLD && Math.abs(z - door.z) < (door.span ?? TILE / 2))) return true;
     } else {
       const denom = dz;
       if (Math.abs(denom) < 0.0001) continue;
       const t = (door.z - a.z) / denom;
       if (t <= 0.0001 || t >= 0.9999) continue;
       const x = a.x + dx * t;
-      if (Math.abs(x - door.x) >= (door.span ?? TILE / 2)) continue;
       const h = eye + (target - eye) * t;
-      if (h >= 0.12 && h <= 2.44) return true;
+      if (h >= .12 && h <= 2.44 && (sceneFrameBlocks(door, x, door.z, 0) ||
+        door.progress < OPEN_THRESHOLD && Math.abs(x - door.x) < (door.span ?? TILE / 2))) return true;
     }
   }
   return false;

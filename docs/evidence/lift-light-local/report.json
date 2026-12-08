@@ -1,0 +1,7221 @@
+{
+  "scope": "Five-stop real-input elevator/phase smoke; completed-save fixture is separate, not a fresh full ending",
+  "rides": [
+    {
+      "to": "office",
+      "samples": [
+        {
+          "scene": "boiler",
+          "time": 4.099999999999993,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.124999999999995,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.025,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.199999999999998,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.09999999999999999,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.300000000000003,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.19999999999999998,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.333333333333338,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.2333333333333333,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.383333333333341,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.2833333333333334,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.433333333333343,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.33333333333333354,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.500000000000013,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.4000000000000004,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.550000000000016,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.45000000000000057,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.833333333333363,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.7333333333333332,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.883333333333366,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.783333333333333,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.933333333333368,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.8333333333333328,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 4.983333333333371,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.8833333333333326,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.033333333333373,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.9333333333333325,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.083333333333376,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 0.9833333333333323,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.133333333333378,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.033333333333332,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.166666666666713,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.0666666666666653,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.200000000000048,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.0999999999999985,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.250000000000051,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.1499999999999984,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 5.316666666666721,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.2166666666666648,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 5.625000000000069,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.524999999999997,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 5.741666666666742,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.6416666666666633,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 5.758333333333409,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.6583333333333299,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 5.875000000000082,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.7749999999999961,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 5.908333333333417,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.8083333333333294,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.025000000000089,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.9249999999999956,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.041666666666757,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 1.9416666666666622,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.158333333333429,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.0583333333333287,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.241666666666767,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.1416666666666617,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.358333333333439,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.258333333333328,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.7083333333334565,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.6083333333333267,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.758333333333459,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.6583333333333266,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.8083333333334615,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.7083333333333264,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.858333333333464,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.758333333333326,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.908333333333466,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.808333333333326,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 6.958333333333469,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.858333333333326,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.008333333333471,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.9083333333333257,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.041666666666806,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.941666666666659,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.091666666666809,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 2.9916666666666587,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.141666666666811,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.0416666666666585,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.191666666666814,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.0916666666666583,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.241666666666816,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.141666666666658,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.291666666666819,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.191666666666658,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.341666666666821,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.241666666666658,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.391666666666824,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.2916666666666576,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.441666666666826,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.3416666666666575,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.491666666666829,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.3916666666666573,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.541666666666831,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.441666666666657,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.591666666666834,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.491666666666657,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.641666666666836,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.5416666666666567,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.691666666666839,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.5916666666666566,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 7.741666666666841,
+          "lift": {
+            "from": "boiler",
+            "to": "office",
+            "direction": "up",
+            "elapsed": 3.6416666666666564,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 8.350000000000167,
+          "lift": null
+        }
+      ]
+    },
+    {
+      "to": "crimson-archive",
+      "samples": [
+        {
+          "scene": "office",
+          "time": 8.750000000000144,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.016666666666666666,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 8.791666666666808,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.05833333333333333,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 8.841666666666805,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.10833333333333332,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 8.900000000000135,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.16666666666666666,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 8.9416666666668,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.20833333333333331,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 8.991666666666797,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.2583333333333333,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.050000000000127,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.3166666666666668,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.075000000000125,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.3416666666666669,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.133333333333455,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.4000000000000004,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.17500000000012,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.4416666666666672,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.23333333333345,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.5000000000000007,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.283333333333447,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.5500000000000005,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.333333333333444,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.6000000000000003,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.358333333333443,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.6250000000000002,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.40833333333344,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.675,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.458333333333437,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.7249999999999999,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.508333333333434,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.7749999999999997,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.558333333333431,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.8249999999999995,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.608333333333428,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.8749999999999993,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.658333333333426,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.9249999999999992,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.708333333333423,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 0.974999999999999,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.75833333333342,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.0249999999999988,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.808333333333417,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.0749999999999986,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.858333333333414,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.1249999999999984,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.908333333333411,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.1749999999999983,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 9.958333333333409,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.224999999999998,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 10.008333333333406,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.274999999999998,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 10.058333333333403,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.3249999999999977,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 10.1083333333334,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.3749999999999976,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 10.158333333333397,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.4249999999999974,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "office",
+          "time": 10.208333333333394,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.4749999999999972,
+            "swapped": false,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.258333333333391,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.524999999999997,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.325000000000054,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.5916666666666635,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.408333333333383,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.6749999999999965,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.541666666666709,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.8083333333333294,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.608333333333372,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.8749999999999958,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.708333333333366,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 1.9749999999999954,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.791666666666694,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.0583333333333287,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.908333333333355,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.174999999999995,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 10.941666666666686,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.208333333333328,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.008333333333349,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.2749999999999946,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.025000000000015,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.291666666666661,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.125000000000009,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.391666666666661,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.175000000000006,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.4416666666666607,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.225000000000003,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.4916666666666605,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.275,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.5416666666666603,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.324999999999998,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.59166666666666,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.374999999999995,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.64166666666666,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.424999999999992,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.6916666666666598,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.474999999999989,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.7416666666666596,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.524999999999986,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.7916666666666594,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.574999999999983,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.8416666666666592,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.62499999999998,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.891666666666659,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.658333333333312,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.9249999999999923,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.708333333333309,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 2.974999999999992,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.758333333333306,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.024999999999992,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.808333333333303,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.0749999999999917,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.8583333333333,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.1249999999999916,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.908333333333298,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.1749999999999914,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 11.958333333333295,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.224999999999991,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.008333333333292,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.274999999999991,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.05833333333329,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.324999999999991,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.108333333333286,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.3749999999999907,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.158333333333283,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.4249999999999905,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.20833333333328,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.4749999999999903,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.258333333333278,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.52499999999999,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.308333333333275,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.57499999999999,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.358333333333272,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.62499999999999,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.391666666666604,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.658333333333323,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.4416666666666,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.708333333333323,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.491666666666598,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.7583333333333226,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.541666666666595,
+          "lift": {
+            "from": "office",
+            "to": "crimson-archive",
+            "direction": "down",
+            "elapsed": 3.8083333333333225,
+            "swapped": true,
+            "stops": [
+              "F4",
+              "F3M"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.591666666666592,
+          "lift": null
+        }
+      ]
+    },
+    {
+      "to": "backrooms",
+      "samples": [
+        {
+          "scene": "crimson-archive",
+          "time": 12.949999999999905,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 12.999999999999902,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.049999999999999996,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.0499999999999,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.09999999999999999,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.099999999999897,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.15,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.124999999999895,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.175,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.174999999999892,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.22499999999999998,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.233333333333222,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.2833333333333334,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.274999999999887,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.3250000000000002,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.333333333333217,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.3833333333333337,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.383333333333214,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.43333333333333385,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.416666666666545,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.4666666666666673,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.466666666666542,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.5166666666666673,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.508333333333207,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.5583333333333338,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.566666666666537,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.6166666666666669,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.616666666666534,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.6666666666666667,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.641666666666532,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.6916666666666667,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.699999999999863,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.7499999999999998,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.74999999999986,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.7999999999999996,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.799999999999857,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.8499999999999994,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.849999999999854,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.8999999999999992,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.891666666666518,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.9416666666666658,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.941666666666515,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 0.9916666666666656,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 13.999999999999845,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.0499999999999987,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.024999999999844,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.0749999999999986,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.074999999999841,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.1249999999999984,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.124999999999838,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.1749999999999983,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.174999999999836,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.224999999999998,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.224999999999833,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.274999999999998,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.27499999999983,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.3249999999999977,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.324999999999827,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.3749999999999976,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.374999999999824,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.4249999999999974,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "crimson-archive",
+          "time": 14.424999999999821,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.4749999999999972,
+            "swapped": false,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.474999999999818,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.524999999999997,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.591666666666478,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.6416666666666633,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.708333333333139,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.7583333333333295,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.74166666666647,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.7916666666666627,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.791666666666467,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.8416666666666626,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.841666666666464,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.8916666666666624,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.891666666666461,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.9416666666666622,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.941666666666459,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 1.991666666666662,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 14.991666666666456,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.041666666666662,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.041666666666453,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.091666666666662,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.074999999999784,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.124999999999995,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.124999999999782,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.174999999999995,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.174999999999779,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.2249999999999948,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.224999999999776,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.2749999999999946,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.274999999999773,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.3249999999999944,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.308333333333104,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.3583333333333276,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.358333333333102,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.4083333333333274,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.408333333333099,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.4583333333333273,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.458333333333096,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.508333333333327,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.508333333333093,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.558333333333327,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.541666666666424,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.59166666666666,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.591666666666422,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.64166666666666,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.641666666666419,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.6916666666666598,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.691666666666416,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.7416666666666596,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.741666666666413,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.7916666666666594,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.79166666666641,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.8416666666666592,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.824999999999742,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.8749999999999925,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.874999999999739,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.9249999999999923,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.924999999999736,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 2.974999999999992,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 15.974999999999733,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.024999999999992,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.024999999999732,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.0749999999999917,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.058333333333064,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.108333333333325,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.10833333333306,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.1583333333333248,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.158333333333058,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.2083333333333246,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.208333333333055,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.2583333333333244,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.258333333333052,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.3083333333333242,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.30833333333305,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.358333333333324,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.34166666666638,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.3916666666666573,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.391666666666378,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.441666666666657,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.441666666666375,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.491666666666657,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.491666666666372,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.5416666666666567,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.54166666666637,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.5916666666666566,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.5749999999997,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.62499999999999,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.624999999999698,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.6749999999999896,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.674999999999695,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.7249999999999894,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.724999999999692,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.7749999999999893,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.77499999999969,
+          "lift": {
+            "from": "crimson-archive",
+            "to": "backrooms",
+            "direction": "down",
+            "elapsed": 3.824999999999989,
+            "swapped": true,
+            "stops": [
+              "F3M",
+              "F3",
+              "F2",
+              "F1",
+              "B½"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 16.80833333333302,
+          "lift": null
+        }
+      ]
+    },
+    {
+      "to": "boiler",
+      "samples": [
+        {
+          "scene": "backrooms",
+          "time": 17.183333333333,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.233333333332997,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.049999999999999996,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.283333333332994,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.09999999999999999,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.33333333333299,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.15,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.38333333333299,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.19999999999999998,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.433333333332985,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.24999999999999997,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.483333333332983,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.3000000000000001,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.516666666666314,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.33333333333333354,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.55833333333298,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.37500000000000033,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.61666666666631,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.43333333333333385,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.666666666666305,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.483333333333334,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.716666666666303,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.5333333333333339,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.7666666666663,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.5833333333333337,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.79999999999963,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.6166666666666669,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.84999999999963,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.6666666666666667,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.899999999999626,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.7166666666666666,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.949999999999623,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.7666666666666664,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 17.991666666666287,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.8083333333333329,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.03333333333295,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.8499999999999994,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.08333333333295,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.8999999999999992,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.133333333332946,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.9499999999999991,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.183333333332943,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 0.9999999999999989,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.23333333333294,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.0499999999999987,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.25833333333294,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.0749999999999986,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.31666666666627,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.1333333333333317,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.366666666666266,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.1833333333333316,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.416666666666263,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.2333333333333314,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.46666666666626,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.2833333333333312,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.508333333332924,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.3249999999999977,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.54999999999959,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.3666666666666643,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.591666666666253,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.4083333333333308,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.649999999999583,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.466666666666664,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "backrooms",
+          "time": 18.691666666666247,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.5083333333333304,
+            "swapped": false,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 18.708333333332913,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.524999999999997,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 18.774999999999576,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.5916666666666635,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 18.858333333332904,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.6749999999999965,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 18.9583333333329,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.7749999999999961,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 18.974999999999564,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.7916666666666627,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.091666666666224,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.908333333333329,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.14166666666622,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 1.9583333333333288,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.22499999999955,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.041666666666662,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.274999999999547,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.091666666666662,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.324999999999545,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.1416666666666617,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.358333333332876,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.174999999999995,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.408333333332873,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.2249999999999948,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.45833333333287,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.2749999999999946,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.508333333332867,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.3249999999999944,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.5416666666662,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.3583333333333276,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.591666666666196,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.4083333333333274,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.641666666666193,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.4583333333333273,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.674999999999525,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.4916666666666605,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.741666666666188,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.558333333333327,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.791666666666185,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.6083333333333267,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.841666666666182,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.6583333333333266,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.874999999999513,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.6916666666666598,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.92499999999951,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.7416666666666596,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 19.974999999999508,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.7916666666666594,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.024999999999505,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.8416666666666592,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.074999999999502,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.891666666666659,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.108333333332833,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.9249999999999923,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.174999999999496,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 2.9916666666666587,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.208333333332828,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.024999999999992,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.27499999999949,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.0916666666666583,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.308333333332822,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.1249999999999916,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.35833333333282,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.1749999999999914,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.408333333332816,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.224999999999991,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.458333333332813,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.274999999999991,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.491666666666145,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.3083333333333242,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.558333333332808,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.3749999999999907,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.59166666666614,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.408333333333324,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.641666666666136,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.4583333333333237,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.691666666666134,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.5083333333333235,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.724999999999465,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.5416666666666567,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.774999999999462,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.5916666666666566,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.82499999999946,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.6416666666666564,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.874999999999456,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.691666666666656,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.908333333332788,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.7249999999999894,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 20.958333333332785,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.7749999999999893,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.024999999999448,
+          "lift": {
+            "from": "backrooms",
+            "to": "boiler",
+            "direction": "down",
+            "elapsed": 3.8416666666666557,
+            "swapped": true,
+            "stops": [
+              "B½",
+              "B1",
+              "B2"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.049999999999446,
+          "lift": null
+        }
+      ]
+    },
+    {
+      "to": "roof",
+      "samples": [
+        {
+          "scene": "boiler",
+          "time": 21.416666666666092,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.52499999999942,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.10833333333333332,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.574999999999417,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.15833333333333333,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.608333333332748,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.19166666666666665,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.64166666666608,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.22499999999999998,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.708333333332742,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.29166666666666674,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.75833333333274,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.3416666666666669,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.808333333332737,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.39166666666666705,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.858333333332734,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.4416666666666672,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.891666666666065,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.47500000000000064,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.941666666666062,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.5250000000000006,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 21.99166666666606,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.5750000000000004,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.041666666666057,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.6250000000000002,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.091666666666054,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.675,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.14166666666605,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.7249999999999999,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.174999999999383,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.7583333333333331,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.22499999999938,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.8083333333333329,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.274999999999377,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.8583333333333327,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.324999999999374,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.9083333333333325,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.37499999999937,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 0.9583333333333324,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.42499999999937,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.0083333333333322,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.474999999999365,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.058333333333332,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.508333333332697,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.0916666666666652,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.54166666666603,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.1249999999999984,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.591666666666026,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.1749999999999983,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.641666666666023,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.224999999999998,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.69166666666602,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.274999999999998,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.741666666666017,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.3249999999999977,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.791666666666014,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.3749999999999976,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.84166666666601,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.4249999999999974,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "boiler",
+          "time": 22.874999999999343,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.4583333333333306,
+            "swapped": false,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 22.941666666666006,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.524999999999997,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.00833333333267,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.5916666666666635,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.091666666665997,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.6749999999999965,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.208333333332657,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.7916666666666627,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.30833333333265,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.8916666666666624,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.35833333333265,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.9416666666666622,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.408333333332646,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 1.991666666666662,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.47499999999931,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.0583333333333287,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.524999999999306,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.1083333333333285,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.558333333332637,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.1416666666666617,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.608333333332634,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.1916666666666615,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.65833333333263,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.2416666666666614,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.70833333333263,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.291666666666661,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.758333333332626,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.341666666666661,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.808333333332623,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.391666666666661,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.85833333333262,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.4416666666666607,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.908333333332617,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.4916666666666605,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 23.958333333332615,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.5416666666666603,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.00833333333261,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.59166666666666,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.05833333333261,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.64166666666666,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.108333333332606,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.6916666666666598,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.158333333332603,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.7416666666666596,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.2083333333326,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.7916666666666594,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.258333333332597,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.8416666666666592,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.308333333332595,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.891666666666659,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.35833333333259,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.941666666666659,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.40833333333259,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 2.9916666666666587,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.458333333332586,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.0416666666666585,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.508333333332583,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.0916666666666583,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.55833333333258,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.141666666666658,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.591666666665912,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.1749999999999914,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.64166666666591,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.224999999999991,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.691666666665906,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.274999999999991,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.741666666665903,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.324999999999991,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.7916666666659,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.3749999999999907,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.824999999999232,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.408333333333324,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.87499999999923,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.4583333333333237,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.924999999999226,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.5083333333333235,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 24.974999999999223,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.5583333333333234,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.02499999999922,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.608333333333323,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.074999999999218,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.658333333333323,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.124999999999215,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.708333333333323,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.158333333332546,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.741666666666656,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.208333333332543,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.791666666666656,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.25833333333254,
+          "lift": {
+            "from": "boiler",
+            "to": "roof",
+            "direction": "up",
+            "elapsed": 3.8416666666666557,
+            "swapped": true,
+            "stops": [
+              "B2",
+              "B1",
+              "B½",
+              "F1",
+              "F2",
+              "F3",
+              "F3M",
+              "F4",
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        {
+          "scene": "roof",
+          "time": 25.299999999999205,
+          "lift": null
+        }
+      ]
+    }
+  ],
+  "visual": [
+    {
+      "beat": "board",
+      "quality": "high",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 0,
+      "sky": false,
+      "moon": {
+        "visible": false,
+        "opacity": 0,
+        "screen": [
+          -0.27311756761102135,
+          0.060122687697203386,
+          1.0027318075275817
+        ]
+      },
+      "cab": {
+        "visible": true,
+        "local": [
+          0,
+          1.6405547764014543,
+          0.0649784739021726
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "inside",
+      "quality": "high",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 0,
+      "sky": false,
+      "moon": {
+        "visible": false,
+        "opacity": 0,
+        "screen": [
+          -0.26712965561188784,
+          -0.09869154991951909,
+          0.9985734200809063
+        ]
+      },
+      "cab": {
+        "visible": true,
+        "local": [
+          0,
+          1.66,
+          1.0799999999999983
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "moving",
+      "quality": "high",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0.12,
+      "blood": 0,
+      "sky": false,
+      "moon": {
+        "visible": false,
+        "opacity": 0,
+        "screen": [
+          -0.5410147656386953,
+          -0.14767865401652172,
+          0.9984489677575048
+        ]
+      },
+      "cab": {
+        "visible": true,
+        "local": [
+          0,
+          1.6612060745400996,
+          1.0799999999999983
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "exit",
+      "quality": "high",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 0,
+      "sky": false,
+      "moon": {
+        "visible": false,
+        "opacity": 0,
+        "screen": [
+          -0.5487218968347439,
+          -0.06343748159359708,
+          0.998417197071698
+        ]
+      },
+      "cab": {
+        "visible": true,
+        "local": [
+          0,
+          1.6448346139988677,
+          0.33313111504499915
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "blood-moon",
+      "quality": "high",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 1,
+      "sky": true,
+      "moon": {
+        "visible": true,
+        "opacity": 0.9999999942092134,
+        "screen": [
+          0.33079744121418664,
+          0.6905418382752656,
+          0.9997015160658258
+        ]
+      },
+      "cab": {
+        "visible": false,
+        "local": [
+          0,
+          1.66,
+          -0.759999999999998
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "quality-low",
+      "quality": "low",
+      "resolution": [
+        1152,
+        650
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 1,
+      "sky": true,
+      "moon": {
+        "visible": true,
+        "opacity": 0.9999999999999094,
+        "screen": [
+          0.33079744121418664,
+          0.6905418382752656,
+          0.9997015160658258
+        ]
+      },
+      "cab": {
+        "visible": false,
+        "local": [
+          0,
+          1.66,
+          -0.759999999999998
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "quality-medium",
+      "quality": "medium",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 1,
+      "sky": true,
+      "moon": {
+        "visible": true,
+        "opacity": 0.9999999999999998,
+        "screen": [
+          0.33079744121418664,
+          0.6905418382752656,
+          0.9997015160658258
+        ]
+      },
+      "cab": {
+        "visible": false,
+        "local": [
+          0,
+          1.66,
+          -0.759999999999998
+        ]
+      },
+      "fade": 0
+    },
+    {
+      "beat": "quality-high",
+      "quality": "high",
+      "resolution": [
+        1440,
+        813
+      ],
+      "interference": 0,
+      "blur": 0,
+      "blood": 1,
+      "sky": true,
+      "moon": {
+        "visible": true,
+        "opacity": 0.9999999999999998,
+        "screen": [
+          0.33079744121418664,
+          0.6905418382752656,
+          0.9997015160658258
+        ]
+      },
+      "cab": {
+        "visible": false,
+        "local": [
+          0,
+          1.66,
+          -0.759999999999998
+        ]
+      },
+      "fade": 0
+    }
+  ],
+  "errors": [],
+  "completedSaveFixture": {
+    "returned": {
+      "chapter": 2,
+      "scene": "roof",
+      "mode": "playing",
+      "phase": "day",
+      "difficulty": "normal",
+      "simulationTime": 1.083333333333332,
+      "creatureAssets": {
+        "status": "ready"
+      },
+      "x": 37.199999999999996,
+      "y": 0,
+      "z": 6,
+      "yaw": 3.141592653589793,
+      "pitch": 0,
+      "mouseLocked": false,
+      "hp": 3,
+      "deaths": 0,
+      "work": [
+        "B",
+        "C",
+        "A"
+      ],
+      "evidence": [
+        "0/1",
+        "0/2",
+        "1/1",
+        "1/2",
+        "2/1",
+        "2/2"
+      ],
+      "life": "alive",
+      "deathCause": null,
+      "entryPoint": "exit",
+      "finished": true,
+      "lift": null,
+      "moon": 0,
+      "capture": null,
+      "roofCombat": {
+        "elapsed": 0,
+        "swinging": false,
+        "feedback": null,
+        "feedbackTime": 0,
+        "banished": 0,
+        "hits": 0,
+        "figures": [
+          {
+            "key": "1/5",
+            "x": 3.5999999999999996,
+            "z": 14.699333333333225,
+            "phase": "day",
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "15/9",
+            "x": 37.199999999999996,
+            "z": 21.300666666666775,
+            "phase": "day",
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "14/6",
+            "x": 34.8,
+            "z": 15.6,
+            "phase": "night",
+            "active": false,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "20/11",
+            "x": 49.199999999999996,
+            "z": 27.599999999999998,
+            "phase": "night",
+            "active": false,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "8/1",
+            "x": 21.899333333333225,
+            "z": 3.5999999999999996,
+            "phase": null,
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "25/1",
+            "x": 61.199999999999996,
+            "z": 5.099333333333341,
+            "phase": null,
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          }
+        ]
+      },
+      "chase": null,
+      "gaze": null,
+      "dialogue": {
+        "id": null,
+        "playing": false
+      },
+      "fps": 47.99999999999998,
+      "resolutionScale": 1,
+      "webgl": true,
+      "ending": null
+    },
+    "reload": {
+      "chapter": 2,
+      "scene": "roof",
+      "mode": "menu",
+      "phase": "day",
+      "difficulty": "normal",
+      "simulationTime": 0,
+      "creatureAssets": {
+        "status": "ready"
+      },
+      "x": 27.599999999999998,
+      "y": 0,
+      "z": 39.6,
+      "yaw": 0,
+      "pitch": 0,
+      "mouseLocked": false,
+      "hp": 3,
+      "deaths": 0,
+      "work": [
+        "B",
+        "C",
+        "A"
+      ],
+      "evidence": [
+        "0/1",
+        "0/2",
+        "1/1",
+        "1/2",
+        "2/1",
+        "2/2"
+      ],
+      "life": "alive",
+      "deathCause": null,
+      "entryPoint": "spawn",
+      "finished": true,
+      "lift": null,
+      "moon": 0,
+      "capture": null,
+      "roofCombat": {
+        "elapsed": 0,
+        "swinging": false,
+        "feedback": null,
+        "feedbackTime": 0,
+        "banished": 0,
+        "hits": 0,
+        "figures": [
+          {
+            "key": "1/5",
+            "x": 3.5999999999999996,
+            "z": 13.2,
+            "phase": "day",
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "15/9",
+            "x": 37.199999999999996,
+            "z": 22.8,
+            "phase": "day",
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "14/6",
+            "x": 34.8,
+            "z": 15.6,
+            "phase": "night",
+            "active": false,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "20/11",
+            "x": 49.199999999999996,
+            "z": 27.599999999999998,
+            "phase": "night",
+            "active": false,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "8/1",
+            "x": 20.4,
+            "z": 3.5999999999999996,
+            "phase": null,
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          },
+          {
+            "key": "25/1",
+            "x": 61.199999999999996,
+            "z": 3.5999999999999996,
+            "phase": null,
+            "active": true,
+            "stagger": 0,
+            "strikes": 0,
+            "banished": false
+          }
+        ]
+      },
+      "chase": null,
+      "gaze": null,
+      "dialogue": {
+        "id": null,
+        "playing": false
+      },
+      "fps": null,
+      "resolutionScale": 1,
+      "webgl": true,
+      "ending": null
+    }
+  },
+  "passed": true
+}

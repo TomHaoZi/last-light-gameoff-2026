@@ -3,6 +3,7 @@ import { fitModel } from './map-dressing.js';
 import { preloadAnnexDetail, preloadAnnexFit, preloadAnnexJunctions, preloadAnnexPitLining, preloadAnnexUtilities } from './architecture-kit.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { waitForRenderIdle } from './render-idle.js';
+import { annexDoorways } from './annex-doorways.js';
 
 // The conversion from longitudinal distance to world Z is the same one used
 // by the chase simulation. There is no floor mesh beneath pits or phase spans.
@@ -27,6 +28,7 @@ function planSet(track) {
     signs = [],
     contacts = [];
   const { centerX: cx, startZ, endZ, width } = track;
+  const sideRooms = annexDoorways(track);
   const limit = width / 2;
   const roomAt = (distance) =>
     distance < track.length * 0.22
@@ -214,11 +216,22 @@ function planSet(track) {
     for (const side of [-1, 1]) {
       const turn = (-side * Math.PI) / 2;
       const storage = room === 0 && (i + (side < 0 ? 4 : 0)) % 9 === 5;
-      const recess = gallery ? 2.45 : utility ? 1.6 : storage ? 1.36 : 0;
+      const doorwayBay = sideRooms.some(door=>door.side===side&&Math.abs(door.z-z)<door.length/2+2.4);
+      const recess = doorwayBay ? 0 : gallery ? 2.45 : utility ? 1.6 : storage ? 1.36 : 0;
       const wallX = cx + side * (limit + 0.07 + recess);
-      put(wall, wallX, 0, z, [1, h / 3.3, 1], turn, 'neutral', 0.9 + 0.025 * ((i + side + 2) % 4));
-      put('cove',wallX-side*.061,0,z,[1,1,1],turn);
-      put('crown',wallX-side*.041,h-.016,z,[1,1,1],turn);
+      const openings = !recess ? sideRooms.filter(door=>door.side===side&&Math.abs(door.z-z)<4.2) : [];
+      let slices=[[z-2.4,z+2.4]];
+      for(const door of openings) slices=slices.flatMap(([lo,hi])=>{
+        const a=door.z-door.length/2,b=door.z+door.length/2;
+        if(b<=lo||a>=hi)return [[lo,hi]];
+        return [[lo,Math.max(lo,a)],[Math.min(hi,b),hi]].filter(([x,y])=>y-x>.01);
+      });
+      for(const [lo,hi] of slices) {
+        const centre=(lo+hi)/2,scale=(hi-lo)/4.8;
+        put(wall, wallX, 0, centre, [scale,h/3.3,1],turn,'neutral',.9+.025*((i+side+2)%4));
+        put('cove',wallX-side*.061,0,centre,[scale,1,1],turn);
+        put('crown',wallX-side*.041,h-.016,centre,[scale,1,1],turn);
+      }
       if (recess) {
         recessThreshold(cx+side*(limit+.025),z,side<0?Math.PI:0);
         const x = cx + side * (limit + recess / 2);
@@ -255,8 +268,8 @@ function planSet(track) {
         continue;
       }
 
-      if (room === 0 && (i + (side + 1) * 2) % 7 === 3)
-        put('door', cx + side * (limit + 0.039), 0.004, z, [1, 1, 0.33], turn);
+      // Human-sized side doors are generated from the shared physical room
+      // plan below, never pasted onto this intact corridor wall.
       if ((room === 0 && (i + side + 4) % 5 === 0) || (room === 3 && i % 3 === 1))
         put('grille', cx + side * (limit + 0.024), 2.67, z + 0.56, [1, 1, 0.48], turn);
       if (room === 1) put('pipes', cx + side * (limit + 0.045), 2.5, z, [2.07, 1.14, 1.38], turn);
@@ -287,29 +300,22 @@ function planSet(track) {
       lights.push({ x, z, y: y - 0.07, strength: room === 2 ? 25 : i % 9 === 0 ? 13 : 18 });
     }
   }
-  for (const [z, turn] of [
-    [endZ - 1.4, 0],
-    [startZ + 11.9, Math.PI]
-  ]) {
-    const wing = (width - 1.72) / 2,
-      direction = turn === 0 ? 1 : -1;
-    for (const side of [-1, 1])
-      put('wall', cx + side * (0.86 + wing / 2), 0, z, [wing / 4.8, 1, 1], turn);
-    put('wall', cx, 2.54, z, [1.72 / 4.8, 0.23, 1], turn);
-    if (turn === 0) {
-      put('doorframe', cx, 0.005, z + 0.11, [1.4, 1.14, 1], 0);
-      put('doorleaf', cx, 0.005, z + 0.11, [1.4, 1.14, 1], 0);
-      put('doorsill',cx,0,z+.221,[1.4,1,1],0);
-      // The door swings away into a lit landing, with a floor and back wall.
-      put('carpet', cx, 0, z - 1.77, [1.1, 1, 1.48]);
-      put('ceiling', cx, 3.29, z - 1.77, [1.1, 1, 1.48]);
-      put('wall', cx, 0, z - 3.48, [0.55, 1, 1]);
-      for (const side of [-1, 1])
-        put('wall', cx + side * 1.27, 0, z - 1.77, [0.74, 1, 1], (-side * Math.PI) / 2);
-      lights.push({ x: cx, z: z - 1.65, y: 2.88, strength: 10 });
-    } else put('door', cx, 0.005, z - 0.11, [1.4, 1.14, 1], turn);
-    if (direction > 0) put('exit', cx, 2.78, z + 0.17, [1.25, 1.05, 1], turn);
-    else signs.push({ z: z - 0.17, label: 'RECORDS LIFT', accent: '#e1c68b', facing: Math.PI });
+  for(const room of sideRooms) {
+    const x=room.x+room.side*room.depth/2,z=room.z;
+    put('cementfloor',x,0,z,[room.depth/2.4,1,room.length/2.4]);
+    put('ceiling',x,3.3,z,[room.depth/2.4,1,room.length/2.4]);
+    put('wall',room.x+room.side*(room.depth+.04),0,z,[room.length/4.8,1,1],-room.side*Math.PI/2);
+    for(const end of [-1,1])put('wall',x,0,z+end*room.length/2,[room.depth/4.8,1,1],end<0?0:Math.PI);
+    put('cabinet',room.x+room.side*(room.depth-.38),0,z+.64,[.8,.85,.8],-room.side*Math.PI/2);
+    put('troffer',x,3.17,z,[.8,1,1],Math.PI/2);
+    lights.push({x,y:3.0,z,strength:16});
+  }
+  // End walls flank the SAME physical lift portals as the simulation. Remove
+  // the second fire-door/rear-door meshes that previously stood behind them.
+  for(const [z,turn] of [[endZ-.76,0],[startZ+2.4+.76,Math.PI]]) {
+    const wing=(width-1.72)/2;
+    for(const side of [-1,1])put('wall',cx+side*(.86+wing/2),0,z,[wing/4.8,1,1],turn);
+    put('wall',cx,2.62,z,[1.72/4.8,.21,1],turn);
   }
   return { placements, lights, signs, contacts };
 }

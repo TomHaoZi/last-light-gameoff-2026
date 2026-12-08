@@ -21,7 +21,7 @@ test('threshold and door handoff give way to play and respect reduced motion', (
 test('all archive corridor tiles connect to spawn; original sockets and exit wall are unchanged', () => {
   const map=decodeLevel(CRIMSON_ARCHIVE);
   const work=map.stations.map(t=>[t.col,t.row]);
-  assert.deepEqual(work,[[4,6],[4,8]]);
+  assert.deepEqual(work,[[4,6],[14,10],[10,14]]);
   assert.deepEqual([map.spawn.col,map.spawn.row,map.exit.col,map.exit.row],[4,9,4,11]);
   assert.equal(map.get(4,12).kind,'#');
   const connected=new Set([map.spawn]), queue=[map.spawn];
@@ -30,6 +30,7 @@ test('all archive corridor tiles connect to spawn; original sockets and exit wal
     if(n&&n.kind!=='#'&&!connected.has(n)){connected.add(n);queue.push(n);}
   }
   assert.equal(connected.size,map.floors.length);
-  assert.equal(connected.size,178);
+  assert.ok(connected.size>178,'real rooms extend the old corridor plan');
+  assert.equal(map.doorways.length,24);
   assert.ok(queue.filter(t=>t.col>=9).length>=80);
 });

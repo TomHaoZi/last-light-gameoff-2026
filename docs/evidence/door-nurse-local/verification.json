@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-08","status":"local-not-published",
+  "tests":{"command":"npm test","total":258,"pass":258,"fail":0,"skipped":0},
+  "syntax":{"command":"npm run check","modules":180,"passed":true},
+  "trackedWhitespace":{"command":"git diff --check","passed":true},
+  "doorMovement":{"browserIsolatedFixtures":43,"passed":43,"report":"browser-fixtures.json"},
+  "renderDoorCentres":{"tested":47,"clear":47,"report":"render-clearance.json"},
+  "motion":{"actualRigTests":"creature-animation.test.mjs","checks":["Crimson full-skeleton gaze freeze and smooth release","render-rate bounds and zero-duration redraw","continuous surface frame","Crimson ceiling hand contact","Office wall and ceiling torso alignment, head clearance and hand contact"],"actualOfficeEncounter":"gaze buildup -> charge -> contact -> dying -> respawning -> alive","holdScreenshot":"deliberately held at 0.30 s after natural contact","components":"selected continuous idle/rush/wall/ceiling/capture frames, side/back silhouette"},
+  "performanceReport":"office-render-fixture.json",
+  "limitations":["Not a new full browser campaign playthrough.","All-door movement and centre-ray checks are not full-width visual sweeps of every furnishing or animation frame.","No human final-mix listening, physical mobile or cross-browser/all-GPU certification."],
+  "publication":{"committed":false,"pushed":false,"packaged":false,"uploaded":false}
+}

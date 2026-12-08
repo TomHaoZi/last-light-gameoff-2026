@@ -1,11 +1,13 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## HTML5 release candidate · 3.0.0-rc.50
+## HTML5 release candidate · 3.0.0-rc.51
 
-[Play online](https://tomhao.itch.io/last-light) · [RC47 camera, interface and motion fixes](docs/releases-rc47.md)
+[Play online](https://tomhao.itch.io/last-light) · [RC51 changes, verification and publication status](docs/releases-rc51.md)
 
-RC50 completes the new operable doors, scanned shutters, wood materials, movement inertia and distant body-gaze rules. [Changes and acceptance](docs/releases-rc50.md). Both editions are live on itch.io as build 21020679; all 236 public files match the verified package. [RC49 visibility and story verification](docs/releases-rc49.md).
+RC51 adds supported real-door routes, the detailed nurse family, a physical five-stop lift with return trips, and blood-night/lighting corrections. The candidate has **262 passing tests**, **181 syntax-checked modules**, and a separately verified packaged layout. [Scoped gameplay acceptance](docs/door-nurse-local.md). **The online page remains RC50 until the itch upload/activation receipt in the RC51 record confirms otherwise.** Human full-mix listening, physical mobile and a new complete browser campaign are not claimed.
+
+RC50's previous public build was 21020679. Its [historical acceptance](docs/releases-rc50.md) and old archives remain retained.
 
 [UHD, detailed archive doors and stairs](docs/releases-rc46.md) · [HD chapter transitions and the expanded archive](docs/releases-rc45.md) · [Modeled wall/ceiling movement and human speech](docs/releases-rc44.md) · [Clerk wardrobe, detail and performance](docs/releases-rc43.md) · [The Red Archive / 红色档案室](docs/releases-rc42.md) · [Choose Chapter / 选择关卡](docs/releases-rc41.md). Jump directly into any of five 3D entries without changing your campaign save.
 

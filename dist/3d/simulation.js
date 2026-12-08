@@ -10,6 +10,20 @@ import { hazardBeat, hazardDischarging, hazardInPhase } from './machinery-motion
 import { difficultyRules } from '../player-settings.js';
 import { createRoofCombat, updateRoofCombat } from './roof-combat.js';
 import { steerPlanar, stopAxis } from './inertia.js';
+import { LIFT_RIDE_CUES, LIFT_WALK_STEPS, liftLandingPose } from './lift-ride.js';
+import {
+  arrivalLiftFor,
+  arrivalLiftBlocks,
+  exitFacingYaw,
+  floorById,
+  floorForLevel,
+  isBuildingCampaign,
+  nextStoryFloorId,
+  LIFT_RIDE_DURATION,
+  LIFT_SWAP_TIME,
+  shaftFloorSequence,
+  travelDirection,
+} from './building-lift.js';
 
 export const SAVE_KEY = 'last-light-3d-v1';
 export const STEP = 1 / 120;
@@ -31,7 +45,7 @@ export function floorActive(tile, night) {
 }
 
 export function defaultProgress() {
-  return { chapter: 0, work: {}, evidence: [], checkpoint: null, powered: false, finished: false, deaths: 0 };
+  return { chapter: 0, work: {}, evidence: [], checkpoint: null, powered: false, finished: false, deaths: 0, doors: {} };
 }
 
 function readProgress(data, levels) {
@@ -44,14 +58,20 @@ function readProgress(data, levels) {
   }
   const knownEvidence = new Set(levels.flatMap((level, i) => decodeLevel(level).clues.map(t => i + '/' + key(t))));
   safe.evidence = [...new Set((Array.isArray(data.evidence) ? data.evidence : []).filter(id => knownEvidence.has(id)))];
-  safe.backrooms = data.backrooms === true && levels[safe.chapter]?.id === 'office' &&
-    safe.work[safe.chapter].length === decodeLevel(levels[safe.chapter]).stations.length;
-  safe.crimson = Boolean(hasCrimsonArchive(levels) && data.crimson === true && safe.chapter === 1 && !safe.backrooms && safe.work[1].length === 3);
-  safe.crimsonWork = ['A','B'].filter(id => Array.isArray(data.crimsonWork) && data.crimsonWork.includes(id));
+  safe.backrooms = data.backrooms === true && levels[safe.chapter]?.id === 'office';
+  safe.crimson = Boolean(hasCrimsonArchive(levels) && data.crimson === true && safe.chapter === 1 && !safe.backrooms);
+  safe.crimsonWork = ['A','B','C'].filter(id => Array.isArray(data.crimsonWork) && data.crimsonWork.includes(id));
   safe.powered = data.powered === true;
   safe.finished = data.finished === true && levels.every((level, i) => safe.work[i].length === decodeLevel(level).stations.length);
+  safe.exploring = safe.finished && data.exploring === true;
   safe.deaths = Number.isSafeInteger(data.deaths) ? clamp(data.deaths, 0, 999999) : 0;
   safe.checkpoint = typeof data.checkpoint === 'string' ? data.checkpoint : null;
+  for (const level of [...levels, ...(hasCrimsonArchive(levels) ? [CRIMSON_ARCHIVE, BACKROOMS_LEVEL] : [])]) {
+    const stored = data.doors?.[level.id];
+    if (!stored || typeof stored !== 'object') continue;
+    const ids = new Set(createSceneDoors(level, decodeLevel(level)).map(door => door.id));
+    safe.doors[level.id] = Object.fromEntries(Object.entries(stored).filter(([id, open]) => ids.has(id) && typeof open === 'boolean'));
+  }
   return safe;
 }
 
@@ -62,7 +82,7 @@ export class Simulation3D {
     this.totalClues = levels.reduce((total, level) => total + decodeLevel(level).clues.length, 0);
     this.events = [];
     this.time = 0;
-    this.mode = this.progress.finished ? 'won' : 'menu';
+    this.mode = this.progress.finished && !this.progress.exploring ? 'won' : 'menu';
     this.quality = 'high';
     this.reduceMotion = false;
     this.load(this.progress.chapter, this.progress.backrooms, this.progress.crimson);
@@ -74,13 +94,17 @@ export class Simulation3D {
 
   reset() {
     this.progress = defaultProgress();
+    this.sceneDoors = null;
     this.time = 0;
     this.load(0);
     this.mode = 'playing';
     this.emit('save');
   }
 
-  load(index, backrooms = false, crimson = false) {
+  load(index, backrooms = false, crimson = false, options = {}) {
+    if (this.sceneDoors && this.level) {
+      this.progress.doors[this.level.id] = Object.fromEntries(this.sceneDoors.map(door => [door.id, door.open]));
+    }
     this.levelIndex = index;
     this.progress.chapter = index;
     this.progress.backrooms = backrooms;
@@ -90,9 +114,15 @@ export class Simulation3D {
     this.map = decodeLevel(this.level);
     this.roomDoors = createArchiveDoors(crimson);
     this.sceneDoors = createSceneDoors(this.level, this.map);
+    for (const door of this.sceneDoors) {
+      const open = this.progress.doors[this.level.id]?.[door.id];
+      if (typeof open === 'boolean') { door.open = open; door.progress = +open; }
+    }
+    this.arrivalLift = arrivalLiftFor(this.level, this.map, this.levels);
     this.interactionTargets = [
       ...this.sceneDoors.map((door) => ({ type: 'scene-door', tile: door })),
       ...this.roomDoors.map(tile=>({type:'room-door',tile})),
+      ...(this.arrivalLift ? [{ type: 'arrival-lift', tile: this.arrivalLift }] : []),
       ...this.map.stations.map(tile => ({ type: 'station', tile })),
       ...this.map.clues.map(tile => ({ type: 'clue', tile })),
       ...this.map.notes.map(tile => ({ type: 'note', tile })),
@@ -101,25 +131,79 @@ export class Simulation3D {
       { type: 'door', tile: this.map.exit }
     ];
     this.night = Boolean(this.level.fixedNight);
+    this.bloodMoonAnnounced = false;
     this.shiftFx = 0;
     this.shiftCooldown = 0;
     this.door = 0;
     this.departing = false;
+    this.pendingTransit = null;
+    this.liftRide = null;
+    this.liftArrival = null;
+    this.liftReady = true;
+    this.activeLift = null;
+    this.lastTransit = options.transit ?? null;
+    this.entryPoint = options.entry ?? 'spawn';
     this.follow = null;
     this.completed = new Set((crimson ? this.progress.crimsonWork : this.progress.work[index]) ?? []);
-    this.checkpoint = this.map.lamps.find(lamp => this.tileKey(lamp) === this.progress.checkpoint) ?? this.map.spawn;
+    const savedLamp = this.map.lamps.find(lamp => this.tileKey(lamp) === this.progress.checkpoint);
+    this.checkpoint = options.entry ? this.map.spawn : (savedLamp ?? this.map.spawn);
     this.visited = new Set();
     this.mourningGuidePending = Boolean(this.level.mourning && !crimson);
     if (crimson) this.emit('notice', { id: 'crimsonArrival' });
     this.mourningNoteRead = false;
-    this.spawnPlayer();
-    this.emit(backrooms ? 'backrooms' : 'chapter', { index });
+    this.spawnPlayer(this.entryPoint);
+    if (options.preserveRide) {
+      this.liftRide = options.preserveRide;
+      this.liftRide.swapped = true;
+      this.pendingTransit = this.liftRide;
+      this.departing = true;
+      this.door = Math.min(1, this.liftRide.elapsed / LIFT_RIDE_DURATION);
+    }
+    this.emit(backrooms ? 'backrooms' : 'chapter', { index, transit: this.lastTransit, riding: Boolean(this.liftRide) });
   }
 
-  spawnPlayer() {
+  startLiftRide(transit) {
+    this.pendingTransit = transit;
+    this.liftRide = {
+      ...transit,
+      elapsed: 0,
+      swapped: false,
+      stops: shaftFloorSequence(transit.from, transit.to),
+      // The real player pose is blended into the cab for the first frames so
+      // boarding reads as a step through the doorway, not a cut.
+      origin: { x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch },
+      cue: 1,
+      step: 0,
+    };
+    this.liftArrival = null;
+    this.emit('sound', { name: LIFT_RIDE_CUES[0].name });
+    this.departing = true;
+    this.door = 0;
+    this.moving = false;
+    this.sprint = false;
+    return this.liftRide;
+  }
+
+  floorId() {
+    return floorForLevel(this.level, this.levels)?.id ?? null;
+  }
+
+  spawnPlayer(entry = 'spawn') {
+    let spawnX = this.checkpoint.x;
+    let spawnZ = this.checkpoint.z;
+    let spawnYaw = this.checkpoint === this.map.spawn ? (this.checkpoint.yaw ?? this.level.spawnYaw ?? this.startYaw()) : 0;
+    if (entry === 'exit' && this.map.exit) {
+      spawnX = this.map.exit.x;
+      spawnZ = this.map.exit.z;
+      spawnYaw = exitFacingYaw(this.map, this.map.exit);
+    } else if ((entry === 'arrival' || entry === 'lift') && this.arrivalLift) {
+      spawnX = this.arrivalLift.tileX;
+      spawnZ = this.arrivalLift.tileZ;
+      spawnYaw = this.arrivalLift.exitYaw ?? spawnYaw;
+    }
     Object.assign(this, {
-      x: this.checkpoint.x, z: this.checkpoint.z, y: 0, vy: 0, vx: 0, vz: 0,
-      yaw: this.checkpoint === this.map.spawn ? (this.checkpoint.yaw ?? this.level.spawnYaw ?? this.startYaw()) : 0,
+      x: spawnX, z: spawnZ, y: 0, vy: 0, vx: 0, vz: 0,
+      yaw: spawnYaw,
       pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, grounded: true, coyote: .1,
       jumpBuffer: 0, moving: false, sprint: false, sprintExhausted: false, quiet: false, stamina: 1,
       stepDistance: 0, hazardClock: 0, tension: 0, pursuer: null, atRisk: false, gaze: 0, watching: false,
@@ -150,6 +234,7 @@ export class Simulation3D {
   saveData() {
     return {
       schema: 1, ...this.progress, chapter: this.levelIndex,
+      doors: { ...this.progress.doors, [this.level.id]: Object.fromEntries(this.sceneDoors.map(door => [door.id, door.open])) },
       work: this.level.crimson ? { ...this.progress.work } : { ...this.progress.work, [this.levelIndex]: [...this.completed] },
       ...(this.level.crimson ? { crimsonWork: [...this.completed] } : {}),
       checkpoint: this.checkpoint === this.map.spawn ? null : this.tileKey(this.checkpoint)
@@ -168,6 +253,17 @@ export class Simulation3D {
     this.shiftFx = 1;
     this.shiftCooldown = .21;
     this.emit('sound', { name: 'shift' });
+    if (this.night) {
+      const finalMoon = this.level.id === 'roof';
+      this.emit('sound', { name: 'blood-night', position: { moon: finalMoon } });
+      if (finalMoon) {
+        this.emit('sound', { name: 'blood-moon' });
+        if (!this.bloodMoonAnnounced) {
+          this.bloodMoonAnnounced = true;
+          this.emit('blood-moon');
+        }
+      }
+    }
     return true;
   }
 
@@ -232,9 +328,11 @@ export class Simulation3D {
   }
 
   blocks(x, z, radius = PLAYER_RADIUS) {
+    const opening = this.liftArrival ? liftLandingPose(this.liftArrival, true).doorOpen : 0;
+    if (arrivalLiftBlocks(this.arrivalLift, x, z, radius, opening)) return true;
+    if (sceneGateBlocks(this.sceneDoors,x,z,radius)) return true;
     if (this.chase) return chaseBlocked(x, z, this.y, radius);
     if (archiveGateBlocks(this.roomDoors,x,z,radius)) return true;
-    if (sceneGateBlocks(this.sceneDoors,x,z,radius)) return true;
     for (const [dx, dz] of [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]]) {
       if (this.map.at(x + dx, z + dz)?.kind === '#') return true;
     }
@@ -246,13 +344,22 @@ export class Simulation3D {
   canSee(a, b) {
     if (archiveGateOccludes(this.roomDoors,a,b,(a.y||0)+1.66,(b.y||0)+1.32)) return false;
     if (sceneGateOccludes(this.sceneDoors,a,b,(a.y||0)+1.66,(b.y||0)+1.32)) return false;
+    if (this.chase) {
+      const steps=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.12);
+      for(let i=1;i<steps;i++) {
+        const t=i/steps;
+        if(chaseBlocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,1.66-.34*t,0))return false;
+      }
+      return true;
+    }
     return !firstSightWall(this.map, a.x, a.z, b.x, b.z, TILE);
   }
 
   getInteraction() {
-    if (this.chase || this.life !== 'alive' || this.departing || this.y > .6) return null;
+    if (this.life !== 'alive' || this.departing || this.y > .6) return null;
     let best = null;
     for (const target of this.interactionTargets) {
+      if (this.chase?.started && target.type !== 'scene-door') continue;
       const { tile } = target;
       const point = target.type === 'scene-door' ? sceneDoorInteractionPoint(tile, this) : tile;
       const range = distance(this, point);
@@ -271,6 +378,13 @@ export class Simulation3D {
 
   hasRecord(id) { return this.progress.evidence.includes(this.levelIndex + '/' + id); }
 
+  handoverReady() {
+    return this.levels.every((level, index) => decodeLevel(level).stations.every(tile =>
+      index === this.levelIndex && !this.level.crimson && !this.chase
+        ? this.completed.has(tile.key)
+        : (this.progress.work[index] ?? []).includes(tile.key)));
+  }
+
   interact() {
     const target = this.getInteraction();
     if (!target) return;
@@ -282,11 +396,22 @@ export class Simulation3D {
         tile.narrated = true;
         this.emit('story', { pair: tile.story, id: 'sceneDoor', door: tile.id });
       }
+      this.progress.doors[this.level.id] = Object.fromEntries(this.sceneDoors.map(door => [door.id, door.open]));
+      this.emit('save');
       return;
     }
     if (type === 'room-door') {
       tile.open = !tile.open;
       this.emit('sound',{name:'room-door',position:tile});
+      return;
+    }
+    if (type === 'arrival-lift') {
+      // Calling any floor from the landing opens the real cab directory. The
+      // ride only starts once a destination is pressed, so the lift never
+      // silently decides a floor for the player.
+      this.activeLift = tile;
+      this.emit('sound', { name: 'lift-call', position: tile });
+      this.emit('lift-panel', { source: 'arrival', floor: this.floorId(), tile });
       return;
     }
     if (type === 'station') {
@@ -320,12 +445,65 @@ export class Simulation3D {
       this.emit('sound', { name: 'interact', position: tile });
     } else {
       if (this.completed.size < this.map.stations.length) return this.emit('notice', { id: 'locked' });
-      this.departing = true;
-      this.moving = false;
-      this.sprint = false;
+      const fromId = this.floorId();
+      const nextId = nextStoryFloorId(fromId, this.levels);
+      // The directory permits early visits, not a false completed save that
+      // readProgress would reject after reload. Practice supplies prior work.
+      if (!nextId && isBuildingCampaign(this.levels) && !this.handoverReady()) {
+        return this.emit('notice', { id: 'buildingLocked' });
+      }
+      if (nextId) {
+        const direction = travelDirection(fromId, nextId);
+        const entry = 'lift';
+        this.activeLift = tile;
+        this.startLiftRide({ from: fromId, to: nextId, direction, entry, source: 'exit' });
+        this.emit('sound', { name: 'lift-travel', position: { ...tile, direction } });
+      } else {
+        this.departing = true;
+        this.moving = false;
+        this.sprint = false;
+      }
       this.emit('sound', { name: 'door', position: tile });
     }
     this.emit('save');
+  }
+
+  travelTo(targetFloorId, { entry = 'auto', immediate = false, source = 'arrival' } = {}) {
+    if (!isBuildingCampaign(this.levels)) return false;
+    const target = floorById(targetFloorId);
+    const fromId = this.floorId();
+    if (!target || target.id === fromId) return false;
+    if (this.life !== 'alive' || this.departing) return false;
+    if (this.mode === 'won') this.mode = 'playing';
+    const direction = travelDirection(fromId, target.id);
+    const resolvedEntry = entry !== 'auto' ? entry : 'lift';
+    const transit = { from: fromId, to: target.id, direction, entry: resolvedEntry, source };
+    this.activeLift = source === 'arrival' ? (this.arrivalLift ?? this.map.exit) : this.map.exit;
+    if (immediate) {
+      this.progress.checkpoint = null;
+      this.load(target.chapter, target.backrooms, target.crimson, { entry: resolvedEntry, transit });
+      this.emit('transit', transit);
+      this.emit('save');
+      return true;
+    }
+    this.startLiftRide(transit);
+    this.emit('sound', { name: 'door', position: this.activeLift });
+    this.emit('sound', { name: 'lift-travel', position: { ...(this.activeLift ?? {}), direction } });
+    return true;
+  }
+
+  reenterBuilding(targetFloorId = 'roof') {
+    if (!isBuildingCampaign(this.levels)) return false;
+    const target = floorById(targetFloorId) ?? floorById('roof');
+    this.mode = 'playing';
+    this.progress.exploring = Boolean(this.progress.finished);
+    this.progress.checkpoint = null;
+    // Come back through the same exterior door instead of teleporting to the
+    // lift landing. The player then walks the familiar route to the cab.
+    const entry = target.id === 'roof' ? 'exit' : 'arrival';
+    this.load(target.chapter, target.backrooms, target.crimson, { entry });
+    this.emit('save');
+    return true;
   }
 
   ghostRoute(from, to) {
@@ -353,7 +531,8 @@ export class Simulation3D {
   ghostSanctuary(x, z) {
     if (this.level.crimson) return false; // Light helps you read the room; it does not hold her in place.
     return this.map.lamps.some(tile => Math.hypot(tile.x - x, tile.z - z) < 1.32) ||
-      Math.hypot(this.map.spawn.x - x, this.map.spawn.z - z) < 1.35;
+      Math.hypot(this.map.spawn.x - x, this.map.spawn.z - z) < 1.35 ||
+      Boolean(this.arrivalLift && Math.hypot(this.arrivalLift.tileX - x, this.arrivalLift.tileZ - z) < 1.45);
   }
 
   updateGhosts(dt) {
@@ -375,11 +554,12 @@ export class Simulation3D {
       if (!ghost.active) { ghost.alert = 0; ghost.target = null; continue; }
       if (ghost.stagger > 0) continue;
       const range = distance(ghost, this);
-      const hear = (this.sprint ? 9.6 : this.quiet ? 0 : this.moving ? 3.5 : 0) * rules.ghostAlert;
-      const confront = !sanctuary && range < (.65 + (this.quiet ? 4.55 : 6.3) + chapter * .72) * rules.ghostAlert && this.canSee(ghost, this);
+      const roofBoost = this.level.id === 'roof' ? 1.14 : 1;
+      const hear = (this.sprint ? 9.6 : this.quiet ? 0 : this.moving ? 3.5 : 0) * rules.ghostAlert * roofBoost;
+      const confront = !sanctuary && range < (.65 + (this.quiet ? 4.55 : 6.3) + chapter * .72) * rules.ghostAlert * roofBoost && this.canSee(ghost, this);
       const detects = !sanctuary && (confront || (range < hear && (range < 2.5 || this.canSee(ghost, this))));
       const alertBefore = ghost.alert;
-      ghost.alert = clamp(ghost.alert + dt * (detects ? 2.25 * rules.ghostAlert : sanctuary ? -2.1 : -.45), 0, 1);
+      ghost.alert = clamp(ghost.alert + dt * (detects ? 2.25 * rules.ghostAlert * roofBoost : sanctuary ? -2.1 : -.45), 0, 1);
       if (alertBefore < .45 && ghost.alert >= .45 && range < 8 && ghost.refresh < .25) {
         this.emit('warning', { ghost });
       }
@@ -405,7 +585,8 @@ export class Simulation3D {
         const dx = ghost.target.x - ghost.x;
         const dz = ghost.target.z - ghost.z;
         const len = Math.hypot(dx, dz);
-        const speed = (ghost.alert > .64 ? 3.45 + chapter * .32 : 1.08 + chapter * .1) * rules.ghostSpeed;
+        const roofPace = this.level.id === 'roof' ? .26 : 0;
+        const speed = (ghost.alert > .64 ? 3.45 + chapter * .32 + roofPace : 1.08 + chapter * .1 + roofPace * .4) * rules.ghostSpeed;
         const move = Math.min(len, speed * dt);
         if (len > .002 && !this.blocks(ghost.x + dx / len * move, ghost.z + dz / len * move, GHOST_RADIUS)) {
           ghost.x += dx / len * move;
@@ -415,6 +596,14 @@ export class Simulation3D {
       if (!sanctuary && this.y < .9 && distance(ghost, this) < .62) this.startDeath('ghost', ghost);
       if (this.life !== 'alive') break;
     }
+  }
+
+  scrape(axis) {
+    const speed = Math.abs(axis === 'x' ? this.vx : this.vz);
+    stopAxis(this, axis);
+    if (speed < 1.35 || this.time < (this.scrapeAt ?? 0)) return;
+    this.scrapeAt = this.time + .32;
+    this.emit('sound', { name: 'blocked' });
   }
 
   movement(input, dt) {
@@ -442,9 +631,9 @@ export class Simulation3D {
     const step = steerPlanar(this, wishX, wishZ, dt, airborne);
     const previousX = this.x, previousZ = this.z;
     if (!this.blocks(this.x + step.x, this.z)) this.x += step.x;
-    else stopAxis(this, 'x');
+    else this.scrape('x');
     if (!this.blocks(this.x, this.z + step.z)) this.z += step.z;
-    else stopAxis(this, 'z');
+    else this.scrape('z');
     const travelled = Math.hypot(this.x - previousX, this.z - previousZ);
     this.moving = travelled > .0001;
     this.sprint &&= this.moving;
@@ -457,7 +646,7 @@ export class Simulation3D {
     }
     this.stamina = this.chase ? 1 : clamp(this.stamina + dt * (this.sprint ? -.24 : .32), 0, 1);
     const tile = this.map.at(this.x, this.z);
-    const supported = this.chase ? chaseFloor(runDistance(this.z),this.night) : floorActive(tile, this.night);
+    const supported = this.chase ? chaseFloor(runDistance(this.z),this.night,this.x) : floorActive(tile, this.night);
     if (tile && tile.kind !== '#') this.visited.add(this.tileKey(tile));
     if (this.grounded && supported) this.coyote = .098;
     else this.coyote = Math.max(0, this.coyote - dt);
@@ -481,7 +670,13 @@ export class Simulation3D {
       this.y += this.vy * dt;
       this.grounded = supported && this.vy <= 0 && this.y <= ground && prevY >= ground-.12;
       if (this.grounded || (!this.chase && supported && this.y < ground && this.y >= ground-.22 && !tile?.phase)) {
-        if (this.vy < -4) this.emit('sound', { name: 'land' });
+        const impact = -this.vy;
+        if (impact > 4) this.emit('sound', { name: 'land', position: { impact } });
+        if (impact > 8) {
+          const keep = Math.max(.62, 1 - (impact - 8) * .05);
+          this.vx *= keep;
+          this.vz *= keep;
+        }
         this.y = ground;
         this.vy = 0;
         this.grounded = true;
@@ -501,12 +696,56 @@ export class Simulation3D {
     if (this.life !== 'alive') { this.lifeStep(dt); return; }
     if (this.roomDoors.length) advanceArchiveDoors(this.roomDoors,this,this.ghosts,dt);
     if (this.sceneDoors.length) advanceSceneDoors(this.sceneDoors,this,this.ghosts,dt);
+    if (this.liftArrival) {
+      this.liftArrival.elapsed += dt;
+      if (this.liftArrival.elapsed > 1.35) this.liftArrival = null;
+    }
+    if (this.liftRide) {
+      this.liftRide.elapsed += dt;
+      // Keep the steel doors shut if destination geometry/actors are not
+      // ready. Loading time must never reveal a blank or invisible-threat floor.
+      if (this.liftRide.swapped && !this.liftReady) this.liftRide.elapsed = Math.min(3.02, this.liftRide.elapsed);
+      this.door = Math.min(1, this.liftRide.elapsed / LIFT_RIDE_DURATION);
+      while (this.liftRide.cue < LIFT_RIDE_CUES.length &&
+        this.liftRide.elapsed >= LIFT_RIDE_CUES[this.liftRide.cue].at) {
+        this.emit('sound', { name: LIFT_RIDE_CUES[this.liftRide.cue++].name });
+      }
+      // The passenger's own steps on the steel floor keep the boarding and
+      // disembarking read as walking, even though the cab drives the camera.
+      while (this.liftRide.step < LIFT_WALK_STEPS.length &&
+        this.liftRide.elapsed >= LIFT_WALK_STEPS[this.liftRide.step].at) {
+        const step = LIFT_WALK_STEPS[this.liftRide.step++];
+        this.emit('sound', { name: 'step', position: { surface: step.surface } });
+      }
+      if (!this.liftRide.swapped && this.liftRide.elapsed >= LIFT_SWAP_TIME) {
+        const ride = this.liftRide;
+        const target = floorById(ride.to);
+        this.progress.checkpoint = null;
+        this.load(target.chapter, target.backrooms, target.crimson, {
+          entry: ride.entry, transit: ride, preserveRide: ride,
+        });
+        this.emit('transit', ride);
+        this.emit('save');
+        return;
+      }
+      if (this.liftRide?.elapsed >= LIFT_RIDE_DURATION) {
+        this.liftArrival = { elapsed: 0, ride: this.liftRide };
+        this.liftRide = null;
+        this.pendingTransit = null;
+        this.departing = false;
+        this.door = 0;
+        this.shield = Math.max(this.shield, 1);
+        this.emit('lift-arrive');
+      }
+      return;
+    }
     if (this.departing) {
       this.door = Math.min(1, this.door + dt / 1.27);
       if (this.door >= 1) {
         if (this.levelIndex === this.levels.length - 1) {
           this.mode = 'won';
           this.progress.finished = true;
+          this.progress.exploring = false;
           this.emit('sound', { name: 'ending' });
           this.emit('save');
         } else {
@@ -533,8 +772,14 @@ export class Simulation3D {
     if (this.chase) {
       advancePursuit(this,dt);
       if (this.life === 'alive' && this.chase.distance >= BACKROOMS_TRACK.length) {
-        this.departing = true;
-        this.moving = this.sprint = false;
+        if (isBuildingCampaign(this.levels)) {
+          this.activeLift = this.map.exit;
+          this.startLiftRide({ from: 'backrooms', to: 'roof', direction: 'up', entry: 'arrival', source: 'exit' });
+          this.emit('sound', { name: 'lift-travel', position: { ...this.map.exit, direction: 'up' } });
+        } else {
+          this.departing = true;
+          this.moving = this.sprint = false;
+        }
         this.emit('sound', { name:'door', position:this.map.exit });
       }
     } else {

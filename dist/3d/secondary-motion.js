@@ -21,7 +21,7 @@ export function advanceSecondarySpring(position, velocity, target, dt, frequency
   return result;
 }
 
-function clothMask(mesh) {
+function clothMask(mesh, nurse = false) {
   if (masks.has(mesh.geometry)) return masks.get(mesh.geometry);
   const geometry = mesh.geometry;
   const positions = geometry.getAttribute('position');
@@ -31,7 +31,7 @@ function clothMask(mesh) {
   const feet = new Set(mesh.skeleton.bones.flatMap((bone, index) => /foot|toebase/i.test(bone.name) ? [index] : []));
   const image = mesh.material.map?.image;
   let pixels = null, width = 0, height = 0;
-  if (image && typeof document !== 'undefined') {
+  if (image && !nurse && typeof document !== 'undefined') {
     const canvas = document.createElement('canvas');
     canvas.width = width = image.width;
     canvas.height = height = image.height;
@@ -50,7 +50,8 @@ function clothMask(mesh) {
         if (feet.has(skin.getComponent(index, slot))) footWeight += weights.getComponent(index, slot);
       }
     }
-    const hem = smooth((.08 - y) / .98) * (1 - smooth(footWeight));
+    const isNurseCloth = nurse && /Uniform dye|twill|placket|stitch/i.test(mesh.material.name);
+    const hem = (nurse ? (isNurseCloth ? smooth((1.15 - y) / .55) : 0) : smooth((.08 - y) / .98)) * (1 - smooth(footWeight));
     let darkness = 0;
     if (pixels && uv) {
       const u = clamp(Math.round(uv.getX(index) * (width - 1)), 0, width - 1);
@@ -115,11 +116,11 @@ function installShader(material, uniforms) {
 }
 
 export function installCrimsonSecondaryMotion(actor) {
-  if (!actor.crimson || actor.secondaryMotion || !actor.pose?.figure) return;
+  if ((!actor.crimson && !actor.nurse) || actor.secondaryMotion || !actor.pose?.figure) return;
   const systems = [];
   actor.pose.figure.traverse(mesh => {
     if (!mesh.isSkinnedMesh) return;
-    const counts = clothMask(mesh);
+    const counts = clothMask(mesh, actor.nurse);
     const uniforms = {
       secondaryCloth: { value: Array.from({ length: 8 }, () => new Vector3()) },
       secondaryHair: { value: Array.from({ length: 4 }, () => new Vector3()) },

@@ -20,7 +20,7 @@ function parseGlbJson(path) {
   return JSON.parse(data.subarray(20, 20 + length).toString('utf8'));
 }
 
-test('the Red Archive uses a credited CC BY kuntilanak, not the Office nurse dye', () => {
+test('the previous credited kuntilanak is retained as a historical source, not the active nurse', () => {
   assert.equal(existsSync(game), true);
   assert.equal(existsSync(source), true);
   const json = parseGlbJson(game);
@@ -40,7 +40,8 @@ test('the Red Archive uses a credited CC BY kuntilanak, not the Office nurse dye
   assert.equal(sha, '2c2ec2f9fb44b8839b6aa459300f3214826733088f18ea010088e449090eedee');
   const sourceSha = createHash('sha256').update(readFileSync(source)).digest('hex');
   assert.equal(sourceSha, 'cb83f9b8b352b04b27838836720fb5833b0f4862ff46a87aa6482285056df3f5');
-  assert.match(figure, /kuntilanak-merah/);
+  assert.doesNotMatch(figure, /file: 'kuntilanak-merah'/);
+  assert.match(figure, /file: 'archive-nurse-detailed'/);
   assert.doesNotMatch(figure, /hooded-horror-woman/);
   assert.match(figure, /preparedCrimson/);
   assert.match(figure, /archive-nurse/);
@@ -50,14 +51,15 @@ test('the Red Archive uses a credited CC BY kuntilanak, not the Office nurse dye
   assert.doesNotMatch(figure, /loader\.loadAsync\(asset\('archive-nurse'\)\)\.then\(async \(\{ scene: figure \}\)/);
 });
 
-test('Office and Red Archive keep separate prepared meshes', () => {
+test('Office and Red Archive share the nurse source but keep their own prepared actors and calibrated poses', () => {
   assert.match(figure, /actor\.crimson \? preparedCrimson : preparedOffice/);
-  assert.match(figure, /attachCrimsonPose/);
+  assert.match(figure, /preparedCrimson = preparedOffice = scene/);
+  assert.match(figure, /attachNurseCrimsonPose/);
   assert.match(figure, /attachOfficePose/);
   assert.match(figure, /archive-nurse/);
 });
 
-test('the kuntilanak uses horror procedural motion and belly-to-surface climb, not Mixamo clips', () => {
+test('the nurse family uses procedural horror motion and belly-to-surface climb, not historical Mixamo clips', () => {
   assert.doesNotMatch(figure, /runAction/);
   assert.doesNotMatch(figure, /AnimationMixer/);
   assert.doesNotMatch(figure, /m_idle_neutral|m_walk|m_run|Rocketbox/);
@@ -86,5 +88,8 @@ test('the kuntilanak uses horror procedural motion and belly-to-surface climb, n
   assert.ok(crimson > 0 && mourning > crimson);
   assert.ok(figure.indexOf('poseCrimsonFigure(', mourning) > mourning);
   assert.ok(figure.indexOf('return;', officeReturn) > officeReturn);
-  assert.ok(figure.indexOf('alignCrimsonClimb', mourning + 80) === -1);
+  // Both variants now need a surface-aligned torso; Office keeps its own
+  // grief/gaze performance, but must not hang perpendicular to a ceiling.
+  assert.ok(figure.indexOf('alignCrimsonClimb(actor,surface,actor.nurseCrawlBlend)', mourning) > mourning);
+  assert.ok(figure.indexOf('applyCrimsonClimbIK(actor,pose,surface', mourning) > mourning);
 });

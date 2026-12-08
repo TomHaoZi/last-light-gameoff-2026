@@ -8,7 +8,8 @@ export const SHIFT_SHOTS = Object.freeze({ arrival: 2.9, threshold: 2.35, depart
 export function shiftShot(kind, time, reduced = false) {
   if (kind === 'threshold') {
     const settle = 1 - smooth(.12, 1.37, time);
-    return {kind, wrist:reduced ? 0 : .54 * smooth(.23,.58,time) * (1-smooth(.91,1.61,time)),
+    return {kind, progress: Math.min(1, time / SHIFT_SHOTS.threshold),
+      wrist:reduced ? 0 : .54 * smooth(.23,.58,time) * (1-smooth(.91,1.61,time)),
       pitch:reduced ? 0 : -.105*settle, forward:reduced ? 0 : -.26*settle,
       roll:reduced ? 0 : -.035*settle, black:(1-smooth(.03,.65,time))*(reduced ? .64 : .97),
       caption:smooth(.35,.78,time)*(1-smooth(1.57,2.31,time))};

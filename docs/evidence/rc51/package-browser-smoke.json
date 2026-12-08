@@ -1,0 +1,17 @@
+{
+  "version":"3.0.0-rc.51",
+  "scope":"Fresh extracted candidate package in Browser pane. Chapter entries use the real Choose Chapter practice UI, not an injected completed campaign. Startup and asset smoke, not a full playthrough.",
+  "viewport":[900,506],
+  "build":{"edition":"LAST LIGHT 3D","version":"3.0.0-rc.51","status":"Release candidate — scoped verification"},
+  "chapters":[
+    {"scene":"boiler","playing":true,"alive":true,"webgl":true,"assets":"ready"},
+    {"scene":"office","playing":true,"alive":true,"webgl":true,"assets":"ready","placedNurses":30,"phaseActiveNurses":20,"assembledNurses":30},
+    {"scene":"crimson-archive","playing":true,"alive":true,"webgl":true,"assets":"ready"},
+    {"scene":"backrooms","playing":true,"alive":true,"webgl":true,"assets":"ready","chaseStarted":false},
+    {"scene":"roof","playing":true,"alive":true,"webgl":true,"assets":"ready"}
+  ],
+  "servedNurseSha256":"dac06e5bfa59519d3c073022bfe7729fcb9527a4b0f0c398fbf880647e8e57f9",
+  "roofNight":{"phase":"night","moonVisible":true,"moonBlend":0.8599999999999998,"interference":0},
+  "classic":{"editionLinkNavigated":true,"titleVisible":true,"clockInClicked":true,"mode":"playing","life":"alive","warnings":[],"audioState":"running","returnHref":"../index.html","browserErrorsObserved":0},
+  "notes":["A cancelled optional worker request occurred during navigation; it returned HTTP 200 before the abort, not a missing-file error.","Server/browser error checks during packaged startup and chapter samples were empty.","The small app pane was emulated to the existing public 900x506 player size; viewport emulation is reset after testing."]
+}

@@ -49,7 +49,7 @@ test('every office wall door can open, and the passage doors stay on the route',
   const sim = office();
   const walls = sim.sceneDoors.filter((door) => door.id.startsWith('wall-'));
   assert.ok(walls.length >= 8, `expected the wall doors, saw ${walls.length}`);
-  assert.ok(walls.every((door) => door.open === true));
+  assert.ok(walls.every((door) => door.open === false));
   walls[0].open = false;
   walls[0].progress = 0;
   const door = walls[0];

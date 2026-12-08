@@ -90,8 +90,15 @@ function nextCell(sim, direction, sprint = false) {
   for (let i = 0; i < Math.ceil(2.2 / STEP); i++) {
     const distance = Math.hypot(target.x - sim.x, target.z - sim.z);
     if (distance < .054 || sim.life !== "alive") break;
-    sim.look(Math.atan2(target.x - sim.x, sim.z - target.z) - sim.yaw, (sim.level.mourning ? -.41 : 0) - sim.pitch);
-    sim.step({ forward: Math.min(1, distance * 4), sprint: sprint && distance > .8 });
+    const threat = sim.roofCombat && sim.ghosts.filter(g=>g.active&&!g.banished)
+      .find(g=>Math.hypot(g.x-sim.x,g.z-sim.z)<2.5 && sim.canSee(sim,g));
+    const aim = threat ?? target;
+    sim.look(Math.atan2(aim.x - sim.x, sim.z - aim.z) - sim.yaw, (sim.level.mourning ? -.41 : 0) - sim.pitch);
+    const dx=(target.x-sim.x)/distance,dz=(target.z-sim.z)/distance;
+    const pace=Math.min(1,distance*4);
+    sim.step({ forward: (dx*Math.sin(sim.yaw)-dz*Math.cos(sim.yaw))*pace,
+      side: (dx*Math.cos(sim.yaw)+dz*Math.sin(sim.yaw))*pace,
+      sprint: sprint && distance > .8, attack: Boolean(threat) });
   }
   assert.equal(sim.life, "alive", `${sim.level.id}: ${sim.deathCause} near ${target.col},${target.row}`);
   assert.ok(Math.hypot(target.x - sim.x, target.z - sim.z) < .06,
@@ -336,8 +343,8 @@ const completeRoutes = [
     E5 S E6 E! S E3 N2 E2 S E @B
     N E @2
     N W N3 E N @E`,
-  `N2 W6 N4 W2 @1 N3 @B
-    S E10! @A S2 E10! N3! @C N2 * N3 W11! @P W3 @2 E6 @E`,
+  `N2! W6! N4! W2! @1 N3! @B
+    S! E10! @A S2! E10! N3! @C N2! * N3! W9! !strike W2! @P W3! @2 E6! @E`,
 
 ];
 
@@ -348,6 +355,29 @@ function playRoute(sim, route) {
       assert.equal(sim.shiftCooldown, 0, "the route must allow enough time between shifts");
       sim.step({ shift: true });
       assert.equal(sim.night, !wasNight);
+    } else if (command === '!strike') {
+      // Clear the blocking rooftop exit-deck figure with the wrench, then re-center on the power pad.
+      const pad = sim.map.at(sim.x, sim.z);
+      for (let i = 0; i < Math.ceil(6 / STEP) && sim.life === 'alive'; i++) {
+        const threat = sim.ghosts
+          .filter(g => g.active && !g.banished && g.z < 5 * 2.4)
+          .sort((a, b) => Math.hypot(a.x - sim.x, a.z - sim.z) - Math.hypot(b.x - sim.x, b.z - sim.z))[0];
+        if (!threat) break;
+        const dist = Math.hypot(threat.x - sim.x, threat.z - sim.z);
+        sim.look(Math.atan2(threat.x - sim.x, sim.z - threat.z) - sim.yaw, -sim.pitch);
+        sim.step({
+          forward: dist > 1.75 ? .65 : 0,
+          attack: dist < 2.25 && !sim.roofCombat.swinging
+        });
+        if (sim.roofCombat.banished > 0) break;
+      }
+      assert.ok(sim.roofCombat.banished > 0, 'rooftop wrench clears the blocking figure');
+      for (let i = 0; i < Math.ceil(2.2 / STEP) && sim.life === 'alive'; i++) {
+        const dist = Math.hypot(pad.x - sim.x, pad.z - sim.z);
+        if (dist < .054) break;
+        sim.look(Math.atan2(pad.x - sim.x, sim.z - pad.z) - sim.yaw, -sim.pitch);
+        sim.step({ forward: Math.min(1, dist * 4), sprint: dist > .8 });
+      }
     } else if (command.startsWith('@door:')) {
       const id=command.slice(6);
       assert.equal(sim.getInteraction()?.id,id,'reach the closed passage shutter');
@@ -380,24 +410,56 @@ test("an authored route clears four chapters and Annex to reach the complete end
   const sim = start();
   for (const [chapter, route] of completeRoutes.entries()) {
     assert.equal(sim.levelIndex, chapter);
+    // Walk from the physical lift landing to the original route start.
+    if (chapter > 0 && sim.map.at(sim.x,sim.z).row > sim.map.spawn.row) nextCell(sim,'N');
     playRoute(sim, route);
     assert.deepEqual([...sim.completed].sort(), ["A", "B", "C"]);
     assert.equal(sim.progress.evidence.length, (chapter + 1) * 2);
     assert.equal(sim.departing, true);
-    advance(sim, 1.3);
+    advance(sim, 4.1);
     if (chapter === 1) {
       assert.equal(sim.level.id, 'crimson-archive');
-      for (const [row, marker] of [[6,'A'],[8,'B'],[11,'E']]) {
-        const target = sim.map.get(4,row);
-        for (let i=0; i<720 && Math.abs(sim.z-target.z)>.05; i++) {
-          sim.step({forward: Math.max(-1, Math.min(1, (sim.z-target.z)*10))});
+      const crimsonMoveTo = (tx, tz) => {
+        for (let i = 0; i < 360; i++) {
+          const dist = Math.hypot(tx - sim.x, tz - sim.z);
+          if (dist < .08 || sim.life !== 'alive') break;
+          const g = sim.ghosts[0];
+          sim.look(Math.atan2(g.x - sim.x, sim.z - g.z) - sim.yaw, -sim.pitch);
+          const wx = (tx - sim.x) / dist, wz = (tz - sim.z) / dist;
+          const fx = Math.sin(sim.yaw), fz = -Math.cos(sim.yaw);
+          const sx = Math.cos(sim.yaw), sz = Math.sin(sim.yaw);
+          sim.step({ forward: wx * fx + wz * fz, side: wx * sx + wz * sz, sprint: true });
         }
-        interact(sim,marker);
+        assert.equal(sim.life, 'alive', 'crimson route must survive');
+      };
+      const crimsonWalk = (dir, steps = 1) => {
+        const [dx, dz] = directions[dir];
+        for (let s = 0; s < steps; s++) {
+          const cur = sim.map.at(sim.x, sim.z);
+          const next = sim.map.get(cur.col + dx, cur.row + dz);
+          crimsonMoveTo(next.x, next.z);
+        }
+      };
+      crimsonWalk('E', 3); crimsonWalk('N', 3); interact(sim, 'A');
+      crimsonWalk('S', 2); crimsonWalk('E', 5); crimsonWalk('S', 4);
+      crimsonWalk('E', 4); crimsonWalk('N', 2); crimsonWalk('E', 1); interact(sim, 'B');
+      crimsonWalk('E', 3); crimsonWalk('S', 1);
+      crimsonMoveTo(17.5 * 2.4, 11.78 * 2.4);
+      assert.equal(sim.getInteraction()?.type, 'room-door');
+      sim.step({ interact: true });
+      for (let i = 0; i < 110; i++) {
+        const g = sim.ghosts[0];
+        sim.look(Math.atan2(g.x - sim.x, sim.z - g.z) - sim.yaw, -sim.pitch);
+        sim.step({});
       }
-      advance(sim,1.3);
+      crimsonWalk('S', 4); crimsonWalk('W', 2); crimsonWalk('N', 1); crimsonWalk('W', 5); interact(sim, 'C');
+      crimsonWalk('E', 1); crimsonWalk('N', 2); crimsonWalk('W', 2); crimsonWalk('N', 4);
+      crimsonWalk('W', 5); crimsonWalk('S', 3); interact(sim, 'E');
+      assert.deepEqual([...sim.completed].sort(), ['A', 'B', 'C']);
+      advance(sim, 4.1);
       assert.equal(sim.level.id, 'backrooms');
       runTransfer(sim);
-      advance(sim, 1.3);
+      advance(sim, 4.1);
     }
   }
   assert.equal(sim.mode, "won");
@@ -430,7 +492,7 @@ test('the archive pursuit preserves work across captures and refresh, then relea
   assert.deepEqual([...restored.completed].sort(),['A','B','C']);
   restored.mode='playing';
   runTransfer(restored);
-  advance(restored,1.3);
+  advance(restored, 4.1);
   assert.equal(restored.level.id,'roof');
   assert.equal(restored.saveData().backrooms,false);
   assert.equal(new Simulation3D({progress:{schema:1,chapter:2}}).chase,null);
@@ -450,6 +512,10 @@ test('long phase bridges cannot be jumped or walked in the wrong phase', () => {
 
 test('the far wall stops runners beside the physical exit frame', () => {
   const { centerX, endZ } = BACKROOMS_TRACK;
-  for (const side of [-1, 1]) assert.equal(chaseBlocked(centerX + side * 2, endZ - .01, 0, .23), true);
-  assert.equal(chaseBlocked(centerX, endZ - .01, 0, .23), false);
+  for (const side of [-1, 1]) {
+    assert.equal(chaseBlocked(centerX + side * 2, endZ - .01, 0, .23), false, 'floor before the visible portal is not an invisible wall');
+    assert.equal(chaseBlocked(centerX + side * 2, endZ - .76, 0, .23), true);
+  }
+  assert.equal(chaseBlocked(centerX, endZ - .76, 0, .23), false);
+  assert.equal(chaseBlocked(centerX, endZ - 3, 0, .23), true, 'the cabin recess is not an endless walkable void');
 });

@@ -13,10 +13,11 @@ const bounds = new Sphere(new Vector3(0, .9, 0), 1.55);
 const worldPoint = new Vector3();
 let preparedOffice = null;
 let preparedCrimson = null;
-const figureAssets = [
-  { file: 'archive-nurse', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() },
-  { file: 'kuntilanak-merah', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() }
-];
+// Both encounters share one detailed nurse asset and immutable geometry/maps.
+// Behaviour and per-actor materials remain independent; one fetch cannot leave
+// a second, unrelated red-dress model as the active fallback.
+const nurseAsset = { file: 'archive-nurse-detailed', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() };
+const figureAssets = [nurseAsset, nurseAsset];
 const MODEL_TIMEOUT_MS = 30000;
 
 async function loadFigureAsset(asset, retry) {
@@ -62,8 +63,7 @@ function requestFigure(crimson) {
         let meshes = 0;
         scene.traverse(object => { if (object.isMesh) { shared.add(object.geometry); meshes++; } });
         if (!meshes) throw new Error('Creature model contains no meshes: ' + asset.file);
-        if (crimson) preparedCrimson = scene;
-        else preparedOffice = scene;
+        preparedCrimson = preparedOffice = scene;
         asset.status = 'ready';
         asset.error = null;
         for (const reference of asset.waitingActors) {
@@ -167,7 +167,8 @@ function attachOfficePose(actor, figure, joints) {
     ...rest(bone), axis: axis.applyQuaternion(bone.getWorldQuaternion(new Quaternion()).invert()), depth
   }));
   actor.pose = {
-    figure, wounds: actor.pose?.wounds ?? [], ribs: joint('spine02'), head: rest(actor.head), jaw: joint('jaw'),
+    figure, wounds: actor.pose?.wounds ?? [], hips: joint('root'), neck: joint('neck02'),
+    ribs: joint('spine02'), head: rest(actor.head), jaw: joint('jaw'),
     arms: ['R', 'L'].map((side, index) => ({
       side: index ? 1 : -1,
       shoulder: joint('upperarm01.' + side), elbow: joint('lowerarm01.' + side),
@@ -255,6 +256,36 @@ function attachCrimsonPose(actor, figure, joints) {
   figure.userData.plantY = figure.position.y;
 }
 
+function attachNurseCrimsonPose(actor, figure, joints) {
+  const pose = actor.pose;
+  pose.hips = rest(joints.get('root'));
+  pose.neck = rest(joints.get('neck02'));
+  pose.clavicles = [rest(joints.get('clavicle.R')), rest(joints.get('clavicle.L'))];
+  pose.hair = pose.hairFront = null;
+  // Calibrate the actual MakeHuman nurse rest, never the removed red-dress
+  // model's Mixamo bone axes. Store body-space bases after the arms settle.
+  relaxCrimsonTPose(pose);
+  figure.updateWorldMatrix(true, true);
+  const bodyInverse = actor.body.group.getWorldQuaternion(new Quaternion()).invert();
+  const main = [pose.hips, pose.ribs, pose.neck, pose.head, pose.jaw, ...pose.clavicles,
+    ...pose.arms.flatMap(a => [a.shoulder,a.elbow,a.wrist]),
+    ...pose.legs.flatMap(l => [l.hip,l.knee,l.ankle])];
+  for (const joint of main) {
+    if (!joint?.object) continue;
+    joint.frame = bodyInverse.clone().multiply(joint.object.getWorldQuaternion(new Quaternion()));
+    joint.inverseFrame = joint.frame.clone().invert();
+  }
+  figure.userData.plantY = figure.position.y;
+}
+
+export function setMourningDetail(actor, distance = 0, contact = false) {
+  if (!actor.lodParts?.length) return;
+  const next = contact || distance < 8 ? 0 : distance > 10 ? 1 : actor.detailLevel;
+  if (next === actor.detailLevel) return;
+  actor.detailLevel = next;
+  for (const mesh of actor.lodParts) mesh.visible = mesh.userData.nurseLod === next;
+}
+
 export function attachMourningFigure(actor) {
   const prepared = actor.crimson ? preparedCrimson : preparedOffice;
   if (!prepared || actor.pose) return;
@@ -269,12 +300,9 @@ export function attachMourningFigure(actor) {
   figure.traverse(object => {
     if (!object.isMesh) return;
     object.material = object.material.clone();
-    if (!actor.crimson) {
-      const dye = uniformDye(object.material.name, actor.crimson);
-      if (dye) object.material.color.set(dye); // Same skin, enamel, gauze, cap and metal in both encounters.
-    } else if ('emissiveIntensity' in object.material) {
-      object.material.emissiveIntensity = .28;
-    }
+    const dye = uniformDye(object.material.name, actor.crimson);
+    if (dye) object.material.color.set(dye);
+    if ('emissiveIntensity' in object.material) object.material.emissiveIntensity = 0;
     const crisp = Math.min(8, actor.renderer?.capabilities.getMaxAnisotropy() || 1);
     for (const field of ['map','normalMap']) {
       const texture = object.material[field];
@@ -283,17 +311,15 @@ export function attachMourningFigure(actor) {
         texture.needsUpdate = true;
       }
     }
-    if (!actor.crimson) {
-      const wet = installWoundFinish(object.material,woundKind(object.material.name,true),-1);
-      if (wet) wounds.push(wet);
-    }
+    const wet = installWoundFinish(object.material,woundKind(object.material.name,true),-1);
+    if (wet) wounds.push(wet);
     object.castShadow = true;
     object.receiveShadow = true;
     if (object.isSkinnedMesh) {
       const original = object.skeleton;
       object.boundingSphere = bounds;
-      // This centimetre rig shrinks the metre-sized shared sphere to 1.8 cm;
-      // keep its single animated mesh visible, including shader-driven cloth.
+      // Keep the animated contact poses and bounded shader cloth visible;
+      // the historical centimetre-rig workaround is no longer the asset scale.
       if (actor.crimson) object.frustumCulled = false;
       if (!skins.has(original)) {
         skins.set(original, new Skeleton(original.bones.map(bone => joints.get(boneLabel(bone))), original.boneInverses));
@@ -301,16 +327,20 @@ export function attachMourningFigure(actor) {
       object.skeleton = skins.get(original);
     }
   });
-  if (actor.crimson) {
-    actor.pose = { wounds };
-    attachCrimsonPose(actor, figure, joints);
-  } else {
-    actor.pose = { wounds };
-    attachOfficePose(actor, figure, joints);
-    actor.pose.wounds = wounds;
-  }
+  actor.nurse = true;
+  actor.pose = { wounds };
+  attachOfficePose(actor, figure, joints);
+  actor.pose.wounds = wounds;
+  if (actor.crimson) attachNurseCrimsonPose(actor, figure, joints);
+  actor.lodParts = [];
+  figure.traverse(mesh => {
+    if (!mesh.isMesh || mesh.userData.nurseLod == null) return;
+    actor.lodParts.push(mesh);
+    mesh.visible = mesh.userData.nurseLod === 0;
+  });
+  actor.detailLevel = 0;
   actor.body.group.add(figure);
-  if (actor.crimson) installCrimsonSecondaryMotion(actor);
+  installCrimsonSecondaryMotion(actor);
   actor.group.userData.authoredCreature = true;
 }
 
@@ -342,10 +372,61 @@ export function createMourningFigure(group, seed, theme, renderer, crimson = fal
 }
 
 const offset = new Euler();
+const boneOffset = new Quaternion();
 const footPoint = new Vector3();
 function poseBone(joint, pitch, yaw, roll) {
   if (!joint?.object) return;
-  joint.object.quaternion.setFromEuler(offset.set(pitch, yaw, roll)).premultiply(joint.rest);
+  boneOffset.setFromEuler(offset.set(pitch, yaw, roll));
+  if (joint.frame) boneOffset.premultiply(joint.inverseFrame).multiply(joint.frame);
+  joint.object.quaternion.copy(joint.rest).multiply(boneOffset);
+}
+
+function smoothNursePose(actor, dt, reduced, contact) {
+  const pose = actor.pose;
+  const memory = actor.nurseFollow ??= {
+    joints: [pose.ribs,pose.head,pose.jaw,...pose.mouth,
+      ...pose.arms.flatMap(a=>[a.shoulder,a.elbow,a.wrist,...a.fingers]),
+      ...pose.legs.flatMap(l=>[l.hip,l.knee,l.ankle])].filter(j=>j?.object).map(j=>({
+        node:j.object,previous:j.object.quaternion.clone(),target:new Quaternion(),
+        rate:pose.arms.some(a=>a.wrist===j)?7.4:j===pose.head?6.8:pose.legs.some(l=>l.hip===j||l.knee===j||l.ankle===j)?13:10,
+      })), y:pose.figure.position.y,
+  };
+  const step=Math.max(0,Math.min(.1,dt));
+  for(const joint of memory.joints){
+    joint.target.copy(joint.node.quaternion);
+    joint.previous.slerp(joint.target,1-Math.exp(-step*(contact?22:reduced?16:joint.rate)));
+    joint.node.quaternion.copy(joint.previous);
+  }
+  memory.y+=(pose.figure.position.y-memory.y)*(1-Math.exp(-step*14));
+  pose.figure.position.y=memory.y;
+}
+
+function nurseFingerPose(actor, grip, time, dt, surface) {
+  if (!actor.nurse) return;
+  for(const [side,arm] of actor.pose.arms.entries()) for(const [index,finger] of arm.fingers.entries()) {
+    const digit=Math.floor(index/3), joint=index%3;
+    const plant=surface ? .22+.18*Math.max(0,Math.cos((actor.crimsonMotion?.climbPhase??0)*Math.PI*2+side*Math.PI)) : 0;
+    const goal=.12+.66*grip+plant+.025*Math.sin(time*3.4+digit*.69+side)*(.5+joint*.2);
+    finger.smoothedCurl ??= goal;
+    finger.smoothedCurl += (goal-finger.smoothedCurl)*(1-Math.exp(-Math.max(0,dt)*12));
+    finger.object.quaternion.setFromAxisAngle(finger.axis,finger.depth*finger.smoothedCurl).premultiply(finger.rest);
+  }
+}
+
+function nurseFootPlant(actor, gait, moving, contact) {
+  if (!actor.nurse) return;
+  const pose=actor.pose;
+  const feet=actor.nurseFeet??=pose.legs.map(()=>({stance:false,target:new Vector3()}));
+  pose.figure.updateWorldMatrix(true,true);
+  for(const [i,leg] of pose.legs.entries()) {
+    if(!leg.ankle?.object)continue;
+    const memory=feet[i],stance=contact||!moving||Math.cos(gait+i*Math.PI)>-.06;
+    const here=leg.ankle.object.getWorldPosition(new Vector3());
+    if(!stance){memory.stance=false;continue;}
+    if(!memory.stance||here.distanceTo(memory.target)>.50){memory.target.copy(here);memory.stance=true;}
+    memory.target.y=actor.group.position.y+leg.standY;
+    reachToward(leg.hip.object,leg.knee.object,leg.ankle.object,memory.target,moving?.65:.42);
+  }
 }
 
 function fineFlinch(actor,pose,flinch,time,reduced) {
@@ -577,7 +658,9 @@ function alignContactEnd(joint,contact,strength) {
   if (!joint || strength<=0) return;
   const [origin,tip,direction,tangent,normal]=ik;
   joint.getWorldQuaternion(qWorld);
-  const child=joint.children.find(object=>object.isBone);
+  let child;
+  joint.traverse(object=>{if (!child && object.isBone && /finger3-1/.test(object.name)) child=object;});
+  child ??= joint.children.find(object=>object.isBone);
   if (child) {
     joint.getWorldPosition(origin);
     child.getWorldPosition(tip);
@@ -1050,6 +1133,8 @@ export function poseCrimsonFigure(actor, { time, gaze, watching, charging, attac
     }
   }
   applyCrimsonTargets(actor, pose, used, step, reduced, firstPose);
+  nurseFingerPose(actor, capture?.grip ?? attack ?? (charging ? .34 : .06), time, step, climbing);
+  for (const wet of pose.wounds) wet.value = capture ? .65 : .25;
   const bob = (mode === 'rush' && !held) ? Math.abs(Math.sin(gait)) * .035 + .04 * Math.max(0, Math.sin(gait * .5 + .35)) : 0;
   const crouch = (capture || attack) ? .06 * (capture?.grip ?? attack ?? 0) + .11 * (capture?.drop ?? 0) : 0;
   const yTarget = plant + bob - crouch;
@@ -1065,7 +1150,7 @@ export function poseCrimsonFigure(actor, { time, gaze, watching, charging, attac
     ? weight * motion.bodyPitch * ((mode === 'wall' || mode === 'ceiling' || mode === 'drop') ? Math.max(ease, .4) : (1 - ease))
     : 0;
   if (climbing || dropping) keepCrimsonOffSolids(actor, surface, surfaceContact);
-  else plantCrimsonOnFloor(actor);
+  else { nurseFootPlant(actor, gait, moving, Boolean(capture || attack)); plantCrimsonOnFloor(actor); }
   if (climbIk) applyCrimsonClimbIK(actor, pose, surface || 'wall', ikWeight, surfaceContact, step);
   // Final push after the last plant: fingers, toes and hair mesh must stay
   // on the room side, even if that eases a limb a few centimetres off the plane.
@@ -1084,6 +1169,14 @@ export function poseMourningFigure(actor, { time, gaze, watching, charging, atta
   applyPreparedCreatureTextures(actor);
   if(actor.flinchBase){for(const [joint,q] of actor.flinchBase)joint.quaternion.copy(q);actor.flinchBase.clear();}
   const { arms, legs, figure, ribs, head, jaw, mouth } = pose;
+  // The surface frame's +Y is its normal, not the direction of travel. The
+  // nurse must flatten her torso along the plane before posing the limbs.
+  // Otherwise the Office variant hangs head-first out of a ceiling.
+  const crawlTarget = surface && !capture ? (surfaceWeight ?? 1) : 0;
+  actor.nurseCrawlBlend ??= crawlTarget;
+  actor.nurseCrawlBlend += (crawlTarget-actor.nurseCrawlBlend)*(1-Math.exp(-Math.max(0,dt)*9));
+  if (capture) actor.nurseCrawlBlend=0;
+  alignCrimsonClimb(actor,surface,actor.nurseCrawlBlend);
   const alarm = MathUtils.smoothstep(gaze, 0, .78);
   if (charging) actor.release = 1;
   else actor.release = Math.max(0, (actor.release ?? 0) - dt * 3.7);
@@ -1092,7 +1185,8 @@ export function poseMourningFigure(actor, { time, gaze, watching, charging, atta
   const reach = Math.max(attack, charging ? .77 + alarm * .23 : alarm * .23);
   const grief = (1 - Math.max(alarm, attack)) * (1 - release*.68) * (charging ? .24 : 1);
   const limp = actor.crimson ? 1 : .58;
-  const breath = reduced ? 0 : Math.sin(time * 3.15 + actor.seed) * (1-recognition*.9);
+  const breath = reduced ? 0 : Math.sin(time * 1.7 + actor.seed) * (1-recognition*.9);
+  const sway = reduced ? 0 : Math.sin(time * .72 + actor.seed) * (.045 + grief * .03);
   if (moving) actor.movementTime += travel * (actor.crimson ? 7.6 : 5.8);
   const stride = reduced || !moving ? 0 : Math.sin(actor.movementTime + .31 * Math.sin(actor.movementTime*.5));
   const performance = clerkPerformance(actor.performance,{time,dt,seed:actor.seed,gait:actor.movementTime,
@@ -1100,8 +1194,8 @@ export function poseMourningFigure(actor, { time, gaze, watching, charging, atta
   const drag = reduced ? 0 : Math.max(0, -stride) ** 2 * limp;
   const snap = reduced || !charging ? 0 : Math.sin(actor.movementTime * .50) ** 9 * limp;
   // Short, irregular neck corrections instead of supernatural wing motion.
-  const shiver = reduced ? 0 : Math.sin(time * 17 + actor.seed) * alarm;
-  const hitch = reduced ? 0 : Math.sin(time * 2.9 + actor.seed) ** 11 * (.021 + .050 * alarm);
+  const shiver = reduced ? 0 : Math.sin(time * 4.4 + actor.seed) * alarm;
+  const hitch = reduced ? 0 : Math.sin(time * 1.9 + actor.seed) ** 5 * (.012 + .023 * alarm);
   const grip = capture?.grip ?? 0;
   const cover = capture?.cover ?? 0;
   const resistance = capture?.resistance ?? 0;
@@ -1114,7 +1208,7 @@ export function poseMourningFigure(actor, { time, gaze, watching, charging, atta
     + Math.abs(stride) * .025 + performance.lift - drag * .031 - .048 * grip - .11 * drop;
   poseBone(ribs, .11 * grief + .27 * reach + .22 * cover - .18 * drop - .15*recognition - .32*release + performance.ribPitch,
     -.029 * grief + stride * .08 + direction * (.11 * grip - .07 * resistance),
-    -.06 * grief + breath * .019 + direction * .076 * drop - .19 * drag + performance.ribRoll);
+    -.06 * grief + breath * .019 + sway + direction * .076 * drop - .19 * drag + performance.ribRoll);
   poseBone(head, .30 * grief - .33 * reach + .024 * breath - .14 * grip + .34 * drop - hitch - .16*recognition + .26*release,
     -.075 * grief + shiver * .025 - direction * .14 * cover + hitch * .7 - .24*release + performance.neckTurn,
     .16 * grief - .085 * reach + .026 * shiver + direction * .17 * grip + .13*recognition + .31*snap + performance.neckTilt);
@@ -1147,8 +1241,8 @@ export function poseMourningFigure(actor, { time, gaze, watching, charging, atta
   let lowestFoot = Infinity;
   for (const [index, { hip, knee, ankle, standY }] of legs.entries()) {
     const step = stride * (index ? 1 : -1);
-    const hipBend = step * .64 - .09 * reach - .25 * grip - .25 * drop;
-    const kneeBend = Math.max(0, step) * (index ? .71 : .58) + (index ? .11 : .04) * drag + .28 * grip + .38 * drop;
+    const hipBend = step * .78 - .09 * reach - .25 * grip - .25 * drop;
+    const kneeBend = Math.max(0, step) * (index ? .92 : .7) + (index ? .16 : .06) * drag + .28 * grip + .38 * drop;
     poseBone(hip, hipBend, 0, (index ? 1 : -1) * .044);
     poseBone(knee, kneeBend, 0, 0);
     poseBone(ankle, capture ? -hipBend - kneeBend : performance.toe * (index ? 1 : -.72), 0, 0);
@@ -1160,4 +1254,14 @@ export function poseMourningFigure(actor, { time, gaze, watching, charging, atta
   if (capture && Number.isFinite(lowestFoot)) figure.position.y -= lowestFoot;
   if(surface&&!capture)surfacePose(actor,pose,surface,surfaceWeight,reduced,surfaceContact);
   if(!capture&&!charging)fineFlinch(actor,pose,flinch,time,reduced);
+  smoothNursePose(actor,dt,reduced,Boolean(capture||attack));
+  if(surface&&!capture&&surfaceContact){
+    keepCrimsonOffSolids(actor,surface,surfaceContact);
+    const motion=ensureCrimsonMotion(actor);
+    if(moving)motion.climbPhase+=Math.max(0,travel)*.80;
+    applyCrimsonClimbIK(actor,pose,surface,(surfaceWeight??1)*actor.nurseCrawlBlend,surfaceContact,dt);
+    keepCrimsonOffSolids(actor,surface,surfaceContact);
+  }
+  if(!surface){nurseFootPlant(actor,actor.movementTime,moving,Boolean(capture));plantCrimsonOnFloor(actor);}
+  updateCrimsonSecondaryMotion(actor,{dt,time,reduced,surfaceContact,ceiling:ARCHIVE_CEILING});
 }

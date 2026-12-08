@@ -1,3 +1,5 @@
+import { doorTopology } from './door-topology.js';
+
 export const TILE = 2.4;
 export const ROOF_WALL_HEIGHT = 1.38;
 
@@ -162,7 +164,8 @@ const roof = plan(27, 19, [
   ["S", 11, 16], ["L", 11, 15], ["L", 10, 10], ["L", 14, 3], ["L", 15, 15],
   ["A", 13, 8], ["1", 3, 10], ["B", 3, 7], ["2", 9, 2],
   ["C", 23, 7], ["P", 12, 2], ["E", 15, 2], ["G", 1, 5], ["H", 14, 6],
-  ["J", 25, 1], ["!", 20, 7], ["~", 22, 6], ["!", 21, 1],
+  ["J", 25, 1], ["G", 15, 9], ["H", 20, 11], ["J", 8, 1],
+  ["!", 20, 7], ["~", 22, 6], ["!", 21, 1], ["~", 13, 6], ["!", 23, 9],
 ], { enclosed: false, shortcut: shortcuts[2] });
 
 export const LEVELS = [
@@ -242,7 +245,8 @@ export const LEVELS = [
 export function decodeLevel(spec) {
   const depth = spec.rows.length;
   const width = spec.rows[0].length;
-  const cells = Array.from({ length: depth }, () => Array(width).fill(null));
+  const layout = doorTopology(spec, TILE);
+  const cells = new Map();
   const tiles = [];
   const walls = [];
   const floors = [];
@@ -256,15 +260,14 @@ export function decodeLevel(spec) {
   let exit = null;
   let power = null;
 
-  for (const [row, line] of spec.rows.entries()) {
-    if (line.length !== width) throw new Error(`Unequal row widths in level ${spec.id}`);
-    for (const [col, kind] of [...line].entries()) {
-      if (kind === " ") continue;
+  if (spec.rows.some(line => line.length !== width)) throw new Error(`Unequal row widths in level ${spec.id}`);
+  for (const source of layout.cells) {
+      const { col, row, kind } = source;
       if (kind !== "#" && !floorKinds.has(kind)) {
         throw new Error(`Unknown tile ${kind} in level ${spec.id}`);
       }
-      const tile = { kind, col, row, x: (col + .5) * TILE, z: (row + .5) * TILE };
-      cells[row][col] = tile;
+      const tile = { ...source, x: (col + .5) * TILE, z: (row + .5) * TILE };
+      cells.set(`${col}/${row}`, tile);
       tiles.push(tile);
       if (kind === "#") {
         walls.push(tile);
@@ -300,7 +303,6 @@ export function decodeLevel(spec) {
         Object.assign(tile, { id: `hazard${col}-${row}`, phase: kind === "~" ? DAY : NIGHT });
         hazards.push(tile);
       }
-    }
   }
   if (!spawn || !exit) throw new Error(`Level ${spec.id} requires a spawn and an exit`);
   // Relocating a rooftop apparition must not silently change its patrol seed,
@@ -312,13 +314,15 @@ export function decodeLevel(spec) {
     const rank = tile => { const index=original.indexOf(tile.id); return index < 0 ? 3 : index; };
     ghosts.sort((a,b) => rank(a)-rank(b));
   }
-  const get = (col, row) => cells[row]?.[col] ?? null;
+  const get = (col, row) => cells.get(`${col}/${row}`) ?? null;
   const shortcut = spec.shortcut && {
     title: spec.shortcut.title,
     pads: spec.shortcut.pads.map(([col, row]) => get(col, row)),
   };
   return {
-    width, depth, worldWidth: width * TILE, worldDepth: depth * TILE, tiles, walls, floors,
+    width, depth, worldWidth: (layout.bounds.maxCol - layout.bounds.minCol + 1) * TILE,
+    worldDepth: (layout.bounds.maxRow - layout.bounds.minRow + 1) * TILE,
+    bounds: layout.bounds, doorways: [...layout.doors, ...(spec.doorways ?? [])], rooms: layout.rooms, tiles, walls, floors,
     spawn, exit, power, lamps, stations, clues, notes, ghosts, hazards, shortcut, get,
     at: (x, z) => get(Math.floor(x / TILE), Math.floor(z / TILE)),
   };

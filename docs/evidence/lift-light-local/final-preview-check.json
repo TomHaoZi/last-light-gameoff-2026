@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-08",
+  "scope": "Final Browser-pane checks after bloom, HUD, ambience gate, ending guard and landing collision fixes; not a full campaign playthrough",
+  "regression": {"tests": 249, "passed": 249, "failed": 0, "syntaxModules": 176},
+  "presentationFixtures": [
+    {"name":"quiet", "interference":0, "blur":0},
+    {"name":"far-threat", "interference":0, "blur":0.28},
+    {"name":"close-threat", "interference":0.9997751326758211, "blur":0.7066666666666668},
+    {"name":"reduced", "interference":0, "blur":0.2685333333333334},
+    {"name":"recovered", "interference":0, "blur":0}
+  ],
+  "realInputFinalRide": {
+    "from":"backrooms", "to":"boiler", "entry":"lift", "life":"alive",
+    "renderedFrames":214, "movingFrames":81,
+    "closedDuringTravel":true, "insideCab":true, "noBlackout":true,
+    "movingHUD":"Travelling · doors locked"
+  },
+  "realInputClosedLanding": {
+    "scene":"backrooms", "pursuitStarted":false,
+    "z":344.82099430688794, "signedDistanceFromDoor":-0.33900569311203754,
+    "interaction":"arrival-lift", "life":"alive"
+  },
+  "finalScreenshot":"roof-blood-moon-final.jpg",
+  "humanAudioListening":false,
+  "physicalMobileAcceptance":false,
+  "published":false
+}
