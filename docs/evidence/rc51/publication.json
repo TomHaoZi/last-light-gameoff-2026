@@ -1,0 +1,55 @@
+{
+  "version": "3.0.0-rc.51",
+  "status": "published-and-integrity-verified",
+  "source": {
+    "repository": "https://github.com/TomHaoZi/last-light-gameoff-2026",
+    "commit": "4bf96328a579b06003daf1bfb774734aca3248d3",
+    "releaseBranch": "release/rc51",
+    "tag": "v3.0.0-rc.51",
+    "changedBlobsVerified": 89,
+    "strategy": "Fast-forward from existing remote main history in an isolated curated publication checkout; original local history, working tree and archived releases retained.",
+    "publicationRecords": "Documentation/tooling-only follow-up; the tested source tag and runtime ZIP remain unchanged."
+  },
+  "githubRelease": {
+    "id": 473858722,
+    "url": "https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.51",
+    "publishedAt": "2026-12-08T14:53:36Z",
+    "draft": false,
+    "prerelease": true,
+    "assetId": 850824629,
+    "asset": "last-light-3d-3.0.0-rc.51-html5.zip",
+    "download": "https://github.com/TomHaoZi/last-light-gameoff-2026/releases/download/v3.0.0-rc.51/last-light-3d-3.0.0-rc.51-html5.zip",
+    "bytes": 88554513,
+    "sha256": "ed4b92366ffdec9fa86ec0a37db8bacfe4e3d13ed74ab264d824c46f89be20a3",
+    "serverDigestMatches": true
+  },
+  "itch": {
+    "page": "https://tomhao.itch.io/last-light",
+    "channel": "html5",
+    "buildId": 2639653,
+    "uploadId": 21215591,
+    "userVersion": "3.0.0-rc.51",
+    "uploadState": "completed",
+    "htmlConversion": "complete",
+    "publicPageSelectsUpload": true,
+    "cdnBase": "https://html-classic.itch.zone/html/21215591-2639653/",
+    "liveFileIntegrity": "passed",
+    "cdnVerifiedAt": "2026-12-08T14:52:34.290074+00:00",
+    "matchedFiles": 245,
+    "exactByteMatches": 243,
+    "htmlEntriesWithOnlyPermittedLoaderNormalization": 2,
+    "cdnReceipt": "cdn-verification.json",
+    "buildJsonExactMatch": true,
+    "detailedNurseExactMatch": true
+  },
+  "verification": {
+    "automatedTestsPassed": 262,
+    "syntaxCheckedModules": 181,
+    "packagedChapterAndClassicSmoke": "passed",
+    "newFullLiveBrowserCampaign": false,
+    "humanFinalMixListening": false,
+    "physicalMobileCertification": false,
+    "allGpuCertification": false,
+    "liveBrowserLimitation": "External URL attachment is not enabled on this installation. Actual extracted-package Browser smoke and all-file public CDN integrity are separate evidence, not a claim of a new live-browser campaign."
+  }
+}

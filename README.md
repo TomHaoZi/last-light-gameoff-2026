@@ -5,7 +5,7 @@
 
 [Play online](https://tomhao.itch.io/last-light) · [RC51 changes, verification and publication status](docs/releases-rc51.md)
 
-RC51 adds supported real-door routes, the detailed nurse family, a physical five-stop lift with return trips, and blood-night/lighting corrections. The candidate has **262 passing tests**, **181 syntax-checked modules**, and a separately verified packaged layout. [Scoped gameplay acceptance](docs/door-nurse-local.md). **The online page remains RC50 until the itch upload/activation receipt in the RC51 record confirms otherwise.** Human full-mix listening, physical mobile and a new complete browser campaign are not claimed.
+RC51 adds supported real-door routes, the detailed nurse family, a physical five-stop lift with return trips, and blood-night/lighting corrections. The candidate has **262 passing tests**, **181 syntax-checked modules**, and a separately verified packaged layout. [Scoped gameplay acceptance](docs/door-nurse-local.md). **RC51 is live** on itch (`html5` build 2639653 / upload 21215591); all **245 live files** passed package integrity verification, allowing only itch's exact loader injection in the two HTML entries. [Download RC51](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.51) · [Publication receipt](docs/evidence/rc51/publication.json). Human full-mix listening, physical mobile and a new complete browser campaign are not claimed.
 
 RC50's previous public build was 21020679. Its [historical acceptance](docs/releases-rc50.md) and old archives remain retained.
 

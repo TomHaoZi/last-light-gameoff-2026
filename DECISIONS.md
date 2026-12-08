@@ -1,5 +1,11 @@
 # Engineering / design decisions
 
+## RC51 publication: preserve histories and verify deployed bytes
+
+With explicit publication authorization, stage a curated source delta from existing remote main history instead of pushing an unrelated local snapshot containing oversized historical archives. Preserve remote archives and the original local worktree/history. Publish the sanitized editable-model copy only after reopening and comparing geometry, rig and used packed-image bytes; retain the raw local original. Do not upload credentials, local tools or unrelated oversized media.
+
+Keep the tested game tag and deterministic package immutable while adding publication receipts in a documentation-only follow-up. Record GitHub's artifact digest separately from itch's upload/build IDs, public embed selection and HTML-conversion status. Verify every deployed file against the package manifest; the only HTML exception is one literal known itch loader and trailing whitespace. Deployment integrity is not a substitute for a new full live-browser campaign, human audio listening or physical-device acceptance.
+
 ## Local 2026-12-08: walkable doors and an actual nurse rig
 
 A human-sized visible door must own a real supported route, not a model over a grid wall. Retain the old door identities in explicit topology; carve actual openings and enclosed space without translating saved anchors or replacing phase/task markers. Renderer, floor support, masonry cheeks, leaf collision and sight share the decoded plan. Annex uses a shared room envelope rather than pretending its old narrow map supports side rooms. Its branch must not bypass scene-door collision or replace nearby E prompts with generic pursuit advice. Use actual lift portal planes at both ends, and spawn pursuers inside physical boundaries with a bounded release rather than behind a wall.

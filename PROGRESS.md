@@ -1,5 +1,11 @@
 # Progress · 2.0.0-rc.1
 
+## 3.0.0-rc.51 · Published · 2026-12-08
+
+Published the real-door, detailed nurse and physical lift update with explicit user authorization. GitHub game source/tag identifies `4bf96328a579b06003daf1bfb774734aca3248d3`; the public RC51 prerelease serves the 88,554,513-byte ZIP with matching server SHA-256. itch `html5` build **2639653** / upload **21215591** completed and the public page selects it. All **245/245 live CDN files** match the tested package: 243 byte-identical, two HTML entries after only the exact known itch loader injection and trailing-whitespace normalization. BUILD and the detailed nurse match exactly.
+
+Release checks: **262 tests**, **181 syntax-checked modules**, and extracted-package five-chapter/Classic startup and asset smoke. This is not a new live-browser full campaign, human final-mix listening or physical-mobile/all-GPU certification. Source publication uses a curated fast-forward from existing remote history, retaining local originals and old releases; the public editable model is sanitized and reopened for geometry/rig/packed-image comparison. Records: [docs/releases-rc51.md](docs/releases-rc51.md), [publication receipt](docs/evidence/rc51/publication.json), [CDN receipt](docs/evidence/rc51/cdn-verification.json). Earlier local 'not published' entries below remain historical snapshots.
+
 ## Local real-door / detailed nurse correction · 2026-12-08 · Not published
 
 The previous lift acceptance did not cover 39 decorative doors that still sat over solid walls. Those retained Office/Crimson door identities now have real decoded floor, openings and passages/staff rooms. Four Annex side doors now lead to modeled, supported rooms using shared collision/floor plans; fix the chase collision bypass, E-hint priority, side-room lighting, end-wall placement and pursuer spawning beyond the rear wall. Door states survive travel/reload. Leaf reverse faces, hardware and hinges remain modeled on return.

@@ -2,7 +2,9 @@
 
 ## Publication status
 
-Release preparation. **Not yet uploaded in this record.** Publication receipts and immutable source/build identifiers will be added only after the actual operations succeed.
+**Published on 2026-12-08 with explicit user authorization.** [Play online](https://tomhao.itch.io/last-light) · [GitHub RC51 prerelease](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.51) · [Download HTML5 ZIP](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/download/v3.0.0-rc.51/last-light-3d-3.0.0-rc.51-html5.zip).
+
+Tested game source: [`4bf96328a579b06003daf1bfb774734aca3248d3`](https://github.com/TomHaoZi/last-light-gameoff-2026/commit/4bf96328a579b06003daf1bfb774734aca3248d3), tag `v3.0.0-rc.51`. Publication records are a documentation/tooling-only follow-up; the tested game tag and ZIP are unchanged. [Machine-readable publication receipt](evidence/rc51/publication.json).
 
 ## Included changes
 
@@ -36,8 +38,12 @@ The extracted RC51 package starts and reaches ready/playable states in Boiler, O
 
 This is startup/chapter/asset smoke, not a new full campaign or physical-device run.
 
-## Publication gate pending
+## Public deployment verification
 
-GitHub source commit and downloadable release artifact are ready to publish. **itch upload/activation is still blocked on completing the official butler browser authorization.** The old live build is not represented as updated. Actual source/release/upload identifiers will be recorded after their respective operations succeed.
+- GitHub release **473858722** is public, marked prerelease, published at `2026-12-08T14:53:36Z`. Its uploaded ZIP size and server SHA-256 exactly match the package receipt above.
+- itch `html5` wharf build **2639653** / upload **21215591**, user version `3.0.0-rc.51`, completed. The public game page selects that upload and HTML conversion is complete.
+- Public CDN base: `https://html-classic.itch.zone/html/21215591-2639653/`.
+- At `2026-12-08T14:52:34Z`, **245/245 files passed**: 243 byte-identical; `index.html` and `classic/index.html` differ only by one exact known itch `htmlgame.js` loader and trailing whitespace. No other normalization is permitted. `BUILD.json`, the detailed nurse GLB and all gameplay modules are exact package matches. There were 245 requests and no retries or failed files. [Full per-file CDN receipt](evidence/rc51/cdn-verification.json).
+- The local extracted package had actual Browser startup/chapter/Classic smoke. External URL attachment is not enabled on this installation, so public-CDN HTTP integrity is recorded separately, not presented as a new live-browser playthrough.
 
 Earlier local 'not published' records remain historical snapshots rather than being rewritten as release claims.
