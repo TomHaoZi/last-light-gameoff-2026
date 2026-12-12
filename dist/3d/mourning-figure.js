@@ -16,7 +16,7 @@ let preparedCrimson = null;
 // Both encounters share one detailed nurse asset and immutable geometry/maps.
 // Behaviour and per-actor materials remain independent; one fetch cannot leave
 // a second, unrelated red-dress model as the active fallback.
-const nurseAsset = { file: 'archive-nurse-detailed', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() };
+const nurseAsset = { file: 'archive-nurse-rounds', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() };
 const figureAssets = [nurseAsset, nurseAsset];
 const MODEL_TIMEOUT_MS = 30000;
 
@@ -278,13 +278,15 @@ function attachNurseCrimsonPose(actor, figure, joints) {
   figure.userData.plantY = figure.position.y;
 }
 
-export function setMourningDetail(actor, distance = 0, contact = false) {
+export function setActorDetail(actor, distance = 0, contact = false) {
   if (!actor.lodParts?.length) return;
   const next = contact || distance < 8 ? 0 : distance > 10 ? 1 : actor.detailLevel;
   if (next === actor.detailLevel) return;
   actor.detailLevel = next;
-  for (const mesh of actor.lodParts) mesh.visible = mesh.userData.nurseLod === next;
+  for (const mesh of actor.lodParts) mesh.visible = (mesh.userData.nurseLod ?? mesh.userData.workerLod) === next;
 }
+
+export { setActorDetail as setMourningDetail };
 
 export function attachMourningFigure(actor) {
   const prepared = actor.crimson ? preparedCrimson : preparedOffice;

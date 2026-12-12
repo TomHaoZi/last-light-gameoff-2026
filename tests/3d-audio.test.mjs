@@ -87,6 +87,47 @@ test('blood-night ambience uses a gated bus that closes in day and inside the ca
   assert.equal(ambience.length, 4, 'Gust and both delayed sirens share the phase gate');
 });
 
+test('quiet, walking and running steps have distinct recorded weight without a new sound source', () => {
+  const sound = new HorrorAudio();
+  sound.initialize(new OfflineAudioContext(2, 24_000, 24_000));
+  sound.recordings.set('step-stone', {});
+  sound.random = () => .5;
+  const steps = [];
+  sound.playRecording = (name, at, bus, gain, speed) => {
+    steps.push({ name, gain, speed, bus });
+    return true;
+  };
+  for (const pace of ['quiet', 'walk', 'run']) {
+    sound.lastCues.clear();
+    sound.cue('step', { surface: 'concrete', pace });
+  }
+  assert.equal(steps.length, 3);
+  assert.ok(steps.every(step => step.name === 'step-stone' && step.bus === sound.closeBus));
+  assert.ok(steps[0].gain < steps[1].gain && steps[1].gain < steps[2].gain);
+  assert.ok(steps[0].speed < steps[1].speed && steps[1].speed < steps[2].speed);
+});
+
+test('an injury sounds like one short body impact without a persistent tinnitus cue', async () => {
+  const rate = 24_000;
+  const context = new OfflineAudioContext(2, 2 * rate, rate);
+  const timeline = offlineTimeline(context);
+  const sound = new HorrorAudio();
+  sound.initialize(timeline.graph);
+  const calls = [];
+  const originalTone = sound.tone.bind(sound);
+  sound.tone = (...args) => { calls.push(args); return originalTone(...args); };
+  const buffer = await timeline.render([
+    [.10, () => { sound.cue('hit'); sound.update({ hp: 2, paused: false }); }],
+    [1.20, () => sound.update({ hp: 2, paused: false })],
+  ]);
+  const samples = buffer.getChannelData(0);
+  assert.ok(samples.every(Number.isFinite));
+  const peak = Math.max(...samples.subarray(2_500, 9_000).map(Math.abs));
+  assert.ok(peak > .01 && peak < .98, `impact peak ${peak}`);
+  assert.ok(calls.some(([at, hz]) => at < .2 && hz < 150), 'the immediate thump is missing');
+  assert.ok(calls.every(([, hz]) => hz < 4000), 'injury audio introduced a high ringing tone');
+});
+
 test('audio directions follow the rotating listener and distant sounds decay', () => {
   const sound = new HorrorAudio();
   sound.update({ x: 1, z: 7, yaw: Math.PI / 2 });

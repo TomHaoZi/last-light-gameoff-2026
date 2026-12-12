@@ -1,5 +1,7 @@
 # Late Worker model and wardrobe
 
+**Current local workshop variants:** `late-worker-shift.glb` and `archive-nurse-rounds.glb` retain the MakeHuman-derived bodies, wardrobe, textures and rig described below. LAST LIGHT added the service instruments, costume hardware, sewn pouches, document/pen details, shoe fittings and fitted near/distance geometry. Both `.blend` assemblies and the additive build script `art/blender/build_shift_actors.py` are retained. Older models named below are historical sources, not additional live enemies.
+
 `late-worker.glb` is a fitted and recolored combination of the MakeHuman Team’s human character mesh, rigging, eyes, skin and clothing. The model geometry, source textures and weights are derived from these artist assets, shared under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 - Base human `hm08`, default skeleton and weights, expression/body targets and high-poly brown eyes are from [MakeHuman at a8bc2d54ff0ac92e78ff71431b1023eda42bf482](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data). See [MakeHuman Asset License](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md).

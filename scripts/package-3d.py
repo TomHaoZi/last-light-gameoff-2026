@@ -8,18 +8,22 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.0.0-rc.51"
+VERSION = "3.0.0-rc.52"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
     "mourning-clerk", "mourning-clerk-human", "mourning-wings",
-    "archive-nurse", "kuntilanak-merah",
+    "archive-nurse", "kuntilanak-merah", "archive-nurse-detailed", "late-worker", "hooded-horror-woman",
 )}
-DEVELOPMENT_FILES = {"nurse-review.html"}
+HISTORIC_MODELS.update({"assets/janitor/janitor.glb", "assets/env/roof-strike-wrench.glb",
+    "assets/env/station-pressure.glb", "assets/env/station-flow.glb", "assets/env/station-timeclock.glb"})
+DEVELOPMENT_FILES = {"nurse-review.html", "lift-review.html", "floor-art-review.html"}
 REQUIRED_FILES = {
     "door-topology.js", "annex-doorways.js", "building-lift.js", "lift-ride.js",
     "lift-passenger.js", "lift-cab.js", "blood-moon.js", "moon-state.js",
-    "assets/creature/archive-nurse-detailed.glb",
+    "assets/creature/archive-nurse-rounds.glb", "lift-workshop.js", "shell-profiles.js", "service-equipment.js", "assets/env/service-equipment.glb", "assets/env/floor-wall-profiles.glb", "assets/env/passenger-lift-workshop.glb",
+    "assets/env/registry-double-face.glb", "assets/env/facility-portal-casings.glb", "assets/env/boiler-bleed-manifold.glb",
+    "assets/env/office-postal-bureau.glb", "assets/env/crimson-film-vault.glb", "assets/env/annex-intake-furniture.glb", "assets/env/roof-weather-port.glb",
     "inertia.js", "scene-doors.js", "scene-door-presentation.js", "sourced-doors.js",
     "assets/env/fire-shutter.glb", "assets/surfaces/door-wood-color.jpg",
     "assets/surfaces/door-wood-normal.jpg", "assets/surfaces/door-wood-rough.jpg",
@@ -39,7 +43,7 @@ REQUIRED_FILES = {
     "environment-assets.js", "archive-interior.js", "assets/env/archive-interior.glb",
     "vendor/loaders/GLTFLoader.js",
     "vendor/utils/BufferGeometryUtils.js", "vendor/utils/SkeletonUtils.js",
-    "assets/CREDITS.md", "assets/creature/late-worker.glb",
+    "assets/CREDITS.md", "assets/creature/late-worker-shift.glb",
     "assets/creature/SOURCES.md", "assets/env/CREDITS.md",
     "mourning-audio.js", "mourning-figure.js", "mourning-gaze.js", "mourning-capture.js", "creature-rig.js",
     "classic/mourning-clerk.js", "classic/mourning-capture-art.js",
@@ -47,11 +51,11 @@ REQUIRED_FILES = {
     "audio/mourning-sob-soft.m4a", "audio/mourning-sob-held.m4a",
     "assets/dialogue/CREDITS.md", "assets/surfaces/CREDITS.md",
     "audio/CREDITS.md", "air-effects.js", "service-lift.js", "station-traces.js", "workstation-models.js", "janitor-hands.js",
-    "assets/janitor/janitor.glb", "assets/janitor/CREDITS.md", "assets/env/service-lift.glb",
+    "assets/janitor/janitor-service-pair.glb", "assets/janitor/CREDITS.md", "assets/env/service-lift.glb",
     "plant-sets.js", "machinery-motion.js", "field-foley.js", "assets/env/boiler-plant.glb", "assets/env/roof-plant.glb",
     "checkpoint-lamp.js", "assets/env/checkpoint-lamp.glb",
     "assets/env/roof-garden-bed.glb", "assets/env/roof-irrigation-header.glb", "assets/env/roof-nursery-box.glb",
-    "roof-combat.js", "assets/env/roof-strike-wrench.glb", "assets/env/boiler-tool-chest.glb",
+    "roof-combat.js", "assets/env/roof-strike-wrench-service.glb", "assets/env/boiler-tool-chest.glb",
     "assets/env/archive-drawer-cabinet.glb", "assets/env/annex-steel-rack.glb", "assets/env/boiler-arrival-extractor.glb",
     "map-dressing.js", "assets/env/boiler-cylinder.glb", "assets/env/boiler-maintenance-box.glb",
     "assets/env/archive-notepads.glb", "assets/env/annex-shipping-crate.glb",
@@ -85,7 +89,8 @@ REQUIRED_FILES.update(
 REQUIRED_FILES.update(
     f"assets/env/{name}.glb" for name in
     ("compressor", "dispatch-radio", "fire-alarm", "records-desk", "records-lamp", "roof-condenser",
-     "station-flow", "station-pressure", "station-timeclock")
+     "station-flow-service", "station-pressure-service", "station-timeclock-service",
+     "station-flow-stand", "station-pressure-stand", "station-timeclock-stand")
 )
 REQUIRED_FILES.update(
     f"assets/surfaces/{kind}-{channel}.webp"
@@ -155,10 +160,10 @@ def collect_runtime():
     files["BUILD.json"] = (json.dumps({
         "edition": "LAST LIGHT 3D",
         "version": VERSION,
-        "status": "Release candidate — scoped verification",
+        "status": "Local model candidate — scoped verification, not published",
         "releaseNotes": "RELEASE_NOTES.md",
     }, indent=2) + "\n").encode("utf-8")
-    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc51.md").read_bytes()
+    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc52.md").read_bytes()
     return files
 
 

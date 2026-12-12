@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>LAST LIGHT · 轿厢部件检查</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#151918;color:#eee;font:14px system-ui}canvas{display:block;width:100vw;height:100vh}aside{position:absolute;bottom:12px;left:12px;background:#121716e6;padding:9px 12px;border:1px solid #87938866}select,input{vertical-align:middle}small{display:block;color:#cac9bd;margin-top:4px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><canvas></canvas><aside><label>部件机位 <select id="view"><option value="inside">轿厢 · 对门</option><option value="outside">门槛 · 向内</option><option value="panel">按钮 · 扶手</option><option value="back">后壁 · 扶手</option></select></label> <label>开门 <input id="opening" type="range" min="0" max="100" value="0"></label><small id="status">加载中…</small></aside>
+<script type="module">
+import * as THREE from 'three';
+import {LiftCab} from './lift-cab.js';
+const canvas=document.querySelector('canvas'), renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x252b2d);
+const cab=new LiftCab();scene.add(cab.group);cab.attachTo(new THREE.Vector3(),0);
+scene.add(new THREE.HemisphereLight(0xfff5d9,0x606a6d,1.0));
+const bounce=new THREE.DirectionalLight(0xc3dce3,1.8);bounce.position.set(.7,2.3,-2.2);scene.add(bounce);
+const camera=new THREE.PerspectiveCamera(62,1,.025,10);
+const views={inside:[[.52,1.58,1.71],[-.12,1.39,0]],outside:[[.22,1.53,-1.65],[0,1.28,1.72]],panel:[[-.22,1.49,1.03],[-.811,1.22,.38]],back:[[.58,1.50,.30],[-.18,1.2,1.80]]};
+const select=document.querySelector('#view'),range=document.querySelector('#opening'),status=document.querySelector('#status');
+function draw(){const [pos,target]=views[select.value];const openness=Number(range.value)/100;cab.update({doorOpen:openness,moving:false,arrived:openness===1,shaftScroll:0,currentCode:'F4'}, {direction:'up',to:'office'},0,0,true);camera.position.set(...pos);camera.lookAt(...target);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);renderer.render(scene,camera);status.textContent=`${cab.group.userData.authoredCab?'Blender 模型':'基础轿厢'} · 部件检查，非实玩 · ${renderer.info.render.triangles.toLocaleString()} 三角形`;}
+function onView(){range.value=select.value==='outside'?100:0;draw();}
+select.onchange=onView;range.oninput=draw;addEventListener('resize',draw);draw();await cab.artReady;draw();
+</script></html>

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { replaceServiceEquipment } from './service-equipment.js';
 
 // Authored, meter-scale set pieces. A kit merges the static pieces by material
 // so a gauge bank or a picket of louvers doesn't add a draw call per screw.
@@ -335,6 +336,7 @@ function pressureManifold(visual, x, z) {
   kit.rect(lamp, -.82, 2.209, .29, .35, .024, .18, .004);
   kit.light(-.73, 2.19, .55, 12, .42);
   kit.finish();
+  return replaceServiceEquipment(visual, 'PR19Regulator', kit.group);
 }
 
 function servicePortal(visual, x, z) {
@@ -360,6 +362,7 @@ function servicePortal(visual, x, z) {
     kit.round(red, pipeX, 2.985, .234, .034, .015, face, true);
   }
   kit.finish();
+  return replaceServiceEquipment(visual, 'RivetedServicePortal', kit.group);
 }
 
 function coolingBank(visual, x, z) {
@@ -381,6 +384,7 @@ function coolingBank(visual, x, z) {
     kit.rect(graphite, x, .57, .38, .095, .061, .15, .011);
   }
   kit.finish({ castShadow: false });
+  return replaceServiceEquipment(visual, 'TwinCoolingReturn', kit.group, [0], false);
 }
 
 function archiveCeiling(visual, x, z) {
@@ -408,6 +412,7 @@ function archiveCeiling(visual, x, z) {
     for (const cableX of [-.9, 0, .9]) kit.rect(brass, cableX, 3.19, distance + .137, .046, .10, .058, .006);
   }
   kit.finish();
+  return replaceServiceEquipment(visual, 'ArchiveSuspension', kit.group, [0, -4.8]);
 }
 
 function deskRegister(visual, x, z) {
@@ -542,6 +547,7 @@ function handoverBoard(visual, x, z) {
   });
   kit.rect(steel, 0, 2.22, .18, 1.71, .053, .10, .009);
   kit.finish({ castShadow: false });
+  return replaceServiceEquipment(visual, 'ShiftHandoverBoard', kit.group, [0], false);
 }
 
 function bentBlade() {
@@ -669,22 +675,24 @@ function rooftopIrrigation(visual, x, z) {
 
 export function decorateModels(visual) {
   const { x, z } = visual.decoded.spawn;
+  const mounts = [];
   if (visual.theme === 0) {
-    pressureManifold(visual, x - 3.96, z - 5.72);
-    servicePortal(visual, x + 1.20, z - 5.96);
+    mounts.push(pressureManifold(visual, x - 3.96, z - 5.72));
+    mounts.push(servicePortal(visual, x + 1.20, z - 5.96));
     const wall = visual.decoded.get(20, 5);
-    if (wall?.kind === '#') coolingBank(visual, wall.x, wall.z + 1.23);
+    if (wall?.kind === '#') mounts.push(coolingBank(visual, wall.x, wall.z + 1.23));
   } else if (visual.theme === 1) {
     deskRegister(visual, x - 2.52, z - 4.63);
-    archiveCeiling(visual, x - .52, z - 7.40);
+    mounts.push(archiveCeiling(visual, x - .52, z - 7.40));
     const cabinet = visual.decoded.get(9, 16);
     if (cabinet?.kind === '.') filingCabinet(visual, cabinet.x, cabinet.z + .76);
     const wall = visual.decoded.get(9, 0);
-    if (wall?.kind === '#') handoverBoard(visual, wall.x, wall.z + 1.25);
+    if (wall?.kind === '#') mounts.push(handoverBoard(visual, wall.x, wall.z + 1.25));
   } else {
     rooftopIntake(visual, x + 4.82, z - 5.13);
     rooftopBed(visual, x - 3.58, z - 4.42);
     const wall = visual.decoded.get(9, 6);
     if (wall?.kind === '#') rooftopIrrigation(visual, wall.x + 1.23, wall.z);
   }
+  return Promise.all(mounts);
 }

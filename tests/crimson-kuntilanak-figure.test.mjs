@@ -41,7 +41,7 @@ test('the previous credited kuntilanak is retained as a historical source, not t
   const sourceSha = createHash('sha256').update(readFileSync(source)).digest('hex');
   assert.equal(sourceSha, 'cb83f9b8b352b04b27838836720fb5833b0f4862ff46a87aa6482285056df3f5');
   assert.doesNotMatch(figure, /file: 'kuntilanak-merah'/);
-  assert.match(figure, /file: 'archive-nurse-detailed'/);
+  assert.match(figure, /file: 'archive-nurse-rounds'/);
   assert.doesNotMatch(figure, /hooded-horror-woman/);
   assert.match(figure, /preparedCrimson/);
   assert.match(figure, /archive-nurse/);

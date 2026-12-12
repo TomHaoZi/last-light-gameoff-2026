@@ -1,5 +1,6 @@
 import { Box3, BoxGeometry, CanvasTexture, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { replaceServiceEquipment } from './service-equipment.js';
 
 const loader = new GLTFLoader();
 
@@ -55,24 +56,6 @@ function assetsFor(scene) {
   return { geometries, materials, textures };
 }
 
-function releaseTexturesOnDispose(textures) {
-  const references = new Map();
-  for (const texture of textures) {
-    const image = texture.source.data;
-    if (typeof image?.close !== 'function') continue;
-    references.set(image, (references.get(image) ?? 0) + 1);
-    texture.addEventListener('dispose', () => {
-      const count = references.get(image) - 1;
-      if (count === 0) {
-        image.close();
-        references.delete(image);
-      } else if (count > 0) {
-        references.set(image, count);
-      }
-    });
-  }
-}
-
 function placeModel(scene, target, dimensions, authoredOrigin = false) {
   const [x, y, z, yaw, scale] = dimensions;
   const frame = new Group();
@@ -110,7 +93,7 @@ function contactShadow(visual, target, plan) {
   target.add(occlusion);
 }
 
-function condenserStand(visual, dressing, [x, , z, yaw]) {
+export function condenserStand(visual, dressing, [x, , z, yaw]) {
   const base = new Group();
   base.position.set(x, 0, z);
   base.rotation.y = yaw;
@@ -123,6 +106,7 @@ function condenserStand(visual, dressing, [x, , z, yaw]) {
     base.add(rail);
   }
   dressing.add(base);
+  return replaceServiceEquipment(visual, 'CondenserSpringStand', base);
 }
 
 export async function mountRoofNurseries(visual, fallback) {
@@ -168,12 +152,14 @@ async function mountGroup(visual, stage, anisotropy, placements, fitted = false)
   const results = await Promise.allSettled(placements.map(plan => loader.loadAsync(modelPath(plan.file))));
   const usable = stage === visual.stage && (!fitted || results.every(result => result.status === 'fulfilled'));
 
+  const fittedSupports = [];
   for (const [index, result] of results.entries()) {
     if (result.status !== 'fulfilled') continue;
     const plan = placements[index];
     const scene = result.value.scene;
     const { geometries, materials, textures } = assetsFor(scene);
-    releaseTexturesOnDispose(textures);
+    // The loader owns decoded image sources. Disposing a stage texture releases its GPU
+    // allocation, but a second texture or an in-flight upload may still use its ImageBitmap.
 
     // Chapters can change or a player can restart while an asset is loading.
     if (!usable) {
@@ -201,7 +187,7 @@ async function mountGroup(visual, stage, anisotropy, placements, fitted = false)
     dressing.name = 'Environment asset: ' + plan.file;
     placeModel(scene, dressing, plan.place, plan.authoredOrigin);
     if (plan.footprint) contactShadow(visual, dressing, plan);
-    if (plan.file === 'roof-condenser') condenserStand(visual, dressing, plan.place);
+    if (plan.file === 'roof-condenser') fittedSupports.push(condenserStand(visual, dressing, plan.place));
     if (plan.file === 'boiler-arrival-extractor') {
       const rotor = scene.getObjectByName('ExtractorRotor');
       if (rotor) visual.kinetics.push({ rotor, speed: 3.8 });
@@ -212,6 +198,7 @@ async function mountGroup(visual, stage, anisotropy, placements, fitted = false)
     const fallback = plan.replaces && stage.getObjectByName(plan.replaces);
     if (fallback) fallback.visible = false;
   }
+  await Promise.all(fittedSupports);
   return results.map((result, index) => ({
     file: placements[index].file, loaded: usable && result.status === 'fulfilled'
   }));

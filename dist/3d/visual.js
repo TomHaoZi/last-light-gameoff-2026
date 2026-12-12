@@ -35,11 +35,13 @@ import { BACKROOMS_TRACK } from './backrooms-track.js';
 import { AirEffects } from './air-effects.js';
 import { mountServiceLift, poseServiceLift } from './service-lift.js';
 import { LiftCab } from './lift-cab.js';
+import { mountShellProfiles } from './shell-profiles.js';
+import { dressLanding } from './lift-workshop.js';
 import { liftLandingPose, liftRidePose } from './lift-ride.js';
 import { liftPassenger } from './lift-passenger.js';
 import { createBloodMoon, updateBloodMoon } from './blood-moon.js';
 import { MOON_DIRECTION } from './moon-state.js';
-import { visionState, heartbeat } from './vision.js';
+import { visionState } from './vision.js';
 import { mountStationTrace } from './station-traces.js';
 import { mountWorkstations, updateWorkstation } from './workstation-models.js';
 import { hazardBeat, hazardInPhase, hazardPressure, rotorStep, stationAge, stationPose } from './machinery-motion.js';
@@ -153,11 +155,11 @@ class Batch {
     this.buckets = new Map();
   }
 
-  add(geometry, material, position, size, rotation = ZERO, color = null) {
-    const key = `${geometry.id}:${material.id}`;
+  add(geometry, material, position, size, rotation = ZERO, color = null, profile = null) {
+    const key = `${geometry.id}:${material.id}:${profile??""}`;
     let bucket = this.buckets.get(key);
     if (!bucket) {
-      bucket = { geometry, material, entries: [] };
+      bucket = { geometry, material, entries: [], profile };
       this.buckets.set(key, bucket);
     }
     transform.position.set(...position);
@@ -167,8 +169,8 @@ class Batch {
     bucket.entries.push({ matrix: transform.matrix.clone(), color });
   }
 
-  box(material, x, y, z, width, height, depth, angle = 0, color = null) {
-    this.add(unitBox, material, [x, y, z], [width, height, depth], { x: 0, y: angle, z: 0 }, color);
+  box(material, x, y, z, width, height, depth, angle = 0, color = null, profile = null) {
+    this.add(unitBox, material, [x, y, z], [width, height, depth], { x: 0, y: angle, z: 0 }, color, profile);
   }
 
   trim(material, x, y, z, width, height, depth, angle) {
@@ -185,7 +187,7 @@ class Batch {
   }
 
   build() {
-    for (const { geometry, material, entries } of this.buckets.values()) {
+    for (const { geometry, material, entries, profile } of this.buckets.values()) {
       const sectors = new Map();
       for (const entry of entries) {
         const x = entry.matrix.elements[12];
@@ -199,6 +201,7 @@ class Batch {
         const batch = new THREE.InstancedMesh(geometry, material, instances.length);
         // These objects never move. Each instance already holds its world placement.
         batch.matrixAutoUpdate = false;
+        if(profile)batch.userData.shellProfile=profile;
         for (const [i, entry] of instances.entries()) {
           batch.setMatrixAt(i, entry.matrix);
           if (entry.color) batch.setColorAt(i, entry.color);
@@ -326,17 +329,12 @@ uniform float shafts;
 uniform float effects;
 uniform float night;
 uniform float shift;
-uniform float time;
 uniform float life;
 uniform float lifeJitter;
-uniform float danger;
 uniform float blood;
 uniform float bloodMoon;
-uniform float motion;
-uniform float blur;
-uniform float pulse;
-uniform float lowHealth;
-uniform float interference;
+uniform float bloodEdge;
+uniform float hitPulse;
 varying vec2 coords;
 // The same six directions as cos/sin(.37), stepping by 1.0472 radians.
 const vec2 contactDirections[6] = vec2[6](
@@ -366,6 +364,27 @@ vec3 glowSample(vec2 uv) {
   float brightness = max(max(color.r,color.g),color.b);
   return color * smoothstep(.52, 2.1, brightness);
 }
+// Stable, irregular lens-edge deposits. The middle of the view is never tinted
+// or resampled by injury, even when the player has one integrity point left.
+float woundPatch(vec2 uv, vec2 center, vec2 radius, float seed) {
+  vec2 shape = (uv - center) / radius;
+  float a = atan(shape.y, shape.x);
+  float outline = .78 + .14 * sin(a * 7.0 + seed) + .075 * sin(a * 17.0 - seed);
+  return 1.0 - smoothstep(outline - .09, outline + .035, length(shape));
+}
+float woundEdge(vec2 uv) {
+  float margin = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+  float edge = 1.0 - smoothstep(.12, .28, margin);
+  float patches = woundPatch(uv, vec2(.018, .17), vec2(.095, .19), .7)
+    + woundPatch(uv, vec2(.985, .31), vec2(.10, .16), 2.8)
+    + woundPatch(uv, vec2(.035, .88), vec2(.13, .105), 4.4)
+    + woundPatch(uv, vec2(.97, .91), vec2(.10, .15), 1.3)
+    + woundPatch(uv, vec2(.27, .995), vec2(.14, .055), 3.6);
+  float drops = woundPatch(uv, vec2(.085, .71), vec2(.012, .045), 2.1)
+    + woundPatch(uv, vec2(.93, .53), vec2(.011, .046), 3.2)
+    + woundPatch(uv, vec2(.72, .965), vec2(.041, .014), 1.8);
+  return clamp((patches + drops * .7) * edge, 0.0, 1.0);
+}
 void main() {
   vec2 uv = coords;
   vec2 center = uv - .5;
@@ -376,30 +395,12 @@ void main() {
     float edge = abs(surge - (1.0 - shift) * .83);
     ripple = shift * (1.0 - smoothstep(.004, .046, edge)) * (.72 + .28 * abs(center.y * 2.0));
   }
-  vec2 jitter = center * (lifeJitter + .014 * ripple);
-  vec2 sampleUv = uv + jitter;
+  vec2 sampleUv = uv + center * lifeJitter;
   vec3 base = texture2D(frameTex, sampleUv).rgb;
-  float edgeAberration = effects > .5 ? smoothstep(.28, .78, range) * .0016 : 0.0;
-  float spread = .0038 * ripple + .0025 * life + edgeAberration;
-  if (spread > .0001) {
-    base.r = texture2D(frameTex,sampleUv+center*spread).r;
-    base.b = texture2D(frameTex,sampleUv-center*spread).b;
-  }
-  if (blur > .004) {
-    // Radial lens softness: strongest at the edge of the eye and stronger still
-    // as integrity, breath or blood pressure fail. One bounded 8-tap ring.
-    float amount = blur * (.0068 + .012 * range);
-    vec3 soft = base;
-    for (int i = 0; i < 8; i++) {
-      float angle = float(i) * .78539816 + .31;
-      float reach = amount * (1.0 + .34 * float(i - (i / 2) * 2));
-      soft += texture2D(frameTex, sampleUv + vec2(cos(angle), sin(angle)) * reach).rgb;
-    }
-    base = soft / 9.0;
-    if (blur > .42) {
-      // A faint displaced image, like a pulse behind the eyes.
-      base = mix(base, texture2D(frameTex, sampleUv + center * .013 * blur).rgb, .13 * smoothstep(.42, .9, blur));
-    }
+  if (life > .0) {
+    float spread = .0025 * life;
+    base.r = texture2D(frameTex, sampleUv + center * spread).r;
+    base.b = texture2D(frameTex, sampleUv - center * spread).b;
   }
   if (shift > .15 && effects > .5) {
     // A brief change in reflected light travels along the surfaces in this phase.
@@ -411,17 +412,6 @@ void main() {
   }
   if (effects > .5) {
     float depth = eyeDepth(sampleUv);
-    // Keep walkable routes in focus. A centre-weighted, short kernel softens
-    // only the distant skyline instead of making four displaced silhouettes.
-    float farBlur = smoothstep(24.0, 76.0, depth);
-    vec2 kick = texel * farBlur * 2.0;
-    vec3 soft = texture2D(frameTex, sampleUv).rgb * .4 + (
-      texture2D(frameTex, sampleUv + vec2(kick.x, 0.0)).rgb +
-      texture2D(frameTex, sampleUv - vec2(kick.x, 0.0)).rgb +
-      texture2D(frameTex, sampleUv + vec2(0.0, kick.y)).rgb +
-      texture2D(frameTex, sampleUv - vec2(0.0, kick.y)).rgb
-    ) * .15;
-    base = mix(base, soft, farBlur * .32);
     if (depth < 23.0) {
       float ao = contact(sampleUv, depth);
       base *= mix(vec3(1.0), vec3(.44, .48, .54), ao * .62);
@@ -440,40 +430,24 @@ void main() {
            + glowSample(sampleUv - vec2(0.0, offset.y))) * weight;
   }
   base += glow * mix(vec3(.16, .12, .085), vec3(.10, .14, .17), night);
-  if (shafts > .5) base += texture2D(shaftsTex, sampleUv).rgb * 1.38;
+  if (shafts > .5) base += texture2D(shaftsTex, sampleUv).rgb * .72;
   float luma = dot(base, vec3(.299, .587, .114));
   // Filmic split-toning: cool steel shadows, warm tungsten highlights.
   vec3 shadowTone = mix(vec3(.88, .94, 1.04), vec3(.78, .92, 1.08), night);
   vec3 highlightTone = mix(vec3(1.06, 1.01, .94), vec3(.93, 1.01, 1.08), night);
   base *= mix(shadowTone, highlightTone, smoothstep(.04, .58, luma));
-  base *= mix(.76, 1.15, smoothstep(.012, .32, luma));
+  base *= mix(.85, 1.13, smoothstep(.012, .32, luma));
   float vignette = 1.0 - smoothstep(.22,.77,range) * (.22+.13*night+.27*life);
   base *= vignette;
   base = mix(base, base * vec3(1.22, .58, .52), blood * .62);
-  // Failing integrity drains colour from the eye and pushes a pulse into the
-  // edges of the frame. Both are bounded presentation, never a damage change.
-  vec3 drained = vec3(luma) * vec3(1.04, .86, .82);
-  base = mix(base, drained, lowHealth * .20);
-  float pulseEdge = smoothstep(.10, .82, range) * pulse;
-  base = mix(base, base * vec3(.60, .33, .33), pulseEdge * .36);
   base = mix(base, base * vec3(1.34, .79, .72), bloodMoon * .16);
-  if (motion > .05 && effects > .5) {
-    vec2 smear = vec2(texel.x * 2.2, texel.y * 8.0) * motion;
-    vec3 dragged = (
-      texture2D(frameTex, sampleUv + smear).rgb +
-      texture2D(frameTex, sampleUv - smear).rgb
-    ) * .5;
-    base = mix(base, dragged, .34 * motion);
-  }
   base = mix(base,base*vec3(.81,1.01,1.12),night*.38 * (1.0 - blood));
   base += mix(vec3(.085, .052, .028), vec3(.019, .053, .073), night) * ripple;
-  base = mix(base,base*vec3(1.29,.59,.56),smoothstep(.26,.71,range)*danger*.56);
-  if (interference > .001) {
-    // Only when a creature is closing. Quantize the cue to 12 Hz and keep it
-    // below dark-detail luminance; never blanket the quiet scene in TV static.
-    float tick = floor(time * 12.0);
-    float grain = fract(sin(dot(floor(uv / texel / 1.5) + tick, vec2(12.9898, 78.233))) * 43758.5453);
-    base += (grain - .5) * .006 * interference;
+  if (bloodEdge > .001) {
+    float stain = woundEdge(uv) * bloodEdge;
+    // Dark dried red sits on the glass; a fresh hit adds a small wet highlight.
+    vec3 pigment = mix(vec3(.095,.014,.020), vec3(.23,.017,.020), hitPulse * .46);
+    base = mix(base, pigment + base * .23, stain * .91);
   }
   gl_FragColor = vec4(max(base,0.),1.);
   #include <tonemapping_fragment>
@@ -567,7 +541,7 @@ export class Visual {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.02;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.shadowTime = -1;
     this.shadowPosition = new THREE.Vector3();
@@ -588,7 +562,6 @@ export class Visual {
     this.bloodMoon = createBloodMoon();
     this.scene.add(this.bloodMoon.group);
     this.moonBlood = 0;
-    this.interference = 0;
     this.bloodFog = new THREE.Color('#4a1418');
     this.liftMotion = 0;
     this.rig = new THREE.Group();
@@ -638,10 +611,9 @@ export class Visual {
         depthTex: { value: this.frameTarget.depthTexture }, shaftsTex: { value: this.atmosphere.target.texture },
         nearPlane: { value: this.camera.near }, farPlane: { value: this.camera.far },
         shafts: { value: 0 }, effects: { value: 1 },
-        night: { value: 0 }, shift: { value: 0 }, time: { value: 0 },         life: { value: 0 },
-        lifeJitter: { value: 0 }, danger: { value: 0 },
-        blood: { value: 0 }, bloodMoon: { value: 0 }, motion: { value: 0 },
-        blur: { value: 0 }, pulse: { value: 0 }, lowHealth: { value: 0 }, interference: { value: 0 }
+        night: { value: 0 }, shift: { value: 0 }, life: { value: 0 },
+        lifeJitter: { value: 0 }, blood: { value: 0 }, bloodMoon: { value: 0 },
+        bloodEdge: { value: 0 }, hitPulse: { value: 0 }
       },
       vertexShader: POST_VERTEX, fragmentShader: POST_FRAGMENT,
       depthTest: false, depthWrite: false
@@ -774,7 +746,7 @@ export class Visual {
     this.makePropClusters();
     if (this.crimson) this.makeArchiveWing();
     this.makeArrival();
-    decorateModels(this);
+    const serviceEquipmentReady = decorateModels(this);
     mountWallSigns(this, TILE);
     const lampFallback = new THREE.Group();
     this.stage.add(lampFallback);
@@ -815,9 +787,9 @@ export class Visual {
     }
     this.workstationsReady = this.crimson ? Promise.resolve() : mountWorkstations(this);
     this.environmentReady = Promise.all([
-      mountEnvironment(this), mountArchiveInterior(this), mountPlantSets(this), mountCheckpointLamps(this, lampFallback),
+      serviceEquipmentReady, mountEnvironment(this), mountArchiveInterior(this), mountPlantSets(this), mountCheckpointLamps(this, lampFallback),
       mountRoofNurseries(this, nurseryFallback), mountMapDressing(this), mountRoofSkyline(this),
-      mountArchitecture(this), mountInspectionDetails(this), mountJunctions(this), mountUtilities(this), mountDetail(this), mountFit(this), mountSignTrays(this), mountRoofCorners(this), mountRoofSplices(this), mountCityGround(this), mountThresholdDetail(this)
+      mountArchitecture(this), mountInspectionDetails(this), mountJunctions(this), mountUtilities(this), mountDetail(this), mountFit(this), mountSignTrays(this), mountRoofCorners(this), mountRoofSplices(this), mountCityGround(this), mountThresholdDetail(this), mountShellProfiles(this)
     ]);
     this.surfacesReady = mountPhotoSurfaces(this);
     this.sourcedDoorsReady = mountSourcedDoors(this);
@@ -976,7 +948,7 @@ export class Visual {
       if (height > 2.62) b.box(m.wall, x, (height + 2.62) / 2, z, TILE, height - 2.62, TILE + .025);
       return;
     }
-    b.box(m.wall, x, height / 2 - .13, z, TILE + .025, height + .26, TILE + .025, 0, tint(random(col * 771 + row * 297)()));
+    b.box(m.wall, x, height / 2 - .13, z, TILE + .025, height + .26, TILE + .025, 0, tint(random(col * 771 + row * 297)()), ['CastWall','PlasterWall','ParapetWall'][this.theme]);
     const exposed = (dx,dz) => {
       const neighbor = this.decoded.get(col+dx,row+dz);
       return Boolean(neighbor && neighbor.kind !== '#');
@@ -1170,7 +1142,7 @@ export class Visual {
         floorTint.r *= .87;
         floorTint.b *= 1.06;
       }
-      batch.box(material, x, -.14, z, TILE - .013, .28, TILE - .013, angle, floorTint);
+      batch.box(material, x, -.14, z, TILE - .013, .28, TILE - .013, angle, floorTint, ['BoilerPaving','ArchiveTile','RoofDeck'][this.theme]);
     }
     if (this.theme !== 2) {
       this.batches.neutral.box(m.ceiling, x, 3.34, z, TILE + .013, .15, TILE + .013);
@@ -1556,9 +1528,11 @@ export class Visual {
   makeStation(tile, power = false) {
     if (this.crimson && !power) return this.makeCrimsonLatch(tile);
     const m = this.materials;
-    const b = this.batches.neutral;
-    const { x, z, dx, dz, angle } = this.edgeOffset(tile, .73);
     const id = tile.key || tile.kind;
+    const standFallback = power ? null : new THREE.Group();
+    const b = standFallback ? (this.batches['station-stand-'+id]=new Batch(standFallback)) : this.batches.neutral;
+    if (standFallback) this.stage.add(standFallback);
+    const { x, z, dx, dz, angle } = this.edgeOffset(tile, .73);
     b.box(m.dark, x, .06, z, .62, .13, .54, angle);
     const signal = emit('#f1b457', 1.7);
     const indicator = mesh(this.stage, unitSphere, signal, [x, 1.183, z], [.087, .071, .087]);
@@ -1620,7 +1594,7 @@ export class Visual {
     const plate = mesh(this.stage, unitPlane, new THREE.MeshBasicMaterial({ map: label }),
       [x - dx * front, .863, z - dz * front], [.424, .106, 1]);
     plate.rotation.y = Math.atan2(-dx, -dz);
-    const record = { indicator, action, doorLeaf, motion: {}, kind: power ? 'power' : 'station' };
+    const record = { indicator, action, doorLeaf, standFallback, motion: {}, kind: power ? 'power' : 'station' };
     if (!power && (this.theme === 2 || (this.theme === 0 && id !== 'C'))) {
       const outletSide = this.theme === 2 ? .272 : .16;
       record.outlet = { x: x - dx * .26 + dz * outletSide, y: this.theme === 2 ? .67 : .69,
@@ -1907,7 +1881,10 @@ export class Visual {
     this.stage.add(g);
     if (!departure) this.arrivalDoorMount = g;
 
-    const frame = new Batch(g);
+    const frameGroup = new THREE.Group();
+    frameGroup.name = 'Landing metalwork';
+    g.add(frameGroup);
+    const frame = new Batch(frameGroup);
     // Steel jambs, lintel, sill and warm interior cab recess.
     for (const edge of [-1, 1]) {
       frame.box(m.dark, .90 * edge, 1.24, 0, .20, 2.48, .28);
@@ -1926,16 +1903,19 @@ export class Visual {
     frame.box(m.safe, -1.06, 1.23, -.198, .042, .042, .014);
     frame.box(m.lamp, -1.06, 1.13, -.198, .042, .042, .014);
 
-    if (spec.outdoorHeadhouse) {
-      // Rooftop lift headhouse enclosure so the shaft rises organically above the deck.
-      frame.box(m.wall, -1.16, 1.48, 1.14, .24, 2.96, 2.62);
-      frame.box(m.wall, 1.16, 1.48, 1.14, .24, 2.96, 2.62);
-      frame.box(m.wall, 0, 1.48, 2.40, 2.56, 2.96, .24);
-      frame.box(m.steel, 0, 2.98, 1.14, 2.68, .18, 2.74);
-      frame.box(m.dark, 0, 3.16, .74, 1.24, .24, .92);
-      frame.box(m.unsafe, 0, 3.36, .74, .14, .18, .14);
-    }
     frame.build();
+    let headhouse = null;
+    if (spec.outdoorHeadhouse) {
+      headhouse = new THREE.Group(); g.add(headhouse);
+      const house = new Batch(headhouse);
+      house.box(m.wall, -1.16, 1.48, 1.14, .24, 2.96, 2.62);
+      house.box(m.wall, 1.16, 1.48, 1.14, .24, 2.96, 2.62);
+      house.box(m.wall, 0, 1.48, 2.40, 2.56, 2.96, .24);
+      house.box(m.steel, 0, 2.98, 1.14, 2.68, .18, 2.74);
+      house.box(m.dark, 0, 3.16, .74, 1.24, .24, .92);
+      house.box(m.unsafe, 0, 3.36, .74, .14, .18, .14);
+      house.build();
+    }
 
     const makeLeaf = side => {
       const leaf = new THREE.Group();
@@ -1952,6 +1932,8 @@ export class Visual {
       return leaf;
     };
     const left = makeLeaf(-1), right = makeLeaf(1);
+    const stage = this.stage;
+    dressLanding(frameGroup,left,right,headhouse,()=>this.stage===stage).catch(error=>console.warn('Landing retains fallback',error));
     if (departure) this.departureLift = { mount: g, left, right };
     else { this.arrivalDoorLeft = left; this.arrivalDoorRight = right; }
 
@@ -2322,30 +2304,23 @@ export class Visual {
     const lifeTime = state.lifeTimer ?? state.lifeTime ?? 0;
     const dying = ['dying', 'dead'].includes(state.life);
     const revival = ['respawning', 'reviving'].includes(state.life);
-    const hurt = state.life === 'hurt';
     const target = state.night ? 1 : 0;
     this.nightBlend = THREE.MathUtils.lerp(this.nightBlend, target, Math.min(1, dt * 13.5));
     const night = this.nightBlend;
     const shift = Math.min(1, Math.max(0, state.shiftFx || 0));
     const completion = this.decoded?.stations?.length
       ? Math.min(1, (state.completed?.size ?? 0) / this.decoded.stations.length) : 0;
-    const vision = visionState({
-      hp: state.hp, stamina: state.stamina, tension: state.tension, shift,
-      liftMotion: this.liftMotion, sprint: state.sprint, reduced,
-      threatDistance: Math.min(Infinity, ...(state.ghosts ?? []).filter(g => g.active && !g.banished && (g.alert > .35 || g.charging))
-        .map(g => Math.hypot(g.x - state.x, g.z - state.z))),
-    });
-    const beat = heartbeat(vision.lowHealth, time);
-    const targetInterference = state.mode === 'playing' && state.life === 'alive' && !state.liftRide ? vision.grain : 0;
-    this.interference = reduced ? 0 : THREE.MathUtils.lerp(this.interference, targetInterference, 1 - Math.exp(-dt * 7));
-    if (this.interference < .001) this.interference = 0;
+    const vision = visionState({ hp: state.hp, hitTime: state.hitTime, reduced });
     this.moonBlood = night * (this.theme === 2 ? .86 + .14 * completion : .30);
     this.groups.day.visible = !state.night;
     this.groups.night.visible = Boolean(state.night);
     this.scene.background.copy(this.fogWarm).lerp(this.fogCold, night);
     this.scene.fog.color.copy(this.scene.background);
     if (night > .04) this.scene.fog.color.lerp(this.bloodFog, Math.min(.92, this.moonBlood * (this.theme === 2 ? 1.15 : 1.25)));
-    this.scene.fog.density = this.crimson ? .056 : state.chase ? .032 + night * .012 : (this.theme === 2 ? .019 : .037) + night * (this.theme === 2 ? .004 : .024);
+    // Keep the far architecture readable in both phases; colour conveys the
+    // blood moon without putting a blanket of fog across the player's route.
+    this.scene.fog.density = this.crimson ? .016 : state.chase ? .012 + night * .004 :
+      (this.theme === 2 ? .005 : .009) + night * (this.theme === 2 ? .003 : .005);
 
     const position = interpolated ?? state;
     const continuous = playing && state.life === 'alive' && this.last?.life === 'alive' &&
@@ -2371,11 +2346,6 @@ export class Visual {
     let yaw = state.yaw || 0;
     if (menuBackdrop && !reduced) yaw += Math.sin(this.menuTime * .13) * .085;
     let pitch = (state.pitch || 0) + (shot?.pitch ?? 0) + (capture ? (reduced ? 0 : -.26 * descent) : lifeShot?.pitch ?? 0);
-    const distress = reduced ? 0 : vision.lowHealth * .75 + vision.danger * .25;
-    if (distress > .001) {
-      // Breathing that no longer settles as integrity falls.
-      pitch += Math.sin(time * 1.63) * distress * .014;
-    }
     if (menuBackdrop && !reduced) pitch += Math.sin(this.menuTime * .17) * .022;
     const faceExposure = this.updateGhosts(state, dt, reduced, capture);
     if (caught && state.pursuer && capture && !reduced) {
@@ -2445,8 +2415,7 @@ export class Visual {
       }
     }
     this.camera.lookAt(delta.copy(this.camera.position).add(this.view));
-    this.camera.rotateZ(lean + (reduced ? 0 : capture?.roll ?? lifeShot?.roll ?? shot?.roll ?? 0) +
-      (distress > .001 ? Math.sin(time * 1.17) * distress * .022 : 0));
+    this.camera.rotateZ(lean + (reduced ? 0 : capture?.roll ?? lifeShot?.roll ?? shot?.roll ?? 0));
     const fov = this.crimson ? CRIMSON_FOV : 65 + (state.sprint || state.sprinting ? 4 : 0) + shift * (reduced ? 0 : 2.5) +
       (reduced ? 0 : capture?.lens ?? 0);
     if (Math.abs(this.camera.fov - fov) > .01) {
@@ -2550,21 +2519,14 @@ export class Visual {
     }
     const uniforms = this.grade.uniforms;
     uniforms.night.value = night;
-    uniforms.time.value = time;
     uniforms.shift.value = shift * (reduced ? .14 : 1);
     uniforms.life.value = capture ? .3 * capture.veil : (dying || revival ? .7 : 0) * (reduced ? .35 : 1);
     uniforms.lifeJitter.value = capture ? (reduced ? 0 : (capture.grit ?? 0) * .007) :
       .018 * uniforms.life.value * Math.sin(time * 23);
-    const gazeTint = state.watching ? .12 + (state.gaze || 0) * .75 : 0;
-    uniforms.danger.value = capture ? (capture.grip ?? 0) * .42 :
-      dying ? 1 : hurt ? .6 : Math.max(gazeTint, Math.max(0, 3 - (state.hp ?? 3)) * .19);
     uniforms.blood.value = Math.min(1, this.moonBlood + (this.theme === 2 && state.night ? .22 : night * .34));
     uniforms.bloodMoon.value = this.moonBlood;
-    uniforms.blur.value = vision.blur;
-    uniforms.pulse.value = reduced ? 0 : beat;
-    uniforms.lowHealth.value = vision.lowHealth;
-    uniforms.interference.value = this.interference;
-    uniforms.motion.value = reduced ? 0 : Math.max(this.liftMotion, state.sprint ? .30 : 0);
+    uniforms.bloodEdge.value = vision.bloodEdge;
+    uniforms.hitPulse.value = vision.impact;
     const cinematic = detailed;
     this.renderer.setRenderTarget(this.frameTarget);
     this.renderer.render(this.scene, this.camera);

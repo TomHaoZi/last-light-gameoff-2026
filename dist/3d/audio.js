@@ -272,7 +272,6 @@ export class HorrorAudio {
     this.setRoom(0, context.currentTime);
     this.nextScore = context.currentTime + 0.15;
     this.nextHeartbeat = this.nextScore;
-    this.nextTinnitus = context.currentTime + 4.2;
     this.nextHealthBreath = context.currentTime + 3.4;
     this.nextLowBeat = context.currentTime + .6;
     this.nextBloodGust = context.currentTime + 6.5;
@@ -553,12 +552,8 @@ export class HorrorAudio {
       this.tone(now + .14, 48, 26, .15, power * .6, this.closeBus);
       this.nextLowBeat = now + 1.55 - lowHealth * .58;
     }
-    if (!this.muted && lowHealth > .42 && now >= this.nextTinnitus) {
-      // A thin ringing left behind by a hit, not a continuous screech.
-      this.tone(now, 4680 + lowHealth * 420, 4520, 2.7, .0048 + lowHealth * .0026, this.closeBus, 'sine', .55);
-      this.tone(now + .01, 6270, 6100, 2.4, .0022, this.closeBus, 'sine', .7);
-      this.nextTinnitus = now + 9.5 + this.random() * 5.5;
-    }
+    // Low-health breathing/heartbeat carry danger without recurring high-pitched
+    // ringing that masks positional cues long after the original impact.
     if (!this.muted && lowHealth > .12 && now >= this.nextHealthBreath) {
       this.playRecording('eli-breath', now, this.closeBus, .15 + lowHealth * .08,
         .92 + this.random() * .08, this.random() * .74, 2.6);
@@ -915,17 +910,18 @@ export class HorrorAudio {
       case 'step': {
         const surfaceName = position?.surface ?? 'concrete';
         const clip = RECORDED_STEPS[surfaceName] ?? RECORDED_STEPS.concrete;
+        const pace = position?.pace === 'quiet' ? .72 : position?.pace === 'run' ? 1.12 : 1;
         if (this.recordings.has(clip.file)) {
           const step = Math.floor(this.random() * 3);
-          const speed = .92 + this.random() * .18;
-          if (this.playRecording(clip.file, at, bus, clip.gain, speed, step * STEP_CLIP, STEP_CLIP)) break;
+          const speed = (.92 + this.random() * .18) * (position?.pace === 'run' ? 1.08 : position?.pace === 'quiet' ? .92 : 1);
+          if (this.playRecording(clip.file, at, bus, clip.gain * pace, speed, step * STEP_CLIP, STEP_CLIP)) break;
         }
         const surface = SURFACES[surfaceName] ?? SURFACES.concrete;
         const variation = 0.89 + this.random() * 0.22;
-        tone(0, 54, 36, 0.045, 0.04);
-        tone(0.012, surface.tread * variation, 48, 0.08, 0.07, 'triangle');
-        noise(0.02, 0.09, 0.07, surface.grit * variation, 0.9, 0.01, surface.grit * 0.55);
-        if (surface.ring) tone(0.013, surface.ring * variation, surface.ring * 0.97, 0.24, 0.047);
+        tone(0, 54, 36, 0.045, 0.04 * pace);
+        tone(0.012, surface.tread * variation, 48, 0.08, 0.07 * pace, 'triangle');
+        noise(0.02, 0.09, 0.07 * pace, surface.grit * variation, 0.9, 0.01, surface.grit * 0.55);
+        if (surface.ring) tone(0.013, surface.ring * variation, surface.ring * 0.97, 0.24, 0.047 * pace);
         break;
       }
       case 'shift':
@@ -981,10 +977,13 @@ export class HorrorAudio {
         }
         break;
       case 'hit':
-        tone(0, 105, 36, 0.32, 0.185);
-        noise(0.014, 0.32, 0.27, 2800, 0.68, 0.004, 590);
-        tone(0.03, 482, 261, 0.23, 0.068, 'triangle');
-        this.duck(at, 0.57, 0.55);
+        // Close, physical thump and a brief involuntary breath. Avoid the old
+        // long bright wash that hid the next footstep or positional threat.
+        tone(0, 108, 40, .22, .17);
+        noise(.006, .11, .14, 1040, 1.15, .005, 360);
+        noise(.048, .16, .072, 540, .72, .018, 260);
+        this.playRecording('eli-breath', at + .09, this.closeBus, .13, .92, 0, .65);
+        this.duck(at, .73, .36);
         break;
       case 'death':
         for (const emitter of this.vocalEmitters) this.finishCreatureCall(emitter, at);

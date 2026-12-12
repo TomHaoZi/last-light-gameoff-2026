@@ -1,0 +1,29 @@
+{
+  "comparedTo": "3.0.0-rc.51",
+  "candidate": "3.0.0-rc.52",
+  "runtimeModels": 65,
+  "newOrChangedModels": [
+    "assets/creature/archive-nurse-rounds.glb",
+    "assets/creature/late-worker-shift.glb",
+    "assets/env/annex-intake-furniture.glb",
+    "assets/env/boiler-bleed-manifold.glb",
+    "assets/env/crimson-film-vault.glb",
+    "assets/env/facility-portal-casings.glb",
+    "assets/env/floor-wall-profiles.glb",
+    "assets/env/office-postal-bureau.glb",
+    "assets/env/passenger-lift-workshop.glb",
+    "assets/env/registry-double-face.glb",
+    "assets/env/roof-strike-wrench-service.glb",
+    "assets/env/roof-weather-port.glb",
+    "assets/env/service-equipment.glb",
+    "assets/env/station-flow-service.glb",
+    "assets/env/station-flow-stand.glb",
+    "assets/env/station-pressure-service.glb",
+    "assets/env/station-pressure-stand.glb",
+    "assets/env/station-timeclock-service.glb",
+    "assets/env/station-timeclock-stand.glb",
+    "assets/janitor/janitor-service-pair.glb"
+  ],
+  "retainedUnmodifiedModelCount": 45,
+  "matchesStaticActiveInventory": true
+}

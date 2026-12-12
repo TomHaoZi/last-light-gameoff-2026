@@ -204,7 +204,7 @@ export class Simulation3D {
     Object.assign(this, {
       x: spawnX, z: spawnZ, y: 0, vy: 0, vx: 0, vz: 0,
       yaw: spawnYaw,
-      pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, grounded: true, coyote: .1,
+      pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, hitTime: 0, grounded: true, coyote: .1,
       jumpBuffer: 0, moving: false, sprint: false, sprintExhausted: false, quiet: false, stamina: 1,
       stepDistance: 0, hazardClock: 0, tension: 0, pursuer: null, atRisk: false, gaze: 0, watching: false,
       mourningCapture: null
@@ -280,6 +280,8 @@ export class Simulation3D {
       this.mourningCapture = { side };
     }
     this.hp = 0;
+    // Fall deaths do not paint the camera with blood; a real contact does.
+    this.hitTime = kind === 'ghost' || kind === 'gaze' || kind === 'machinery' ? .78 : 0;
     this.moving = false;
     this.sprint = false;
     this.progress.deaths++;
@@ -292,6 +294,7 @@ export class Simulation3D {
     if (this.life !== 'alive' || this.shield > 0) return;
     if (--this.hp <= 0) return this.startDeath('machinery');
     this.shield = difficultyRules(this.difficulty).hazardRecovery;
+    this.hitTime = .78;
     this.emit('sound', { name: 'hit' });
     this.emit('hurt');
   }
@@ -437,6 +440,7 @@ export class Simulation3D {
     } else if (type === 'lamp') {
       this.checkpoint = tile;
       this.hp = 3;
+      this.hitTime = 0;
       this.emit('notice', { id: 'lamp' });
       this.emit('sound', { name: 'pickup', position: tile });
     } else if (type === 'power') {
@@ -642,7 +646,7 @@ export class Simulation3D {
       this.stepDistance = 0;
       const kind = this.map.at(this.x, this.z)?.kind;
       const surface = this.chase ? 'carpet' : kind === 'd' || kind === 'n' ? 'grate' : 'concrete';
-      this.emit('sound', { name: 'step', position: { surface } });
+      this.emit('sound', { name: 'step', position: { surface, pace: this.quiet ? 'quiet' : this.sprint ? 'run' : 'walk' } });
     }
     this.stamina = this.chase ? 1 : clamp(this.stamina + dt * (this.sprint ? -.24 : .32), 0, 1);
     const tile = this.map.at(this.x, this.z);
@@ -692,6 +696,7 @@ export class Simulation3D {
     this.time += dt;
     this.shiftFx = Math.max(0, this.shiftFx - dt / .18);
     this.shiftCooldown = Math.max(0, this.shiftCooldown - dt);
+    this.hitTime = Math.max(0, this.hitTime - dt);
     this.shield = Math.max(0, this.shield - dt);
     if (this.life !== 'alive') { this.lifeStep(dt); return; }
     if (this.roomDoors.length) advanceArchiveDoors(this.roomDoors,this,this.ghosts,dt);

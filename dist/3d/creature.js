@@ -8,7 +8,7 @@ import { applyPreparedCreatureTextures } from './creature-textures.js';
 import { creaturePressure } from './creature-pressure.js';
 import { faceDetails, installWoundFinish, woundKind } from './wound-finish.js';
 
-import { createMourningFigure, isSharedMourningGeometry, poseMourningFigure, prepareMourningTextures, setMourningDetail } from './mourning-figure.js';
+import { createMourningFigure, isSharedMourningGeometry, poseMourningFigure, prepareMourningTextures, setActorDetail } from './mourning-figure.js';
 
 const { smoothstep } = MathUtils;
 
@@ -18,7 +18,7 @@ const POSTURE = [
   { lean: -.068, list: .035, chin: -.026, tilt: -.071, search: .27, reachingSide: -1 },
   { lean: .016, list: -.022, chin: .029, tilt: .041, search: .19, reachingSide: 1 }
 ];
-const SOURCE = new URL('./assets/creature/late-worker.glb', import.meta.url).href;
+const SOURCE = new URL('./assets/creature/late-worker-shift.glb', import.meta.url).href;
 // Bounds include the reach and capture poses as well as the resting model.
 const poseBounds = new Sphere(new Vector3(0, .92, 0), 1.55);
 const authoredGeometries = new WeakSet();
@@ -72,9 +72,14 @@ function authoredRig(theme, seed) {
   const joints = new Map();
   const skeletons = new Map();
   const wounds = [];
+  const lodParts = [];
   group.traverse(object => {
     if (object.isBone) joints.set(object.userData.name ?? object.name, object);
     if (!object.isMesh) return;
+    if (object.userData.workerLod != null) {
+      lodParts.push(object);
+      object.visible = object.userData.workerLod === 0;
+    }
     // The GLB supplies immutable vertices. Each actor has its own pose and
     // materials, while authored geometry stays reusable across chapters.
     object.material = object.material.clone();
@@ -139,7 +144,7 @@ function authoredRig(theme, seed) {
     object.matrixAutoUpdate = false;
   });
   return {
-    body, head, jaw, eyes, facialMuscles, wounds, hipsBaseline: body.hips.position.y - .906,
+    body, head, jaw, eyes, facialMuscles, wounds, lodParts, detailLevel: 0, hipsBaseline: body.hips.position.y - .906,
     torsoBaseline: body.torso.position.z - .012
   };
 }
@@ -182,7 +187,7 @@ export function updateCreature(actor, { time, threat = 0, attack = 0, night = fa
   distance = 10, reduced = false, moving = false, dt = 0, travel = 0, gazeLock = 0, watching = false,
   charging = false, capture = null, stagger = 0, transfer = null, surface = null, surfaceWeight = 1, surfaceContact = null, flinch:clerkFlinch = null }) {
   if (actor.kind === 'mourning') {
-    setMourningDetail(actor, distance, Boolean(capture || attack));
+    setActorDetail(actor, distance, Boolean(capture || attack));
     poseMourningFigure(actor, { time, gaze: gazeLock, watching, charging, attack, reduced, moving, travel, capture, surface, surfaceWeight, surfaceContact, flinch:clerkFlinch, dt });
     return;
   }
@@ -192,7 +197,10 @@ export function updateCreature(actor, { time, threat = 0, attack = 0, night = fa
     actor.group.add(actor.body.group);
     actor.group.userData.authoredCreature = true;
   }
-  if (actor.group.userData.authoredCreature) applyPreparedCreatureTextures(actor);
+  if (actor.group.userData.authoredCreature) {
+    setActorDetail(actor, distance, Boolean(capture || attack));
+    applyPreparedCreatureTextures(actor);
+  }
   const beats=creaturePressure({threat,distance,attack,stagger});
   const urgency = smoothstep(threat, .26, .89);
   const reach = Math.max(attack, urgency * (1 - smoothstep(distance, .70, 3.85)));

@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TILE, LEVELS, decodeLevel } from '../dist/3d/levels.js';
 import { BACKROOMS_TRACK } from '../dist/3d/backrooms-track.js';
 import { runTransfer } from './play-3d-transfer.mjs';
-import { play3DJourney, playOfficeChapter, walkCrimson } from './play-3d-journey.mjs';
+import { play3DJourney, playOfficeChapter, playRoofChapter, walkCrimson } from './play-3d-journey.mjs';
 import { PlaythroughRecording } from './record-3d-playthrough.mjs';
 import { installMixTap, saveMix } from './record-browser-mix.mjs';
 import { storyRecordsFor } from '../dist/3d/story-records.js';
@@ -152,6 +152,24 @@ async function aim(axis, angle) {
     'turn to ' + axis + ' ' + angle, 2600));
 }
 
+async function quickAimYaw(angle) {
+  const initial = await snapshot();
+  if (!initial.mouseLocked) return aim('yaw', angle);
+  const width = Number(process.env.QA_WIDTH || 1280);
+  const y = Math.round(Number(process.env.QA_HEIGHT || 720) / 2);
+  const difference = state => Math.atan2(Math.sin(angle - state.yaw), Math.cos(angle - state.yaw));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const prior = await snapshot();
+    if (Math.abs(difference(prior)) < .018) return;
+    const base = Math.round(width * (difference(prior) > 0 ? .17 : .83));
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: base, y });
+    const error = difference(await snapshot());
+    const x = Math.max(12, Math.min(width - 12, Math.round(base + error / .0023)));
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  }
+  if (Math.abs(difference(await snapshot())) >= .018) await aim('yaw', angle);
+}
+
 async function jump(from, to) {
   const [fromCol, fromRow] = from, [toCol, toRow, phase] = to;
   const axis = fromCol === toCol ? 'z' : 'x';
@@ -230,7 +248,10 @@ async function startChapter(index, resumePursuit = false) {
     })` });
     assert.equal(observation.exceptionDetails, undefined, 'Attach read-only lamp mesh observer');
   }
-  if (recording) await recording.start();
+  if (recording) await recording.start(
+    Number(process.env.RECORD_FRAME_STRIDE || 2),
+    Number(process.env.RECORD_FRAME_WIDTH || 1280),
+    Number(process.env.RECORD_FRAME_HEIGHT || 720));
   if (watch) await send('Page.bringToFront');
   if (showcase) await delay(watch ? 8400 : 2300);
   await clickVisible(process.env.MOBILE_HUD_PROOF || process.env.MOBILE_LOOK_ONLY ? '#play-mobile' : '#start');
@@ -548,7 +569,7 @@ async function playMourning() {
   }
   const model = await until(() => read(`(() => {
     const asset = performance.getEntriesByType('resource').find(entry =>
-      entry.name.endsWith('/archive-nurse.glb') && entry.decodedBodySize > 0);
+      entry.name.endsWith('/archive-nurse-rounds.glb') && entry.decodedBodySize > 0);
     return asset && { bytes: asset.decodedBodySize, loadMs: Math.round(asset.duration) };
   })()`), 'the new nurse model loaded');
   const observed = await send('Runtime.evaluate', { awaitPromise: true, expression: `import('./visual.js').then(({ Visual }) => {
@@ -1611,7 +1632,7 @@ async function verifyThresholds(folder) {
   await shot('01-archive-arrival');
   await until(()=>read(`document.querySelector('#shift-cinematic').hidden`),'reveal completes');
   const [route]=await Promise.all([
-    walkCrimson({snapshot,whenPlaying,moveTo,tap}),
+    walkCrimson({snapshot,whenPlaying,input,tap}),
     (async()=>{
       await until(()=>read(`transitions[1]?.kind==='departure' && transitions[1].maxDoor>.45`),'door opens in old scene',18000);
       await shot('02-departure');
@@ -1762,7 +1783,7 @@ async function verifyCrimson(folder) {
   await shot('03-contact');
   const revive=await whenPlayingAfterRevival();
   assert.equal(revive.deaths,1);
-  const route=await walkCrimson({snapshot,whenPlaying,moveTo,tap},async(name)=>shot('04-route-'+name));
+  const route=await walkCrimson({snapshot,whenPlaying,input,tap},async(name)=>shot('04-route-'+name));
   assert.equal(await read(`localStorage.getItem('last-light-3d-v1')`),null);
   console.log(JSON.stringify({onlyChangedMaterials:changed,normalWidths:[2048,2048,2048],sameGeometry:true,peripheralFrozen:true,bonesFrozen:true,captureAndRevival:true,offscreenClosing:off.z-edge.z,retargetedAndFrozen:nearer.z,route,practiceDidNotSave:true}));
   async function whenPlayingAfterRevival(){return until(async()=>{const s=await snapshot();return s.life==='alive'&&s.scene==='crimson-archive'&&s.deaths===1&&s;},'revived at Red Archive entry',6500);}
@@ -2828,7 +2849,7 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await recording?.install(gameEntry);
-  if(process.env.RECORD_MIX){assert.ok(process.env.JOURNEY||process.env.MOURNING||process.env.CLERK_SURFACES_PROOF,'real input required for mix');await installMixTap(send);}
+  if(process.env.RECORD_MIX){assert.ok(process.env.JOURNEY||process.env.MOURNING||process.env.CLERK_SURFACES_PROOF||(process.env.ROOF_AUDIO_ACTION_PROOF&&process.env.ROOF_JOURNEY_ONLY),'real input required for mix');await installMixTap(send);}
   await send('Page.bringToFront');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: Number(process.env.QA_WIDTH || 1280), height: Number(process.env.QA_HEIGHT || 720), deviceScaleFactor: 1, mobile: false });
@@ -2848,6 +2869,45 @@ try {
     await verifyCrimson(process.env.CRIMSON_PROOF);
   } else if (process.env.CHAPTER_PICKER_PROOF) {
     await verifyChapterPicker(process.env.CHAPTER_PICKER_PROOF);
+  } else if (process.env.CRIMSON_ROUTE_ONLY) {
+    await send('Page.navigate', { url: origin + gameEntry });
+    await until(async () => (await snapshot())?.webgl, 'Red Archive practice title');
+    await clickVisible('#choose-chapter');
+    await clickVisible('[data-chapter-id="crimson"]');
+    await whenPlaying(state => state.scene === 'crimson-archive' && state.creatureAssets?.status === 'ready', 'Red Archive practice ready', 30000);
+    const route = await walkCrimson({ snapshot, whenPlaying, input, tap });
+    console.log(JSON.stringify({ stage: 'crimson-practice-only', route, scene: (await snapshot()).scene }));
+  } else if (process.env.ROOF_JOURNEY_ONLY) {
+    await startChapter(2);
+    if (process.env.ROOF_AUDIO_ACTION_PROOF) {
+      const instrumented = await send('Runtime.evaluate', { awaitPromise: true, expression: `import('./audio.js').then(({ HorrorAudio }) => {
+        const original = HorrorAudio.prototype.cue;
+        window.roofSoundEvents = [];
+        HorrorAudio.prototype.cue = function(name, position) {
+          const previous = this.lastCues.get(name);
+          const result = original.apply(this, arguments);
+          if (['roof-swing', 'roof-contact', 'roof-banish', 'hit', 'step', 'shift'].includes(name)) {
+            window.roofSoundEvents.push({ name, at: this.context?.currentTime,
+              accepted: previous !== this.lastCues.get(name), running: this.context?.state === 'running',
+              muted: this.muted, paused: this.paused,
+              position: Number.isFinite(position?.x) ? [position.x, position.z] : null });
+          }
+          return result;
+        };
+      })` });
+      assert.equal(instrumented.exceptionDetails, undefined);
+    }
+    const proof = await playRoofChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, quickAimYaw, readHud }, process.env.ROOF_JOURNEY_ONLY === 'normal' ? 'normal' : 'complete');
+    console.log(JSON.stringify({ stage: 'roof-practice-only', ending: process.env.ROOF_JOURNEY_ONLY, proof, state: await snapshot() }));
+    if (process.env.ROOF_AUDIO_ACTION_PROOF) {
+      const events = await read('window.roofSoundEvents');
+      const counts = Object.fromEntries(['roof-swing', 'roof-contact', 'roof-banish'].map(name =>
+        [name, events.filter(event => event.name === name && event.accepted && event.running && !event.muted && !event.paused).length]));
+      assert.deepEqual(counts, { 'roof-swing': 6, 'roof-contact': 3, 'roof-banish': 3 });
+      assert.equal((await snapshot()).roofCombat.hits, 6);
+      console.log(JSON.stringify({ stage: 'roof-audio-action-practice-only', counts, events: events.filter(event => event.name.startsWith('roof-')) }));
+      if (process.env.RECORD_MIX) console.log(JSON.stringify({ liveMix: await saveMix(send, process.env.RECORD_MIX, 5) }));
+    }
   } else if (process.env.JOURNEY) {
     const presentation = process.env.PRESENTATION_STILLS;
     if (presentation) await mkdir(presentation,{recursive:true});
@@ -2859,6 +2919,54 @@ try {
     if (process.env.LANDING_STILLS) await mkdir(process.env.LANDING_STILLS,{recursive:true});
     if (process.env.ROOF_ROUTE_STILLS) await mkdir(process.env.ROOF_ROUTE_STILLS,{recursive:true});
     await startChapter();
+    if (process.env.MAINLINE_AUDIO_ACTION_PROOF) {
+      const installed = await send('Runtime.evaluate', { awaitPromise: true, expression: `Promise.all([import('./audio.js'), import('./visual.js')]).then(([{ HorrorAudio }, { Visual }]) => {
+        const proof = window.mainlineSoundActionProof = { cues: [], frames: [], dialogue: [] };
+        const originalCue = HorrorAudio.prototype.cue;
+        HorrorAudio.prototype.cue = function(name, position) {
+          const previous = this.lastCues.get(name);
+          const result = originalCue.apply(this, arguments);
+          if (proof.cues.length < 5000) {
+            const scene = window.lastLight3D?.snapshot?.();
+            proof.cues.push({ name, wall: Date.now() / 1000, audioAt: this.context?.currentTime,
+              accepted: previous !== this.lastCues.get(name), running: this.context?.state === 'running',
+              muted: this.muted, paused: this.paused, scene: scene?.scene, chapter: scene?.chapter,
+              phase: scene?.phase, surface: position?.surface ?? null, pace: position?.pace ?? null,
+              at: Number.isFinite(position?.x) ? [position.x, position.z] : null });
+          }
+          return result;
+        };
+        const originalDialogue = HorrorAudio.prototype.playDialogue;
+        HorrorAudio.prototype.playDialogue = function(...args) {
+          const source = originalDialogue.apply(this, args);
+          if (proof.dialogue.length < 100) proof.dialogue.push({ wall: Date.now() / 1000,
+            audioAt: this.context?.currentTime, scene: window.lastLight3D?.snapshot?.()?.scene,
+            started: Boolean(source), running: this.context?.state === 'running' });
+          return source;
+        };
+        const originalRender = Visual.prototype.render;
+        let lastSample = -Infinity, lastHeartbeat = -Infinity;
+        Visual.prototype.render = function(...args) {
+          const result = originalRender.apply(this, args);
+          const wall = performance.now();
+          if (wall - lastSample < 50 || proof.frames.length >= 2000) return result;
+          lastSample = wall;
+          const state = window.lastLight3D?.snapshot?.();
+          if (!state) return result;
+          const relevant = state.roofCombat?.swinging || state.lift || state.y > .05 || state.injury.time > 0;
+          if (!relevant && (state.mode !== 'playing' || wall - lastHeartbeat < 1500)) return result;
+          lastHeartbeat = wall;
+          const hand = this.janitorHands;
+          proof.frames.push({ wall: Date.now() / 1000, time: state.simulationTime,
+            scene: state.scene, chapter: state.chapter, phase: state.phase, mode: state.mode,
+            x: state.x, y: state.y, z: state.z, hp: state.hp, injury: state.injury.time,
+            lift: state.lift?.elapsed ?? null, swing: state.roofCombat?.swinging ? state.roofCombat.elapsed : null,
+            wrench: Boolean(hand?.wrench.visible), hand: hand?.group.position.toArray() ?? null });
+          return result;
+        };
+      })` });
+      assert.equal(installed.exceptionDetails, undefined, 'Attach read-only campaign action and audio observers');
+    }
     if (presentation) {
       await until(() => read(`(() => {
         const scene = document.getElementById('shift-cinematic');
@@ -2872,10 +2980,10 @@ try {
       await until(() => read("document.getElementById('shift-cinematic').hidden"), 'opening returns to play');
       assert.equal((await snapshot()).mode, 'playing');
     }
-    const proof = await play3DJourney({ snapshot, until, whenPlaying, moveTo, hold, tap, aim, readHud,
+    const proof = await play3DJourney({ snapshot, until, whenPlaying, moveTo, hold, tap, aim, quickAimYaw, input, readHud,
       pauseAndReadGuide: showcase ? undefined : pauseAndReadGuide,
       showOfficeNote: showcase ? showOfficeNote : undefined,
-      showOfficeNurse: showcase ? showOfficeNurse : undefined,
+      showOfficeNurse: showcase && !process.env.MAINLINE_AUDIO_ACTION_PROOF ? showOfficeNurse : undefined,
       inspectRecord: process.env.INSPECTION_PROOF ? inspectionRecordShot : undefined,
       inspectExit: process.env.LANDING_STILLS ? landingShot : undefined,
       recordRoofBeat: process.env.ROOF_ROUTE_STILLS ? async name => {
@@ -2884,6 +2992,26 @@ try {
       } : undefined,
       onChapter: (chapter, state) => console.log(JSON.stringify({stage:'chapter',chapter:chapter+1,state})),
       runTransfer:()=>runTransfer({snapshot,input}) }, process.env.JOURNEY);
+    if (process.env.MAINLINE_AUDIO_ACTION_PROOF) {
+      const telemetry = await read('window.mainlineSoundActionProof');
+      await mkdir(process.env.MAINLINE_AUDIO_ACTION_PROOF, { recursive: true });
+      await writeFile(join(process.env.MAINLINE_AUDIO_ACTION_PROOF, 'telemetry.json'), JSON.stringify(telemetry, null, 2) + '\n');
+      const endingStill = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
+      await writeFile(join(process.env.MAINLINE_AUDIO_ACTION_PROOF, 'ending.jpg'), Buffer.from(endingStill.data, 'base64'));
+      const accepted = telemetry.cues.filter(event => event.accepted && event.running && !event.muted && !event.paused);
+      const counts = Object.fromEntries([...new Set(accepted.map(event => event.name))].sort().map(name =>
+        [name, accepted.filter(event => event.name === name).length]));
+      assert.equal(counts['roof-swing'], 6);
+      assert.equal(counts['roof-contact'], 3);
+      assert.equal(counts['roof-banish'], 3);
+      assert.ok(counts.step > 0 && counts.jump > 0 && counts.shift > 0 && counts['lift-motor'] > 0);
+      assert.ok(telemetry.frames.some(frame => frame.swing !== null && frame.wrench));
+      assert.ok(telemetry.frames.some(frame => frame.lift !== null));
+      assert.ok(telemetry.frames.some(frame => frame.y > .05));
+      console.log(JSON.stringify({ stage: 'mainline-audio-action', counts,
+        dialogueStarts: telemetry.dialogue.filter(item => item.started).length,
+        sampledFrames: telemetry.frames.length, browserExceptions: exceptions.length }));
+    }
     if (presentation) {
       await until(() => read(`(() => {
         const scene = document.getElementById('shift-cinematic');

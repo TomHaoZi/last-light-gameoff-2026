@@ -3,7 +3,7 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { ROOF_STRIKE } from './roof-combat.js';
 import { installWoundFinish } from './wound-finish.js';
 
-const asset = new URL('./assets/janitor/janitor.glb', import.meta.url).href;
+const asset = new URL('./assets/janitor/janitor-service-pair.glb', import.meta.url).href;
 const { damp, smoothstep } = MathUtils;
 
 // The player sees a hand at an apparent half-metre. Compress the entire rig
@@ -43,8 +43,8 @@ export class JanitorHands {
     this.wrench.visible = false;
     // The shaft crosses the palm through the closed finger loops. Both
     // remain in the same rig space throughout the strike and recoil.
-    this.wrench.position.set(-.008, -.026, -.112);
-    this.wrench.rotation.set(.04, -.06, 1.50);
+    this.wrench.position.set(.0154, -.0292, -.112);
+    this.wrench.rotation.set(.04, -.35, 1.73);
     this.wrench.scale.setScalar(.89);
     this.group.add(this.wrench);
     camera.add(this.group, this.counterHand);
@@ -58,29 +58,29 @@ export class JanitorHands {
     this.roll = 0;
     this.shiftPose = 0;
     this.ready = new GLTFLoader().loadAsync(asset).then(({ scene }) => {
-      scene.traverse(object => {
-        if (!object.isMesh) return;
-        if (object.name === 'JanitorMinute') this.minute = object;
-        if (object.morphTargetDictionary?.Operate != null) this.fingers.push(object);
-        if (!object.material.userData.woundFinish) {
-          object.material.onBeforeCompile = nearWallProjection;
-          if (/weathered skin|keratin/.test(object.material.name)) this.handInk.push(installWoundFinish(object.material,'hands'));
-        }
-        object.castShadow = false;
-        object.receiveShadow = false;
-      });
-      this.group.add(scene);
-      const opposite = scene.clone();
-      const watch = [];
-      opposite.traverse(object => {
-        const name = object.userData.name ?? object.name;
-        if (name === 'JanitorMinute' || name.includes('watch dial') || name.includes('nickel case')) watch.push(object);
-        if (object.morphTargetDictionary?.Operate != null) this.counterFingers.push(object);
-      });
-      for (const part of watch) part.removeFromParent();
-      opposite.scale.x = -1;
-      this.counterHand.add(opposite);
-      return scene;
+      const watchHand = scene.getObjectByName('WatchHandAssembly');
+      const freeHand = scene.getObjectByName('FreeHandAssembly');
+      if (!watchHand || !freeHand) throw new Error('Incomplete janitor hand pair');
+      this.minute = watchHand.getObjectByName('JanitorMinute');
+      for (const [assembly, rig, fingers] of [
+        [watchHand, this.group, this.fingers], [freeHand, this.counterHand, this.counterFingers]
+      ]) {
+        // Strip Blender's side-by-side inspection offset, not the authored handedness.
+        assembly.position.set(0, 0, 0);
+        assembly.traverse(object => {
+          if (!object.isMesh) return;
+          if (object.morphTargetDictionary?.Operate != null) fingers.push(object);
+          const material = object.material;
+          if (!material.userData.woundFinish) {
+            material.onBeforeCompile = nearWallProjection;
+            if (/weathered skin|keratin/.test(material.name)) this.handInk.push(installWoundFinish(material,'hands'));
+          }
+          object.castShadow = false;
+          object.receiveShadow = false;
+        });
+        rig.add(assembly);
+      }
+      return watchHand;
     }).catch(error => {
       console.warn('Could not load the janitor hand.', error);
       return null;
@@ -88,7 +88,7 @@ export class JanitorHands {
   }
 
   loadWrench() {
-    return this.wrenchReady ??= new GLTFLoader().loadAsync(new URL('./assets/env/roof-strike-wrench.glb', import.meta.url).href)
+    return this.wrenchReady ??= new GLTFLoader().loadAsync(new URL('./assets/env/roof-strike-wrench-service.glb', import.meta.url).href)
       .then(({ scene }) => {
         scene.traverse(part => {
           if (!part.isMesh) return;
@@ -114,9 +114,11 @@ export class JanitorHands {
     const armed = !!tool && group.visible && state.life === 'alive' && !state.departing;
     if (armed) this.loadWrench();
     this.wrench.visible = armed;
+    const impact = state.life === 'alive' ?
+      smoothstep(state.hitTime ?? 0, 0, .23) * (1 - smoothstep(state.hitTime ?? 0, .56, .78)) : 0;
     const holdStain = capture && capture.beat !== 'revival' ? smoothstep(capture.time,.25,.35)*(1-.29*(capture.drop??0)) : 0;
     const hitStain = armed && ['hit','banished'].includes(tool.feedback) ? smoothstep(tool.feedbackTime,0,.43)*.76 : 0;
-    for (const ink of this.handInk) ink.value = Math.max(holdStain,hitStain);
+    for (const ink of this.handInk) ink.value = Math.max(holdStain, hitStain, impact * .42);
     if (!group.visible) {
       this.action = 0;
       return;
@@ -135,8 +137,8 @@ export class JanitorHands {
     const fallen = state.life === 'dying' && !caught && !capture;
     const protect = caught ? smoothstep(state.lifeTimer, 0, .14) * (1 - smoothstep(state.lifeTimer, .50, 1.02)) : 0;
     this.air = damp(this.air, state.grounded === false && !fallen ? 1 : 0, 8, dt);
-    this.grip = damp(this.grip, Math.min(1, .27 + contact*.59 + shift*.25 + (state.sprint ? .26 : 0)), 12, dt);
-    this.brace = damp(this.brace, Math.min(1, this.air*.65 + protect + reach*(1-contact)*.28), 15, dt);
+    this.grip = damp(this.grip, Math.min(1, .27 + contact*.59 + shift*.25 + impact*.29 + (state.sprint ? .26 : 0)), 12, dt);
+    this.brace = damp(this.brace, Math.min(1, this.air*.65 + protect + impact*.65 + reach*(1-contact)*.28), 15, dt);
     const sway = reduced ? 0 : Math.min(1, velocity / 4);
     const breath = reduced ? 0 : Math.sin(time * 1.54);
     this.roll = damp(this.roll, state.night ? 1 : 0, 13, dt);
@@ -148,15 +150,15 @@ export class JanitorHands {
     const swing = running ? Math.cos(walk * .65) * sway : 0;
     const drop = fallen ? smoothstep(state.lifeTimer, .18, .86) * .21 : 0;
     group.position.set(
-      .223*side - reach*.055 - protect*.087 - swing*.014 + Math.sin(walk*.53)*sway*.006,
-      -.230 - drop + pump*.016 + (breath*.002 + this.air*.022 + shift*.065 + reach*.106 + protect*.127)*lift +
+      .223*side - reach*.055 - protect*.087 - impact*.045 - swing*.014 + Math.sin(walk*.53)*sway*.006,
+      -.230 - drop + pump*.016 + (breath*.002 + this.air*.022 + shift*.065 + reach*.106 + protect*.127 + impact*.075)*lift +
         Math.sin(walk)*sway*.005,
-      -.423 - reach*.062 + protect*.058 - swing*.024 + Math.cos(walk)*sway*.003
+      -.423 - reach*.062 + protect*.058 + impact*.042 - swing*.024 + Math.cos(walk)*sway*.003
     );
     group.rotation.set(
-      .38 + pump*.07 + (shift*.27 + reach*.20 + protect*.48 - this.air*.09)*lift,
+      .38 + pump*.07 + (shift*.27 + reach*.20 + protect*.48 + impact*.22 - this.air*.09)*lift,
       .40 + (reach*.09 + protect*.16)*lift,
-      -.04 - this.roll*.15 - (shift*.32 - reach*.22 - protect*.45)*lift
+      -.04 - this.roll*.15 - (shift*.32 - reach*.22 - protect*.45 - impact*.19)*lift
     );
     const checkWatch = shot?.wrist ?? 0;
     group.position.x -= .102 * side * checkWatch;
@@ -199,7 +201,7 @@ export class JanitorHands {
     const action = Math.max(brace, .53 * recovery, .30 * drop);
     if (action <= .004) return;
     const pressure = lift * action;
-    const turn = capture.side * resistance;
+    const turn = (capture.side ?? 0) * resistance;
     this.group.position.set(.223 * side - .11 * pressure - .041 * turn + shake*.004, -.23 + .17 * pressure
       - (.17 * drop + .09 * recovery) * lift, -.423 - .16 * pressure + .059 * impulse);
     this.group.rotation.set(.38 + .69 * pressure - .37 * drop, .40 - .80 * pressure + .22 * turn,

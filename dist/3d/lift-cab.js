@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dressCab } from './lift-workshop.js';
 import { LIFT_RIDE_DURATION, LIFT_SWAP_TIME } from './building-lift.js';
 import { liftRidePose } from './lift-ride.js';
 
@@ -89,7 +90,10 @@ export class LiftCab {
     });
     const shaftLightMat = new THREE.MeshBasicMaterial({ color: '#f2c882' });
 
-    const box = (mat, x, y, z, w, h, d, parent = this.group) => {
+    const bodyFallback = new THREE.Group();
+    bodyFallback.name = 'Cab load fallback';
+    this.group.add(bodyFallback);
+    const box = (mat, x, y, z, w, h, d, parent = bodyFallback) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
       m.receiveShadow = true;
@@ -147,7 +151,7 @@ export class LiftCab {
       new THREE.PlaneGeometry(0.19, 0.42),
       new THREE.MeshBasicMaterial({ map: makePlateTexture(['R3', 'F4', 'F3M', 'B½', 'B2'], { width: 160, height: 320, size: 34 }) })
     );
-    directory.position.set(-0.806, 1.20, 0.285);
+    directory.position.set(-0.794, 1.20, 0.265);
     directory.rotation.y = Math.PI / 2;
     this.group.add(directory);
 
@@ -156,7 +160,7 @@ export class LiftCab {
       new THREE.PlaneGeometry(0.36, 0.24),
       new THREE.MeshBasicMaterial({ map: makePlateTexture(['SERVICE', 'LIFT', '630 kg', '8 PERSONS'], { width: 256, height: 180, size: 30 }) })
     );
-    notice.position.set(0.47, 1.52, 1.872);
+    notice.position.set(0.47, 1.52, 1.864);
     notice.rotation.y = Math.PI;
     this.group.add(notice);
     box(darkIron, -0.55, 1.35, 1.86, 0.22, 0.34, 0.05);
@@ -220,10 +224,23 @@ export class LiftCab {
       this.bars.push(bar);
     }
 
+    for (const item of [this.overheadLamp,this.alertLamp,...this.floorButtons.map(b=>b.mesh)]) this.group.add(item);
+    // Renderer objects above stay independent and animate even while artwork is loading.
+    this.requestArt = () => {
+      if (!this.artReady && (this.artAttempts ?? 0) < 2) {
+        this.artAttempts = (this.artAttempts ?? 0) + 1;
+        this.artReady = dressCab(this,bodyFallback).catch(error => {
+          this.artReady = null;
+          console.warn('Passenger lift model unavailable; retaining functional cab.',error);
+        });
+      }
+    };
+    this.requestArt();
     this.lastDisplayKey = '';
   }
 
   attachTo(anchorPosition, anchorYaw) {
+    this.requestArt();
     this.group.position.copy(anchorPosition);
     this.group.rotation.set(0, anchorYaw, 0);
     this.group.visible = true;

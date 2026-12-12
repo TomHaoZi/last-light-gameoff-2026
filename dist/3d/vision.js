@@ -1,34 +1,23 @@
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 
 /**
- * Presentation-only vision model. It never feeds back into movement, damage or
- * saves; it only drives the lens blur, low-health tint and heartbeat vignette.
+ * Presentation-only injury feedback. Do not soften the scene when the player
+ * runs, changes phase, rides the lift or loses integrity: the centre of the
+ * image stays as sharp as the rendered world. Only a real hit adds blood to
+ * the edges; a small stain remains until the player heals at a lamp.
  */
-export function visionState({ hp = 3, stamina = 1, tension = 0, shift = 0, liftMotion = 0, sprint = false, reduced = false, threatDistance = Infinity } = {}) {
+export function visionState({ hp = 3, hitTime = 0, reduced = false } = {}) {
   const health = clamp(Number.isFinite(hp) ? hp : 3, 0, 3);
+  const impact = clamp(Number.isFinite(hitTime) ? hitTime / .78 : 0);
   const lowHealth = 1 - health / 3;
-  const fatigue = 1 - clamp(Number.isFinite(stamina) ? stamina : 1, 0, 1);
-  const danger = clamp(Number.isFinite(tension) ? tension : 0, 0, 1);
-  const phase = clamp(Number.isFinite(shift) ? shift : 0, 0, 1);
-  const ride = clamp(Number.isFinite(liftMotion) ? liftMotion : 0, 0, 1);
-  const blur = clamp(
-    lowHealth * .64 + danger * .28 + fatigue * .16 + phase * .20 + ride * .12 + (sprint ? .08 : 0),
-    0, 1
-  );
-  // A slower, deeper pulse once integrity is actually missing.
   return {
+    bloodEdge: clamp(lowHealth * .39 + impact * (reduced ? .42 : .60)),
+    impact: reduced ? 0 : impact,
     lowHealth,
-    fatigue,
-    danger,
-    blur: reduced ? blur * .38 : blur,
-    pulse: reduced ? 0 : lowHealth,
-    // No continuous film grain. Interference is a quiet, bounded threat cue
-    // requiring both an alerted creature and actual close proximity.
-    grain: reduced ? 0 : clamp((danger - .45) / .55) * clamp((6 - threatDistance) / 4),
   };
 }
 
-/** Bounded 0..1 heartbeat envelope used by the post shader and HUD. */
+/** Audio-only heartbeat envelope; it never distorts the picture. */
 export function heartbeat(lowHealth = 0, time = 0) {
   const low = clamp(lowHealth);
   if (low <= .001) return 0;

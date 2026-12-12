@@ -10,7 +10,7 @@ const fitUrl = new URL('./assets/env/fit-rc32.glb',import.meta.url).href;
 const loader = new GLTFLoader();
 const up = new Vector3(0,1,0);
 const boilerCellSize = 6;
-const spreadBoilerFamilies = new Set(['PipeSaddle', 'BoilerLouvre', 'PhaseDeckNight']);
+const spreadBoilerFamilies = new Set(['PipeSaddle', 'SupplyUnion', 'BoilerLouvre', 'PhaseDeckNight']);
 
 function groupedCells(points,cellSize=boilerCellSize) {
   const cells = new Map();
@@ -26,13 +26,66 @@ function groupedCells(points,cellSize=boilerCellSize) {
 
 // Each stage owns its resources so rapid restart/transition cannot dispose
 // materials still being drawn by a different stage.
-export const mountArchitecture = visual => mountKit(visual,visual.architecture,url);
+const boilerUnionUrl = new URL('./assets/env/boiler-bleed-manifold.glb',import.meta.url).href;
+const officeBureauUrl = new URL('./assets/env/office-postal-bureau.glb',import.meta.url).href;
+const filmVaultUrl = new URL('./assets/env/crimson-film-vault.glb',import.meta.url).href;
+const weatherPortUrl = new URL('./assets/env/roof-weather-port.glb',import.meta.url).href;
+const intakeUrl = new URL('./assets/env/annex-intake-furniture.glb',import.meta.url).href;
+
+// Do not mount a second model on top of an old fitting. Route each plan to one
+// source; its own placeholder is hidden only once that source produced meshes.
+async function mountWithReplacement(visual, plans, oldFile, key, file, replacement, legacy = true) {
+  if (!plans?.has(key)) return mountKit(visual, plans, oldFile);
+  const stage = visual.stage;
+  const original = plans.get(key), retained = new Map(plans);
+  retained.delete(key);
+  const [base, fitted] = await Promise.all([
+    mountKit(visual, retained, oldFile), mountKit(visual, new Map([[key, replacement ?? original]]), file)
+  ]);
+  // Preserve the previous modeled asset on partial/offline installations.
+  if (legacy && !fitted[key] && visual.stage === stage)
+    Object.assign(fitted, await mountKit(visual, new Map([[key, original]]), oldFile));
+  return Object.assign(base, fitted);
+}
+export const mountArchitecture = visual => mountWithReplacement(visual,visual.architecture,url,'SupplyUnion',boilerUnionUrl);
 export const mountJunctions = visual => mountKit(visual,visual.junctions,junctionUrl);
 export const mountUtilities = visual => mountKit(visual,visual.utilities,utilityUrl);
-export const mountDetail = visual => mountKit(visual,visual.detail,detailUrl);
+export const mountDetail = visual => mountWithReplacement(visual,visual.detail,detailUrl,'RoofInspectionCover',weatherPortUrl);
 export const mountFit = visual => mountKit(visual,visual.fit,fitUrl);
 const thresholdUrl = new URL('./assets/env/threshold-detail-rc46.glb',import.meta.url).href;
-export const mountThresholdDetail = visual => mountKit(visual,visual.thresholdDetail,thresholdUrl);
+const portalUrl = new URL('./assets/env/facility-portal-casings.glb',import.meta.url).href;
+function extractPortalPlans(visual, remaining) {
+  const result = new Map();
+  for (const d of visual.decoded.doorways) {
+    // Match the physical partition envelope, not the moving leaf. Unknown
+    // spans keep their own complete collision-matched preview assembly.
+    if (!d.aperture || d.span !== .72) continue;
+    const family = d.wallSpan === 1.2 ? 'RegistryPortal' : d.wallSpan === 1.8 ? 'TransferPortal' : null;
+    const key = 'SceneDoor-' + d.id, original = remaining.get(key);
+    if (!family || !original?.points.length) continue;
+    if (!result.has(family)) result.set(family, {points: [], fallbacks: [], phase: 'neutral'});
+    const plan = result.get(family);
+    plan.points.push(...original.points);
+    plan.fallbacks.push(original.fallback);
+    remaining.delete(key);
+  }
+  return result;
+}
+export const mountAnnexPortals = visual => mountKit(visual,extractPortalPlans(visual,new Map(visual.thresholdDetail)),portalUrl);
+export async function mountThresholdDetail(visual) {
+  const remaining = new Map(visual.thresholdDetail);
+  const portals = extractPortalPlans(visual,remaining);
+  const room = remaining.get('FurnishedDoorRoom');
+  // Merged archive rooms can leave an old corner anchor in open circulation.
+  // Only occupy fitted wall-side bays; never turn a passage into a storage bay.
+  const fitted = room && {...room, sourceName: visual.crimson ? 'SealedFilmVault' : 'FurnishedDoorRoom',
+    points: room.points.filter(([x,,z,yaw]) => visual.decoded.at(x+.40*Math.sin(yaw),z+.40*Math.cos(yaw))?.kind === '#')};
+  const [detail, frames] = await Promise.all([
+    mountWithReplacement(visual,remaining,thresholdUrl,'FurnishedDoorRoom',visual.crimson ? filmVaultUrl : officeBureauUrl,fitted,false),
+    mountKit(visual,portals,portalUrl)
+  ]);
+  return Object.assign(detail,frames);
+}
 const signMountUrl = new URL('./assets/env/sign-mount-rc33.glb',import.meta.url).href;
 export const mountSignTrays = visual => mountKit(visual,visual.signMounts,signMountUrl);
 const roofCornerUrl = new URL('./assets/env/roof-corners-rc34.glb',import.meta.url).href;
@@ -72,14 +125,18 @@ async function mountKit(visual,architecture,file) {
     const position = new Vector3(), size = new Vector3(), rotate = new Quaternion();
     const place = new Matrix4(), transformed = new Matrix4();
     const report = {};
-    if (stage === visual.stage) for (const [name,{points,fallback,phase,sourceName=name,parent}] of architecture) {
+    if (stage === visual.stage) for (const [name,{points,fallback,fallbacks,phase,sourceName=name,parent}] of architecture) {
       const source = scene.getObjectByName(sourceName);
       if (!source) continue;
+      if (!points.length) {
+        if (fallback) fallback.visible = false;
+        continue;
+      }
       const group = new Group();
       group.name = 'Architecture: ' + name;
       const split = visual.theme === 0 && spreadBoilerFamilies.has(name);
-      const wingPartition = points.length>16 && ['WingPanelBay','WingBusway','WingReturnGrille'].includes(name);
-      const cells = split ? groupedCells(points) : wingPartition ? groupedCells(points,12) : [{points}];
+      const partition = points.length>16 && ['WingPanelBay','WingBusway','WingReturnGrille','RegistryPortal','RoofInspectionCover'].includes(name);
+      const cells = split ? groupedCells(points) : partition ? groupedCells(points,12) : [{points}];
       let partIndex = 0;
       source.traverse(part => {
         if (!part.isMesh) return;
@@ -113,7 +170,8 @@ async function mountKit(visual,architecture,file) {
           corners: [[min.x,min.z],[min.x,max.z],[max.x,min.z],[max.x,max.z]]
         });
       }
-      fallback.visible = false;
+      if (fallback) fallback.visible = false;
+      for (const original of fallbacks ?? []) original.visible = false;
       report[name] = points.length;
     }
     const discardGeometry = new Set(), discardMaterial = new Set();
@@ -131,7 +189,12 @@ async function mountKit(visual,architecture,file) {
   }
 }
 
-let annexJunctions, annexUtilities, annexDetail, annexFit;
+let annexJunctions, annexUtilities, annexDetail, annexFit, intakeFurniture;
+export function preloadIntakeFurniture() {
+  return intakeFurniture ??= annexFamily(intakeUrl,{slingcart:'AnnexSlingCart',aidstand:'AnnexAidStand'}).catch(error=>{
+    intakeFurniture=null; console.warn('Annex intake furniture unavailable:',error); return new Map();
+  });
+}
 export function preloadAnnexFit() {
   return annexFit ??= annexFamily(fitUrl,{carpetbound:'AnnexCarpetBoundEdge',recessbar:'AnnexRecessBar'}).catch(error=>{
     annexFit=null; console.warn('Annex fit kit unavailable:',error); return new Map();

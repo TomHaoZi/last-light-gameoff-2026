@@ -255,7 +255,15 @@ html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction
 html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .feedback { bottom: 59px; max-width: min(56vw,410px); }
 html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction { bottom: 156px; top:auto; max-width: min(54vw,400px); }
 html[data-mobile-play=true] .first-person-mobile #stage .touch { z-index:2; }
-html[data-mobile-play=true] .first-person-mobile #stage .roof-tool { top:calc(153px + env(safe-area-inset-top)); }
+html[data-mobile-play=true] .first-person-mobile #stage .roof-tool {
+  top:auto; bottom:clamp(255px,47vh,390px); height:auto;
+  right:max(12px,env(safe-area-inset-right)); max-width:min(180px,46vw);
+  font-size:.72rem;
+}
+@media (max-height:440px) {
+  /* The strike button and reticle still communicate combat on short screens. */
+  html[data-mobile-play=true] .first-person-mobile #stage .roof-tool { display:none; }
+}
 @media (orientation: portrait) {
   html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .feedback { bottom:213px; max-width:90vw; }
   html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction { bottom:315px; max-width:88vw; }

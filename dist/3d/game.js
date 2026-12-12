@@ -1325,6 +1325,7 @@ window.lastLight3D = Object.freeze({
     simulationTime: state.time, creatureAssets: visual?.creatureReadiness() ?? null,
     x: state.x, y: state.y, z: state.z, yaw: state.yaw, pitch: state.pitch,
     mouseLocked: document.pointerLockElement === canvas, hp: state.hp, deaths: state.progress.deaths,
+    injury: { time: state.hitTime, edge: visual?.grade.uniforms.bloodEdge.value ?? 0 },
     work: [...state.completed], evidence: [...state.progress.evidence], life: state.life, deathCause: state.life === 'dying' ? state.deathCause : null,
     entryPoint: state.entryPoint, finished: Boolean(state.progress.finished),
     lift: state.liftRide ? {

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import {createMourningFigure,poseMourningFigure,setMourningDetail} from './mourning-figure.js';
 import {clerkSurfaceBasis} from './clerk-surfaces.js';
 const canvas=document.querySelector('canvas'), renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#34383b');
 const camera=new THREE.PerspectiveCamera(43,1,.05,40);const target=new THREE.Vector3(0,1.02,0);

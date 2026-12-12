@@ -113,20 +113,69 @@ test('the moon is invisible by day, turns red at night and deepens with the hand
   assert.ok(blood.haloScale > night.haloScale);
 });
 
-test('vision blur and heartbeat are bounded and only respond to real state', () => {
-  const calm = visionState({ hp: 3, stamina: 1, tension: 0, shift: 0, liftMotion: 0 });
-  const hurt = visionState({ hp: 1, stamina: .2, tension: .8, shift: .6, liftMotion: 1, sprint: true });
-  assert.equal(calm.blur, 0);
-  assert.equal(calm.pulse, 0);
-  assert.ok(hurt.blur > .5 && hurt.blur <= 1);
-  assert.ok(hurt.lowHealth > .6);
-  const reduced = visionState({ hp: 1, stamina: .2, tension: .8, reduced: true });
-  assert.ok(reduced.blur < hurt.blur);
+test('injury paints only on real damage; sprint, danger and lift never blur the scene', () => {
+  const calm = visionState({ hp: 3, hitTime: 0, stamina: .1, tension: 1, liftMotion: 1, sprint: true });
+  const fresh = visionState({ hp: 2, hitTime: .78 });
+  const settled = visionState({ hp: 2, hitTime: 0 });
+  const reduced = visionState({ hp: 2, hitTime: .78, reduced: true });
+  assert.equal(calm.bloodEdge, 0);
+  assert.equal(calm.impact, 0);
+  assert.ok(!('blur' in calm) && !('grain' in calm), 'no blur or static path remains');
+  assert.ok(fresh.bloodEdge > settled.bloodEdge && settled.bloodEdge > 0);
+  assert.ok(fresh.impact > 0);
+  assert.ok(reduced.bloodEdge > settled.bloodEdge && reduced.bloodEdge < fresh.bloodEdge);
+  assert.equal(reduced.impact, 0);
+  assert.equal(visionState({ hp: 3, hitTime: 0 }).bloodEdge, 0);
+  assert.equal(visionState({ hp: 1, hitTime: Infinity }).impact, 0);
   assert.equal(heartbeat(0, 2), 0);
   for (let time = 0; time < 4; time += .05) {
     const beat = heartbeat(.8, time);
     assert.ok(beat >= 0 && beat <= .8);
   }
+});
+
+test('actual hazards trigger a short injury cue; shielding, pause, healing and respawn do not fake one', () => {
+  const sim = playingSim();
+  assert.equal(sim.hitTime, 0);
+  sim.hurt();
+  assert.equal(sim.hp, 2);
+  assert.equal(sim.hitTime, .78);
+  assert.equal(sim.drain().filter(event => event.type === 'hurt').length, 1);
+  sim.hurt();
+  assert.equal(sim.hp, 2, 'shielded contact does not produce a second injury');
+  assert.equal(sim.hitTime, .78);
+  sim.mode = 'paused';
+  sim.step();
+  assert.equal(sim.hitTime, .78, 'the injury presentation pauses with the simulation');
+  sim.mode = 'playing';
+  advance(sim, .5);
+  assert.ok(sim.hitTime > 0 && sim.hitTime < .3);
+  assert.ok(!Object.hasOwn(sim.saveData(), 'hitTime'), 'visual feedback never enters the save');
+  advance(sim, .5);
+  assert.equal(sim.hitTime, 0);
+  const lamp = sim.map.lamps[0];
+  sim.x = lamp.x;
+  sim.z = lamp.z;
+  assert.equal(sim.getInteraction()?.type, 'lamp');
+  sim.hitTime = .43;
+  sim.interact();
+  assert.equal(sim.hp, 3);
+  assert.equal(sim.hitTime, 0, 'healing removes all lens stains immediately');
+  sim.hp = 1;
+  sim.shield = 0;
+  sim.hurt();
+  assert.equal(sim.deathCause, 'machinery');
+  assert.equal(sim.hitTime, .78);
+  advance(sim, 2);
+  assert.equal(sim.life, 'alive');
+  assert.equal(sim.hitTime, 0);
+  assert.equal(sim.hp, 3);
+  const ghost = playingSim();
+  ghost.startDeath('ghost', ghost.ghosts[0]);
+  assert.equal(ghost.hitTime, .78, 'a real contact paints the capture frame');
+  const falling = playingSim();
+  falling.startDeath('fall');
+  assert.equal(falling.hitTime, 0, 'an unsupported fall does not look like a bloody attack');
 });
 
 test('a completed save can walk back inside and still reach every floor', () => {
@@ -191,10 +240,15 @@ test('post-ending exploration survives reload without resetting tasks or the end
   assert.deepEqual([...restored.completed].sort(),['A','B','C']);
 });
 
-test('grain is absent at rest and only responds to an alerted close creature', () => {
-  assert.equal(visionState().grain,0);
-  assert.equal(visionState({tension:1,threatDistance:20}).grain,0);
-  assert.equal(visionState({tension:0,threatDistance:1}).grain,0);
-  assert.equal(visionState({tension:1,threatDistance:1,reduced:true}).grain,0);
-  assert.ok(visionState({tension:.8,threatDistance:3}).grain>.2);
+test('an alerted creature does not add moving grain or blur to an uninjured view', () => {
+  for (const scenario of [
+    {}, { tension: 1, threatDistance: 20 }, { tension: 1, threatDistance: 1 },
+    { tension: .8, threatDistance: 3, reduced: true },
+  ]) {
+    const image = visionState(scenario);
+    assert.equal(image.bloodEdge, 0);
+    assert.equal(image.impact, 0);
+    assert.equal(image.grain, undefined);
+    assert.equal(image.blur, undefined);
+  }
 });

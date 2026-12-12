@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { fitModel } from './map-dressing.js';
-import { preloadAnnexDetail, preloadAnnexFit, preloadAnnexJunctions, preloadAnnexPitLining, preloadAnnexUtilities } from './architecture-kit.js';
+import { mountAnnexPortals, preloadAnnexDetail, preloadAnnexFit, preloadAnnexJunctions, preloadAnnexPitLining, preloadAnnexUtilities, preloadIntakeFurniture } from './architecture-kit.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { waitForRenderIdle } from './render-idle.js';
 import { annexDoorways } from './annex-doorways.js';
+import { mountServiceEquipment } from './service-equipment.js';
 
 // The conversion from longitudinal distance to world Z is the same one used
 // by the chase simulation. There is no floor mesh beneath pits or phase spans.
@@ -22,7 +23,7 @@ export function preloadBackroomsSet() {
   return template;
 }
 
-function planSet(track) {
+export function planAnnexSet(track) {
   const placements = [],
     lights = [],
     signs = [],
@@ -306,7 +307,9 @@ function planSet(track) {
     put('ceiling',x,3.3,z,[room.depth/2.4,1,room.length/2.4]);
     put('wall',room.x+room.side*(room.depth+.04),0,z,[room.length/4.8,1,1],-room.side*Math.PI/2);
     for(const end of [-1,1])put('wall',x,0,z+end*room.length/2,[room.depth/4.8,1,1],end<0?0:Math.PI);
-    put('cabinet',room.x+room.side*(room.depth-.38),0,z+.64,[.8,.85,.8],-room.side*Math.PI/2);
+    // Keep the entry, door sweep and straight running lanes empty. The fit is
+    // in real metres, behind the public wall and to one side of the room axis.
+    put(room.side<0?'slingcart':'aidstand',room.x+room.side*(room.depth-.38),0,z+.78,[1,1,1],-room.side*Math.PI/2);
     put('troffer',x,3.17,z,[.8,1,1],Math.PI/2);
     lights.push({x,y:3.0,z,strength:16});
   }
@@ -316,6 +319,10 @@ function planSet(track) {
     const wing=(width-1.72)/2;
     for(const side of [-1,1])put('wall',cx+side*(.86+wing/2),0,z,[wing/4.8,1,1],turn);
     put('wall',cx,2.62,z,[1.72/4.8,.21,1],turn);
+  }
+  for (const sign of signs) {
+    const bay = THREE.MathUtils.clamp(Math.floor((near - sign.z) / 4.8), 0, bays - 1);
+    sign.ceilingY = roomHeight[roomAt(startZ - near + (bay + .5) * 4.8)];
   }
   return { placements, lights, signs, contacts };
 }
@@ -332,6 +339,8 @@ const approx = {
   troffer: [1.26, 0.085, 0.48, '#eee4ad'],
   barrier: [1.91, 0.64, 0.62, '#d4a557'],
   rack: [1.52, 1.97, 0.57, '#987952'],
+  slingcart: [.94, .89, .46, '#9b8462'],
+  aidstand: [.77, .97, .43, '#597268'],
   doorframe: [1.36, 2.29, 0.16, '#79684c'],
   doorleaf: [1.18, 2.18, 0.085, '#79684c'],
   bridge: [2.4, 0.114, 1.2, '#82959b'],
@@ -444,9 +453,10 @@ function instanceSet(groups, placements, kits) {
   };
 }
 
-function wallSigns(visual, track, signs) {
+export function wallSigns(visual, track, signs) {
   const geometry = new THREE.BoxGeometry(1, 0.32, 0.045);
   const materials = new Map();
+  const inserts = [], cases = [], drops = [];
   for (const sign of signs) {
     if (!materials.has(sign.label)) {
       const c = document.createElement('canvas');
@@ -492,7 +502,22 @@ function wallSigns(visual, track, signs) {
     m.scale.x = sign.width ?? (side ? 1.14 : 1.62);
     m.receiveShadow = true;
     visual.stage.add(m);
+    if (!side) {
+      m.updateMatrix();
+      inserts.push(m);
+      cases.push(m.matrix.clone());
+      drops.push(m.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(0, .181, 0))
+        .scale(new THREE.Vector3(1, sign.ceilingY - m.position.y - .181, 1)));
+    }
   }
+  if (!cases.length) return Promise.resolve(false);
+  return mountServiceEquipment(visual, visual.stage, [
+    {key: 'TransferSignCase', points: cases, onMount() {
+      // Keep the double-sided, chapter-specific printing inside the bezel.
+      for (const insert of inserts) { insert.scale.x *= .954; insert.scale.y = .872; }
+    }},
+    {key: 'TransferSignDrops', points: drops}
+  ]);
 }
 
 function contactPatches(visual, contacts) {
@@ -597,7 +622,7 @@ function preloadImportedKit(file, name, fit) {
 }
 
 export function mountBackroomsSet(visual, track) {
-  const plan = planSet(track),
+  const plan = planAnnexSet(track),
     fallback = previewKits();
   const secondary = [
     ['recessbin','annex-recess-bin','Poly Haven rusted metal can',[.855,.906,.556]],
@@ -611,7 +636,7 @@ export function mountBackroomsSet(visual, track) {
   meshes.update(track.startZ);
   for (const l of plan.lights)
     visual.lightSource(l.x, l.y, l.z, l.strength, l.type || 'general', l.type ? 0.6 : 0.42);
-  wallSigns(visual, track, plan.signs);
+  const signHardwareReady = wallSigns(visual, track, plan.signs);
   contactPatches(visual, plan.contacts);
   const animateDust = driftingFibres(visual, plan.lights, track);
   const removeFallback = () => {
@@ -622,6 +647,9 @@ export function mountBackroomsSet(visual, track) {
       }
     fallback.clear();
   };
+  // makeSceneDoors registers the physical frame plans synchronously just after
+  // this mount returns. Start their independent replacement after registration.
+  const portalsReady = Promise.resolve().then(() => active && mountAnnexPortals(visual));
   const coreReady = Promise.all([
     preloadBackroomsSet(),
     preloadImportedKit('annex-steel-rack','Poly Haven worn metal rack',[1.52,1.97,.57]),
@@ -630,8 +658,9 @@ export function mountBackroomsSet(visual, track) {
     preloadAnnexJunctions(),
     preloadAnnexUtilities(),
     preloadAnnexDetail(),
-    preloadAnnexFit()
-  ]).then(([scene, rack, crate, pit, junctions, utilities, detail, fit]) => {
+    preloadAnnexFit(),
+    preloadIntakeFurniture()
+  ]).then(([scene, rack, crate, pit, junctions, utilities, detail, fit, intake]) => {
     if (!scene || !active) return false;
     meshes.clear();
     removeFallback();
@@ -639,6 +668,7 @@ export function mountBackroomsSet(visual, track) {
     if (rack?.length) kits.set('rack', rack);
     if (crate?.length) kits.set('barrier',crate);
     kits.set('pitwall',pit.length ? pit : kits.get('concretewall'));
+    for (const name of ['slingcart','aidstand']) kits.set(name,intake.get(name) ?? kits.get('cabinet'));
     for (const [name,kit] of [...junctions,...utilities,...detail,...fit]) kits.set(name,kit);
     meshes = instanceSet(visual.groups, corePlacements, kits);
     meshes.update(visual.camera.position.z);
@@ -663,7 +693,7 @@ export function mountBackroomsSet(visual, track) {
     return true;
   });
   return {
-    ready,
+    ready: Promise.all([ready, portalsReady, signHardwareReady]).then(([mounted]) => mounted),
     update(state, dt) {
       meshes.update(state.z, state.door, state.reduceMotion ? 0 : dt, state.night);
       for (const instances of decor) instances.update(state.z);

@@ -106,20 +106,7 @@ function inventory(template) {
     materials.add(part.material);
     for (const value of Object.values(part.material)) if (value?.isTexture) textures.add(value);
   });
-  const references = new Map();
-  for (const texture of textures) {
-    const data = texture.source.data;
-    if (typeof data?.close !== 'function') continue;
-    references.set(data,(references.get(data) ?? 0) + 1);
-    texture.addEventListener('dispose', () => {
-      const remaining = references.get(data);
-      if (remaining > 1) references.set(data,remaining - 1);
-      else if (remaining === 1) {
-        data.close();
-        references.delete(data);
-      }
-    });
-  }
+  // Count GPU handles here, not ownership of loader-created ImageBitmaps.
   return { geometries, materials, textures };
 }
 

@@ -28,13 +28,13 @@ const result=JSON.parse(probe.stdout);
 const files=new Set(result.files);
 
 test('release collector requires the active detailed nurse, real-door and physical-lift modules',()=>{
- for(const path of ['door-topology.js','annex-doorways.js','building-lift.js','lift-ride.js','lift-passenger.js','lift-cab.js','blood-moon.js','moon-state.js','assets/creature/archive-nurse-detailed.glb','BUILD.json','RELEASE_NOTES.md'])assert.ok(files.has(path),path);
- assert.equal(result.build.version,'3.0.0-rc.51');
+ for(const path of ['door-topology.js','annex-doorways.js','building-lift.js','lift-ride.js','lift-passenger.js','lift-cab.js','blood-moon.js','moon-state.js','assets/creature/archive-nurse-rounds.glb','BUILD.json','RELEASE_NOTES.md'])assert.ok(files.has(path),path);
+ assert.equal(result.build.version,'3.0.0-rc.52');
  assert.match(result.build.status,/scoped verification/);
  assert.match(result.notes,/not a new complete browser campaign/i);
 });
 test('release collector excludes development review pages and inactive historical models',()=>{
- for(const path of ['nurse-review.html','assets/creature/archive-nurse.glb','assets/creature/kuntilanak-merah.glb','assets/creature/mourning-wings.glb'])assert.equal(files.has(path),false,path);
+ for(const path of ['nurse-review.html','lift-review.html','assets/creature/archive-nurse-detailed.glb','assets/creature/late-worker.glb','assets/creature/hooded-horror-woman.glb','assets/janitor/janitor.glb','assets/env/roof-strike-wrench.glb','assets/creature/archive-nurse.glb','assets/creature/kuntilanak-merah.glb','assets/creature/mourning-wings.glb'])assert.equal(files.has(path),false,path);
  assert.ok(result.files.every(path=>!/(^|\/)(?:\.tools|\.claude|node_modules)(?:\/|$)/.test(path)));
 });
 test('all literal relative module and asset references resolve in the packaged layout',()=>{

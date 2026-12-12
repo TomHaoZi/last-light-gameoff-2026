@@ -11,7 +11,7 @@ registerHooks({ resolve(specifier, context, next) {
 // Real shipped nurse topology, rig and LODs. Only browser-decoded images are
 // removed for Node; actor assembly and all skeletal transformations are real.
 async function geometryFixture() {
-  const bytes=await readFile(new URL('../dist/3d/assets/creature/archive-nurse-detailed.glb',import.meta.url));
+  const bytes=await readFile(new URL('../dist/3d/assets/creature/archive-nurse-rounds.glb',import.meta.url));
   const length=bytes.readUInt32LE(12),json=JSON.parse(bytes.subarray(20,20+length));
   json.images=[];json.textures=[];
   json.materials=json.materials.map(m=>({name:m.name}));
@@ -30,7 +30,7 @@ function fetchModels(t,intercept=async()=>{}) {
   let calls=0;
   t.mock.method(globalThis,'fetch',async(request,options)=>{
     const url=typeof request==='string'?request:request.url;
-    assert.ok(url.endsWith('/archive-nurse-detailed.glb'),'only the requested nurse is loaded');
+    assert.ok(url.endsWith('/archive-nurse-rounds.glb'),'only the requested nurse is loaded');
     await intercept(++calls,options);return new Response(fixture);
   });
   return ()=>calls;
@@ -98,7 +98,11 @@ test('detailed and distance nurse skins switch together without losing the visib
   fetchModels(t);const m=await fresh(),a=actor(m,true);await a.ready;
   const count=level=>a.lodParts.filter(mesh=>mesh.visible&&mesh.userData.nurseLod===level).length;
   assert.ok(count(0)>0);assert.equal(count(1),0);
+  const tris=()=>a.lodParts.filter(mesh=>mesh.visible).reduce((n,mesh)=>n+mesh.geometry.index.count/3,0);
+  const near=tris();assert.ok(near<250000,'rounds cut preserves the close silhouette without all original shell triangles');
+  assert.ok(a.lodParts.some(mesh=>mesh.visible&&mesh.material.name==='Shift | Hardware'&&mesh.isSkinnedMesh),'near watch and shoe hardware uses the actor skeleton');
   m.setMourningDetail(a,20);assert.equal(count(0),0);assert.ok(count(1)>0);
+  assert.ok(tris()<near*.24,'far cut is a separate reduced skin, not a name change');
   m.setMourningDetail(a,9);assert.ok(count(1)>0,'hysteresis prevents shimmer at the boundary');
   m.setMourningDetail(a,20,true);assert.ok(count(0)>0,'capture always receives close detail');
   assert.equal(count(1),0);

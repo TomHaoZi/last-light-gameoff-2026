@@ -90,11 +90,11 @@ try {
       window.doorState=state;
       window.doorDiagnostics={scene:state.level.id,doors:state.sceneDoors.map((door,i)=>{
         const h=this.sceneDoorHolders[i],f=sceneDoorFrame(door),leaf=h.getObjectByName('leaf');
-        const slabs=leaf.children.filter(o=>o.isMesh&&Array.isArray(o.material));
+        const veneer=leaf.getObjectByName('Field_Registry_Veneer')?.material;
         return{id:door.id,x:door.x,z:door.z,axis:door.axis,span:f.halfSpan,open:door.open,progress:door.progress,
           holderId:h.userData.doorId,holder:h.position.toArray(),yaw:h.rotation.y,width:h.userData.leafWidth,
           leafX:leaf.position.x,leafYaw:leaf.rotation.y,kind:h.userData.kind,curtainReady:h.userData.curtainReady,
-          textured:slabs.some(m=>m.material.some(a=>a.map?.image?.width&&a.normalMap?.image?.width&&a.roughnessMap?.image?.width))};})};
+          textured:!!(veneer?.map?.image?.width&&veneer.normalMap?.image?.width&&veneer.roughnessMap?.image?.width)};})};
       return result;
     };
   })`);
@@ -134,13 +134,14 @@ try {
     const canvas=document.createElement('canvas');canvas.style.cssText='width:800px;height:450px';document.body.append(canvas);
     const view=new Visual(canvas),cycles=[];let oldTextures=[],oldMaterials=[],shared=[];
     const disposed={textures:0,materials:0,shared:0};
+    const woodReady=h=>{const m=h.getObjectByName('Field_Registry_Veneer')?.material;return !!(m?.map?.image?.width&&m.normalMap?.image?.width&&m.roughnessMap?.image?.width);};
     for(const chapter of [0,1,0,1,0,1,0]){
       const expectedTextures=oldTextures.length,expectedMaterials=oldMaterials.length;
       const before={...disposed};
       view.load(LEVELS[chapter],decodeLevel(LEVELS[chapter]));
       const deadline=performance.now()+12000;
       while(performance.now()<deadline){
-        const ready=view.sceneDoorHolders.every(h=>h.userData.kind==='shutter'?h.userData.curtainReady:h.getObjectByName('leaf').children.some(p=>Array.isArray(p.material)&&p.material.some(m=>m.map?.image?.width&&m.normalMap?.image?.width&&m.roughnessMap?.image?.width)));
+        const ready=view.sceneDoorHolders.every(h=>h.userData.kind==='shutter'?h.userData.curtainReady:woodReady(h));
         if(ready)break;
         await new Promise(r=>setTimeout(r,30));
       }
@@ -148,12 +149,14 @@ try {
       state.quality='high';view.render(state,.016,.016);
       const doors=state.sceneDoors.map((door,i)=>{
         const h=view.sceneDoorHolders[i],frame=sceneDoorFrame(door),leaf=h.getObjectByName('leaf');
-        return{id:door.id,axis:door.axis,x:door.x,z:door.z,holderX:h.position.x,holderZ:h.position.z,
+        const veneer=leaf.getObjectByName('Field_Registry_Veneer');
+        if(veneer)veneer.geometry.computeBoundingBox();
+        return{id:door.id,kind:h.userData.kind,axis:door.axis,x:door.x,z:door.z,holderX:h.position.x,holderZ:h.position.z,
           width:h.userData.leafWidth,expectedWidth:frame.width,
           yaw:h.rotation.y,expectedYaw:frame.yaw,leafX:leaf.position.x,expectedLeafX:h.userData.kind==='wood'?-frame.width/2:0,
           curtainWidth:h.userData.curtain?new THREE.Box3().setFromObject(h.userData.curtain).getSize(new THREE.Vector3()).x:null,
-          slabWidth:leaf.children.find(p=>Array.isArray(p.material))?.geometry.parameters.width,
-          ready:h.userData.kind==='shutter'?!!h.userData.curtainReady:leaf.children.some(p=>Array.isArray(p.material)&&p.material.some(m=>m.map?.image?.width&&m.normalMap?.image?.width&&m.roughnessMap?.image?.width))};
+          slabWidth:veneer?veneer.geometry.boundingBox.getSize(new THREE.Vector3()).x*veneer.scale.x:null,
+          ready:h.userData.kind==='shutter'?!!h.userData.curtainReady:woodReady(h)};
       });
       cycles.push({chapter,doors,retiredTextures:disposed.textures-before.textures,expectedTextures,
         retiredMaterials:disposed.materials-before.materials,expectedMaterials,sharedDisposed:disposed.shared});
@@ -180,7 +183,7 @@ try {
       assert.ok(door.ready,door.id+' sourced textures/model ready');
       assert.equal(door.leafX,door.expectedLeafX,door.id+' hinge position');
       if(door.curtainWidth!==null)assert.ok(Math.abs(door.curtainWidth-door.width)<1e-5,door.id+' real shutter geometry width');
-      if(door.slabWidth!==undefined)assert.equal(door.slabWidth,door.width,door.id+' slab width');
+      if(door.kind==='wood')assert.ok(door.slabWidth!==null&&Math.abs(door.slabWidth-door.width)<1e-5,door.id+' measured wood leaf width');
     }
   }
   assert.equal(report.lifecycle.disposed.shared,0);

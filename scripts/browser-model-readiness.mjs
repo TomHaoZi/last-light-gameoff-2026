@@ -255,7 +255,7 @@ try {
   for (const chapter of ['office','crimson']) for (const kind of ['delay','first503','permanent']) {
     const name = chapter + '-' + kind;
     if (selected && !selected.includes(name)) continue;
-    fault = { name, kind, file: chapter === 'office' ? 'archive-nurse.glb' : 'kuntilanak-merah.glb', attempts: 0, recovered: false, gate: deferred() };
+    fault = { name, kind, file: 'archive-nurse-rounds.glb', attempts: 0, recovered: false, gate: deferred() };
     const record = { name, chapter, kind, passed: false };
     cases.push(record);
     await coldChapter(chapter);
@@ -269,19 +269,14 @@ try {
   for (const chapter of ['office','crimson']) {
     const name=chapter+'-unrelated503';
     if(selected&&!selected.includes(name))continue;
-    const otherCrimson=chapter==='office';
-    fault={name,kind:'permanent',file:otherCrimson?'kuntilanak-merah.glb':'archive-nurse.glb',attempts:0,recovered:false,gate:deferred()};
+    // The two nurses share one asset. A department-worker failure, not a
+    // deliberately failed request for that same nurse, is the unrelated case.
+    fault={name,kind:'permanent',file:'late-worker-shift.glb',attempts:0,recovered:false,gate:deferred()};
     const record={name,chapter,kind:'unrelated503',passed:false};cases.push(record);
     await coldChapter(chapter);
     await until(async()=> (await snapshot()).creatureAssets?.status==='ready','active chapter independent of the other model');
-    if(fault.attempts===0) {
-      // Exercise a background preload only; this does not change gameplay,
-      // poses, readiness flags or the actor under test.
-      assert.equal(await read(`import(${JSON.stringify(entry+'mourning-figure.js')}).then(m=>m.preloadMourningFigure(undefined,${otherCrimson}))`),false);
-    } else {
-      await until(`import(${JSON.stringify(entry+'mourning-figure.js')}).then(m=>m.mourningFigureLoadState(${otherCrimson}).status==='error')`,'unrelated background load failed');
-    }
-    assert.equal(fault.attempts,2);
+    assert.equal(await read(`import(${JSON.stringify(entry+'creature.js')}).then(m=>m.preloadCreatureAsset())`),false);
+    assert.equal(fault.attempts,1,'department worker preload failed once without consuming the nurse retry budget');
     const before=await snapshot();
     await until(async()=> (await snapshot()).simulationTime>before.simulationTime+.05,'unrelated failure leaves simulation running',4000);
     const after=await snapshot();

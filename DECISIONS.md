@@ -1,5 +1,9 @@
 # Engineering / design decisions
 
+## 2026-12-13 · Local model workshop
+
+Use Blender shop assemblies as editable sources for close-up fittings, portal leaves, floors, actors and instruments. Swap only the owned render proxy once a complete model has loaded for the current stage. Portal frames, support, phase changes, interaction positions and saved progress stay authoritative; never hide an entire shared batch to replace one prop. Kit-level thumbnail review and gameplay-camera evidence mean different things. Queue short local Blender jobs, keep them out of the runtime package, and stop verification previews. [Results and limits](docs/model-workshop-local.md).
+
 ## RC51 publication: preserve histories and verify deployed bytes
 
 With explicit publication authorization, stage a curated source delta from existing remote main history instead of pushing an unrelated local snapshot containing oversized historical archives. Preserve remote archives and the original local worktree/history. Publish the sanitized editable-model copy only after reopening and comparing geometry, rig and used packed-image bytes; retain the raw local original. Do not upload credentials, local tools or unrelated oversized media.
@@ -248,3 +252,37 @@ A completed 3D save re-enters at the rooftop exit in live play. It does not rese
 Treat the lift as a physical transition and a bounded loading corridor. Board, close the doors, swap the destination stage while steel occludes it, continue cab motion and audio, then open onto the new landing. Do not cover an active ride with the generic model-loading screen. If a required destination model remains unavailable after the ride ends, block play with the existing retryable loading screen before controls return.
 
 Blood-moon, blur, heartbeat and lift shake are presentation state only. They may read live simulation values but cannot alter collision, damage, saves or phase authority. Reduced Effects attenuates motion and blur without hiding the blood-moon gameplay state or changing which phase is active.
+
+## 2026-12-10 · Clear vision and physical hit feedback (supersedes blur)
+
+The previous ongoing injury/fatigue/danger blur is retired: users must be able to read scene geometry and aim at every health level, in the lift and on the rooftop. Keep the authored atmosphere and blood-moon palette but reduce fog/shaft wash; no lens smear, dynamic grain or health-based desaturation during normal play. Reduced Effects does not conceal injury status.
+
+An actual nonfatal hit drives a short simulation-clock presentation timer; shielded contacts do nothing, pause freezes it, lamp healing and respawn clear it, and save data stays unchanged. The 3D life state remains `alive` through a normal hit, so viewmodel and renderer feedback must read this timer rather than waiting for `hurt`. Edge-only patterned blood and a brief hand brace convey injury while preserving center-frame clarity. Falling does not imply blood. Pair impact with a short low-frequency body/cloth cue and breath; distinguish movement pace with existing footsteps, and avoid recurring tinnitus that obscures spatial warnings. Do not change damage rules, ghost-contact lethality or Classic gameplay.
+
+In first-person mobile play, keep rooftop tool guidance content-sized and clear of the Strike button and phase card. Very short landscapes use the visible Strike action and reticle without a large instruction overlay.
+
+## 2026-12-10 · Campaign evidence must survive the real lift and rooftop threat
+
+Count a browser campaign only when a new isolated profile uses real controls through all floors, reaches a named ending, and demonstrates its saved/reopened result. A scene switch behind closed lift doors is not arrival: route input waits for the cab to finish and physically walks from the landing before using chapter waypoints. Red Archive automation may observe the public read-only snapshot to steer keyboard sightlines and movement, but it must not mutate simulation state or award latches. Chapter practice, authored simulation routes, partial browser runs and numerical audio rendering remain separate evidence categories.
+
+The current rooftop route has repeated genuine ghost-contact failures near mandatory tasks. Preserve immediate ghost-contact death and normal damage rules; do not weaken threats, inject progress, silently retry beyond the bounded limit, or label partial audio as a full mix merely to pass a test. A future campaign validation needs a verified real-input combat or avoidance route and then a fresh full run. Until that happens, neither new ending nor a subjective audiovisual sign-off is accepted.
+
+## 2026-12-10 · Ending-specific acceptance after the rooftop route repair
+
+The preceding non-acceptance of **both** endings is superseded for the **normal** route only: a fresh browser profile now reached that ending with actual input, zero deaths and verified save/reload/Classic persistence. The six-evidence ending is independent acceptance work and stays unverified. A roof chapter-practice route that reaches the exit tile, or a proof of two successful hits on one guard, cannot be counted as its ending.
+
+The automated roof route may use only real mouse/keyboard actions and the public read-only snapshot to locate a charging threat. It must respect day/night platform support, the authored 2.44 m wrench range, contact lethality, and the swing/stagger clocks; never enlarge range or suppress ghost movement to make the driver pass. Keep the three-attempt cap for repeated upper-guard failures. Live stereo capture and numerical headroom checks establish that audio was produced, not how the complete performance sounds to a human; subjective listening and physical-device review remain separate gates.
+
+## 2026-12-10 · Fresh six-evidence ending verified independently
+
+The preceding six-evidence non-acceptance is superseded by the third bounded full-campaign attempt, not by the rooftop chapter practices. In a fresh isolated Chrome profile, real inputs crossed Boiler, Office, the three-latch Red Archive, Annex and Roof, collected all six records, powered the exit light and opened the `complete` ending with zero deaths. Its saved ending and six-record journal survived refresh and a Classic→3D round trip. Keep the earlier failed fresh campaigns and local practices in the evidence ledger so this result is not presented as a universal no-death route.
+
+The driver avoids the western day ghost by taking the neutral west corridor at night and switching back only before the day bridge. It approaches the permanently active outer lookout guard on a supported night tile, uses actual aim and two timed wrench strikes there, then crosses west and handles the second persistent guard by the lamp. No ghost lethality, melee range, phase collision or save rule was relaxed. A live full-campaign stereo recording passed numerical continuity/headroom checks; human full-mix listening, subjective animation review, physical-mobile and other-browser/GPU acceptance remain outside this automated proof. No new release is authorized by this result.
+
+## 2026-12-11 · Keep action, cue and listening evidence distinct
+
+An opt-in rooftop practice probe may observe the production audio cue method and WebAudio master without changing gameplay or the audible graph. Count only cues accepted by the existing cooldown while the context is running, unmuted and unpaused; pair actual input, ghost strike state and cue timestamps before asserting a combat sound followed a hit. A recorded continuous mix and rendered nonzero PCM prove signal and timing, not that any human heard or liked it. The 48-second practice recording cannot replace the six-evidence campaign's 240-second audio or certify an ending. Likewise, rendered hand transforms and an emulated mobile screenshot prove movement and layout at sampled states, not motion quality across all actions or acceptance on a physical phone. Keep human start-to-finish audiovisual review as a separate gate before any presentation or publication.
+
+## 2026-12-11 · Full-mainline audiovisual probes preserve real traversal
+
+Mainline audiovisual checks start from a new isolated browser profile and retain ordinary keyboard/mouse traversal. A recording-mode staged nurse stare is an additional encounter, not a prerequisite for completing the Office; omit it from mainline evidence rather than changing gaze lethality. Continuous screencasting can change test load, so record its failures and frame gaps explicitly. When using lightweight sound and rendered-state telemetry instead, label the result as sampled action evidence plus an audio recording, not a fully reviewed movie. Keep failed captures separate and stop after the bounded three-attempt budget; do not retune enemies or substitute practice progress to obtain a passing recording.

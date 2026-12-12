@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, TextureLoader, Vector2 } from 'three';
+import { Group, SRGBColorSpace, TextureLoader } from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
 const shutterUrl = new URL('./assets/env/fire-shutter.glb', import.meta.url).href;
@@ -71,64 +71,77 @@ async function mountShutters(visual, stage) {
   }
 }
 
+const woodUrl = new URL('./assets/env/registry-double-face.glb', import.meta.url).href;
+const woodWidth = 1.36; // Blender's authored hinge-to-latch distance, in metres.
+let woodPromise;
+function loadWood() {
+  if (!woodPromise) woodPromise = new GLTFLoader().loadAsync(woodUrl).then(({ scene }) => {
+    const parts = scene.children;
+    const datums = new Set(parts.map(part => part.userData.doorDatum));
+    if (!['Field', 'Index', 'Mortise', 'Pintle'].every(key => datums.has(key)) ||
+        !parts.every(part => part.isMesh && part.material?.isMeshStandardMaterial) ||
+        !parts.some(part => part.material.name === 'Registry_Veneer' && part.geometry.attributes.uv)) {
+      throw Error('Incomplete authored door');
+    }
+    for (const part of parts) sharedGeometry.add(part.geometry);
+    return parts;
+  }).catch(error => { woodPromise = null; throw error; });
+  return woodPromise;
+}
+
 async function mountWood(visual, stage) {
   const loader = new TextureLoader();
   const names = ['door-wood-color.jpg', 'door-wood-normal.jpg', 'door-wood-rough.jpg'];
-  const results = await Promise.allSettled(names.map(name => loader.loadAsync(
-    new URL('./assets/surfaces/' + name, import.meta.url).href
-  )));
-  const maps = results.filter(result => result.status === 'fulfilled').map(result => result.value);
-  const failure = results.find(result => result.status === 'rejected');
-  if (failure || visual.stage !== stage) {
-    for (const texture of maps) texture.dispose();
-    if (failure) console.warn('Wood door maps unavailable', failure.reason);
+  const [model, ...textures] = await Promise.allSettled([loadWood(), ...names.map(name =>
+    loader.loadAsync(new URL('./assets/surfaces/' + name, import.meta.url).href))]);
+  const failed = [model, ...textures].find(result => result.status === 'rejected');
+  if (failed || visual.stage !== stage) {
+    for (const result of textures) if (result.status === 'fulfilled') result.value.dispose();
+    if (failed) console.warn('Wood door unavailable; retaining fallback leaf', failed.reason);
     return;
   }
-  const anisotropy = Math.min(8, visual.renderer.capabilities.getMaxAnisotropy());
+  const maps = textures.map(result => result.value);
   const [map, normalMap, roughnessMap] = maps;
-  visual.localTextures.push(...maps);
   map.colorSpace = SRGBColorSpace;
+  const anisotropy = Math.min(8, visual.renderer.capabilities.getMaxAnisotropy());
   for (const texture of maps) {
+    texture.flipY = false; // GLB texture coordinates, not Three BoxGeometry UVs.
     texture.anisotropy = anisotropy;
     texture.needsUpdate = true;
   }
-  const wood = new MeshStandardMaterial({
-    map, normalMap, roughnessMap, roughness: .92, metalness: .04,
-    normalScale: new Vector2(1.05, 1.05), envMapIntensity: .42
-  });
-  const edge = visual.materials.low;
+  visual.localTextures.push(...maps);
+  const stageMaterials = new Map();
   for (const holder of visual.sceneDoorHolders) {
     if (holder.userData.kind !== 'wood') continue;
     const leaf = holder.getObjectByName('leaf');
     if (!leaf) continue;
-    for (const child of [...leaf.children]) leaf.remove(child);
     const width = holder.userData.leafWidth;
-    const slab = new Mesh(new BoxGeometry(width, 2.28, 0.058), [edge, edge, edge, edge, wood, wood]);
-    slab.position.set(width / 2, 1.16, 0);
-    slab.castShadow = true;
-    slab.receiveShadow = true;
-    leaf.add(slab);
-    const stile = visual.materials.lacquer;
-    // Both faces stay modeled: a return trip must not expose an unfinished
-    // reverse face or a handle that exists only on the corridor side.
-    for (const side of [-1,1]) {
-      for (const y of [1.72, .72]) {
-        const rail = new Mesh(new BoxGeometry(width * .78, .07, .02), stile);
-        rail.position.set(width / 2, y, side * .034); rail.castShadow = true; leaf.add(rail);
+    const group = new Group(); group.name = 'RegistryDoor';
+    for (const part of model.value) {
+      const copy = part.clone(false);
+      // Widen only the joinery. Move the lock and card to their new mounting
+      // lines without deforming the brasswork, and keep the pintle at x=0.
+      switch (part.userData.doorDatum) {
+        case 'Field': copy.scale.x = width / woodWidth; break;
+        case 'Mortise': copy.position.x = width; break;
+        case 'Index': copy.position.x = width / 2; break;
       }
-      const kick = new Mesh(new BoxGeometry(width * .86, .16, .018), visual.materials.dark);
-      kick.position.set(width / 2, .22, side * .032); kick.castShadow = true; leaf.add(kick);
-      const plate = new Mesh(new BoxGeometry(.064,.26,.012),visual.materials.steel);
-      plate.position.set(width*.8,1.02,side*.036); leaf.add(plate);
-      const pull = new Mesh(new BoxGeometry(.034, .2, .042), visual.materials.brass);
-      pull.position.set(width * .8, 1.02, side * .062); pull.castShadow = true; leaf.add(pull);
+      if (!stageMaterials.has(part.material)) {
+        const m = part.material.clone();
+        if (m.name === 'Registry_Veneer') {
+          Object.assign(m, {map, normalMap, roughnessMap, roughness: .92, envMapIntensity: .42});
+          m.color.setHex(0xffffff); // Original JPEG supplies the finished wood colour.
+          m.normalScale.setScalar(1.05);
+        }
+        stageMaterials.set(part.material, m);
+      }
+      copy.material = stageMaterials.get(part.material);
+      copy.castShadow = copy.receiveShadow = true;
+      group.add(copy);
     }
-    for (const y of [.32,1.16,2.04]) {
-      const pin = new Mesh(new CylinderGeometry(.014,.014,.12,12),visual.materials.brass);
-      pin.position.set(.015,y,0);pin.castShadow=true;leaf.add(pin);
-      const hinge = new Mesh(new BoxGeometry(.06,.10,.012),visual.materials.steel);
-      hinge.position.set(.032,y,-.035);leaf.add(hinge);
-    }
+    // The engine owns the leaf's hinge, swing sign, progress and blocking.
+    // Swap only its contents, including if the async load ends mid-swing.
+    leaf.clear(); leaf.add(group);
   }
 }
 

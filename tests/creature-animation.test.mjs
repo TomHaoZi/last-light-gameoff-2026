@@ -38,8 +38,33 @@ globalThis.fetch = async request => {
 };
 const { Group, Matrix4, Vector3 } = await import('three');
 const { createMourningFigure, preloadMourningFigure, poseCrimsonFigure, poseMourningFigure } = await import('../dist/3d/mourning-figure.js');
+const { createCreature, preloadCreatureAsset, updateCreature } = await import('../dist/3d/creature.js');
 assert.equal(await preloadMourningFigure(), true);
+assert.equal(await preloadCreatureAsset(), true);
 globalThis.fetch = originalFetch;
+
+test('each shift worker keeps its own department, animated bindings and a cheaper distance cut', () => {
+  for (const [theme, dept] of ['boiler','office','roof'].entries()) {
+    const a=createCreature(0,theme), sample=new Vector3();
+    assert.equal(a.group.userData.authoredCreature,true);
+    assert.ok(a.body.arms.every(arm=>arm.fingers.length>=12));
+    const meshes=()=>a.lodParts.filter(o=>o.visible);
+    const names=meshes().map(o=>o.userData.name??o.name).join(' ');
+    assert.ok(names.includes(`${dept[0].toUpperCase()+dept.slice(1)} shift fitting`));
+    assert.equal(a.body.group.getObjectByName('uniform_'+['boiler','office','roof'][(theme+1)%3]),undefined);
+    const count=()=>meshes().reduce((n,o)=>n+o.geometry.index.count/3,0);
+    const step=(distance,attack=0)=>updateCreature(a,{time:.6,distance,attack,dt:1/60,moving:true,travel:.05});
+    const near=count();step(18);const far=count();
+    assert.ok(far>0&&far<near*.6,`${dept}: near=${near}, far=${far}`);
+    step(9);assert.equal(count(),far);step(18,.8);assert.equal(count(),near);
+    a.body.group.updateMatrixWorld(true);
+    for(const o of a.lodParts){
+      assert.ok(o.isSkinnedMesh&&o.skeleton.bones.includes(a.head));
+      o.getVertexPosition(0,sample);
+      assert.ok(sample.toArray().every(Number.isFinite)&&sample.length()<3,`${dept}: ${o.name}`);
+    }
+  }
+});
 
 function actor() { return createMourningFigure(new Group(), 1, 1, null, true); }
 function pose(figure, time, overrides = {}) {

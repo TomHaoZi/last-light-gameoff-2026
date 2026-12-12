@@ -1,0 +1,89 @@
+{
+  "method": "Public copies reopened in Blender 4.5.17 and compared to the original mesh/group counts, armatures and used packed-image hashes. Checked for private home/workspace/temp path markers. Original masters retained.",
+  "files": [
+    {
+      "path": "art/blender/archive-nurse-rounds.blend",
+      "bytes": 25687812,
+      "sha256": "e98cfa0bac3b794ae42ed9f1cb13ca84703ecbb112be6fede96b61258644db25",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/five-floor-facilities.blend",
+      "bytes": 340178,
+      "sha256": "e724561594cc7e560ff6efe43b2ad2f4b242f8030d3dbc33c73aa76a54352560",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/floor-wall-profiles.blend",
+      "bytes": 89349,
+      "sha256": "ba66db1c607fca84fa1018655000b1965572f036e1eced20fe14b8d958a4e055",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/janitor-service-pair.blend",
+      "bytes": 1647555,
+      "sha256": "3f8eb55db1a984b84fbd2903ec01ac0e4ef3aa9de1d73f225a33cf3e0bddc708",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/late-worker-shift.blend",
+      "bytes": 12595914,
+      "sha256": "b974fcf847d090da2dd9a96a3159d2773be90da457dd654560fe1b910fa3571f",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/passenger-lift-workshop.blend",
+      "bytes": 217338,
+      "sha256": "26a663a07feea1544d6b03de255caf78c21c37222e0c0bf0807299d66b2d1875",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/registry-double-face.blend",
+      "bytes": 2038149,
+      "sha256": "1876547cb36887e2a8778bcc568eddf6cb79ece1364fbf0840790920a55847b0",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/retained-cc0-essentials.blend",
+      "bytes": 6149616,
+      "sha256": "24753e85549b2ef7c1a8849731faa7d4eb8b896e4b4dea2d75fca1978886332c",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/roof-strike-wrench-service.blend",
+      "bytes": 3232715,
+      "sha256": "98b229ec1889fb9fa6189c30b725aa0d58cd3688d67b08973bf1046ffdf57058",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/service-equipment.blend",
+      "bytes": 490907,
+      "sha256": "d2140f1da5374bb214cdcb6dead96824a6693abb5911b74d093ee96904c9ed7a",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/station-flow-service.blend",
+      "bytes": 147000,
+      "sha256": "ce7c8ba612d454ba637fd3cbdfb49d528404d72a7e0e7b7f3c13e0dcd44517d9",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/station-pressure-service.blend",
+      "bytes": 168702,
+      "sha256": "2f2d4a6697b32d6f58dac2370105ea2931d56d8c8ee7efc2f617dd2c06c4adf9",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/station-timeclock-service.blend",
+      "bytes": 159322,
+      "sha256": "3ffec4cbdb5a70e3f7d1b8fd3d3f4866c17abac99d5c5c6224523966d462fea6",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/workstation-service-cabinets.blend",
+      "bytes": 329934,
+      "sha256": "1c7c36b907a4656a7d355c1d059c641fc8e33b2944354ae3033a8c0aef5d51a8",
+      "reopened": true
+    }
+  ]
+}
