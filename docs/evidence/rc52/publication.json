@@ -1,0 +1,38 @@
+{
+  "version": "3.0.0-rc.52",
+  "sourceCommit": "070efbb4a75c42bb72f753359e248e3b011260b5",
+  "tag": "v3.0.0-rc.52",
+  "github": {
+    "releaseId": 479666289,
+    "url": "https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.52",
+    "prerelease": true,
+    "publishedAt": "2026-12-12T17:14:04Z",
+    "download": "https://github.com/TomHaoZi/last-light-gameoff-2026/releases/download/v3.0.0-rc.52/last-light-3d-3.0.0-rc.52-html5.zip",
+    "assetId": 871019729,
+    "archive": "last-light-3d-3.0.0-rc.52-html5.zip",
+    "bytes": 86776092,
+    "serverDigest": "sha256:0cea8236eacdf1e3e35263a3f84650f775f0da409feeec130d2aafd8e8ad5faf"
+  },
+  "itch": {
+    "page": "https://tomhao.itch.io/last-light",
+    "channel": "html5",
+    "buildId": 2687141,
+    "uploadId": 21215591,
+    "userVersion": "3.0.0-rc.52",
+    "headState": "completed",
+    "htmlConversion": "complete",
+    "publicPageSelectsUpload": true,
+    "cdnBase": "https://html-classic.itch.zone/html/21215591-2687141/"
+  },
+  "verification": {
+    "cdnCheckedAt": "2026-12-12T17:07:15.430043+00:00",
+    "matchedFiles": 260,
+    "exactByteMatches": 258,
+    "normalizedHtmlEntries": 2,
+    "exactRuntimeModels": 65,
+    "buildMetadataExact": true,
+    "releaseSourceDeltaVerified": 117,
+    "editableBlenderCopiesReopened": 14,
+    "newLiveBrowserCampaign": false
+  }
+}

@@ -1,5 +1,9 @@
 # Progress · 2.0.0-rc.1
 
+## 3.0.0-rc.52 · Published · 2026-12-12
+
+GitHub source `070efbb4`, tag `v3.0.0-rc.52`, and the original verified ZIP were published. itch build 2687141 / upload 21215591 is live. Verified 260/260 CDN files; no new gameplay or device certification is implied. [Record](docs/releases-rc52.md). The local-only acceptance entries below are historical.
+
 ## Local Blender model workshop · 2026-12-13 · Not published
 
 [Coverage, editable sources, real scene samples and limitations](docs/model-workshop-local.md). The local RC52 candidate includes 20 new/changed runtime GLBs; 45 unchanged active assets were separately loaded and rendered for the inventory. Cabinet and hand actions remain independent of gameplay. 288/288 tests and 189 module syntax checks passed. The extracted candidate started all five practice chapters alive and ready. Workload samples are not device FPS certification. Public GitHub/itch RC51 and its archive remain unchanged.

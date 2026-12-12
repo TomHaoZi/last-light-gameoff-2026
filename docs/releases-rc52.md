@@ -1,6 +1,10 @@
 # RC52 · Blender model workshop
 
-**Deployment record.** This page records publication separately from build-time acceptance. The immutable ZIP retains its original candidate `BUILD.json` and notes; “not published” inside those files describes the time the package was built, not the current deployment. The public receipt will be filled after the actual GitHub and itch operations.
+**Published 2026-12-12T17:14:04Z UTC via the existing itch HTML5 channel and GitHub prerelease.** [Play](https://tomhao.itch.io/last-light) · [GitHub Release](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.52) · [HTML5 download](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/download/v3.0.0-rc.52/last-light-3d-3.0.0-rc.52-html5.zip) · [Tagged source](https://github.com/TomHaoZi/last-light-gameoff-2026/commit/070efbb4a75c42bb72f753359e248e3b011260b5).
+
+The public game selects itch build **2687141** / upload **21215591**. All 260 public CDN files passed: 258 byte-identical, 2 matching only after permitted itch HTML injection normalization. All 65 runtime models and BUILD.json matched exactly. GitHub reports the same ZIP byte count and SHA-256 as the tested candidate. [Publication receipt](evidence/rc52/publication.json) · [CDN file results](evidence/rc52/cdn-verification.json).
+
+The ZIP was not rebuilt after acceptance. Its internal candidate notes describe its build-time state; this dated receipt records its publication. The release tag stays on tested runtime source while the branches receive documentation receipts.
 
 ## Candidate identity
 
