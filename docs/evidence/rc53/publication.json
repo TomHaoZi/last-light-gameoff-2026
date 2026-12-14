@@ -1,0 +1,187 @@
+{
+  "version": "3.0.0-rc.53",
+  "sourceCommit": "57d671fd8be5033d683db1efba1187519b21eb22",
+  "tag": "v3.0.0-rc.53",
+  "github": {
+    "releaseId": 481277736,
+    "url": "https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.53",
+    "prerelease": true,
+    "publishedAt": "2026-12-14T08:19:09Z",
+    "download": "https://github.com/TomHaoZi/last-light-gameoff-2026/releases/download/v3.0.0-rc.53/last-light-3d-3.0.0-rc.53-html5.zip",
+    "assetId": 878562589,
+    "archive": "last-light-3d-3.0.0-rc.53-html5.zip",
+    "bytes": 77472486,
+    "serverDigest": "sha256:944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282"
+  },
+  "itch": {
+    "page": "https://tomhao.itch.io/last-light",
+    "channel": "html5",
+    "buildId": 2707899,
+    "uploadId": 21215591,
+    "userVersion": "3.0.0-rc.53",
+    "headState": "completed",
+    "htmlConversion": "complete",
+    "publicPageSelectsUpload": true,
+    "cdnBase": "https://html-classic.itch.zone/html/21215591-2707899/"
+  },
+  "verification": {
+    "cdnCheckedAt": "2026-12-14T08:16:03.749870+00:00",
+    "matchedFiles": 341,
+    "exactByteMatches": 339,
+    "normalizedHtmlEntries": 2,
+    "exactRuntimeModels": 70,
+    "buildMetadataExact": true,
+    "githubArchiveDownloadedAndCompared": true,
+    "releaseSourceDeltaVerified": 234,
+    "editableBlenderCopiesReopened": 7,
+    "newLiveBrowserCampaign": false
+  },
+  "browser": {
+    "live": "3.0.0-rc.53",
+    "buildId": 2707899,
+    "uploadId": 21215591,
+    "transfer": {
+      "method": "Snapshots 500 ms after each readiness condition, once during the prologue and again after entering play. Each snapshot counts completed entries for this game only in the current document, including its HTML and our BUILD.json check. It excludes in-flight requests and any itch site wrapper. Sizes reported by Resource Timing, in bytes. Cached entries may have a zero transfer size. Each navigation resets the counters. Do not add the snapshots.",
+      "stages": {
+        "menu3d": {
+          "completed": 157,
+          "transferSize": 6395474,
+          "encodedBodySize": 6357301,
+          "decodedBodySize": 16426450,
+          "zeroTransferCount": 3,
+          "glbCount": 19,
+          "glbEncodedBytes": 4615606
+        },
+        "menu2d": {
+          "completed": 58,
+          "transferSize": 171089,
+          "encodedBodySize": 273024,
+          "decodedBodySize": 584263,
+          "zeroTransferCount": 13,
+          "glbCount": 0,
+          "glbEncodedBytes": 0
+        },
+        "classicDay": {
+          "completed": 88,
+          "transferSize": 2466387,
+          "encodedBodySize": 2559322,
+          "decodedBodySize": 2870561,
+          "zeroTransferCount": 13,
+          "glbCount": 0,
+          "glbEncodedBytes": 0
+        },
+        "classicNight": {
+          "completed": 88,
+          "transferSize": 2466387,
+          "encodedBodySize": 2559322,
+          "decodedBodySize": 2870561,
+          "zeroTransferCount": 13,
+          "glbCount": 0,
+          "glbEncodedBytes": 0
+        },
+        "return3d": {
+          "completed": 173,
+          "transferSize": 0,
+          "encodedBodySize": 26413425,
+          "decodedBodySize": 43047889,
+          "zeroTransferCount": 173,
+          "glbCount": 27,
+          "glbEncodedBytes": 24536876
+        },
+        "reel": {
+          "completed": 205,
+          "transferSize": 3213009,
+          "encodedBodySize": 30921056,
+          "decodedBodySize": 49791986,
+          "zeroTransferCount": 193,
+          "glbCount": 29,
+          "glbEncodedBytes": 25341684
+        },
+        "boiler": {
+          "completed": 205,
+          "transferSize": 3213009,
+          "encodedBodySize": 30921056,
+          "decodedBodySize": 49791986,
+          "zeroTransferCount": 193,
+          "glbCount": 29,
+          "glbEncodedBytes": 25341684
+        },
+        "night": {
+          "completed": 205,
+          "transferSize": 3213009,
+          "encodedBodySize": 30921056,
+          "decodedBodySize": 49791986,
+          "zeroTransferCount": 193,
+          "glbCount": 29,
+          "glbEncodedBytes": 25341684
+        },
+        "office": {
+          "completed": 255,
+          "transferSize": 29792028,
+          "encodedBodySize": 61179886,
+          "decodedBodySize": 91367704,
+          "zeroTransferCount": 210,
+          "glbCount": 54,
+          "glbEncodedBytes": 48710172
+        },
+        "crimson": {
+          "completed": 268,
+          "transferSize": 29823103,
+          "encodedBodySize": 64981459,
+          "decodedBodySize": 101319552,
+          "zeroTransferCount": 222,
+          "glbCount": 67,
+          "glbEncodedBytes": 52511745
+        }
+      }
+    },
+    "source": "Anonymous Chrome profile launched from the public build iframe URL. Real pointer and keyboard input, no seeded state.",
+    "events": [
+      "menu3d",
+      "menu2d",
+      "classicDay",
+      "classicNight",
+      "return3d",
+      "reel",
+      "boiler",
+      "night",
+      "office",
+      "crimson"
+    ],
+    "classic": {
+      "initial": "day",
+      "switchedTo": "night",
+      "pause": true
+    },
+    "office": {
+      "scene": "office",
+      "phase": "day",
+      "webGL": true,
+      "life": "alive",
+      "actors": 30,
+      "active": 20,
+      "modelStatus": "ready",
+      "modelFetched": true
+    },
+    "archive": {
+      "scene": "crimson-archive",
+      "phase": "night",
+      "webGL": true,
+      "life": "alive",
+      "actors": 1,
+      "active": 1,
+      "modelStatus": "ready",
+      "modelFetched": true
+    },
+    "from": "day",
+    "result": {
+      "scene": "boiler",
+      "phase": "night",
+      "life": "alive",
+      "models": "ready"
+    },
+    "exceptions": 0,
+    "failedAssets": 0,
+    "warnings": 0
+  }
+}

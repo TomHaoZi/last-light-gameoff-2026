@@ -1,0 +1,195 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "Match each individual line to the mono downmix of the indicated Web Audio recording. Use its most energetic 650 ms, sampled at 6400 Hz, with a first-order pre-emphasis filter. Score is the absolute normalized cross-correlation. The time estimate is in seconds from the start of that particular recording. Second ratio is the largest remaining match after subtracting a scaled first copy, within ±550 ms excluding the central 35 ms, relative to the original. This measures strong duplicate playback of a take. Filtering, room tone, compression and melody can contribute residuals. Weak matches cannot establish presence or duplication. No physical microphone or loopback was used.",
+  "sessions": {
+    "prologue": [
+      {
+        "line": "evacuate",
+        "anchorMS": 271.25,
+        "at": 7.7713,
+        "score": 0.9378,
+        "secondRatio": 0.0285
+      },
+      {
+        "line": "keep-open",
+        "anchorMS": 106.72,
+        "at": 11.6722,
+        "score": 0.9883,
+        "secondRatio": 0.044
+      },
+      {
+        "line": "mourning-boiler3d-en",
+        "anchorMS": 3300.0,
+        "at": 16.2002,
+        "score": 0.7273,
+        "secondRatio": 0.0951
+      }
+    ],
+    "normal": [
+      {
+        "line": "farewell",
+        "anchorMS": 139.06,
+        "at": 2.9356,
+        "score": 0.8708,
+        "secondRatio": 0.0808
+      },
+      {
+        "line": "window",
+        "anchorMS": 421.25,
+        "at": 11.3878,
+        "score": 0.8184,
+        "secondRatio": 0.0707
+      }
+    ],
+    "complete": [
+      {
+        "line": "recovered",
+        "anchorMS": 833.91,
+        "at": 4.6423,
+        "score": 0.946,
+        "secondRatio": 0.0424
+      },
+      {
+        "line": "return",
+        "anchorMS": 1607.5,
+        "at": 8.9091,
+        "score": 0.8801,
+        "secondRatio": 0.0505
+      }
+    ],
+    "classic": [
+      {
+        "line": "mourning-boiler-en",
+        "anchorMS": 2660.78,
+        "at": 16.5752,
+        "score": 0.9357,
+        "secondRatio": 0.0533
+      },
+      {
+        "line": "mourning-guide-en",
+        "anchorMS": 5250.31,
+        "at": 226.6519,
+        "score": 0.7825,
+        "secondRatio": 0.0806
+      },
+      {
+        "line": "mourning-roof-en",
+        "anchorMS": 1674.06,
+        "at": 478.3969,
+        "score": 0.975,
+        "secondRatio": 0.032
+      },
+      {
+        "line": "relay-run-en",
+        "anchorMS": 1085.16,
+        "at": 328.5469,
+        "score": 0.9659,
+        "secondRatio": 0.0339
+      },
+      {
+        "line": "relay-close-en",
+        "anchorMS": 283.75,
+        "at": 367.0281,
+        "score": 0.8367,
+        "secondRatio": 0.0637
+      }
+    ],
+    "transfer2d": [
+      {
+        "line": "relay-run-en",
+        "anchorMS": 1085.16,
+        "at": 5.3658,
+        "score": 0.9841,
+        "secondRatio": 0.0331
+      },
+      {
+        "line": "relay-close-en",
+        "anchorMS": 283.75,
+        "at": 43.847,
+        "score": 0.9552,
+        "secondRatio": 0.0337
+      }
+    ],
+    "transfer3d": [
+      {
+        "line": "relay-run-en",
+        "anchorMS": 1085.16,
+        "at": 6.5783,
+        "score": 0.9131,
+        "secondRatio": 0.0399
+      },
+      {
+        "line": "relay-close-en",
+        "anchorMS": 283.75,
+        "at": 45.0567,
+        "score": 0.9333,
+        "secondRatio": 0.0458
+      }
+    ],
+    "three": [
+      {
+        "line": "evacuate",
+        "anchorMS": 271.25,
+        "at": 7.9455,
+        "score": 0.7059,
+        "secondRatio": 0.0558
+      },
+      {
+        "line": "keep-open",
+        "anchorMS": 106.72,
+        "at": 11.8464,
+        "score": 0.8525,
+        "secondRatio": 0.0687
+      },
+      {
+        "line": "recovered",
+        "anchorMS": 833.91,
+        "at": 257.142,
+        "score": 0.6565,
+        "secondRatio": 0.0679
+      },
+      {
+        "line": "return",
+        "anchorMS": 1607.5,
+        "at": 261.4086,
+        "score": 0.9356,
+        "secondRatio": 0.0325
+      },
+      {
+        "line": "mourning-boiler3d-en",
+        "anchorMS": 3300.0,
+        "at": 16.4461,
+        "score": 0.8747,
+        "secondRatio": 0.0622
+      },
+      {
+        "line": "mourning-guide-en",
+        "anchorMS": 5250.31,
+        "at": 71.785,
+        "score": 0.778,
+        "secondRatio": 0.0811
+      },
+      {
+        "line": "mourning-roof-en",
+        "anchorMS": 1674.06,
+        "at": 203.4864,
+        "score": 0.9343,
+        "secondRatio": 0.0587
+      },
+      {
+        "line": "relay-run-en",
+        "anchorMS": 1085.16,
+        "at": 158.643,
+        "score": 0.8161,
+        "secondRatio": 0.0839
+      },
+      {
+        "line": "relay-close-en",
+        "anchorMS": 283.75,
+        "at": 197.1416,
+        "score": 0.9195,
+        "secondRatio": 0.05
+      }
+    ]
+  }
+}

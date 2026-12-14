@@ -1,0 +1,276 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "before": "0a202462d461b0d5bc4bf224c85c0994d7dca376f98b35e69749bbb771ed4b14",
+  "method": "The earlier build here is an internal candidate. Both builds use the same worker skin. Numeric checks use the posed vertices and bone weights in the original uncompressed body mesh. Vertex data and indices are compared with the packed game independently.",
+  "eyes": {
+    "method": "Orthographic depth raster of posed eye surfaces behind the skin, sampled at 0.1 mm in the image plane. The six values at the blink mark are front, +0.36 and -0.36 radians for each side. Separate poses cover Gary listening and answering, both sisters and the keeper. No eyelid texture, opacity, antialiasing or post effects in the test. Area is projected and quantized, with a 0.01 square millimetre sampling unit.",
+    "before": [
+      {
+        "actor": 0,
+        "second": 8.93,
+        "atClosureMM2": [
+          2.05,
+          3.13,
+          0.79,
+          4.91,
+          5.82,
+          3.43
+        ],
+        "peakAreaWithin15msMM2": 10.31
+      },
+      {
+        "actor": 0,
+        "second": 9.55,
+        "atClosureMM2": [
+          0,
+          0.02,
+          0,
+          0.03,
+          0.15,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0.2
+      },
+      {
+        "actor": 1,
+        "second": 3.78,
+        "atClosureMM2": [
+          0.05,
+          0.39,
+          0,
+          0.15,
+          0.46,
+          0
+        ],
+        "peakAreaWithin15msMM2": 1.15
+      },
+      {
+        "actor": 2,
+        "second": 5.26,
+        "atClosureMM2": [
+          0,
+          0.12,
+          0,
+          0.06,
+          0.21,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0.3
+      },
+      {
+        "actor": 3,
+        "second": 5.26,
+        "atClosureMM2": [
+          0.13,
+          0.45,
+          0,
+          0.33,
+          0.74,
+          0
+        ],
+        "peakAreaWithin15msMM2": 1.39
+      }
+    ],
+    "after": [
+      {
+        "actor": 0,
+        "second": 8.93,
+        "atClosureMM2": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0
+      },
+      {
+        "actor": 0,
+        "second": 9.55,
+        "atClosureMM2": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0
+      },
+      {
+        "actor": 1,
+        "second": 3.78,
+        "atClosureMM2": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0
+      },
+      {
+        "actor": 2,
+        "second": 5.26,
+        "atClosureMM2": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0
+      },
+      {
+        "actor": 3,
+        "second": 5.26,
+        "atClosureMM2": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peakAreaWithin15msMM2": 0
+      }
+    ]
+  },
+  "lashes": {
+    "method": "Intersect the four posed segments down each ribbon centreline with the adjacent eyelid triangles. Sampled every 10 ms, from 130 ms before the blink mark until 170 ms after. Contact is tested independently of the render camera.",
+    "poses": 155,
+    "blinks": 5,
+    "perLid": 49,
+    "centrelineTests": 15190,
+    "missing": 0
+  },
+  "profile": {
+    "method": "Blender BVHs on the ear patches and the adjacent short locks, tested on both sides at two hair scales. The nearest distance compares vertex samples and is not a lower bound on surface clearance.",
+    "before": [
+      {
+        "verticalScale": 0.93,
+        "side": 1,
+        "earTriangles": 638,
+        "hairTriangles": 1683,
+        "overlapPairs": 306,
+        "nearestVertexMM": 0.0191
+      },
+      {
+        "verticalScale": 1,
+        "side": 1,
+        "earTriangles": 638,
+        "hairTriangles": 1683,
+        "overlapPairs": 316,
+        "nearestVertexMM": 0.004
+      },
+      {
+        "verticalScale": 0.93,
+        "side": -1,
+        "earTriangles": 639,
+        "hairTriangles": 1742,
+        "overlapPairs": 262,
+        "nearestVertexMM": 0.0211
+      },
+      {
+        "verticalScale": 1,
+        "side": -1,
+        "earTriangles": 639,
+        "hairTriangles": 1742,
+        "overlapPairs": 256,
+        "nearestVertexMM": 0.019
+      }
+    ],
+    "after": [
+      {
+        "verticalScale": 0.93,
+        "side": 1,
+        "earTriangles": 638,
+        "hairTriangles": 1241,
+        "overlapPairs": 0,
+        "nearestVertexMM": 1.9446
+      },
+      {
+        "verticalScale": 1,
+        "side": 1,
+        "earTriangles": 638,
+        "hairTriangles": 1241,
+        "overlapPairs": 0,
+        "nearestVertexMM": 2.2717
+      },
+      {
+        "verticalScale": 0.93,
+        "side": -1,
+        "earTriangles": 639,
+        "hairTriangles": 1299,
+        "overlapPairs": 0,
+        "nearestVertexMM": 2.1248
+      },
+      {
+        "verticalScale": 1,
+        "side": -1,
+        "earTriangles": 639,
+        "hairTriangles": 1299,
+        "overlapPairs": 0,
+        "nearestVertexMM": 2.4241
+      }
+    ]
+  },
+  "focus": {
+    "method": "Real staged actor and depth-of-field uniform, independent of GPU frame time. Use the nearest posed eye centre vertex within UV radius 0.1141 on either eye, even during lid closure. Values are median, p95 and maximum absolute focus differences at 60 Hz. Target uses the lens look-at point without eye tracking. Both use the same new body motion. The reverse pass evaluates the same edit out of order.",
+    "shots": [
+      {
+        "kind": "opening",
+        "shot": "decision",
+        "frames60": 80,
+        "frames144": 192,
+        "eyeVertices": 402,
+        "maxRefocusMM60": 22.33895,
+        "maxRefocusMM144": 9.32986,
+        "forwardVsReverseMM": 0,
+        "focusOffsetMM": [
+          1.526,
+          6.28027,
+          6.68258
+        ],
+        "focusDioptres": [
+          0.0021,
+          0.00453,
+          0.00463
+        ],
+        "targetDioptres": [
+          0.19065,
+          0.36502,
+          0.36917
+        ]
+      },
+      {
+        "kind": "complete",
+        "shot": "relief",
+        "frames60": 97,
+        "frames144": 232,
+        "eyeVertices": 402,
+        "maxRefocusMM60": 10.86766,
+        "maxRefocusMM144": 4.56494,
+        "forwardVsReverseMM": 0,
+        "focusOffsetMM": [
+          1.32514,
+          3.16213,
+          3.17404
+        ],
+        "focusDioptres": [
+          0.00092,
+          0.00187,
+          0.00192
+        ],
+        "targetDioptres": [
+          0.03798,
+          0.16308,
+          0.20405
+        ]
+      }
+    ]
+  }
+}

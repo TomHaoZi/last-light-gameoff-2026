@@ -1,0 +1,440 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "WebAudio graph tap on a new browser profile, decoded as 44.1 kHz stereo. Half-second RMS windows include the end of the tape. Digital signal checks omit loudspeaker, headphone and room response.",
+  "recordings": {
+    "rescue3D": {
+      "duration": 280.01998,
+      "channels": 2,
+      "sampleRate": 44100,
+      "peak": 0.68284,
+      "dBFS": -3.31359,
+      "rmsDbFS": -21.67865,
+      "nearClip": 0,
+      "silentWindows": 1,
+      "halfSecondWindows": 561,
+      "lowestFiniteRmsDb": -112.49
+    },
+    "classicComplete": {
+      "duration": 712.13998,
+      "channels": 2,
+      "sampleRate": 44100,
+      "peak": 0.58417,
+      "dBFS": -4.66923,
+      "rmsDbFS": -28.06992,
+      "nearClip": 0,
+      "silentWindows": 0,
+      "halfSecondWindows": 1425,
+      "lowestFiniteRmsDb": -43.49
+    },
+    "classicRetry": {
+      "duration": 47.82,
+      "channels": 2,
+      "sampleRate": 44100,
+      "peak": 0.50186,
+      "dBFS": -5.98842,
+      "rmsDbFS": -21.8994,
+      "nearClip": 0,
+      "silentWindows": 0,
+      "halfSecondWindows": 96,
+      "lowestFiniteRmsDb": -31.77
+    },
+    "fireDoor3D": {
+      "duration": 57.78,
+      "channels": 2,
+      "sampleRate": 44100,
+      "peak": 0.68838,
+      "dBFS": -3.2434,
+      "rmsDbFS": -20.16999,
+      "nearClip": 0,
+      "silentWindows": 0,
+      "halfSecondWindows": 116,
+      "lowestFiniteRmsDb": -32.78
+    },
+    "archive": {
+      "duration": 13.68,
+      "channels": 2,
+      "sampleRate": 44100,
+      "peak": 0.67584,
+      "dBFS": -3.40313,
+      "rmsDbFS": -23.3298,
+      "nearClip": 0,
+      "silentWindows": 0,
+      "halfSecondWindows": 28,
+      "lowestFiniteRmsDb": -39.21
+    }
+  },
+  "dialogueMethod": "The event log starts after the prologue. The two opening lines are checked separately in speech-matches.json. Match recorded dialogue starts against their own decoded assets in the first-person rescue. The reference starts at the portion heard, including mid-word resumes. Absolute normalized cross-correlation tolerates filtering and polarity changes. The difference includes recording delay and spatial filtering. It is not latency at the listener.",
+  "dialogue": [
+    {
+      "id": "boilerGuide",
+      "file": "mourning-boiler3d-en",
+      "sourceOffset": 2.894,
+      "context": 19.3154,
+      "recording": 19.3416,
+      "deltaMS": 26.19,
+      "absMatch": 0.7822
+    },
+    {
+      "id": "lost",
+      "file": "lost",
+      "sourceOffset": 0,
+      "context": 21.1904,
+      "recording": 21.2156,
+      "deltaMS": 25.18,
+      "absMatch": 0.9513
+    },
+    {
+      "id": "evacuate",
+      "file": "evacuate",
+      "sourceOffset": 0,
+      "context": 65.5695,
+      "recording": 65.5948,
+      "deltaMS": 25.21,
+      "absMatch": 0.8372
+    },
+    {
+      "id": "mourningGuide",
+      "file": "mourning-guide-en",
+      "sourceOffset": 0,
+      "context": 71.63,
+      "recording": 71.6552,
+      "deltaMS": 25.22,
+      "absMatch": 0.8057
+    },
+    {
+      "id": "mourningGuide",
+      "file": "mourning-guide-en",
+      "sourceOffset": 0.7,
+      "context": 72.4601,
+      "recording": 72.4853,
+      "deltaMS": 25.27,
+      "absMatch": 0.6597
+    },
+    {
+      "id": "register",
+      "file": "register",
+      "sourceOffset": 0,
+      "context": 82.7697,
+      "recording": 82.7958,
+      "deltaMS": 26.11,
+      "absMatch": 0.7087
+    },
+    {
+      "id": "calling",
+      "file": "calling",
+      "sourceOffset": 0,
+      "context": 86.5256,
+      "recording": 86.5507,
+      "deltaMS": 25.2,
+      "absMatch": 0.8569
+    },
+    {
+      "id": "lunch",
+      "file": "lunch",
+      "sourceOffset": 0,
+      "context": 95.2911,
+      "recording": 95.3162,
+      "deltaMS": 25.17,
+      "absMatch": 0.8342
+    },
+    {
+      "id": "trapped",
+      "file": "trapped",
+      "sourceOffset": 0,
+      "context": 112.9237,
+      "recording": 112.946,
+      "deltaMS": 22.26,
+      "absMatch": 0.8747
+    },
+    {
+      "id": "clerkWrongWay",
+      "file": "clerk-stay",
+      "sourceOffset": 0,
+      "context": 122.6558,
+      "recording": 122.6878,
+      "deltaMS": 32.03,
+      "absMatch": 0.634
+    },
+    {
+      "id": "clerkAbove",
+      "file": "clerk-listen",
+      "sourceOffset": 0,
+      "context": 126.1562,
+      "recording": 126.1882,
+      "deltaMS": 32.04,
+      "absMatch": 0.6658
+    },
+    {
+      "id": "relay-run",
+      "file": "relay-run-en",
+      "sourceOffset": 0,
+      "context": 158.6177,
+      "recording": 158.6429,
+      "deltaMS": 25.21,
+      "absMatch": 0.8833
+    },
+    {
+      "id": "relay-close",
+      "file": "relay-close-en",
+      "sourceOffset": 0,
+      "context": 197.1164,
+      "recording": 197.1416,
+      "deltaMS": 25.19,
+      "absMatch": 0.8628
+    },
+    {
+      "id": "roofGuide",
+      "file": "mourning-roof-en",
+      "sourceOffset": 0,
+      "context": 203.4612,
+      "recording": 203.4864,
+      "deltaMS": 25.17,
+      "absMatch": 0.7344
+    },
+    {
+      "id": "roofGuide",
+      "file": "mourning-roof-en",
+      "sourceOffset": 3.022,
+      "context": 206.5611,
+      "recording": 206.5873,
+      "deltaMS": 26.23,
+      "absMatch": 0.7282
+    },
+    {
+      "id": "circuit",
+      "file": "circuit",
+      "sourceOffset": 0,
+      "context": 245.4836,
+      "recording": 245.5097,
+      "deltaMS": 26.11,
+      "absMatch": 0.6946
+    },
+    {
+      "id": "film-recovered",
+      "file": "recovered",
+      "sourceOffset": 0,
+      "context": 257.1168,
+      "recording": 257.1419,
+      "deltaMS": 25.16,
+      "absMatch": 0.8737
+    },
+    {
+      "id": "film-return",
+      "file": "return",
+      "sourceOffset": 0,
+      "context": 261.3834,
+      "recording": 261.4086,
+      "deltaMS": 25.16,
+      "absMatch": 0.8897
+    }
+  ],
+  "chaseMethod": "Matched the five takes at the rates permitted by the chase using a high-passed mono copy of each recording. The origin is the median of all twelve (matched time minus cue time) values. Residuals measure cadence within the track, not display or headphone latency. The first-person run is a full rescue. The Classic recording is a separate deliberate failure and retry.",
+  "chase": {
+    "firstPerson": {
+      "start": 156.1177,
+      "calls": [
+        {
+          "source": "howl",
+          "mark": 0.43,
+          "match": 156.5457,
+          "rate": 0.83792,
+          "score": 0.3929
+        },
+        {
+          "source": "growl",
+          "mark": 4.82,
+          "match": 160.9465,
+          "rate": 1.00978,
+          "score": 0.2853
+        },
+        {
+          "source": "grab",
+          "mark": 8.91,
+          "match": 165.0275,
+          "rate": 0.92983,
+          "score": 0.763
+        },
+        {
+          "source": "exhale",
+          "mark": 13.31,
+          "match": 169.4277,
+          "rate": 0.77995,
+          "score": 0.7332
+        },
+        {
+          "source": "howl",
+          "mark": 17.03,
+          "match": 173.1427,
+          "rate": 0.91652,
+          "score": 0.436
+        },
+        {
+          "source": "alert",
+          "mark": 21.06,
+          "match": 177.1773,
+          "rate": 0.87107,
+          "score": 0.8037
+        },
+        {
+          "source": "growl",
+          "mark": 25.29,
+          "match": 181.4092,
+          "rate": 0.91142,
+          "score": 0.5159
+        },
+        {
+          "source": "howl",
+          "mark": 28.72,
+          "match": 184.8453,
+          "rate": 1.08432,
+          "score": 0.5011
+        },
+        {
+          "source": "growl",
+          "mark": 32.43,
+          "match": 188.5432,
+          "rate": 0.78705,
+          "score": 0.1305
+        },
+        {
+          "source": "exhale",
+          "mark": 35.54,
+          "match": 191.6607,
+          "rate": 1.06207,
+          "score": 0.8128
+        },
+        {
+          "source": "alert",
+          "mark": 38.91,
+          "match": 195.0277,
+          "rate": 1.02425,
+          "score": 0.7684
+        },
+        {
+          "source": "grab",
+          "mark": 42.66,
+          "match": 198.7777,
+          "rate": 0.84715,
+          "score": 0.6063
+        }
+      ],
+      "residualMS": [
+        -2.0,
+        8.8,
+        -0.2,
+        -0.0,
+        -5.0,
+        -0.4,
+        1.5,
+        7.6,
+        -4.5,
+        3.0,
+        0.0,
+        0.0
+      ]
+    },
+    "classic": {
+      "start": 2.8243,
+      "calls": [
+        {
+          "source": "howl",
+          "mark": 0.43,
+          "match": 3.2532,
+          "rate": 0.85364,
+          "score": 0.3041
+        },
+        {
+          "source": "growl",
+          "mark": 4.82,
+          "match": 7.6532,
+          "rate": 1.00529,
+          "score": 0.1187
+        },
+        {
+          "source": "grab",
+          "mark": 8.91,
+          "match": 11.7342,
+          "rate": 0.91669,
+          "score": 0.6945
+        },
+        {
+          "source": "exhale",
+          "mark": 13.31,
+          "match": 16.1343,
+          "rate": 0.76879,
+          "score": 0.628
+        },
+        {
+          "source": "howl",
+          "mark": 17.03,
+          "match": 19.8555,
+          "rate": 0.90698,
+          "score": 0.3583
+        },
+        {
+          "source": "alert",
+          "mark": 21.06,
+          "match": 23.884,
+          "rate": 0.85753,
+          "score": 0.8168
+        },
+        {
+          "source": "growl",
+          "mark": 25.29,
+          "match": 28.1217,
+          "rate": 0.89697,
+          "score": 0.2782
+        },
+        {
+          "source": "howl",
+          "mark": 28.72,
+          "match": 31.5523,
+          "rate": 1.06445,
+          "score": 0.2241
+        },
+        {
+          "source": "growl",
+          "mark": 32.43,
+          "match": 35.2502,
+          "rate": 0.77865,
+          "score": 0.1109
+        },
+        {
+          "source": "exhale",
+          "mark": 35.54,
+          "match": 38.3675,
+          "rate": 1.04502,
+          "score": 0.7331
+        },
+        {
+          "source": "alert",
+          "mark": 38.91,
+          "match": 41.7343,
+          "rate": 1.00529,
+          "score": 0.7471
+        },
+        {
+          "source": "grab",
+          "mark": 42.66,
+          "match": 45.4843,
+          "rate": 0.82781,
+          "score": 0.3589
+        }
+      ],
+      "residualMS": [
+        -1.1,
+        8.9,
+        -0.1,
+        -0.0,
+        1.2,
+        -0.3,
+        7.4,
+        8.0,
+        -4.1,
+        3.2,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

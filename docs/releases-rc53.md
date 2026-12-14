@@ -53,7 +53,11 @@ A separate checkout produced a byte-identical ZIP. Both checkouts passed 390 tes
 
 [Three fresh first-person campaigns](evidence/rc53/3d-routes.json) reached the end without a death, including a run with all six records. The game reopened each ending from its save. The three 2560 × 1440 High runs measured 59.87, 59.95 and 59.96 frames per second in play on an M4 Mac running Chrome. The first had a single 200 ms interval inside the lift to the roof. Neither repeat reproduced it. The cause remains unconfirmed. [Additional office checks](evidence/rc53/office-staging.json) exercised thirty figures at once.
 
-Classic passed the entry, controls, scene and save checks. The two [previous RC53 runs](evidence/rc53/classic-baseline.json) cleared all eighteen sections, made 131 ordered landings and completed the transfer hall without dying. Both sets of results identify the tested build. The phone checks use Chrome emulation. Windows hardware, physical phones and headphones remain unverified.
+In the [follow-up elevator checks](evidence/rc53/roof-timing.json), one of four trips while encoding local videos had a 216.7 ms interval. The browser reported 213.7 ms before the render began. This does not establish the cause. The longest interval in each of three additional trips after encoding finished was 16.8 ms. Separately, the three full campaigns had 56 switches and 840 samples in the first 15 frames of each switch. The largest of these was 16.8 ms. Sampling a turn alone gave a maximum of 33.4 ms.
+
+The [packaged Classic route](evidence/rc53/classic-routes.json) reached both endings from a fresh start with zero deaths. Both runs covered all eighteen sections, 131 relay landings, 71 airborne switches and a 45.05-second chase. A separate rescue run incurred a death and went on to finish. All three runs read back the final save. The [earlier development baseline](evidence/rc53/classic-baseline.json) is kept separate.
+
+We captured both games directly from Web Audio, including the outcomes and pursuit, and checked [mix levels](evidence/rc53/loudness.json), [voice timing](evidence/rc53/mix.json), [the opening and calls](evidence/rc53/speech-matches.json), [scene playback](evidence/rc53/screening.json) and [eye movement](evidence/rc53/portrait.json). All ten audio samples peaked below 0 dBTP. Some cry matches are weak where music and footsteps overlap. These are digital checks. The phone checks used Chrome emulation. Windows hardware, physical handsets and headphones remain unverified.
 
 ## Reproduction
 
@@ -64,3 +68,13 @@ npm run check
 npm run test:jumps
 npm run package
 ```
+
+## Delivery
+
+The [source tag](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.53) points to [\`57d671fd\`](https://github.com/TomHaoZi/last-light-gameoff-2026/commit/57d671fd8be5033d683db1efba1187519b21eb22). We downloaded the published ZIP and compared it byte for byte with the tested archive. The itch.io HTML5 channel serves build **2707899** through upload 21215591. All **341** [files on the public game host](evidence/rc53/cdn-verification.json) passed. All 70 game models match exactly. The HTML comparison allows the itch loader script and trailing whitespace.
+
+[An anonymous Chrome check](evidence/rc53/publication.json) opened the public game URL from the embed. It started Classic, switched to night, paused and returned to 3D. It watched the opening, switched to night again and loaded the thirty office figures and the archive clerk. The fresh campaigns reported above ran locally from the same ZIP. The live check covered the entrances and model loads.
+
+During concurrent network checks, one cold run timed out after returning to 3D and reported a 12-second timeout for the worker. After the bulk CDN check finished, a fresh session waited 7.5 seconds on the title screen and loaded both chapters. One request was cancelled, and the final checks reported zero missing HTTP assets and zero script exceptions. This does not guarantee loading time on a slow connection.
+
+[3D title](evidence/rc53/menu-3d.jpg) · [Classic title](evidence/rc53/menu-classic.jpg) · [Office](evidence/rc53/office-live.jpg) · [Archive](evidence/rc53/archive-live.jpg)

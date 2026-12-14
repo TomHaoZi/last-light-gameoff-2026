@@ -1,0 +1,365 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "An isolated 200 ms callback interval in the ordinary campaign, just after the elevator switches the world to the roof, prompted this check. 2560 × 1440 High in fresh profiles. Campaign includes an actual chase. The additional controls use the directory to travel from boiler through offices and the archive, then request the roof immediately from the safe transfer lobby without running the gauntlet. No polling or screenshots from the last destination click for 5120 ms. Dispatch the first right-click after arriving and check the moon. CPU is draw submission time. Instrumented trials are separate. The V8 window covers 1450–2300 ms from sampling start. A long animation frame and callback intervals have distinct clocks.",
+  "campaigns": [
+    {
+      "run": "normalQ",
+      "frames": 136,
+      "closedMS": 200,
+      "peakAtMS": 1708.3,
+      "previousCPU": 1.8,
+      "currentCPU": 6.5,
+      "revealMS": 16.8,
+      "longEvents": [
+        {
+          "duration": 196.9,
+          "beforeRenderMS": 190.1,
+          "scripts": [
+            [
+              "game.js",
+              "frame",
+              6.5
+            ]
+          ]
+        },
+        {
+          "duration": 53.8,
+          "beforeRenderMS": 12.5,
+          "scripts": [
+            [
+              "",
+              "",
+              38.5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "run": "fullQ",
+      "frames": 141,
+      "closedMS": 16.8,
+      "peakAtMS": 1775.0,
+      "previousCPU": 2.4,
+      "currentCPU": 3.4,
+      "revealMS": 16.8,
+      "longEvents": []
+    },
+    {
+      "run": "repeatQ",
+      "frames": 141,
+      "closedMS": 16.8,
+      "peakAtMS": 1525.0,
+      "previousCPU": 2.1,
+      "currentCPU": 6.5,
+      "revealMS": 16.8,
+      "longEvents": []
+    }
+  ],
+  "plain": [
+    {
+      "boardingMS": 16.8,
+      "closedMS": 216.7,
+      "rideTimeAtClosedPeak": 2825,
+      "cpuAtPeak": 2.1,
+      "previousCPU": 1.6,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 216.7,
+      "longEvents": [
+        {
+          "startMS": 2754.9,
+          "durationMS": 216.4,
+          "category": "long-animation-frame"
+        },
+        {
+          "startMS": 3005,
+          "durationMS": 100.4,
+          "category": "long-animation-frame"
+        }
+      ]
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 1558,
+      "cpuAtPeak": 8.3,
+      "previousCPU": 7.8,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 33.4,
+      "longEvents": []
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 33.4,
+      "rideTimeAtClosedPeak": 1675,
+      "cpuAtPeak": 6.7,
+      "previousCPU": 11.3,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 33.4,
+      "peakMS": 33.4,
+      "longEvents": [
+        {
+          "startMS": 1808.3,
+          "durationMS": 55.2,
+          "category": "long-animation-frame"
+        },
+        {
+          "startMS": 1889.5,
+          "durationMS": 51.6,
+          "category": "long-animation-frame"
+        },
+        {
+          "startMS": 1973.7,
+          "durationMS": 55.9,
+          "category": "long-animation-frame"
+        }
+      ]
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 2042,
+      "cpuAtPeak": 5.3,
+      "previousCPU": 3,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 16.8,
+      "longEvents": []
+    }
+  ],
+  "v8": [
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 1525,
+      "cpuAtPeak": 8.4,
+      "previousCPU": 2.4,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 100,
+      "longEvents": [
+        {
+          "startMS": -2.9,
+          "durationMS": 112.2,
+          "category": "long-animation-frame"
+        }
+      ],
+      "samplesMS": {
+        "getProgramInfoLog": 104.98,
+        "getShaderInfoLog": 17.83,
+        "compileShader": 0.0,
+        "texImage2D": 0.0,
+        "bufferData": 0.0,
+        "(garbage collector)": 8.64
+      }
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 33.3,
+      "rideTimeAtClosedPeak": 1683,
+      "cpuAtPeak": 7,
+      "previousCPU": 6.2,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.7,
+      "peakMS": 100,
+      "longEvents": [
+        {
+          "startMS": 3.6,
+          "durationMS": 111,
+          "category": "long-animation-frame"
+        }
+      ],
+      "samplesMS": {
+        "getProgramInfoLog": 21.77,
+        "getShaderInfoLog": 7.0,
+        "compileShader": 0.0,
+        "texImage2D": 0.0,
+        "bufferData": 0.0,
+        "(garbage collector)": 8.04
+      }
+    }
+  ],
+  "calls": [
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 1592,
+      "cpuAtPeak": 6.3,
+      "previousCPU": 9.6,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 16.8,
+      "longEvents": [],
+      "waitsOver2MS": [
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1668.2,
+          "ms": 2.3
+        },
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1694.6,
+          "ms": 10.4
+        },
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1810.9,
+          "ms": 4.8
+        },
+        {
+          "call": "texSubImage2D",
+          "atMS": 2076.2,
+          "ms": 10.6
+        },
+        {
+          "call": "texSubImage2D",
+          "atMS": 2094.0,
+          "ms": 9.1
+        },
+        {
+          "call": "texSubImage2D",
+          "atMS": 2109.6,
+          "ms": 3.1
+        }
+      ],
+      "worstCallbackMS": 18.4
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 1692,
+      "cpuAtPeak": 3.8,
+      "previousCPU": 5.9,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 16.8,
+      "longEvents": [],
+      "waitsOver2MS": [
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1669.0,
+          "ms": 2.1
+        },
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1697.9,
+          "ms": 9.7
+        },
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1730.6,
+          "ms": 5.6
+        },
+        {
+          "call": "getProgramInfoLog",
+          "atMS": 1799.5,
+          "ms": 7.1
+        },
+        {
+          "call": "texSubImage2D",
+          "atMS": 2029.6,
+          "ms": 2.5
+        },
+        {
+          "call": "texSubImage2D",
+          "atMS": 2047.9,
+          "ms": 12.8
+        }
+      ],
+      "worstCallbackMS": 16.7
+    }
+  ],
+  "recordingNote": "The first four plain trials overlapped local movie encoding, outside the game. The solo trials ran after capture and encoding stopped. Diagnostic trials instrumented JavaScript or graphics calls. No causal relationship between the stalls and the encoder was established.",
+  "solo": [
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 1525,
+      "cpuAtPeak": 9.8,
+      "previousCPU": 3.2,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 16.8,
+      "longEvents": []
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 1692,
+      "cpuAtPeak": 2.8,
+      "previousCPU": 6.1,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 16.8,
+      "longEvents": []
+    },
+    {
+      "boardingMS": 16.8,
+      "closedMS": 16.8,
+      "rideTimeAtClosedPeak": 2042,
+      "cpuAtPeak": 5.1,
+      "previousCPU": 4.5,
+      "remaining": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "revealMS": 16.8,
+      "peakMS": 16.8,
+      "longEvents": []
+    }
+  ]
+}

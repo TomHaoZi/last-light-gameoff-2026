@@ -1,0 +1,636 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "Fresh profiles in desktop Google Chrome. CDP inputs, screenshots and a WebAudio MediaRecorder tap. Scene checks include natural finishes, skip, two pauses within a spoken passage and loss of an optional set. Touch means mobile viewport and rotation emulation. Audio levels use the decoded stereo mix. The recorded journey and the timed journeys are separate runs.",
+  "scenes": {
+    "Opening": {
+      "mode": "opening",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "kind": "opening",
+          "shots": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "spoken": [
+            "film-evacuate",
+            "film-keep-open"
+          ],
+          "frames": 959,
+          "readyAfterMS": 600,
+          "slow": [
+            [
+              0,
+              null,
+              50
+            ]
+          ],
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "max": 50
+        }
+      ],
+      "mix": {
+        "duration": 20.57998,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.65556,
+        "dBFS": -3.66773,
+        "rmsDbFS": -21.45541,
+        "nearClip": 0,
+        "silentWindows": 0
+      }
+    },
+    "Normal": {
+      "mode": "normal",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "kind": "normal",
+          "shots": [
+            "shut",
+            "left",
+            "time",
+            "street"
+          ],
+          "spoken": [
+            "film-farewell",
+            "film-window"
+          ],
+          "frames": 849,
+          "readyAfterMS": 600,
+          "slow": [
+            [
+              0,
+              null,
+              100
+            ]
+          ],
+          "p50": 16.699999999999818,
+          "p95": 16.799999999999272,
+          "max": 100
+        }
+      ],
+      "mix": {
+        "duration": 16.61998,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.65329,
+        "dBFS": -3.69786,
+        "rmsDbFS": -23.59498,
+        "nearClip": 0,
+        "silentWindows": 0
+      }
+    },
+    "Complete": {
+      "mode": "complete",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "kind": "complete",
+          "shots": [
+            "unlatch",
+            "evacuate",
+            "take",
+            "relief",
+            "home",
+            "time",
+            "corrected",
+            "street"
+          ],
+          "spoken": [
+            "film-recovered",
+            "film-return"
+          ],
+          "frames": 1283,
+          "readyAfterMS": 633,
+          "slow": [
+            [
+              0,
+              null,
+              83.19999999999993
+            ]
+          ],
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "max": 83.19999999999993
+        }
+      ],
+      "mix": {
+        "duration": 23.88,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.66892,
+        "dBFS": -3.49248,
+        "rmsDbFS": -23.66671,
+        "nearClip": 0,
+        "silentWindows": 0
+      }
+    },
+    "Pause": {
+      "mode": "opening",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": []
+    },
+    "MobileStart": {
+      "mode": "opening",
+      "viewport": [
+        390,
+        844
+      ],
+      "passed": true,
+      "events": []
+    },
+    "MobileEnd": {
+      "mode": "complete",
+      "viewport": [
+        390,
+        844
+      ],
+      "passed": true,
+      "events": []
+    },
+    "Booth": {
+      "mode": "handoff",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "phase": "loading",
+          "frames": 39,
+          "p95": 33.4,
+          "max": 66.6
+        },
+        {
+          "phase": "story",
+          "frames": 5,
+          "p95": 16.7,
+          "max": 16.7
+        },
+        {
+          "phase": "game",
+          "frames": 68,
+          "p95": 16.7,
+          "max": 16.8
+        }
+      ]
+    },
+    "ToFloor": {
+      "mode": "handoff",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "phase": "loading",
+          "frames": 36,
+          "p95": 33.4,
+          "max": 99.9
+        },
+        {
+          "phase": "story",
+          "frames": 927,
+          "p95": 16.8,
+          "max": 16.8
+        },
+        {
+          "phase": "game",
+          "frames": 68,
+          "p95": 16.8,
+          "max": 16.8
+        }
+      ]
+    },
+    "Missing": {
+      "mode": "opening",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": []
+    },
+    "Classic": {
+      "mode": "classic",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "id": "duty-signoff",
+          "count": 3
+        },
+        {
+          "id": "clock",
+          "count": 3
+        },
+        {
+          "id": "freight",
+          "count": 2
+        },
+        {
+          "id": "relief",
+          "count": 2
+        },
+        {
+          "id": "coolant",
+          "count": 2
+        },
+        {
+          "id": "bridge",
+          "count": 2
+        },
+        {
+          "id": "main-valve",
+          "count": 2
+        },
+        {
+          "id": "register",
+          "count": 2
+        },
+        {
+          "id": "public-list",
+          "count": 2
+        },
+        {
+          "id": "record",
+          "count": 3
+        },
+        {
+          "id": "phone",
+          "count": 3
+        },
+        {
+          "id": "fire-door",
+          "count": 3
+        },
+        {
+          "id": "lunchbox",
+          "count": 3
+        },
+        {
+          "id": "roof-power",
+          "count": 2
+        },
+        {
+          "id": "reservoir",
+          "count": 2
+        },
+        {
+          "id": "plants",
+          "count": 2
+        },
+        {
+          "id": "evacuation",
+          "count": 2
+        },
+        {
+          "id": "circuit",
+          "count": 2
+        },
+        {
+          "id": "last-door",
+          "count": 3
+        },
+        {
+          "id": "ending-normal",
+          "count": 3
+        },
+        {
+          "id": "ending-complete",
+          "count": 4
+        },
+        {
+          "id": "room",
+          "count": 18
+        }
+      ]
+    },
+    "Resume": {
+      "mode": "resume",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        {
+          "at": 0.9426031746031747,
+          "offset": 0,
+          "channel": "intercom",
+          "stop": 1.7937414965986394
+        },
+        {
+          "at": 2.4054603174603173,
+          "offset": 0.8511383219954647,
+          "channel": "intercom",
+          "stop": 3.5352380952380953
+        },
+        {
+          "at": 4.146956916099773,
+          "offset": 1.9809160997732427,
+          "channel": "intercom"
+        }
+      ],
+      "mix": {
+        "duration": 6.9,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.64854,
+        "dBFS": -3.76131,
+        "rmsDbFS": -18.79187,
+        "nearClip": 0,
+        "silentWindows": 0
+      }
+    },
+    "ClassicResume": {
+      "mode": "classic-resume",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "events": [
+        1.2594875283446711,
+        3.0530340136054424
+      ],
+      "speech": {
+        "seconds": 4.976984126984127,
+        "pauseTime": 0.9756281179138322
+      },
+      "mix": {
+        "duration": 6.24,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.54951,
+        "dBFS": -5.20044,
+        "rmsDbFS": -21.93638,
+        "nearClip": 0,
+        "silentWindows": 0
+      }
+    },
+    "Stills": {
+      "mode": "stills",
+      "viewport": [
+        2560,
+        1440
+      ],
+      "passed": true,
+      "frames": 22
+    }
+  },
+  "completePlayback": {
+    "ending": "complete",
+    "deaths": 0,
+    "records": [
+      "0/1",
+      "0/2",
+      "1/1",
+      "1/2",
+      "2/1",
+      "2/2"
+    ],
+    "saved": true,
+    "reopenedEnding": "complete",
+    "returnedFromClassic": true,
+    "chase": {
+      "metres": 333.6,
+      "seconds": 45.808,
+      "minimumLead": 2.38,
+      "obstacles": 28
+    },
+    "reels": [
+      {
+        "edit": "opening",
+        "shots": [
+          "second",
+          "receipt",
+          "return",
+          "decision",
+          "hold",
+          "kept"
+        ],
+        "seconds": 15.416
+      },
+      {
+        "edit": "complete",
+        "shots": [
+          "unlatch",
+          "evacuate",
+          "take",
+          "relief",
+          "home",
+          "time",
+          "corrected",
+          "street"
+        ],
+        "seconds": 20.832
+      }
+    ],
+    "mix": {
+      "duration": 280.01998,
+      "channels": 2,
+      "sampleRate": 44100,
+      "peak": 0.68284,
+      "dBFS": -3.31359,
+      "rmsDbFS": -21.67865,
+      "nearClip": 0,
+      "silentWindows": 1
+    },
+    "acceptedGameCues": {
+      "shift": 20,
+      "blood-night": 11,
+      "step": 549,
+      "howl": 8,
+      "interact": 13,
+      "hatch": 1,
+      "pickup": 7,
+      "snarl": 5,
+      "warning": 1,
+      "breath": 1,
+      "room-door": 2,
+      "lift-door-open": 4,
+      "lift-travel": 4,
+      "door": 5,
+      "lift-door-close": 4,
+      "lift-motor": 4,
+      "lift-stop": 4,
+      "lift-chime": 4,
+      "mourning-cry": 21,
+      "mourning-creak": 13,
+      "mourning-rush": 20,
+      "mourning-drag": 19,
+      "mourning-scrape": 6,
+      "mourning-release": 18,
+      "blocked": 2,
+      "jump": 19,
+      "land": 19,
+      "blood-moon": 3,
+      "roof-swing": 6,
+      "roof-contact": 3,
+      "roof-banish": 3,
+      "hit": 1,
+      "ending": 1
+    },
+    "cries": {
+      "samples": 21,
+      "variants": 5,
+      "adjacentRepeats": 12
+    },
+    "dialogueStarts": [
+      {
+        "scene": "boiler",
+        "line": "boilerGuide",
+        "channel": "intercom",
+        "offset": 2.894,
+        "audio": 19.3074
+      },
+      {
+        "scene": "boiler",
+        "line": "lost",
+        "channel": "stairwell",
+        "offset": 0,
+        "audio": 21.1824
+      },
+      {
+        "scene": "boiler",
+        "line": "evacuate",
+        "channel": "intercom",
+        "offset": 0,
+        "audio": 65.5615
+      },
+      {
+        "scene": "office",
+        "line": "mourningGuide",
+        "channel": "gramophone",
+        "offset": 0,
+        "audio": 71.622
+      },
+      {
+        "scene": "office",
+        "line": "mourningGuide",
+        "channel": "gramophone",
+        "offset": 0.7,
+        "audio": 72.4521
+      },
+      {
+        "scene": "office",
+        "line": "register",
+        "channel": "intercom",
+        "offset": 0,
+        "audio": 82.7617
+      },
+      {
+        "scene": "office",
+        "line": "calling",
+        "channel": "archive",
+        "offset": 0,
+        "audio": 86.5176
+      },
+      {
+        "scene": "office",
+        "line": "lunch",
+        "channel": "stairwell",
+        "offset": 0,
+        "audio": 95.2831
+      },
+      {
+        "scene": "office",
+        "line": "trapped",
+        "channel": "archive",
+        "offset": 0,
+        "audio": 112.9157
+      },
+      {
+        "scene": "crimson-archive",
+        "line": "clerkWrongWay",
+        "channel": "clerk",
+        "offset": 0,
+        "audio": 122.6478
+      },
+      {
+        "scene": "crimson-archive",
+        "line": "clerkAbove",
+        "channel": "clerk",
+        "offset": 0,
+        "audio": 126.1482
+      },
+      {
+        "scene": "backrooms",
+        "line": "relay-run",
+        "channel": "intercom",
+        "offset": 0,
+        "audio": 158.6097
+      },
+      {
+        "scene": "backrooms",
+        "line": "relay-close",
+        "channel": "intercom",
+        "offset": 0,
+        "audio": 197.1084
+      },
+      {
+        "scene": "roof",
+        "line": "roofGuide",
+        "channel": "intercom",
+        "offset": 0,
+        "audio": 203.4532
+      },
+      {
+        "scene": "roof",
+        "line": "roofGuide",
+        "channel": "intercom",
+        "offset": 3.022,
+        "audio": 206.5531
+      },
+      {
+        "scene": "roof",
+        "line": "circuit",
+        "channel": "intercom",
+        "offset": 0,
+        "audio": 245.4756
+      },
+      {
+        "scene": "roof",
+        "line": "film-recovered",
+        "channel": "archive",
+        "offset": 0,
+        "audio": 257.1088
+      },
+      {
+        "scene": "roof",
+        "line": "film-return",
+        "channel": "stairwell",
+        "offset": 0,
+        "audio": 261.3754
+      }
+    ]
+  }
+}

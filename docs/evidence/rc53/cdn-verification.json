@@ -1,0 +1,2775 @@
+{
+  "checkedAt": "2026-12-14T08:16:03.749870+00:00",
+  "status": "passed",
+  "version": "3.0.0-rc.53",
+  "cdnBase": "https://html-classic.itch.zone/html/21215591-2707899/",
+  "expectedFiles": 341,
+  "matchedFiles": 341,
+  "exactByteMatches": 339,
+  "htmlMatchesAfterPermittedNormalization": [
+    {
+      "path": "classic/index.html",
+      "passed": true,
+      "mode": "exact-itch-loader-normalized",
+      "bytes": 6358,
+      "sha256": "3cf1217216aab3ff880ca8eab83f1c71d7213cc39efb47aac629349e499ccfdf",
+      "normalizedSha256": "78cdf24a4b40e925e3c1146f06ecb9f3d2fc14609643ca38bdd8e4bfd030f80f",
+      "ignoredInjectedScripts": 1,
+      "attempts": 1
+    },
+    {
+      "path": "index.html",
+      "passed": true,
+      "mode": "exact-itch-loader-normalized",
+      "bytes": 12376,
+      "sha256": "a9fdcb6f0fd55b20e55ed7c86d3929370d73257e2ed2d849686dde571322308f",
+      "normalizedSha256": "d337247c4a5da2a2265ee0e2539848edd06bbb20ff0da7a20ecbf7f44d3e0d1d",
+      "ignoredInjectedScripts": 1,
+      "attempts": 1
+    }
+  ],
+  "failedFiles": [],
+  "allFilesVerified": true,
+  "packageBytes": 77472486,
+  "packageSha256": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "requestAttempts": 341,
+  "retryLimit": 3,
+  "workers": 4,
+  "deadlineSeconds": 600,
+  "normalization": "Only index.html and classic/index.html may remove exactly one literal itch htmlgame.js loader and trailing whitespace. Other files require identical byte length and SHA-256.",
+  "scope": "HTTP byte-integrity verification of the public build; no new live-browser campaign or device acceptance.",
+  "files": [
+    {
+      "path": "BUILD.json",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 214,
+      "sha256": "0c9aec215ee51d01184a54753ec05e7bca44b846e878d209ebec9e2c35458e6c",
+      "attempts": 1
+    },
+    {
+      "path": "LICENSE",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1074,
+      "sha256": "968ae4bec2d9b5bd8604298d4a477bcb045d0610843fd434fa3b731074b173ba",
+      "attempts": 1
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3087,
+      "sha256": "0e1d64a4956032319f4b74202384a2e18791d5054ab7f6277772b3677cb38c6d",
+      "attempts": 1
+    },
+    {
+      "path": "air-effects.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8430,
+      "sha256": "d8207225e98c096e95cf8a81ff0031538e207477a45a66c81c1010b9144864cb",
+      "attempts": 1
+    },
+    {
+      "path": "annex-calls.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2013,
+      "sha256": "be462822428291c39faa828607681e85ea9976eb37482eb24bb87b3e6b7e6ca6",
+      "attempts": 1
+    },
+    {
+      "path": "annex-doorways.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2024,
+      "sha256": "ec936ba9668a4d71050c321975e9bb1416e116085cca67403e66fb6be93e98b4",
+      "attempts": 1
+    },
+    {
+      "path": "architectural-details.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2949,
+      "sha256": "4a8392296c44741c401b4e7f80c66636273bbf770a52f196b5afb73b6a0788b3",
+      "attempts": 1
+    },
+    {
+      "path": "architecture-kit.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 13206,
+      "sha256": "0f1a86ce16c2ba2d4496f50192e2a74867fbe6127ad6a98667e315ab58c1e85f",
+      "attempts": 1
+    },
+    {
+      "path": "archive-access.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1648,
+      "sha256": "6c04336201924cf8671c4d580736c0e517a433ab5b2dea96f3171969656089a0",
+      "attempts": 1
+    },
+    {
+      "path": "archive-interior.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5996,
+      "sha256": "16d8a004cbc9012b39db28932bc491530a34f63d05369ac8614388bf988db762",
+      "attempts": 1
+    },
+    {
+      "path": "arrival-pass.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9607,
+      "sha256": "7eb901ed258999e9fa0266fd51e13dd9b42bfc866a798c3b2c3d59281cd62dbb",
+      "attempts": 1
+    },
+    {
+      "path": "assets/CREDITS.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 393,
+      "sha256": "43c0d03db14032ac63944913529277c7f3a0a02019af03080c86f73f98160aed",
+      "attempts": 1
+    },
+    {
+      "path": "assets/creature/CC0-LICENSE.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6962,
+      "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/creature/SOURCES.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12685,
+      "sha256": "1ea9b316d1e18ec6b22dfc8dd2ff1790efbbdda1ce07aedf5444f6b44695238c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/creature/archive-nurse-rounds.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 17698312,
+      "sha256": "7119b9a4733c3bc40139c6a6267f70c90b85d545b49ec327d91babbc3a220154",
+      "attempts": 1
+    },
+    {
+      "path": "assets/creature/late-worker-shift.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11283000,
+      "sha256": "523ea39a28bad3de641c2c23e8e160a6b322a15fb9d15276bc6f27f3418fe07b",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/CREDITS.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3016,
+      "sha256": "c776cfb77eb5d81b13c422637842c1a97e5732d4057f4ce4ec6859d2979d2830",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/calling.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 24835,
+      "sha256": "f5c5f3a208cd0b6081e0aa49e675d6c692e1f9c7aa92e77b20a13b0ca00c9661",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/circuit.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 33438,
+      "sha256": "60d47b1509646b776224df48048b09bf3e04d03ed694d9a2ff5e7c9520ff205d",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/clerk-listen.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 38407,
+      "sha256": "7545b2c31d6269aa67b7e97be6a9b974e833eeaca44735d3f00adbf03b1cf8aa",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/clerk-return.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 25278,
+      "sha256": "65f6f2d0e0f376d0cffd5c6cdb5f75ba0d197dd2ddbabddde35a0ee1b813a8b7",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/clerk-stay.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 38383,
+      "sha256": "46e8e05ccddd7045538eea62d03911154046d35862a40fe60a38f83cf0be7131",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/doors.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 24212,
+      "sha256": "7330e03fd283c915186c0dc14bcb4998fae5f8e5212bac20388ea485248ffc01",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/evacuate.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12365,
+      "sha256": "3e09e6c7c04f1d1543d14b275cf258870cac7e6da359068b6641a538ce292f41",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/exchange.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 59373,
+      "sha256": "2bbf53f2f583464fde04b860dea6a2cf5a49f2aa51fb74335ec537c4f23c8926",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/farewell.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12100,
+      "sha256": "0128b46e94fce265c2d5e06e108467533fabd172620858587a7e69db5cf786fb",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/gap.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18622,
+      "sha256": "ef078a5e543b13fd151bfd702b0c3a9139f7f859fa7ee0a167d024cd67b811e2",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/keep-open.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 19203,
+      "sha256": "2d5d4b2d383805ddf78b12b27897a0fd85fc68e01c94b6ecfb53fd614fe6d7ab",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/lost.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18613,
+      "sha256": "a0c2b108ba3710ac14ff33aea989f9f24238e2e975dbf94200b800a10422a2e3",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/lunch.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 19439,
+      "sha256": "6878d2343ddc2c7fdfc8f64e18e9f289ca37e62482a5d35259ec18c6b79d4dc0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-boiler-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 60493,
+      "sha256": "66c03196e42acae7e6a8c817ad4f71e51c0c84ff0acecf08dd033642891146f0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-boiler3d-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 51520,
+      "sha256": "42cb01cfb97e3e3489b3e442c8f6afaff2799a4388b50d021e30f3b94e33905c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-breath-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 13638,
+      "sha256": "58df64db1102d6902ae732129938f579740fd7580d5b6f6e301ca0aef4d38890",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-glance-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14733,
+      "sha256": "c635e8d96bcced5dd0f3d4a2eca4fadba2b6494bb8dce19493b68a1645eae40b",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-guide-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 81524,
+      "sha256": "512d25830fac7a6173becc73b16c4a2dff8273e1eccc478a4283f0a5ee1df535",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-roof-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 69478,
+      "sha256": "7d9e7b409efc344665091bccf557b36966a0706372820260033539a9b566f9cf",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/mourning-turn-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12856,
+      "sha256": "959c0f9d225021e71c6488a8e54c916faf6162542b3716725a732b1ee57c7750",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/recovered.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 21428,
+      "sha256": "b314238af1536fa5e85115874509f4df56e328730c5cf5ae31ea6c211a375ee4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/register.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 35102,
+      "sha256": "0c919f5c4e6582e0adcafeec52fdc218d37a2deefe17f8f49ff7acb3522355a4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/relay-close-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14065,
+      "sha256": "083e0ec7c111b9927bb8660a4e17a908d5010cd1d6f55436c4c5b9a2999f111b",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/relay-run-en.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 23762,
+      "sha256": "003e65d8b4eb59227ee91317e7f697318a33359c1251f0f7b5155c9be9425511",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/return.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 28671,
+      "sha256": "ed53df140579cddf85aa4a4ddb71c274d9f805d9db13cf22465e888385e25401",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/trapped.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 25188,
+      "sha256": "df7fc8037750af985b5bdeb8473723e2b11eecc32fd38b1ba212b7f7ce7116e5",
+      "attempts": 1
+    },
+    {
+      "path": "assets/dialogue/window.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18885,
+      "sha256": "883f747f192101b0224bc1f61558a8b61af49dca92deb8b14bb2ee7423089b33",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/CREDITS.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9845,
+      "sha256": "8a85d9642a973faa3d1a6cf4923edd1a957d2fe3c5871dfc40455dbc72a27ed2",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/annex-intake-furniture.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 349400,
+      "sha256": "d734230f18ec9e22b81f49a921ca99ca2daf0c523ee0c22751a2779041d2aea0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/annex-recess-bin.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4687824,
+      "sha256": "af7e1d78d6182e39f69494e1c02ea0c26844815c622b4e1f1db1458df1a601ce",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/annex-recess-extinguisher.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1483284,
+      "sha256": "b8ff473c66a9f4aa7d639f6a522b7a8abc6599bff9aacdcfabf5ef56f8893af8",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/annex-shipping-crate.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2162112,
+      "sha256": "243a1440f7516d197aa8593299f413c030f91e1e992e3b2b77248c1facff7528",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/annex-steel-rack.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1874104,
+      "sha256": "fd077e558a63cd9b61b4248ec36d46a05ce3ad7a81fb55c1bdf107c0e73a2f11",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/architecture-rc27.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 733080,
+      "sha256": "257dd403f8670ea7a5126a4782ca6744f1dd5ab15efe11e3df2623a27eb398f0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/archive-drawer-cabinet.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 946012,
+      "sha256": "0ae5502625db04bf0182261d612f0a0826c902191ea3f80ad1f39971d2f25fa6",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/archive-interior.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 273348,
+      "sha256": "207551be1b17697bfab012e4765ea0fce5ac6a8f282561a8123c590a026f677b",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/archive-notepads.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1248000,
+      "sha256": "ed9475ce206240f5c5f5abdd08b4c2e2ce2c1d687269a626ce4e2bc9fdd9d081",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/archive-wall-utility-box.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1906100,
+      "sha256": "fee78fa1f928f4196d804fb5e5c25c6f75f9b7821619cc0cc923c06f6325c313",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/backrooms-annex.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2940108,
+      "sha256": "3bedf8bfe73f1282260df660b48ba326c0ffdeb5bff4c73a1319a967738b81ea",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-arrival-extractor.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1053780,
+      "sha256": "c1e71512d3fa41247ffe0c050981ee1baba70619163002d33878d145bbad0e16",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-bleed-manifold.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 68036,
+      "sha256": "06e0070f36fc0b68e3331523c456a424381e79fdb39de825ab4d147f4641fbe4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-cylinder.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2141780,
+      "sha256": "1d7835477c26be4b84de60a1395d55166c2908c6330791253213a47fe567727d",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-maintenance-box.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2523452,
+      "sha256": "0796ee95c9ba47d74d5e98fae6d91775117fda11f1d0b4c7df366a20c020674b",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-plant.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 822136,
+      "sha256": "d5ce4723a26b66924cc3d5b29f25fda821882ccf3d6db978756ace6ea5ba759c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-service-generator.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3262476,
+      "sha256": "ed3f12faf82bb9fe18fadaf026e04698b3eaef84c344feb49230ca74920e52b4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/boiler-tool-chest.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2242956,
+      "sha256": "55ef596e335521b639f3b42d3c79297e3a8a6d775bbc67d3f5690878ccf0bfbf",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/checkpoint-lamp.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 398068,
+      "sha256": "c38237f2d3a6b41a39a45761528295f40c2f3d99b78110104e25e0f91ae181ad",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/city-ground-rc35.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 328888,
+      "sha256": "36440df75d488b07b9cca7ab4de1d5fe644093c7cbba2c5dee9806a78e46813c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/compressor.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1430536,
+      "sha256": "b466ccb684ba1ef49620ee1b8f58d271f513c6f2958427355252944fe4a06376",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/crimson-film-vault.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 181596,
+      "sha256": "f6e3b0412572630ff248f8315e2026624ce1952c99d59e301e68c9996ad9e3a2",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/detail-rc31.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 253812,
+      "sha256": "e15e66601cfb869c1d1014e779297560c10e00186f787e68967168cb0e01080a",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/dispatch-radio.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1850284,
+      "sha256": "e1c200685900c48c789d5e0dac694a23c84ad3a61d1fa1c117e8ef310e551657",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/facility-portal-casings.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 306640,
+      "sha256": "d910c795e137b7a8ec77005524d041328bf22ad72f6274576c0d558f5a351008",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/fire-alarm.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 305104,
+      "sha256": "ab79b93ff5b591dfda445e9806117782c31a0571b65219eccd9111fb7f082aad",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/fire-shutter.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1563512,
+      "sha256": "b6029580d91a1637238e4fb8d83d8548d52b1c15a19198d9a7ed6317ee6093ec",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/fit-rc32.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 85256,
+      "sha256": "cb098d3bddf963921ca69efe0dde0be5e4c3b7098a3ff022efc433964e551a42",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/floor-wall-profiles.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 55428,
+      "sha256": "f8297fdba790a6260fee0601763c16cd3f203006cb500bb2a2d30283a70af6ad",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/inspection-rc28.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 613268,
+      "sha256": "8af7b654e7346d042e74ae68cc7d339abebd7331d943af83aa34680c14c8bd3b",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/junctions-rc29.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 298320,
+      "sha256": "e6661ee782dcea11ef5fbeadb8fb0f56fe11877bad6939945d6ee13f16748c99",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/last-minute.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2399124,
+      "sha256": "4aa76b027ccff72a37eab5e5904bd1e7b879b2a381c97eb25d695e39073ceb36",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/night-service.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1376864,
+      "sha256": "c02ca01a3002baca8827bcc7d550f8335fe4636a963f728965392430678ccbca",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/office-phonograph.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 541684,
+      "sha256": "29362057ee137b6e44ab0a581c8f039931ef1fa8b6d3320d40184d522b1f2b50",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/office-postal-bureau.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 258160,
+      "sha256": "aad432907c38a574454f7a0bc5d9b4c68adbb33450ab69017f195577880a7c6a",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/passenger-lift-workshop.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 701388,
+      "sha256": "928f7dc9422e87226468149c93e79cfe319c8f6b9298e439f5881f36c9139d8e",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/portrait-kit.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 620504,
+      "sha256": "869a4ff5ff20b1706e12e00ed002b9baf3ea7b7d180af4cd9b50bc9f617fd12a",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/rainhead.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 359432,
+      "sha256": "14b7d719c280665aab6f1aaceb716cc57d22be66f234caff3041ba6abde3df54",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/records-desk.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 498832,
+      "sha256": "79b415103acc05b05acd4693675eb2b4b0fd73a0313da5ed4cd211183b5d49bd",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/records-lamp.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 722888,
+      "sha256": "cf1ff9c8bbc966c3932b0b673b9f5de24ca836138f4e00d5498a5975183311db",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/registry-double-face.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 268436,
+      "sha256": "97278521318a86adf20cdd99cd1dbf5e74f7968bff166319592717939c94e9d0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-condenser.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1409516,
+      "sha256": "a1d67faf7903c3ca4f731f7d9724a809ac21eb56ed174e70d0f39d27178015ab",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-corners-rc34.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 116304,
+      "sha256": "08901bf3de35bb54c71b1d0d7830e76df98378128e59ab65a51babe7a643105f",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-garden-bed.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1434904,
+      "sha256": "7b0654dd81788ea30b4c39290d688bf937f4215f93c6c45a38562e6e4872c9d0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-irrigation-header.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 316804,
+      "sha256": "f8f1e9e37e1cfe064134c2b8014ab16cb3c67d3e457071c930643b27df058267",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-irrigation-wall-hose.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2394696,
+      "sha256": "884a07ccbeb645481f0e5cda51ef5aeb22a71b671d48916668ceaf92d2a58d43",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-nursery-box.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 748852,
+      "sha256": "67399748c0104a7ba8aad0fecf77caf0530b7ca9fad40a4f61df648ba90f1b32",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-plant.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 874504,
+      "sha256": "42a9f3e2f8375c0f11547c2a9928241e590ce2cfdbd3b48acfeb24798038b360",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-skyline.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 768808,
+      "sha256": "e9a53e2c431b7675343215bba207a65d00f4445e32c54ada75b59d5f4e2369f5",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-splices-rc35.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 64468,
+      "sha256": "3fedcd6298ec9c519c99eb1aff9e57f19d1083e2ec854754fe2d8ef33ad08840",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-strike-wrench-service.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2864860,
+      "sha256": "bddd2b312c421aa8c151b5de71adde586abe69d1997de86912dab8492fd33d23",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/roof-weather-port.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 74352,
+      "sha256": "c99444db3eb52ec9ae060c94bb4f897db9edef2cbfd3d880edb57d6270c77753",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/service-equipment.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1309616,
+      "sha256": "56c0c4f52107cd9457bbb174e642968c9dcef5d41be8119617787b54393f88d6",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/service-lift.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1381708,
+      "sha256": "eca56d6a6e060edc03b62b58f689267bff7733077a5d9ea6c7f8e829edc4b2c4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/sign-mount-rc33.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 39172,
+      "sha256": "7a9ce032d0f823664831ff24fef04fd1e66cc12ec0861dfa472bcef368fc6766",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/station-flow-service.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 159116,
+      "sha256": "a430e93e0d9c8b902554a0e46312cdeefd21c5ee55d31b8b0f58ce2399c70c81",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/station-flow-stand.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 227004,
+      "sha256": "f2db991601155445d772449ba7ab449974265064485a550af809bae1482288f4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/station-pressure-service.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 176184,
+      "sha256": "347d10fb0d2901430bf783e7866aaa77d70aae8cb32a964d20059a89bcc672e0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/station-pressure-stand.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 314696,
+      "sha256": "4854cdbe1b40acf105454af7301696287d2a57b984d4e395770337fc28c8080c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/station-timeclock-service.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 244216,
+      "sha256": "2dd1d9b06865a8161368aa7d06f9b14a63ba1f2009e16b742086c9e4cb4b8587",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/station-timeclock-stand.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 248912,
+      "sha256": "4c5a8f99155b59786713e0329c77ad080fe21846a25f1d0ad6bfa91db8b0b275",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/steamtrap.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 221900,
+      "sha256": "64362468ef699b8ea1b2bdce3c1a92e978de3f679f5264d59a80bdcbe3b00bbc",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/threshold-detail-rc46.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2055568,
+      "sha256": "566d300793014c2ec0dbfc5f311b4842a6e001c3000cb6f05ad511bd21a1e998",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/ticketcase.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 523692,
+      "sha256": "52e2ce103cfcee077ea2b8808743ca17d38efddc169f0078ca3c36fd73705c2f",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/transfer-gallery.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1107024,
+      "sha256": "b938ff24111654fad44509f62fc6bf3f01286b9d53a01e9a4440cea7842a5691",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/utilities-rc30.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 286604,
+      "sha256": "f04368783cbbc387d48a7ce778dcc357226d8adc217a8faaab410c1acbe623c8",
+      "attempts": 1
+    },
+    {
+      "path": "assets/env/west-district.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 901268,
+      "sha256": "36bb43b3bddf3ef53c89b149a2a732f298da65ec1e200cbce648a98dda868371",
+      "attempts": 1
+    },
+    {
+      "path": "assets/janitor/CREDITS.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1060,
+      "sha256": "4ea9156ad75eda1c9dfc88ca9983b1a5aa3a843fe06a234c81987535d8e0b351",
+      "attempts": 1
+    },
+    {
+      "path": "assets/janitor/janitor-service-pair.glb",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1666688,
+      "sha256": "e273b4e6559c17c5861ca68c4996e75264b7cb59f36b5c8a19bff7fe51b3c2f5",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/CREDITS.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1393,
+      "sha256": "78f0014610c639ac3f117d00c229d87a433608f318e74d314fd9065a354d96b2",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/archive-floor-arm.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 316864,
+      "sha256": "a731287773aa1bf0ed2963a0bc3fede03404a4dbf548c81b63c63584d594b8ce",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/archive-floor-color.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1337272,
+      "sha256": "afc0f030e4afa642f3d4bcc47cf1354f2647418da49cb93feba795361bbb09d3",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/archive-floor-normal.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 342620,
+      "sha256": "7ad3cb385d84516e6f0fcf1cdaa43a36555c2f16931756c3526987b86433f9b5",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/archive-plaster-arm.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 282884,
+      "sha256": "6815b2b9ce5b94d994f549c8c78a1fffc6b2510cf20d4a85daac112ef457da3d",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/archive-plaster-color.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1304280,
+      "sha256": "0b773c27398b68a4efdf077a6e131a5e8ba031b6d66a15295a869927a2525092",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/archive-plaster-normal.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 870138,
+      "sha256": "d2cc85f0d4373fc4ffd6791124e7724c4f02a97b9db5a8ee485fba4b66364b27",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/block-arm.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 20286,
+      "sha256": "c5dfd6729ef3bbf496ce2194a82cb8f2f64a579b477e35d003fc8a7ab1171ee0",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/block-color.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 243380,
+      "sha256": "95bb81ebc1dec50dae4465e9e540ac6ea0a54f476b290402562315599566899c",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/block-normal.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 203030,
+      "sha256": "8c6f35baad7c5b643047e3753169269f45ddb369b98190936450d339d46868f6",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/boiler-arm.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 24918,
+      "sha256": "cd4b72d7d512dbe834a355b0f55dfe2d78b6c9fc5ca773eb6e22b20cdce864a3",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/boiler-color.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 97536,
+      "sha256": "f160841c21b5502d7313a95754fe48c81ecbe421ca902931193cc743064a5d14",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/boiler-normal.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 28556,
+      "sha256": "086795238ad1c2aa6bda19abb5b34e1f715011f6b1086818e5113d042a0cb6ca",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/boiler-occlusion.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 109658,
+      "sha256": "54af2923942b33529370f97d40d83096028a2236562ebc2bc473feb45c8c5e88",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/crimson-occlusion.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 148728,
+      "sha256": "f825952055ad8b22631e6b47c3af639912eb959dbe8961bdad36fc5a617ff1bf",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/door-wood-color.jpg",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 880352,
+      "sha256": "818c0b6fcd0b2166cb2482388c5a469ee9c1650ce5d39598a553b3afac917874",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/door-wood-normal.jpg",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 613094,
+      "sha256": "447987b3656b8f5895b465a91c99f43603ef0fc0f2d10293a00ea199cdff2532",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/door-wood-rough.jpg",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 375981,
+      "sha256": "18f94943c243c00f17ee735a9424d26176a611e75c8daeca81edeb856095e4b4",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/office-arm.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2882,
+      "sha256": "06aa0422f8c17a626a6d4c274eba6b91a2f1c0b6b46df7ddb102dc681da11c50",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/office-color.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 369850,
+      "sha256": "886cf9154e973412b7409d10c75d19e275d5e2e61475a7d6d010cca166e3bfe7",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/office-normal.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1482,
+      "sha256": "43b2835daab4db56799d30e2ca774fb069177c996f39beca5bcd200b53d6845f",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/office-occlusion.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 137542,
+      "sha256": "a53e0804e1ead2ad17e1719b9971a1e45905735498ee7b4271740078453c1da7",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/roof-arm.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 71442,
+      "sha256": "bbdb43f29181186860b37ab1a82071f93abf7698023a11933ff116832f7f6906",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/roof-color.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 136778,
+      "sha256": "e954c0e5450fb8c0ed0d41ea49018bafc52e90c5ad538dd821c8588d3039bcfd",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/roof-normal.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 150572,
+      "sha256": "af139cb93811fc525c2c1b7978f40bf9022d19aef8d3ddcecf18ac1834c944c9",
+      "attempts": 1
+    },
+    {
+      "path": "assets/surfaces/roof-occlusion.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 70276,
+      "sha256": "9d443374f0e59bd65af40addf92fa8c5228a7e11d9e0e0015addf1214ee89bd5",
+      "attempts": 1
+    },
+    {
+      "path": "audio.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 52467,
+      "sha256": "a86d711b6e7521d7dcd54181f63014761b700bc62d6c199a54dad5ff543360b1",
+      "attempts": 1
+    },
+    {
+      "path": "audio/CREDITS.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8924,
+      "sha256": "696534eae1c47511ba2b0e0bb30e4bd515d00edac99c37bc5d062edc976b7ba9",
+      "attempts": 1
+    },
+    {
+      "path": "audio/archive-mechanism.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 19219,
+      "sha256": "95ccc6b161044a9e2257896369596980cc914cb3c7c9f35bc828dc2fdc1cdadb",
+      "attempts": 1
+    },
+    {
+      "path": "audio/boiler-release.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 24519,
+      "sha256": "6f3da86fb89304e7f4290011f44e194624bd1874003a1fc2126c3539c398caaa",
+      "attempts": 1
+    },
+    {
+      "path": "audio/contact-strip.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 541939,
+      "sha256": "f781f6cc901c563aca0f3eab791fc90ac5cf7bc57e5d4483355aee9851727197",
+      "attempts": 1
+    },
+    {
+      "path": "audio/creature-alert.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18583,
+      "sha256": "cd05a6ff6e12941886eb1c6310b4c76c2487c5c090fc40be2306740cf050f105",
+      "attempts": 1
+    },
+    {
+      "path": "audio/creature-exhale.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9202,
+      "sha256": "2ea674f9443392942a7ec4221ddbcc48e8ac0bed533df663747ce16a519e04bb",
+      "attempts": 1
+    },
+    {
+      "path": "audio/creature-grab.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14367,
+      "sha256": "bb36c0d1677e885722156ac9bed6f85e27b16ea14eec9cbba5b9ed5d452a42da",
+      "attempts": 1
+    },
+    {
+      "path": "audio/creature-growl.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18899,
+      "sha256": "09df68d3fb89100cfeeefa1d6c1806c4e97fcf1df2794f62bc4e3bf578dc544d",
+      "attempts": 1
+    },
+    {
+      "path": "audio/creature-howl.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 23654,
+      "sha256": "4165b67d54f61b54d6716892343a52e8e6fa5d79ea9fe0b8f6da8c8d01ed7845",
+      "attempts": 1
+    },
+    {
+      "path": "audio/door-steel.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14487,
+      "sha256": "32877248a3e3ba930fc45beb1b6f07a393224e3c56fb60f519f08c66b44e38ab",
+      "attempts": 1
+    },
+    {
+      "path": "audio/eli-breath.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 40608,
+      "sha256": "7523364743268cf7b549e1eaf1bb66d14dcdb1c3191f41a98710545c833a841d",
+      "attempts": 1
+    },
+    {
+      "path": "audio/eli-catch.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9123,
+      "sha256": "aa08460a7575c615ad6019aced2f9e6caa653d472b916946ff78401fc717557b",
+      "attempts": 1
+    },
+    {
+      "path": "audio/eli-recover.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15352,
+      "sha256": "19a7a712f288140b93884191c39ce409c5cdad298bcef4f25b000bfc0124f2c8",
+      "attempts": 1
+    },
+    {
+      "path": "audio/mourning-sob-held.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 20023,
+      "sha256": "f83bb01d1a4ff6440a858f84726ba14d27a7c353e8bfdc2d5e973407d13fb64b",
+      "attempts": 1
+    },
+    {
+      "path": "audio/mourning-sob-soft.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 27696,
+      "sha256": "615787fb9fb9e2924c22d3b0466d1562db1809fb207b6536fc41039f85d18de4",
+      "attempts": 1
+    },
+    {
+      "path": "audio/office-ballast.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 13725,
+      "sha256": "29d9c5504ff390496ec8d39ff0c64b4d272c502e40b92cfeefdba63ec14ef2eb",
+      "attempts": 1
+    },
+    {
+      "path": "audio/roof-rain.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 59311,
+      "sha256": "773d7d98ceea7cbf566b31503f3693bf22ddaead86626122d55448dafe784b6f",
+      "attempts": 1
+    },
+    {
+      "path": "audio/room-boiler.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 115400,
+      "sha256": "949186d742d6e65a263233bb6b6e08c790f79177841ddcee1f2e6226fd702afc",
+      "attempts": 1
+    },
+    {
+      "path": "audio/room-office.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 118076,
+      "sha256": "c5ae5013a1ccfdb740e7e92540953e3192d8f568aecdb14ac390a051ad7b55f5",
+      "attempts": 1
+    },
+    {
+      "path": "audio/room-roof.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 140513,
+      "sha256": "8fc732435e93fe3f62389c8b0d610c20ce17ca5fc6f69b62171c730f3ef67f9d",
+      "attempts": 1
+    },
+    {
+      "path": "audio/step-carpet.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12359,
+      "sha256": "4a19924b03ee6831cb939dd1f9ea0f7f9e26dbeace1f662fb7d7d645884f1bf0",
+      "attempts": 1
+    },
+    {
+      "path": "audio/step-grate.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11258,
+      "sha256": "7736dbdcea8df737e8e82a16949c2296d55648bb1921dca68c80eb3d82232a4f",
+      "attempts": 1
+    },
+    {
+      "path": "audio/step-stone.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9640,
+      "sha256": "c40a2e9425b694939313fd51dab53d51c29b674ea85b4d25148967dece89c936",
+      "attempts": 1
+    },
+    {
+      "path": "audio/west-strings.m4a",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 394258,
+      "sha256": "ded56cf12415b13dfc4602e181f647c3ab0598a084d0543abe6c85d07f6f727d",
+      "attempts": 1
+    },
+    {
+      "path": "backrooms-set.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 30786,
+      "sha256": "d58fe74da34d657b779b461e5a1d7f44934e9e8b40a13c135dee93138b9e0ce9",
+      "attempts": 1
+    },
+    {
+      "path": "backrooms-track.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8327,
+      "sha256": "05b6f78226ee7f589201326b7f6d36df8bfb317cf44fbb41c46795ff8b325783",
+      "attempts": 1
+    },
+    {
+      "path": "blood-moon.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5968,
+      "sha256": "f4371f1a293627bfae69c1bc548c7b24310cc3d70f9696fdb54f07090624b101",
+      "attempts": 1
+    },
+    {
+      "path": "body-motion.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6623,
+      "sha256": "16b1696f9f98ac194736950909a2acadc88cbc0a50124640c1b25b948206eefe",
+      "attempts": 1
+    },
+    {
+      "path": "building-lift.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8461,
+      "sha256": "a6e73ce8cabd74d8b85477994a45551422ec9433f4214df05143fb914c8e8806",
+      "attempts": 1
+    },
+    {
+      "path": "camera-motion.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5117,
+      "sha256": "eaa3ae90bce534b4a08ded8abe15e84ce87be8156eb5111aba1795408312aae0",
+      "attempts": 1
+    },
+    {
+      "path": "cast-finish.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8724,
+      "sha256": "c3837cdfddf8f168fbfa9ea19b1bef1cbc728bd3f8537b4a6262af9dc549d8dc",
+      "attempts": 1
+    },
+    {
+      "path": "chapter-practice.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1960,
+      "sha256": "a9c94295e179b06bc68d41ad601f7a6f71f57fb4f20c81c414d4ede2262e3845",
+      "attempts": 1
+    },
+    {
+      "path": "chase-score.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18926,
+      "sha256": "cdd7a86045e43916f5669454426e20889fd52896f48556fa4453e76fac421937",
+      "attempts": 1
+    },
+    {
+      "path": "checkpoint-lamp.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1569,
+      "sha256": "b5b2aa26702dddacb61276951a79b20c819fd5ba4c534ab28451f67f4126a16f",
+      "attempts": 1
+    },
+    {
+      "path": "city-ground-layout.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3729,
+      "sha256": "1dcc5128f28c7ac6588501c2a99a92b2b32edb6aff0a380284a53a7f1ac2918d",
+      "attempts": 1
+    },
+    {
+      "path": "classic/actor-art.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 17102,
+      "sha256": "6db4714023961aeb0207953c7fafbe1d138f6ca2f0012dd95f81ff740615c5d1",
+      "attempts": 1
+    },
+    {
+      "path": "classic/art.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 29567,
+      "sha256": "a2db6946dd5b8042e99bc682f6790407d4fc9571efdf9a3d1a7591b942e925ab",
+      "attempts": 1
+    },
+    {
+      "path": "classic/audio.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 28786,
+      "sha256": "7219d8f114e9a1c36204aa3b316a0f3115ce6a303c8469839f50968417c29ed3",
+      "attempts": 1
+    },
+    {
+      "path": "classic/backrooms-art.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15231,
+      "sha256": "b240c264c3f0fee831207d306dbcda0f893cb23e69d044563c7951db1749dbd1",
+      "attempts": 1
+    },
+    {
+      "path": "classic/backrooms-props.png",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 545535,
+      "sha256": "2e6bfacfbfeab7c5a8b46b13560c675c3ac3a0fc9c66f5ad0b7d97a9b1d6b550",
+      "attempts": 1
+    },
+    {
+      "path": "classic/backrooms.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 10353,
+      "sha256": "23f794b388dfcd7e9020d2bb04c5fca3944ac2f43e8b154b0a78d9efcc4a4d13",
+      "attempts": 1
+    },
+    {
+      "path": "classic/chapters.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12547,
+      "sha256": "2d782678cb3938ef977789d1a33005c5718d307a7cdb4126f744703e903de627",
+      "attempts": 1
+    },
+    {
+      "path": "classic/chase-props.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1464,
+      "sha256": "84796a9fcb0d7dbd53bea69d2cf992358ddb14528b1ecb8d27d0b496e08fc4a3",
+      "attempts": 1
+    },
+    {
+      "path": "classic/cinema.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3826,
+      "sha256": "9a4b43bcafb976501cb9910d92252487693065db98e8ded767097e45f6e60e44",
+      "attempts": 1
+    },
+    {
+      "path": "classic/cinematic-art.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12818,
+      "sha256": "127c775938151f9da065f30e1297223146744c094ac3722787398c5e85b444d8",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-archive.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11800,
+      "sha256": "9e2acfb78292d30d13e173f387efba8fade7d67586bdad161eb0c773ef6f7959",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-castings.png",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 151992,
+      "sha256": "9a0787bcc6ad52965bab97c6db4bf8370dcbd7ae40e4a361247c19904d63db76",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-counter.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8767,
+      "sha256": "0102f772cbb5c0761866151afb334bed644029f1f389d98b4caf658740250f36",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-exit.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14702,
+      "sha256": "093636d3ca8c12ef54114e9370c19a902ddf9b9073cf8ec50ecd5c141eb09f21",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-facilities.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11402,
+      "sha256": "797a85a0232226f367c620089c9725030d49f64b3c5e34f19e459dfeae699c51",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-hands.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6318,
+      "sha256": "024d1ca5b4f44edd9f3ee75c9bd0054f105a83404f8e6ea9cac72597581397fa",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-inserts.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1430,
+      "sha256": "6e4eb456c4296fdaf65a1974dd546970aa99d122aa3fee9191a8e89921b305a4",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-machinery.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12089,
+      "sha256": "983b2d8a01edf19aa75e48b2fd09b63bfe7d398e886de4e6e01bb7db29d58481",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-pursuer.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5626,
+      "sha256": "e82fed3e72431e08caf0cfeeee75384c705b7f7c473d99069001e1044f23543f",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-roof.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6889,
+      "sha256": "cb832e003f0e9a0528231bc2e8d07270e07cf8210f89e957f63c965e28eec766",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-score.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4380,
+      "sha256": "448a1b10dd504ca438995274dbc330125acd705b5cee7befb5a8f831bcd89d2b",
+      "attempts": 1
+    },
+    {
+      "path": "classic/classic-sprites.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1328,
+      "sha256": "0c19a07fa6c3785227a7d14a797a81f4bc2015dcf4aea00cce44adcfaf00f899",
+      "attempts": 1
+    },
+    {
+      "path": "classic/core.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6055,
+      "sha256": "25be625c63c1ad496abf5f316b0434ba4bac9f65fe1ef7c08ff52cb293d95dca",
+      "attempts": 1
+    },
+    {
+      "path": "classic/doors.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1068,
+      "sha256": "687b8595dd3e4d3282a94a685b4eadb5cff1c5597e48cdd644b48aafd796a49b",
+      "attempts": 1
+    },
+    {
+      "path": "classic/enemies.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4466,
+      "sha256": "498ef8ed22cba00c8855af692f327c671b681d716c9bbede88f86f7011ca1040",
+      "attempts": 1
+    },
+    {
+      "path": "classic/game.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 22404,
+      "sha256": "200935f514dc55342ef399644fc8029099130e4bec23bd7badc3b8b211a3bdbe",
+      "attempts": 1
+    },
+    {
+      "path": "classic/index.html",
+      "passed": true,
+      "mode": "exact-itch-loader-normalized",
+      "bytes": 6358,
+      "sha256": "3cf1217216aab3ff880ca8eab83f1c71d7213cc39efb47aac629349e499ccfdf",
+      "normalizedSha256": "78cdf24a4b40e925e3c1146f06ecb9f3d2fc14609643ca38bdd8e4bfd030f80f",
+      "ignoredInjectedScripts": 1,
+      "attempts": 1
+    },
+    {
+      "path": "classic/level-data.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2907,
+      "sha256": "fe8521a54ba524dc73413a814c2042faf9e21c02c9e3f1666d3dc611939ab4c4",
+      "attempts": 1
+    },
+    {
+      "path": "classic/mobile-play.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14770,
+      "sha256": "9305fa4bc6a9c558fd960424ac467d65939504eda22d46a44a7162396fa58d6e",
+      "attempts": 1
+    },
+    {
+      "path": "classic/mobile-play.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3445,
+      "sha256": "8d3c32c1508119c48705735c1fdbfc023000c55dd7a4ff00a3890205bc5af858",
+      "attempts": 1
+    },
+    {
+      "path": "classic/mourning-capture-art.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3900,
+      "sha256": "725252f8cecfc0b645efc8044bf73089686bcf5213f437c930959e4e9de3d0d4",
+      "attempts": 1
+    },
+    {
+      "path": "classic/mourning-clerk.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4846,
+      "sha256": "7fccdeb1420ab303e2bd759e63b35884897db79d4be80e9b3a25c9d4d4b620b9",
+      "attempts": 1
+    },
+    {
+      "path": "classic/period-pixel.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6826,
+      "sha256": "51cf51729c33ffcf2e5be05701deb4947178f938760d323c52b5582c30dff468",
+      "attempts": 1
+    },
+    {
+      "path": "classic/phase.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1612,
+      "sha256": "e879df18d6e0870dc5bdffe47133bb1b640be4573872e84668b881a664842ac0",
+      "attempts": 1
+    },
+    {
+      "path": "classic/player-settings.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6807,
+      "sha256": "c1b2735a5702fbaa00bfa99fcd59cd4a4c87675998a63f7166ce06aca065a675",
+      "attempts": 1
+    },
+    {
+      "path": "classic/player-settings.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9973,
+      "sha256": "e3897b3b1d56dd9af169eea79f7873683d2bfa80282c3b8d4a889ac2772ce20e",
+      "attempts": 1
+    },
+    {
+      "path": "classic/player-state.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3275,
+      "sha256": "4f8466b208c5103169b0d39b8b1fbd35b71c43b85af6b0773b7d4a8d091c2d15",
+      "attempts": 1
+    },
+    {
+      "path": "classic/save-slot.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3670,
+      "sha256": "cd48327336a73a4f9e624671ca56262ea57b805a20bf9f91c88510ea0dd0f1ba",
+      "attempts": 1
+    },
+    {
+      "path": "classic/save.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5311,
+      "sha256": "65d37221b38adc01f7a746790acf56b1102899e6bb31c121f46db501c84d4470",
+      "attempts": 1
+    },
+    {
+      "path": "classic/sector-art.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15990,
+      "sha256": "7f8326f236414acb60b801ecb3ea3ca959d95d7eecde67b2f4a0ca01674326e2",
+      "attempts": 1
+    },
+    {
+      "path": "classic/sector-scenery.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12433,
+      "sha256": "d3920e571f01a903cb9019af47dcba97d6a6ed2ca581d130feafef10cbe9166c",
+      "attempts": 1
+    },
+    {
+      "path": "classic/settings-panel.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 10501,
+      "sha256": "ea843052e0b23af36cbe2acd81c32f247973b0be086fee88110a9177c88f6082",
+      "attempts": 1
+    },
+    {
+      "path": "classic/simulation.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 18650,
+      "sha256": "0e593905b39af55057c2dd22bf9e253ca8827f3e14028c02a2b2f43fe23e20fc",
+      "attempts": 1
+    },
+    {
+      "path": "classic/spatial.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 865,
+      "sha256": "74da7c64af50aa83de6d4f8f246af749e03e63d027b4a16fdd018da2ffbb447c",
+      "attempts": 1
+    },
+    {
+      "path": "classic/story.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12703,
+      "sha256": "6ec8080b3d2471196e84f97d3cd7fda32ef8962e423f5a724449761834671375",
+      "attempts": 1
+    },
+    {
+      "path": "classic/style.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 19941,
+      "sha256": "e179a3aec67c24a8b21f33f780a7dafa70e8b54ebcd3e2129e95d9ec9c640b4b",
+      "attempts": 1
+    },
+    {
+      "path": "classic/world.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5572,
+      "sha256": "ecbc61f0a7ca45363818b93039440203c8762833e096fb6734da97c7e6cc0cd3",
+      "attempts": 1
+    },
+    {
+      "path": "clerk-grip.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8738,
+      "sha256": "de56be2c37048e108e82b10f6fae316e647a518673f45868f500dc25902f52b2",
+      "attempts": 1
+    },
+    {
+      "path": "clerk-performance.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3095,
+      "sha256": "ae8b30fd7206f9d02b4647a1bde98f76d94d87b49d5382d1e6b41d8236d267fb",
+      "attempts": 1
+    },
+    {
+      "path": "clerk-surfaces.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8718,
+      "sha256": "1b036345cddeb99736e917b917e941765daa647d93d037aff2e1d03dba356a3a",
+      "attempts": 1
+    },
+    {
+      "path": "cloth-relief.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5106,
+      "sha256": "50bebbd65d04e927118b9d333d73b5652aa11801b7efe78bf1977481b72474a8",
+      "attempts": 1
+    },
+    {
+      "path": "creature-body.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 22197,
+      "sha256": "4a4ea69f3f10b795ce19f9d8c12127ebaad115c4bdfa45593ab01b4250d8a098",
+      "attempts": 1
+    },
+    {
+      "path": "creature-head.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 26071,
+      "sha256": "778d2f438f2385ab956caf96862de5dea6ddddc251db5e66d2eaeefc67e178f0",
+      "attempts": 1
+    },
+    {
+      "path": "creature-load.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1094,
+      "sha256": "d6de27ed6f2014b298df4c5bca21fac1f29d2e4802c1aa75451e266795daf6d8",
+      "attempts": 1
+    },
+    {
+      "path": "creature-pressure.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 839,
+      "sha256": "44956150d3c8179505d0ce7b083253f64d67639b5cce335416b25d01ebdd9ee0",
+      "attempts": 1
+    },
+    {
+      "path": "creature-rig.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 7235,
+      "sha256": "87d6b228031c707e80e4ace78a6bc609a5f7ba530485c84e8d02644761306434",
+      "attempts": 1
+    },
+    {
+      "path": "creature-textures.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3468,
+      "sha256": "837c72b49b757b25a110a34d3f5bacb05fdf654089fbb45e04addc312aaa2f07",
+      "attempts": 1
+    },
+    {
+      "path": "creature-voice.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6086,
+      "sha256": "9f715a031576a5cdd21f38a82eb23448cc4a11685983a608899b2f65b573fe21",
+      "attempts": 1
+    },
+    {
+      "path": "creature.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15968,
+      "sha256": "652ff3406d606a2f38ff929bb0882f82222091d127ff983ee327c6c4e1dae76f",
+      "attempts": 1
+    },
+    {
+      "path": "crimson-archive.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2275,
+      "sha256": "2e10105950de6095b5ef9c2d1b2472ea413bfb117835a1534c9a17dfe4b60fb8",
+      "attempts": 1
+    },
+    {
+      "path": "crimson-gaze.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5455,
+      "sha256": "ead74143f17fbe6db68d16c67b1b9e51b31b940b97d8534fe27489d58adc87a7",
+      "attempts": 1
+    },
+    {
+      "path": "dialogue.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 13363,
+      "sha256": "a2e875d114134a1d223556c13b7e9d09c2fe99c619546d5c02090615797afb87",
+      "attempts": 1
+    },
+    {
+      "path": "district-glass.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4336,
+      "sha256": "836247c197f2534c23535fb9fd73c67cd8e5aa0a7517ccbe6639c6acb6c866b3",
+      "attempts": 1
+    },
+    {
+      "path": "district-sites.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 675,
+      "sha256": "2078a9b0682c2331f72efec792436c20c023814384e9ded96bcf1ac071983f32",
+      "attempts": 1
+    },
+    {
+      "path": "door-topology.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5142,
+      "sha256": "760364a93d24a2c99b82313a51b13fe34a496187b834cdd9c6136899307155cd",
+      "attempts": 1
+    },
+    {
+      "path": "dressing-visibility.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5263,
+      "sha256": "9fdfc4f6fb39ec1ed2e5e00307c5b2f43edf9a1372fde607b6a0d657c8a1df55",
+      "attempts": 1
+    },
+    {
+      "path": "environment-assets.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 10360,
+      "sha256": "757b92a92ca68909c1a3c55b8549092b9ffc51b518843b9272ba2bbb574bf544",
+      "attempts": 1
+    },
+    {
+      "path": "field-foley.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 472,
+      "sha256": "620ec45c3978800158c0ac757934cf9b28e2cd55f0c96c19c873594171b7756f",
+      "attempts": 1
+    },
+    {
+      "path": "film-cast.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8400,
+      "sha256": "8467d99616c594f36540367b1ec26efcf56ce922071cbe39979575d9c6c4bc77",
+      "attempts": 1
+    },
+    {
+      "path": "film-drape.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3068,
+      "sha256": "3fc53fb1200ab4a9f0f390d488c399972bf229f83891ccb0481264d3e7b22e23",
+      "attempts": 1
+    },
+    {
+      "path": "film-lens.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6827,
+      "sha256": "4ebad908b2c1a400f43ec7a03b8acd4ce4d33cda64a0d05ae03f9d187107d5e0",
+      "attempts": 1
+    },
+    {
+      "path": "film-performance.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 13277,
+      "sha256": "27b11e227303d9256bf99dc2e54680dcf06e1ef845b5bb74b04111691cf8dddf",
+      "attempts": 1
+    },
+    {
+      "path": "film-player.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5261,
+      "sha256": "33dd709dd46acfea744f35b1bc2dbab32822aada3909f98e1f5c13c1827971d7",
+      "attempts": 1
+    },
+    {
+      "path": "film-portrait.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 10408,
+      "sha256": "fc0f00b33ba1c9a416e5e3bc4b6983d83a6db3d8f9b11234c071ddaca8ffc28f",
+      "attempts": 1
+    },
+    {
+      "path": "film-props.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8106,
+      "sha256": "f282acd85cab4edda102819833c5aabf54ca2c5fb03ceac57304dc63bd957219",
+      "attempts": 1
+    },
+    {
+      "path": "film-rig.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3945,
+      "sha256": "9f54070201a677a2e4ee67ff5cf7562a84ae4e0250efa8f3f8684813bf725a79",
+      "attempts": 1
+    },
+    {
+      "path": "film-skin.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11274,
+      "sha256": "85b7b5a679f131224becb0c1527b8f263765bab328f510ed63a5e1282a1b4aa3",
+      "attempts": 1
+    },
+    {
+      "path": "film-sound.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11315,
+      "sha256": "f8d69dc2027a11e6f7b725a298901167ab5b23c6bb87abfbeb5ff81531fe0256",
+      "attempts": 1
+    },
+    {
+      "path": "film-stage.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11286,
+      "sha256": "bcfdbc9d80145eca7492fd0a592ae1904d9c60af73c8df1f4d384b95f13a79f3",
+      "attempts": 1
+    },
+    {
+      "path": "film-street.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12877,
+      "sha256": "f3eb90abb6be7990742d982ae1137eecec4479bcd733e4c30825c8f2b7ffd192",
+      "attempts": 1
+    },
+    {
+      "path": "frame-budget.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1385,
+      "sha256": "60f52e93cd884ecf23dfdc6609ee2f4411cc483dcee15fabe3e8b0655488ea3a",
+      "attempts": 1
+    },
+    {
+      "path": "game.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 76874,
+      "sha256": "184d60a1a0f73bfdbcaee24bfa290392e05ab066ddf4267649ba61033d4e26a5",
+      "attempts": 1
+    },
+    {
+      "path": "index.html",
+      "passed": true,
+      "mode": "exact-itch-loader-normalized",
+      "bytes": 12376,
+      "sha256": "a9fdcb6f0fd55b20e55ed7c86d3929370d73257e2ed2d849686dde571322308f",
+      "normalizedSha256": "d337247c4a5da2a2265ee0e2539848edd06bbb20ff0da7a20ecbf7f44d3e0d1d",
+      "ignoredInjectedScripts": 1,
+      "attempts": 1
+    },
+    {
+      "path": "inertia.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 931,
+      "sha256": "14764a807a6f2446b56f08121060b7e443855ee85a0e57ed6090e994cd429a6d",
+      "attempts": 1
+    },
+    {
+      "path": "inspection-details.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3206,
+      "sha256": "3d7a46ca807cffc7f304bf16687c7baa01a2dfabf1908b9ca12bb43467d57e35",
+      "attempts": 1
+    },
+    {
+      "path": "janitor-hands.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 16835,
+      "sha256": "46b5c4ed76073041b3ca6a2fc36add0718c47e8712c9a7bc0485023b995c9de5",
+      "attempts": 1
+    },
+    {
+      "path": "last-minute.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6299,
+      "sha256": "9d8c3d21746beabe544f6d1dda5a37085d55e88facfa5ca0d792e8431fc8e161",
+      "attempts": 1
+    },
+    {
+      "path": "last-window.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5887,
+      "sha256": "8dedf2b81994cc28b9c250dc2cbf2822bd988701a5903fb7dc88fce675dbeb74",
+      "attempts": 1
+    },
+    {
+      "path": "levels.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15019,
+      "sha256": "1e7d237ab29e2b8df4bca3a131ea8a961e679d476e07acb898b6063fa9af8863",
+      "attempts": 1
+    },
+    {
+      "path": "lift-cab.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12781,
+      "sha256": "37f2f5081a1c8ad4f442effc49563043861822fef75f7b4b002231dfb3694aa6",
+      "attempts": 1
+    },
+    {
+      "path": "lift-passenger.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1246,
+      "sha256": "5d3cf2f5567175ff14916ee811e87a086c59d833ea1b6ead5d633c780c8358e3",
+      "attempts": 1
+    },
+    {
+      "path": "lift-ride.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5216,
+      "sha256": "0a333cd441b8347bbdc57fcf400bbb15a59d2483beec8c91c731c772aac48ae1",
+      "attempts": 1
+    },
+    {
+      "path": "lift-workshop.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2563,
+      "sha256": "6cac1fd0f7a289cbcded79a2565b9026832fcadbd57afda9de57940096ed3600",
+      "attempts": 1
+    },
+    {
+      "path": "lighting.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6360,
+      "sha256": "d76cfc120427ef6f39fd36cdc1c406ac95ac213d2252a35200691b6c7ad15a75",
+      "attempts": 1
+    },
+    {
+      "path": "machinery-motion.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2843,
+      "sha256": "84b02376d1a931575478bcc80366a9ff5a7c8162207999a8801ea608bf899078",
+      "attempts": 1
+    },
+    {
+      "path": "map-dressing.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6834,
+      "sha256": "14e85cc7ea400b1c3dd636ff3ca6101b2a644e8e6a4b7be79019e357b8fccd65",
+      "attempts": 1
+    },
+    {
+      "path": "mobile-hud.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 10939,
+      "sha256": "b063fe8510a23458e560d84dcaa6f34ac452b3f80643ee9f6496c1c923d009eb",
+      "attempts": 1
+    },
+    {
+      "path": "mobile-play.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14770,
+      "sha256": "9305fa4bc6a9c558fd960424ac467d65939504eda22d46a44a7162396fa58d6e",
+      "attempts": 1
+    },
+    {
+      "path": "mobile-play.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3445,
+      "sha256": "8d3c32c1508119c48705735c1fdbfc023000c55dd7a4ff00a3890205bc5af858",
+      "attempts": 1
+    },
+    {
+      "path": "models.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 31599,
+      "sha256": "9aa20586f5148a7c20ced4b4ba939ef912277014dcc0f1671f48693584a2dba8",
+      "attempts": 1
+    },
+    {
+      "path": "moon-state.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1125,
+      "sha256": "9880643d570e88d1e3a5dfb13dc6c958241b00c83e4a7f72b96bca4eebe9f572",
+      "attempts": 1
+    },
+    {
+      "path": "mourning-audio.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4248,
+      "sha256": "a5e337777a57b8c641f0f24124ae7fd1b3537d730eaeff4212bf4e147ee72363",
+      "attempts": 1
+    },
+    {
+      "path": "mourning-capture.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4522,
+      "sha256": "5d78c740b228d1ca6cf319cf7180165fc101efcee946608e1e54085fa6346dfa",
+      "attempts": 1
+    },
+    {
+      "path": "mourning-figure.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 47913,
+      "sha256": "d53b6ac99b979067bde0322e805cafeb83e1755807ccea400b59577b3d6df8ea",
+      "attempts": 1
+    },
+    {
+      "path": "mourning-gaze.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8005,
+      "sha256": "991f0b7958343525c09347bd2a1090dc308ca9002531721256587199ae25c1bd",
+      "attempts": 1
+    },
+    {
+      "path": "night-service.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5742,
+      "sha256": "76b0e74759356a51e2da9c15eed43ff89c05e3385f8a15d72efa13c1e6e5df7c",
+      "attempts": 1
+    },
+    {
+      "path": "nurse-groom.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 7599,
+      "sha256": "79f36991dd3d8d68f717630ccb7c0f3f3ad72ae7335ce466ecdb289f80b3565c",
+      "attempts": 1
+    },
+    {
+      "path": "nurse-yoke.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8542,
+      "sha256": "91c50503793a3060ad75ed3197d303079c6e9d73638eeea3471e891b8e6f6550",
+      "attempts": 1
+    },
+    {
+      "path": "office-phase-programs.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5936,
+      "sha256": "3f5121a17977618c08f64f218434d15fdac08df3be4d8b0c8ad36164552bf5a0",
+      "attempts": 1
+    },
+    {
+      "path": "opening-pass.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3835,
+      "sha256": "21f761601c1b9c5512b062aefed50ee4006e162d4cc0fd1c9f56ab539c73606b",
+      "attempts": 1
+    },
+    {
+      "path": "performances.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6678,
+      "sha256": "46a804a6cf020d00c0de9b87f4196604ba39dbc2653e866ee414eedf07e2438f",
+      "attempts": 1
+    },
+    {
+      "path": "photo-surfaces.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6448,
+      "sha256": "a31f918c4f8028a705d3fcfd1f29d85c90c9cbd593524bef208f26efe7730c40",
+      "attempts": 1
+    },
+    {
+      "path": "plant-sets.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9200,
+      "sha256": "477a8a2f5c67eec389d9d66a59311a75cac0a88c61f5cdceb3258c988a9ba83f",
+      "attempts": 1
+    },
+    {
+      "path": "player-settings.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6807,
+      "sha256": "c1b2735a5702fbaa00bfa99fcd59cd4a4c87675998a63f7166ce06aca065a675",
+      "attempts": 1
+    },
+    {
+      "path": "player-settings.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9973,
+      "sha256": "e3897b3b1d56dd9af169eea79f7873683d2bfa80282c3b8d4a889ac2772ce20e",
+      "attempts": 1
+    },
+    {
+      "path": "practical-field.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6626,
+      "sha256": "6e0589f53a7f92d5853a48be76f7901d33e692e2e0f79cdd139c23deab03fc56",
+      "attempts": 1
+    },
+    {
+      "path": "print/linen.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2732,
+      "sha256": "809e951dcf97ee7b431ced4ff8ea797684493dc411071d6459ee40984a91b8cc",
+      "attempts": 1
+    },
+    {
+      "path": "print/ticket.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 21088,
+      "sha256": "7a0c9c5fccc08431969dd4b570cf66f325f8c459e923b1ee4cfc64e5e2b8cb32",
+      "attempts": 1
+    },
+    {
+      "path": "print/time.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 9844,
+      "sha256": "2d75475054a0d2d08c8af8deed3752d635c4903836d51f591ce3ecdb54689064",
+      "attempts": 1
+    },
+    {
+      "path": "print/wordmark.webp",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 56560,
+      "sha256": "16a6f9e4e8527aaf68aa5bb137359e16b7ad65b6f988eee270a4c229181c9d17",
+      "attempts": 1
+    },
+    {
+      "path": "render-idle.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 631,
+      "sha256": "d3b7030f3bc6365e8de4cf088ad44eb49fe8f5f3ba25af6b38212756215a41f1",
+      "attempts": 1
+    },
+    {
+      "path": "render-resolution.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 810,
+      "sha256": "58dcd4e5c5d94f8be6a9f57306cd7874f64984dac0dbde429959b225171646c0",
+      "attempts": 1
+    },
+    {
+      "path": "roof-combat.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2892,
+      "sha256": "ebb9d3633a3690616eddadad514f4cc112a882c9272783f12bfa28c8a365f7c5",
+      "attempts": 1
+    },
+    {
+      "path": "roof-rain.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5097,
+      "sha256": "198303dfd5355f9869c9cb782f7c55e38499646e163848612651223f9acbc3a8",
+      "attempts": 1
+    },
+    {
+      "path": "roof-skyline.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3311,
+      "sha256": "9891e905a7008e7dd80acb5548778b3fe8e76fff8cc9fed834eda3278b8c158f",
+      "attempts": 1
+    },
+    {
+      "path": "save-slot.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3670,
+      "sha256": "cd48327336a73a4f9e624671ca56262ea57b805a20bf9f91c88510ea0dd0f1ba",
+      "attempts": 1
+    },
+    {
+      "path": "save.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2514,
+      "sha256": "885ca3adf070eea6f1210acb19cccd4c61b9270e5205061e9d99625fe6f17507",
+      "attempts": 1
+    },
+    {
+      "path": "scene-door-presentation.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 618,
+      "sha256": "bdeeea628fedb4cdd9f4926c794c93d43ff2d782e62f314ad7054c59068fb72c",
+      "attempts": 1
+    },
+    {
+      "path": "scene-doors.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5432,
+      "sha256": "2e6fcd8d732fb9029e57de592ea79a9f5a5af91683fc15fa896f276e367b3a49",
+      "attempts": 1
+    },
+    {
+      "path": "secondary-motion.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12852,
+      "sha256": "31c5d4dee1a30619bb86ae9114901b1fac71116c0ff8a2c673faa6f05d694485",
+      "attempts": 1
+    },
+    {
+      "path": "service-equipment.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3135,
+      "sha256": "81bb240bb47e6e4a263b7b5fd83371d9ed3773c49bfd113b1fdb12fe30e6e2d5",
+      "attempts": 1
+    },
+    {
+      "path": "service-lift.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3530,
+      "sha256": "d5415644db482e1cc5a908196a36ab39045901488fd6d12bfdc43d33bb88e111",
+      "attempts": 1
+    },
+    {
+      "path": "set-dressing.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 5842,
+      "sha256": "3ac00131e2ec09cc69586c71fe9d835b71261f7b29d290f3c66acabcdadd9610",
+      "attempts": 1
+    },
+    {
+      "path": "settings-panel.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 10501,
+      "sha256": "ea843052e0b23af36cbe2acd81c32f247973b0be086fee88110a9177c88f6082",
+      "attempts": 1
+    },
+    {
+      "path": "shell-profiles.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1593,
+      "sha256": "63cc74731c430933b147d3a44ed88130d25e81266e59a5b4b3f067335630f7bf",
+      "attempts": 1
+    },
+    {
+      "path": "shift-cinematics.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2669,
+      "sha256": "77df8fdf77221b825aa694237b16aaf0f67285ab2c6778eb7aaf5ded95658734",
+      "attempts": 1
+    },
+    {
+      "path": "simulation.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 35619,
+      "sha256": "b7fda7218f7fe78be3cf47ec903505f3e9948aa7f2af6b107886e8b6da32f8d5",
+      "attempts": 1
+    },
+    {
+      "path": "sourced-doors.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6454,
+      "sha256": "cb42069f054923c681bfe8da0dee0d824ded1326df195d0bac9f3ed621bef0c4",
+      "attempts": 1
+    },
+    {
+      "path": "station-traces.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 3150,
+      "sha256": "fca6287223b712f82222d3e1285c2c900f1a2da34f64d82ba3d207b5bb29fccc",
+      "attempts": 1
+    },
+    {
+      "path": "story-records.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 8331,
+      "sha256": "fe1f2bdc9c7d94359e821ff2ff134807bfdadb495e2f74813e099aa607daddfa",
+      "attempts": 1
+    },
+    {
+      "path": "stride.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 2030,
+      "sha256": "4e793f968d9d6eb186d1a797c472709759011ab267e675590553ece272039e4f",
+      "attempts": 1
+    },
+    {
+      "path": "strip-index.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1986,
+      "sha256": "196fde67ec442a1404f75ceda0866b4b1aa75d4e081968ce8b99aef379bb64db",
+      "attempts": 1
+    },
+    {
+      "path": "style.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 38075,
+      "sha256": "a7407f75d69f68b3749d1e527aa407315027b8e4fcb07634f23276ce1a82d98e",
+      "attempts": 1
+    },
+    {
+      "path": "surface-bake.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12254,
+      "sha256": "922465f7c7924e8bc2fd042ea4bc6c67afe07a1eea5cb539f7767629c3775e09",
+      "attempts": 1
+    },
+    {
+      "path": "surface-worker.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 308,
+      "sha256": "f14a8be3e072fd3798305dd9e27ba8de5c8940a397c4dfbde0fa22bd3c5c5322",
+      "attempts": 1
+    },
+    {
+      "path": "surfaces.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 12408,
+      "sha256": "61b02da6a87259fffcd4592d28bc25c2cb8d18cf56d7683745c4e084ec38031a",
+      "attempts": 1
+    },
+    {
+      "path": "texture-transfer.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4045,
+      "sha256": "33a2645dfb39f658d9447c9e88416583fb8cfe0275c61fbb7a2865b56497a487",
+      "attempts": 1
+    },
+    {
+      "path": "time-office.css",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 22031,
+      "sha256": "535a37e6fea2eb4f5e1ecfab1f71320c6bdeea4168e10399c1c164ed6560f698",
+      "attempts": 1
+    },
+    {
+      "path": "transfer-gallery.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 7844,
+      "sha256": "5fcfe74e0a7fb8ad0133fb96a2a89825c5ac70bc4f2dde467dcf64340ffe3f87",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/MESHOPT-LICENSE.md",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1079,
+      "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/THREE-LICENSE.txt",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/loaders/GLTFLoader.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 119861,
+      "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/loaders/PackedLoader.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 860,
+      "sha256": "925d63bce476f46eb1b7d0b02d1c5c3033610040ef3a4d01d2ac97f34c76e361",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/loaders/meshopt-reference.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15535,
+      "sha256": "207f64595be3d5d0c0d728a981673c3fee8b4d9e671341831d556485d96de8dc",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/loaders/meshopt.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 29019,
+      "sha256": "10b313edaa0e322b0c1b46443f6c8b186b42139fe1eca189d50c09511d0ebedc",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/three.core.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1474799,
+      "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/three.module.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 658900,
+      "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/utils/BufferGeometryUtils.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 39153,
+      "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+      "attempts": 1
+    },
+    {
+      "path": "vendor/utils/SkeletonUtils.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 11535,
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "attempts": 1
+    },
+    {
+      "path": "vision.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 1056,
+      "sha256": "bd400808fe4cf452b84e61be3c58a54469b075397105ea5b3b1a725e90699593",
+      "attempts": 1
+    },
+    {
+      "path": "visual.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 143099,
+      "sha256": "02909be7bbf574308af2669cafb0af3afe0c561552ecc55444c6d8649d78afcb",
+      "attempts": 1
+    },
+    {
+      "path": "west-district.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 6017,
+      "sha256": "6ea983ad45750875281ceb914473438bfa77102ff124009e81202d098b5cf62b",
+      "attempts": 1
+    },
+    {
+      "path": "workstation-models.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 4282,
+      "sha256": "76f5a90cb70723395e45f2ebad5f4f43cc7449d0e277b528e3eac9a4f8f5ffa0",
+      "attempts": 1
+    },
+    {
+      "path": "workwear.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 14617,
+      "sha256": "f585cc1d5e6036da23fff0706186a4c895188964140b0fa81a5349cb09cf9a59",
+      "attempts": 1
+    },
+    {
+      "path": "wound-finish.js",
+      "passed": true,
+      "mode": "exact",
+      "bytes": 15257,
+      "sha256": "8bc49b7055054589a51df02bd07a69418990d6fec4ef171f9a34ab6b5ccaa01e",
+      "attempts": 1
+    }
+  ]
+}

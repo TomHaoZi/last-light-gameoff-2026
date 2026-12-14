@@ -1,10 +1,12 @@
 # LAST LIGHT · Progress
 
-## 3.0.0-rc.53 · Release verification · 2026-12-14
+## 3.0.0-rc.53 · Published · 2026-12-14
 
 Added the time office opening and two endings, motion for Gary and the Clerk, contact animation, first-person hands, rain, baked lighting and Classic’s 18 work scenes. The stamped timecard now connects the animated menus. Both editions use new sound banks and a mix of human recordings and disclosed synthetic speech.
 
-Both checkouts produced the same 77,472,486-byte ZIP with 341 files. SHA-256 `944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282`. Each passed 390 tests, 258 syntax checks and 106 jump checks. Three 1440p High first-person campaigns finished with zero deaths. One 200 ms interval on the roof lift did not repeat in the next two runs. [Checks and limits](docs/releases-rc53.md).
+Both checkouts produced the same 77,472,486-byte ZIP with 341 files. SHA-256 `944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282`. Each passed 390 tests, 258 syntax checks and 106 jump checks. Three 1440p High first-person campaigns finished with zero deaths. One 200 ms interval on the roof lift did not repeat in the next two campaigns. A separate 216.7 ms interval occurred during concurrent video encoding. Three follow-ups after encoding peaked at 16.8 ms. Both Classic endings passed, as did an additional rescue run after respawning. [Checks and limits](docs/releases-rc53.md).
+
+GitHub release [v3.0.0-rc.53](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.53) points to \`57d671fd\`. The downloaded asset matched. itch.io build 2707899 / upload 21215591 is live. [341/341 files and both browser entries checked](docs/evidence/rc53/publication.json). The extracted game completed both routes in both editions. The live check covered startup, switching and model delivery. No physical-phone or headphone test.
 
 ## 3.0.0-rc.52 · Published · 2026-12-12
 
