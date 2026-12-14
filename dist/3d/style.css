@@ -593,7 +593,18 @@
   align-content: end;
   justify-items: start;
   padding: 0 max(5vw, env(safe-area-inset-right)) max(14vh, env(safe-area-inset-bottom)) max(5vw, env(safe-area-inset-left));
-  box-shadow: inset 0 -19vh 11vh -16vh #080e10bf, inset 0 16vh 9vh -15vh #080e10b0;
+}
+/* Match the measured inset falloff without rasterising two full-screen
+   blurred shadows. Let it clear with the type before removing the layer. */
+#shift-cinematic:is([data-shot=threshold],[data-shot=departure])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--scene-caption, 0);
+  background-image:
+    linear-gradient(to bottom, #080e1065 0, #080e1038 3vh, #080e101f 5vh, #080e100f 7vh, #080e1006 9vh, #080e1000 13vh),
+    linear-gradient(to top, #080e1085 0, #080e105e 3vh, #080e1037 6vh, #080e1019 9vh, #080e1009 12vh, #080e1001 16vh, #080e1000 19vh);
 }
 #shift-cinematic[data-shot=threshold] #shift-cinematic-skip {
   top: auto;
@@ -625,9 +636,8 @@
   pointer-events: auto;
   text-shadow: 0 1px 4px #0a1413;
 }
-#stage:has(#shift-cinematic[data-shot=arrival]:not([hidden])) .feedback {
-  opacity: 0;
-}
+#stage:has(#shift-cinematic[data-shot=arrival]:not([hidden])) .feedback > :not(.dialogue) { visibility:hidden; }
+#stage:has(#shift-cinematic[data-shot=arrival]:not([hidden])) .feedback .dialogue { position:relative; z-index:12; }
 #intro[data-finishing] .title-card {
   opacity: var(--finish-caption,1);
   transform: translateY(calc(15px - 15px * var(--finish-caption,1)));
@@ -933,47 +943,34 @@ dialog, #chapter-picker, #lift-panel { background: #101417f0; border-color: #6c7
   .screen:not(.compact) .tip { margin-top: 14px; }
 }
 
-/* Paint survives in uneven strips; the full rectangular hit area and focus ring stay intact. */
-.menu-actions > :is(button, a) {
-  position: relative;
-  isolation: isolate;
-  border: 0 !important;
-  background: transparent !important;
-  --strip-wash: #55554842;
-  --strip-edge: polygon(1% 12%, 33% 4%, 54% 10%, 91% 2%, 98% 13%, 97% 38%, 100% 59%, 95% 88%, 61% 94%, 42% 87%, 4% 98%, 0 75%, 2% 46%);
+/* Film captions sit in the lower safe area, clear of the physical ticket. */
+#memory:not([hidden]) {
+  position:absolute; inset:0; z-index:9; pointer-events:none;
+  --matte: clamp(12px,5.8vh,76px);
+  color:#f8ead0;
+  background:linear-gradient(#080e12 0 var(--matte),transparent var(--matte) calc(100% - var(--matte)),#080e12 calc(100% - var(--matte))),
+             linear-gradient(to top,#070c11e8,transparent 23%),
+             rgb(6 11 15 / var(--exposure,1));
 }
-.menu-actions > :is(button, a)::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 3px 1px;
-  pointer-events: none;
-  clip-path: var(--strip-edge);
-  background:
-    linear-gradient(176deg, transparent 0 39%, #090e139c 40% 41%, transparent 42% 77%, #0b101575 78% 79%, transparent 80%),
-    linear-gradient(89deg, var(--strip-wash), #292c2a14);
-  opacity: .75;
-  transition: opacity 140ms ease;
+#memory-copy,#memory .dialogue {
+  position:absolute; inset:auto max(12px,env(safe-area-inset-right)) max(6.8%,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  padding:0; margin:auto; width:fit-content; max-width:min(90%,48em); border:none; background:none;
+  font:500 clamp(1.04rem,1.7vw,1.85rem)/1.4 var(--serif);
+  font-variant-numeric:tabular-nums; text-align:center; text-shadow:0 1px 2px #040a0f,0 1px 11px #030609;
 }
-.menu-actions > :is(button, a):nth-child(3n + 2) {
-  --strip-edge: polygon(0 8%, 27% 13%, 46% 3%, 79% 10%, 99% 4%, 98% 32%, 100% 77%, 95% 94%, 65% 88%, 39% 97%, 2% 90%, 3% 57%);
+#memory:has(.dialogue:not([hidden])) #memory-copy {visibility:hidden}
+#memory .dialogue strong {display:block;font:500 clamp(.75rem,1vw,1rem)/1.8 var(--mono);letter-spacing:.089em;color:#dab781}
+#memory .dialogue span {font:inherit;color:inherit;}
+#memory[data-loading] #memory-copy{bottom:46%;color:#d5b784}
+#memory-skip {
+  position:absolute;top:max(6.2%,env(safe-area-inset-top));right:max(3vw,env(safe-area-inset-right));
+  pointer-events:auto;min-height:44px; padding:.4em .8em;
+  color:#f3e5d2;background:linear-gradient(96deg,#0c151a0a,#0c151a91 15%,#0c151a91 89%,#0c151a0a);
+  border:0;font:500 clamp(.84rem,1.07vw,1.1rem)/1.2 var(--serif);
+  text-shadow:0 1px 3px #040709;letter-spacing:.04em;cursor:pointer;
 }
-.menu-actions > :is(button, a):nth-child(3n) {
-  --strip-edge: polygon(2% 3%, 30% 9%, 64% 2%, 81% 12%, 97% 8%, 100% 57%, 96% 96%, 74% 89%, 49% 98%, 17% 91%, 1% 96%, 0 36%);
-}
-.menu-actions > :is(button, a):is(.primary, :hover, :focus-visible) { --strip-wash: #783b3273; color: #eee7da; }
-.menu-actions > :is(button, a):is(.primary, :hover, :focus-visible)::before { opacity: 1; }
-.menu-actions > :is(button, a)::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 27%;
-  bottom: 28%;
-  width: 3px;
-  background: #ab8970;
-  opacity: 0;
-  transform: rotate(-3deg);
-  pointer-events: none;
-}
-.menu-actions > :is(button, a):is(.primary, :hover, :focus-visible)::after { opacity: .9; }
-@media (prefers-reduced-motion: reduce) { .menu-actions > :is(button, a)::before { transition: none; } }
+#memory-skip:focus-visible,#memory-skip:hover{color:#ffcc83;text-decoration:underline;text-underline-offset:.28em}
+#stage[data-reel] :is(#intro,#hud,.topbar,#veil,#death,#flash,#fps-readout,.touch,#shift-cinematic) {visibility:hidden!important}
+#stage[data-reel] #scene {filter:none}
+#stage[data-reel] #memory .dialogue {background:none!important}
+@media (max-height:480px){#memory:not([hidden]){--matte:3.8vh}#memory-skip{top:max(1.8vh,env(safe-area-inset-top))}}

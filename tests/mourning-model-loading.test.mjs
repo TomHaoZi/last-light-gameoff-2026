@@ -45,6 +45,23 @@ test('both encounter nurses share one source fetch but own independent skeletons
   assert.equal(calls(),1);assert.ok(office.nurse&&red.nurse);
   assert.equal(office.body.group.children.length,1);assert.equal(red.body.group.children.length,1);
   assert.notEqual(office.pose.head.object,red.pose.head.object);
+  const skins = actor => {
+    const parts = [];
+    actor.body.group.traverse(object => { if (object.isSkinnedMesh) parts.push(object); });
+    return parts;
+  };
+  const white = skins(office), crimson = skins(red);
+  assert.ok(white.length > 0);
+  assert.equal(white.length, crimson.length);
+  for (const [i, part] of white.entries()) {
+    assert.equal(part.geometry, crimson[i].geometry);
+    assert.notEqual(part.material, crimson[i].material);
+    assert.notEqual(part.skeleton, crimson[i].skeleton);
+    assert.notEqual(part.skeleton.bones[0], crimson[i].skeleton.bones[0]);
+  }
+  const redTint = crimson[0].material.color.getHex();
+  white[0].material.color.setHex(redTint ^ 0xffffff);
+  assert.equal(crimson[0].material.color.getHex(), redTint);
   assert.equal(m.isMourningFigureReady(false),true);assert.equal(m.isMourningFigureReady(true),true);
   assert.ok(red.pose.arms.every(arm=>arm.fingers.length>=12),'the new red nurse has articulated fingers');
 });
@@ -63,7 +80,7 @@ test('permanent shared-source failure blocks both invisible nurses and explicit 
   const m=await fresh(),office=actor(m,false),red=actor(m,true);
   assert.deepEqual(await bounded(Promise.all([office.ready,red.ready])),[false,false]);
   assert.equal(calls(),2);assert.equal(red.pose,undefined);assert.equal(office.pose,undefined);
-  for(let i=0;i<4;i++)assert.equal(await m.preloadMourningFigure(undefined,true),false);
+  for(let i=0;i<4;i++)assert.equal(await m.preloadMourningFigure(),false);
   assert.equal(calls(),2,'background requests do not restart the retry budget');
   online=true;assert.equal(await m.retryMourningFigure(true),true);
   assert.deepEqual(await Promise.all([office.ready,red.ready]),[true,true]);
@@ -71,12 +88,18 @@ test('permanent shared-source failure blocks both invisible nurses and explicit 
   assert.equal(calls(),3);
 });
 
-test('a paused optional warmup never delays nurse availability or assembly',async t=>{
-  const calls=fetchModels(t),m=await fresh();let warm=false;
-  const preload=m.preloadMourningFigure(()=>{warm=true;return new Promise(()=>{});},false);
-  const office=actor(m,false);
-  assert.equal(await bounded(preload),true);assert.equal(await bounded(office.ready),true);
-  assert.equal(warm,true);assert.equal(calls(),1);
+test('office preload does not depend on any renderer, idle callback or spare actor', async t => {
+  const calls = fetchModels(t);
+  const m = await fresh();
+  const preload = m.preloadMourningFigure();
+  assert.equal(m.preloadMourningFigure(), preload);
+  const office = actor(m, false);
+  assert.equal(await bounded(preload), true);
+  assert.equal(await bounded(office.ready), true);
+  const archive = actor(m, true);
+  assert.equal(await bounded(archive.ready), true);
+  assert.ok(office.pose && archive.pose);
+  assert.equal(calls(), 1);
 });
 
 test('HTTP errors and corrupt nurse bytes fail explicitly after two attempts',async t=>{
@@ -124,4 +147,170 @@ test('the calibrated nurse poses stay finite through rush, capture, wall and cei
   const after=[];a.pose.figure.traverse(node=>{if(node.isBone)after.push(node.quaternion.toArray());});
   assert.deepEqual(after,before,'inverse-gaze freeze preserves the full observed skeleton');
   assert.ok(a.pose.figure.getWorldPosition(new Vector3()).length()<10);
+});
+
+test('near hair is shared geometry with private guides, pinned roots and matching shadows', async t => {
+  fetchModels(t);
+  const m = await fresh(), red = actor(m, true), white = actor(m, false);
+  await bounded(Promise.all([red.ready, white.ready]));
+  const hair = a => a.secondaryMotion.systems.find(system => system.locks);
+  const first = hair(red), second = hair(white);
+  assert.equal(first.mesh.geometry, second.mesh.geometry);
+  assert.notEqual(first.values[1], second.values[1]);
+  assert.equal(first.values.length, 48);
+  assert.equal(first.counts.hairVertices, 4368);
+  for (const system of red.secondaryMotion.systems) {
+    const { mesh, values, locks } = system;
+    if (!locks) assert.equal(values, red.secondaryMotion.folds);
+    for (const pass of [mesh.material, mesh.customDepthMaterial, mesh.customDistanceMaterial]) {
+      const shader = { uniforms: {}, vertexShader: '#include <project_vertex>', fragmentShader: '' };
+      pass.onBeforeCompile(shader);
+      assert.equal(shader.uniforms[locks ? 'guides' : 'folds'].value, values);
+      assert.ok(shader.vertexShader.includes('contactPlane'));
+    }
+  }
+  for (let i = 0; i < 25; i++) {
+    red.group.position.z += .08;
+    pose(m, red, { charging: true, travel: .08, time: 1 + i / 60 });
+  }
+  assert.ok(first.values.some(v => v.length() > .003));
+  assert.ok(second.values.every(v => v.length() === 0));
+  const offset = () => first.values.map(v => v.toArray());
+  const frozen = offset();
+  pose(m, red, { watching: true, time: 2 });
+  assert.deepEqual(offset(), frozen);
+  m.setMourningDetail(red, 14);
+  pose(m, red, { time: 2.1 });
+  assert.equal(first.active, false);
+  red.group.position.z += 1.5;
+  m.setMourningDetail(red, 4);
+  pose(m, red, { time: 2.2 });
+  assert.equal(first.active, true);
+  for (const [i, delta] of first.values.entries()) {
+    if (i % 4 === 0) assert.equal(delta.length(), 0, 'pinned at scalp');
+    assert.ok(delta.length() < .01, 'reappearing hair starts at the current head pose');
+  }
+});
+
+test('loose locks follow the same head turn under low, high and uneven refresh', async () => {
+  const { createLockMotion } = await import('../dist/3d/nurse-groom.js');
+  // All cadences meet at 1/6 s. Drive the same scaled head down a curved path.
+  function trace(intervals) {
+    const head = new Group();
+    head.scale.setScalar(0.978);
+    const hair = createLockMotion(head);
+    let time = 0;
+    function sample(dt) {
+      time += dt;
+      head.position.set(.14 * Math.cos(time * 5), .01 * Math.sin(time * 16), .08 * Math.sin(time * 8));
+      head.rotation.set(.09 * Math.sin(time * 5), .7 * Math.sin(time * 4), .03 * Math.sin(time * 12));
+      head.updateMatrixWorld();
+      hair.move(dt, time === 0, false);
+    }
+    sample(0);
+    return Array.from({length: 18}, () => {
+      intervals.forEach(sample);
+      return hair.values.map(v => v.clone());
+    });
+  }
+  const fixed = hz => Array(hz / 6).fill(1 / hz);
+  const reference = trace(fixed(240));
+  const jitter = [1, 5, 1, 8, 5, 1, 5, 1, 8, 5].map(ticks => ticks / 240);
+  const mixed = [1, 3, 5, 11, 1, 9, 18, 23, 9].map(ticks => ticks / 480);
+  for (const cadence of [fixed(30), fixed(60), fixed(72), fixed(90), fixed(144), fixed(360), jitter, mixed]) {
+    trace(cadence).forEach((frame, i) => frame.forEach((point, k) => {
+      if (k % 4 === 0) assert.equal(point.length(), 0);
+      const mm = 1000 * point.distanceTo(reference[i][k]);
+      assert.ok(mm < 1.5, `guide ${k} drifted ${mm} mm at sample ${i} with intervals ${cadence}`);
+    }));
+  }
+});
+
+test('both Clerks catch the raised guard with staggered hands, then let go', async t => {
+  fetchModels(t);
+  const m = await fresh();
+  const { catchGuard } = await import('../dist/3d/clerk-grip.js');
+  const { clerkCaptureFrame } = await import('../dist/3d/mourning-capture.js');
+  const hands = {
+    camera: { position: new Vector3(0, 1.58, .89), aspect: 16/9 },
+    group: new Group(), counterHand: new Group()
+  };
+  hands.group.position.set(.171, -.143, .03);
+  hands.counterHand.position.set(-.171, -.149, .03);
+  for (const red of [true, false]) for (const side of [-1, 1]) {
+    const a = actor(m, red);
+    await a.ready;
+    for (let i = 0; i <= 57; i++) {
+      const frame = clerkCaptureFrame({life: 'dying', lifeTimer: i/60, mourningCapture: {side}});
+      pose(m, a, {time: .1 + i/60, capture: frame, attack: frame.reach});
+      const wrists = () => a.pose.arms.map(({wrist}) => wrist.object.getWorldPosition(new Vector3()));
+      const before = wrists();
+      catchGuard(a, hands, frame);
+      for (const [j, point] of wrists().entries()) {
+        const sign = a.pose.arms[j].side;
+        const moved = point.distanceTo(before[j]);
+        if (i === 2) assert.equal(moved > .001, sign === side);
+        if (i === 21) {
+          const hand = sign > 0 ? hands.group : hands.counterHand;
+          assert.ok(Math.abs(point.x - hand.position.x) < .1, 'approaches the correct wrist');
+          assert.ok(Math.abs(point.y - hands.camera.position.y - hand.position.y) < .09);
+          assert.ok(point.z > .39 && point.z < .56);
+        }
+        if (i === 57) assert.ok(moved < 1e-10, 'release restores the authored pose');
+      }
+    }
+  }
+});
+
+test('both cuts of the head dressing move with the jaw and the suspended watch stays rigid', async t => {
+  fetchModels(t);
+  const m = await fresh();
+  const a = actor(m, true);
+  await a.ready;
+  const { pin, speed, rotation } = a.secondaryMotion.watch;
+  assert.equal(pin.parent.name, 'spine02');
+  const samples = [];
+  for (const lod of [0, 1]) {
+    const cuts = a.lodParts.filter(o => o.userData.nurseLod === lod);
+    let jaw = 0;
+    const dial = [];
+    for (const mesh of cuts) {
+      const {skinIndex, skinWeight} = mesh.geometry.attributes;
+      if (!skinIndex) continue;
+      const bones = mesh.skeleton.bones;
+      const weights = new Set(mesh.geometry.index.array);
+      const isBand = /wrap|gauze/i.test(mesh.material.name);
+      for (const i of weights) {
+        if (isBand && bones[skinIndex.getY(i)] === a.pose.jaw.object && skinWeight.getY(i) > 0) jaw++;
+        if (bones[skinIndex.getX(i)] !== pin) continue;
+        assert.equal(skinWeight.getX(i), 1);
+        if (mesh.material.name === 'Shift | Enamel') dial.push([mesh, i]);
+      }
+    }
+    assert.ok(jaw > 500, 'chin follows speech at both distances');
+    assert.ok(dial.length > 100, 'both watches have the enamel dial');
+    const points = [dial[0], dial[Math.floor(dial.length/3)], dial.at(-1)];
+    const measure = () => points.map(([mesh, i]) => {
+      const v = new Vector3().fromBufferAttribute(mesh.geometry.attributes.position, i);
+      return mesh.applyBoneTransform(i, v).applyMatrix4(mesh.matrixWorld);
+    });
+    samples.push(measure);
+  }
+  const angles = [], spans = [];
+  for (let i = 0; i < 72; i++) {
+    a.group.position.x = Math.sin(i/9)*.13;
+    pose(m, a, {time: i/60, charging: true, travel: .032});
+    a.group.updateMatrixWorld(true);
+    const widths = samples.map(measure => {
+      const [first, second, last] = measure();
+      return first.distanceTo(second) + second.distanceTo(last);
+    });
+    if (spans.length) widths.forEach((width, lod) => assert.ok(Math.abs(width-spans[lod]) < 1e-5));
+    else spans.push(...widths);
+    angles.push(rotation.z);
+  }
+  assert.ok(Math.max(...angles)-Math.min(...angles) > .05, 'watch lags a sideways acceleration');
+  const held = [...pin.quaternion, ...speed];
+  pose(m, a, {time: 2, watching: true});
+  assert.deepEqual([...pin.quaternion, ...speed], held, 'gaze freezes even the hinge');
 });

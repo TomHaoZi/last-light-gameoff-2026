@@ -1,3 +1,4 @@
+import {skyline,foreground} from './classic-facilities.js';
 // The building's fixed furnishings sit behind every phase-dependent object.
 // Light falls from the upper left. Each row is highlight, base, shadow, ink.
 const MATERIALS = {
@@ -244,47 +245,25 @@ function paintTile(a, tile, x, y, alpha = 1) {
 }
 
 export function sceneryBackdrop(a, s) {
-  if (!a.canvas.ownerDocument) {
-    // Offline composition fixtures have a native Canvas with no owner document.
-    TILE_PAINTERS[s.floor](a, s, s.night);
+  if (s.floor===2 && s.sector>=3) {
+    skyline(a,s);
     return;
   }
-  const name = s.sectorData.id;
-  if (a.scenery?.name !== name) a.scenery = { name, day: buildTile(a, s, false), night: buildTile(a, s, true) };
-  const x = Math.round(-a.cam * .19) % TILE_WIDTH;
-  const y = ((Math.round(-(s.cameraY || 0) * .12) % TILE_HEIGHT) + TILE_HEIGHT) % TILE_HEIGHT - TILE_HEIGHT;
-  const openRoof = s.floor === 2 && s.sector >= 3;
-  const top = openRoof || y === -TILE_HEIGHT ? 0 : y;
-  const mix = a.n;
-  if (mix < .995) paintTile(a, a.scenery.day, x, top);
-  if (mix > .005) paintTile(a, a.scenery.night, x, top, mix > .995 ? 1 : mix);
-
-  if (openRoof) {
-    const clouds = s.night ? ['#617582', '#6b7e88', '#526b7b'] : ['#c9ccaf', '#d6d4b2', '#b2beab'];
-    for (let i = 0; i < 3; i++) {
-      const cx = (i * 189 + a.t * (2 + i) - a.cam * .07 + 540) % 570 - 60;
-      const cy = 34 + i * 25;
-      a.rect(cx + 12, cy, 31 + i * 5, 3, clouds[1]);
-      a.rect(cx + 5, cy + 3, 52 + i * 7, 4, clouds[0]);
-      a.rect(cx + 18, cy + 7, 41 + i * 4, 2, clouds[2]);
-    }
+  if (!a.canvas.ownerDocument) {
+    TILE_PAINTERS[s.floor](a,s,s.night);
+  } else {
+    const name = s.sectorData.id;
+    if (a.scenery?.name !== name) a.scenery = { name, day: buildTile(a, s, false), night: buildTile(a, s, true) };
+    const x = Math.round(-a.cam * .19) % TILE_WIDTH;
+    const y = ((Math.round(-(s.cameraY || 0) * .12) % TILE_HEIGHT) + TILE_HEIGHT) % TILE_HEIGHT - TILE_HEIGHT;
+    const top = y === -TILE_HEIGHT ? 0 : y;
+    if (a.n < .995) paintTile(a, a.scenery.day, x, top);
+    if (a.n > .005) paintTile(a, a.scenery.night, x, top, a.n > .995 ? 1 : a.n);
   }
   if (s.reducedEffects) return;
-
-  // These silhouettes live behind the platforms and keep the playfield clear.
-  const c = a.c;
+  const c = a.c,mix=a.n;
   c.save();
-  if (openRoof && mix > .12) {
-    const wind = Math.sin(a.t * .61);
-    c.globalAlpha = mix * .44;
-    for (let i = 0; i < 21; i++) {
-      const time = a.t * (86 + i % 4 * 11) + i * 71;
-      const y = time % 202 - 12;
-      const x = Math.floor(((i * 73 - a.cam * .12 + 2 * y + y * wind * .26) % 510 + 510) % 510) - 14;
-      a.rect(x, y, 2, 2, '#7394a4');
-      a.rect(x + 1, y + 2, 2, 3, '#4a6e80');
-    }
-  } else if (s.floor === 0) {
+  if (s.floor === 0) {
     const warm = mix < .65;
     for (let i = 0; i < 4; i++) {
       const vent = (i * 139 + 520 - ((a.cam * .31) % 550)) % 550 - 36;
@@ -302,6 +281,8 @@ export function sceneryBackdrop(a, s) {
 }
 
 export function sceneryCanopy(a, s) {
+  foreground(a,s);
+  if(s.floor===2&&s.sector>=3)return;
   const { metal } = [MATERIALS.boiler, MATERIALS.office, MATERIALS.roof][s.floor][+s.night];
   const x = -(Math.round(a.cam * 1.1) % 117);
   for (let i = 0; i < 5; i++) {

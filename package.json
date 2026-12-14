@@ -1,6 +1,6 @@
 {
   "name": "last-light-shift",
-  "version": "2.0.0-rc.1",
+  "version": "3.0.0-rc.53",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,10 +12,12 @@
     "test:space": "node scripts/audit-space.mjs",
     "test:playthrough": "node scripts/browser-expanded.mjs",
     "test:revisit": "node scripts/browser-revisit.mjs",
-    "package": "python3 scripts/package-release.py"
+    "package": "python3 scripts/package-3d.py"
   },
   "devDependencies": {
+    "@jsquash/webp": "1.5.0",
     "@napi-rs/canvas": "^1.1.0",
+    "meshoptimizer": "1.3.0",
     "node-web-audio-api": "^2.2.0"
   }
 }

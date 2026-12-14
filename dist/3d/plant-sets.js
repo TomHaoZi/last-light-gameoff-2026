@@ -139,6 +139,7 @@ export async function mountPlantSets(visual) {
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   for (const texture of resources.textures) {
     texture.anisotropy = anisotropy;
+    if (visual.scenery) continue;
     await waitForRenderIdle();
     if (visual.stage !== stage) {
       release(resources);
@@ -185,6 +186,10 @@ export async function mountPlantSets(visual) {
   staged.set(visual, {stage, rotors, poweredLenses, startedAt: null, shaft:0, speed:1.9,
     matrix, origin, rotation, fixed});
   stage.add(stageSet);
+  if (visual.scenery) {
+    await visual.scenery.fit(stageSet, resources.textures);
+    if (stage !== visual.stage) return false;
+  }
   for (const { where, strength, type } of lamps) {
     const [x,y,z,yaw] = where;
     visual.lightSource(x + Math.sin(yaw)*.226, y, z + Math.cos(yaw)*.226,

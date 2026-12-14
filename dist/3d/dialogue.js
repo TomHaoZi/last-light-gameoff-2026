@@ -1,14 +1,12 @@
-import { GUIDANCE_LINES, MOURNING_LINES, fileForVoice, mourningVoiceURL } from './mourning-audio.js';
+import { FIRE_DOOR, GAZE_TAKES, GUIDANCE_LINES, MOURNING_LINES, handoverAt, fileForVoice, mourningVoiceURL } from './mourning-audio.js';
 
 const LINES = {
   mourningGuide: MOURNING_LINES.guide,
   mourningGlance: MOURNING_LINES.glance,
+  mourningTurn: GAZE_TAKES[1],
+  mourningBreath: GAZE_TAKES[2],
   boilerGuide: GUIDANCE_LINES.boiler3d,
   roofGuide: GUIDANCE_LINES.roof,
-  clerkKeepLooking: { recording:'lost', channel:'clerk', speaker:['The Clerk','档案员'], words:['I don’t know where I am.','我不知道我在哪儿。'], seconds:1.81 },
-  clerkWrongWay: { recording:'trapped', channel:'clerk', speaker:['The Clerk','档案员'], words:['Sister, help me, please.','姐姐，求你帮帮我。'], seconds:2.60 },
-  clerkAbove: { recording:'calling', channel:'clerk', speaker:['The Clerk','档案员'], words:['Sister? Are you there?','姐姐？你在吗？'], seconds:2.64 },
-  clerkDontMove: { recording:'trapped', channel:'clerk', speaker:['The Clerk','档案员'], words:['Sister, help me, please.','姐姐，求你帮帮我。'], seconds:2.60 },
   lost: {
     channel: 'stairwell',
     seconds: 1.81,
@@ -78,11 +76,47 @@ const LINES = {
   }
 };
 
+const warningIds = ['mourningGlance', 'mourningTurn', 'mourningBreath'];
+for (const line of FIRE_DOOR) LINES[line.stem] = line;
+
+// The person on the archive tape and the approaching Clerk have different
+// performances. The crawl and descent still share one request for help.
+const pleas = {
+  'clerk-return': [2.06, 'Are you still there?', '你还在吗？'],
+  'clerk-stay': [3.04, 'Don’t go. Don’t leave me here.', '别走。别把我一个人留在这儿。'],
+  'clerk-listen': [2.99, 'Eli? Can you hear me?', '伊莱？听得见我吗？']
+};
+const clerkTakes = {
+  clerkKeepLooking: 'clerk-return',
+  clerkWrongWay: 'clerk-stay',
+  clerkAbove: 'clerk-listen',
+  clerkDontMove: 'clerk-stay'
+};
+for (const [id, recording] of Object.entries(clerkTakes)) {
+  const [seconds, en, zh] = pleas[recording];
+  LINES[id] = { recording, seconds, words: [en, zh], channel: 'clerk', speaker: ['The Clerk', '档案员'] };
+}
+const heardKey = id => clerkTakes[id] ?? id;
+
+// A replay must not mark a gameplay hint as heard or suppress an ending line.
+for (const name of ['evacuate','farewell','recovered']) {
+  LINES['film-'+name] = { ...LINES[name], recording:name };
+}
+for (const [name, seconds, en, zh, speaker] of [
+  ['keep-open', 1.63, 'I’ve got the door!', '我撑住门了！', ['Gary', 'Gary']],
+  ['window', 1.72, 'Is everybody out?', '都出去了吗？', ['Gary, behind the glass', '玻璃后的 Gary']],
+  ['return', 2.32, 'You came back.', '你回来了。', ['Records clerk', '档案员']]
+]) {
+  LINES['film-' + name] = { recording: name, seconds, channel: 'stairwell', speaker, words: [en, zh] };
+}
 const CHAPTER_RECORDINGS = [
   ['gap', 'lost', 'evacuate', 'doors', 'boilerGuide'],
-  ['calling', 'trapped', 'register', 'exchange', 'lunch', 'doors', 'mourningGuide', 'mourningGlance'],
+  ['calling', 'trapped', 'register', 'exchange', 'lunch', 'doors', 'mourningGuide', ...warningIds,
+    ...Object.keys(clerkTakes), ...FIRE_DOOR.map(line => line.stem)],
   ['circuit', 'farewell', 'recovered', 'doors', 'roofGuide']
 ];
+
+const isTransient = line => line.channel === 'clerk' || line.channel === 'warning' || line.at != null;
 
 export class Dialogue {
   constructor(sound, caption) {
@@ -96,8 +130,9 @@ export class Dialogue {
     this.queue = [];
     this.files = new Map();
     this.decoded = new Map();
+    this.lastClerkVoice = -Infinity;
     this.lastWarning = -Infinity;
-    this.positions = new Map();
+    this.warningIndex = 0;
   }
 
   preload(ids = CHAPTER_RECORDINGS[0]) {
@@ -127,18 +162,26 @@ export class Dialogue {
     const floor = state.levelIndex;
     if (event.type === 'clerk-voice') {
       const now = state.time;
-      const overhead=event.id==='clerkAbove'&&!this.heard.has(event.id)&&this.active?.id!==event.id;
-      if (overhead || ((!this.active || this.active.line.channel !== 'clerk') && now - (this.lastClerkVoice ?? -Infinity) > 3.4)) {
-        this.lastClerkVoice = now;
-        this.play(event.id, {position:event.position,urgent:overhead});
-      }
+      if (this.paused || this.heard.has(heardKey(event.id))) return;
+      const speaker = state.ghosts?.find(ghost => ghost.key === event.emitter);
+      const climb = event.id === 'clerkAbove' && speaker?.climb;
+      // Only a continuation by the same speaker can follow a line in progress.
+      // The ceiling may be gone by the time a recording finishes decoding.
+      if (this.active && !(climb && this.active.position === speaker && this.active.line.channel === 'clerk')) return;
+      const elapsed = now - this.lastClerkVoice;
+      if (event.id !== 'clerkAbove' && elapsed >= 0 && elapsed < 3.4) return;
+      this.lastClerkVoice = now;
+      this.play(event.id, {
+        position: speaker ?? event.position,
+        canStart: climb ? () => speaker.climb === climb && climb.surface === 'ceiling' : null
+      });
     } else if (event.type === 'mourning-guide') {
       this.play('mourningGuide', { repeat: Boolean(event.manual), position: event.position });
     } else if (event.type === 'mourning-glance') {
       const now = state.time ?? performance.now() / 1000;
       if (now < this.lastWarning || now - this.lastWarning >= 7) {
         this.lastWarning = now;
-        this.play('mourningGlance', { repeat: true, urgent: true });
+        this.play(warningIds[this.warningIndex++ % warningIds.length], { repeat: true, urgent: true });
       }
     } else if (event.type === 'chapter') {
       this.preload(CHAPTER_RECORDINGS[floor]);
@@ -165,27 +208,41 @@ export class Dialogue {
     }
   }
 
-  play(id, { repeat = false, urgent = false, position } = {}) {
-    if (!LINES[id] || this.active?.id === id || this.queue.includes(id) || (!repeat && this.heard.has(id))) return;
-    if (repeat) this.heard.delete(id);
-    if (position) this.positions.set(id, position);
+  followTransfer(run) {
+    this.transferTime = run?.elapsed;
+    const line = run && handoverAt(run.elapsed);
+    if (line === this.transmission) return;
+    this.transmission = line;
+    if (this.active?.line.at != null) this.clearActive();
+    // Don't deliver an old message after a seek, pause or slow decode.
+    if (!line || run.elapsed - line.at > .12) return;
+    this.play(line.stem, { repeat: true, urgent: true, canStart: () =>
+      this.transmission === line && this.transferTime - line.at <= .12 });
+  }
+
+  play(id, { repeat = false, urgent = false, position, canStart } = {}) {
+    const line = LINES[id];
+    const key = heardKey(id);
+    if (!line || this.active?.key === key || this.queue.some(cue => cue.key === key)) return;
+    if ((this.paused && isTransient(line)) || (!repeat && this.heard.has(key))) return;
+    if (repeat) this.heard.delete(key);
+    const cue = { id, key, line, position, canStart, offset: 0 };
     if (urgent) {
       // A warning must stay current. An initial manual recording can be
       // replayed from its prop, and an old combat warning should never queue.
       this.clearActive();
-      this.queue.unshift(id);
+      this.queue.unshift(cue);
     } else {
-      this.queue.push(id);
+      this.queue.push(cue);
     }
     void this.next();
   }
 
   async next() {
     if (this.paused || this.active || !this.queue.length) return;
-    const id = this.queue.shift();
+    const entry = this.queue.shift();
+    const { id, line, offset } = entry;
     this.preload([id]);
-    const line = LINES[id];
-    const entry = { id, line, position: this.positions.get(id) };
     this.active = entry;
     const file = line.recording ?? (line.stem ? fileForVoice(line) : id);
     const context = this.sound.context;
@@ -201,35 +258,49 @@ export class Dialogue {
       }
     }
     if (this.active !== entry) return;
-    entry.source = buffer ? this.sound.playDialogue(buffer, line.channel, entry.position) : null;
+    if (entry.canStart && !entry.canStart()) {
+      this.active = null;
+      return this.next();
+    }
+    entry.source = buffer ? this.sound.playDialogue(buffer, line.channel, entry.position, offset) : null;
+    entry.startedAt = entry.source ? this.sound.dialogueStartedAt ?? context.currentTime : performance.now() / 1000;
     entry.source?.addEventListener('ended', () => {
       if (this.active !== entry) return;
       entry.source = null;
-      this.heard.add(id);
+      this.heard.add(entry.key);
     }, { once: true });
     entry.shown = true;
+    entry.secondCaption = line.next && offset >= line.next.at;
     this.show(entry);
-    if (line.next) {
+    if (line.next && !entry.secondCaption) {
       entry.captionTimer = setTimeout(() => {
         if (this.active !== entry) return;
         entry.secondCaption = true;
         this.show(entry);
-      }, line.next.at * 1000);
+      }, (line.next.at - offset) * 1000);
     }
     const visibleFor = line.channel === 'warning' ? 1.20 : Math.max(2.15, (buffer?.duration ?? line.seconds) + .45);
     entry.timer = setTimeout(() => {
       if (this.active !== entry) return;
-      this.heard.add(id);
+      this.heard.add(entry.key);
       this.active = null;
       this.caption.hidden = true;
       void this.next();
-    }, visibleFor * 1000);
+    }, Math.max(0, visibleFor - offset) * 1000);
   }
 
   pause() {
     this.paused = true;
-    const id = this.active?.id;
-    if (id && this.active.line.channel !== 'clerk' && id !== 'mourningGlance' && !this.heard.has(id)) this.queue.unshift(id);
+    this.queue = this.queue.filter(cue => !isTransient(cue.line));
+    const entry = this.active;
+    if (entry && !isTransient(entry.line) && !this.heard.has(entry.key)) {
+      const { id, key, line, position, startedAt } = entry;
+      const now = entry.source ? this.sound.context.currentTime : performance.now() / 1000;
+      const elapsed = startedAt == null ? 0 : Math.max(0, now - startedAt);
+      // A fresh entry keeps a pending decode or 'ended' event from the old
+      // source from taking ownership of the resumed subtitles.
+      this.queue.unshift({ id, key, line, position, offset: entry.offset + elapsed });
+    }
     this.clearActive();
   }
 
@@ -251,13 +322,14 @@ export class Dialogue {
 
   stop() {
     this.queue.length = 0;
-    this.positions.clear();
     this.clearActive();
   }
 
   reset() {
     this.stop();
     this.heard.clear();
+    this.transmission = null;
+    this.warningIndex = 0;
     this.lastClerkVoice = this.lastWarning = -Infinity;
   }
 }

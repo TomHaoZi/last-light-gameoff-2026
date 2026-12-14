@@ -1,11 +1,32 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## HTML5 release candidate · 3.0.0-rc.52
+## The last minute · HTML5 · 3.0.0-rc.53
 
-[Play online](https://tomhao.itch.io/last-light) · [Download RC52](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.52) · [Changes and verification](docs/releases-rc52.md)
+[Play on itch.io](https://tomhao.itch.io/last-light) · [Download RC53](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.53) · [Changes, tests and credits](docs/releases-rc53.md)
 
-RC52 updates the 3D building with 20 new or revised runtime models. The public itch build is **2687141** (`html5`, upload 21215591); **260/260** public files passed integrity checks, including exact matches for all **65 GLBs**. The packaged game started all five practice chapters; local regressions passed **288/288** with **189 modules** syntax-checked. [Workshop comparisons and limits](docs/model-workshop-local.md) · [RC51 history](docs/releases-rc51.md).
+![Gary turns back at the alarm](docs/evidence/rc53/turn.jpg)
+
+The register says Gary left at 17:59. Who held the door open?
+
+Play in first person or choose **Play 2D** for the eighteen-section Classic route. Right-click to switch day and night. You can change that binding in Settings. The editions have independent saves. Both have a new opening and two closing sequences.
+
+In first person, move with **WASD**, look with the **mouse**, jump with **Space** and interact with **E**. Listen for the gramophone on the office floor. The rule for the woman in the archive is different. Check the ceiling before you turn your back.
+
+登记簿上，Gary 在 17:59 离开了大楼。那扇门是谁撑住的？
+
+从首页进入 3D 第一人称版，或选择 **玩 2D 版** 进入十八段像素平台关卡。默认用鼠标右键切换昼夜，可以在设置中改键。两个版本独立存档，各有开场与两种结局。追逐时，听脚步声在障碍前停顿，再听它落地。切到 2D 就能看见身后那个人也在跨栏。
+
+3D 版用 **WASD** 移动，**鼠标** 转头，**空格** 跳跃，**E** 互动。进入办公楼层后，先听留声机。到了红色档案室，遇到的那个人有另一套规则。转身前，记得抬头看一眼。
+
+Watch the second hand in the time office. In the archive, look for [the watch pinned to the Clerk’s uniform](docs/evidence/rc53/watch.jpg). In the transfer hall, listen for the break in the footsteps before the pursuer lands. You can see that same jump from the side in Classic.
+
+RC53 includes editable Blender sets, fitted costumes and an animated hand rig. The game performs its scenes in real time. The torn timecard on the menu carries the same stamp as Gary’s. A shared clock drives the acting, piano, cello and sound cues. The films and game mix [human recordings and synthetic English dialogue](dist/3d/assets/dialogue/CREDITS.md) made with Qwen3-TTS stock voices. Both editions share one HTML5 download.
+
+<details>
+<summary>Previous releases and test reports · 历史版本与测试记录</summary>
+
+[RC52 model workshop and public build 2687141](docs/releases-rc52.md)
 
 RC50's previous public build was 21020679. Its [historical acceptance](docs/releases-rc50.md) and old archives remain retained.
 
@@ -19,6 +40,10 @@ RC50's previous public build was 21020679. Its [historical acceptance](docs/rele
 
 [设置与女鬼 / Settings and the Mourning Clerk](docs/settings-and-mourning-rc19.md) · [后室追逐实测 / Records Annex playtest](docs/backrooms-rc17.md) · [Earlier gameplay verification](docs/gameplay-flow-rc15.md)
 
+</details>
+
+## First-person edition
+
 [Play on itch.io](https://tomhao.itch.io/last-light). The first-person edition rebuilds the boiler rooms, offices and rooftop as connected 3D spaces. Switch between 17:59 and 18:00 to cross phase-specific bridges, finish nine handover tasks and piece together why Gary's name never made it into the register. Use corners, lamps and quiet movement to get past roaming ghosts. Machinery can cost a point of integrity. Ghost contact or a fall begins a death sequence. The last lamp restores the shift.
 
 ```sh
@@ -27,16 +52,18 @@ npm start
 # Open http://127.0.0.1:8786/3d/
 npm test
 npm run check
-python3 scripts/package-3d.py
+npm run package
 ```
 
 The live audio-automation regressions in `npm test` use an installed Chrome or Chromium. Set `CHROME` to its executable if it is outside the usual installation paths.
 
+`npm run package` builds both editions into one local HTML5 ZIP. It uses the current package version and leaves the historical jam archives intact. See the [release report](docs/releases-rc53.md) for the clean build and browser checks.
+
 - Right-click the game view or click the phase button to switch day and night. WASD moves, the mouse looks around, E interacts, Space jumps, Shift sprints, C walks quietly, J opens the journal, M mutes and Esc pauses. The first bridge exists at night. Starting or resuming captures the mouse. Esc pauses and releases it. On touch screens, drag the scene to look and tap the phase button to switch.
 - On desktop, press Enter to resume from pause. Set mouse sensitivity from 50% to 200% in Settings. If the browser releases the mouse, click the scene to capture it again. The browser's Escape shortcut also releases a captured mouse when you bind Pause to a different key.
-- WebGL 2 renders the game using a locally bundled copy of [Three.js](https://github.com/mrdoob/three.js/tree/r187). The game combines procedural sets with imported props and photographic PBR materials. The high preset adds depth-aware light shafts and contact shading. Balanced and Performance reduce rendering cost. Web Audio synthesizes the score and mixes recorded dialogue, spatial effects and room tone. Desktop High defaults to a fixed render resolution. Adaptive resolution can be enabled in Settings. The FPS display reports both frame rate and actual render size.
+- WebGL 2 renders the game using a locally bundled copy of [Three.js](https://github.com/mrdoob/three.js/tree/r187). The game combines procedural sets with imported props and photographic PBR materials. The high preset adds depth-aware light shafts and contact shading. Balanced and Performance reduce rendering cost. Web Audio performs the score with synthesized and sampled instruments. It mixes dialogue, spatial effects and room tone. Desktop High defaults to a fixed render resolution. Adaptive resolution can be enabled in Settings. The FPS display reports both frame rate and actual render size.
 - Blender-authored models give the boiler worker, records clerk and roof caretaker their own faces, clothing and equipment. The janitor's hand operates the controls and wears a watch that advances one minute on a shift. Folding inspection gates retract their bolts before opening.
-- All dialogue and spoken guidance use English recordings in both editions. 3D subtitles and both interfaces remain available in English and Chinese. [Cast, sources and licenses](dist/3d/assets/CREDITS.md).
+- Both editions have English speech and Chinese or English text. Human recordings share the soundtrack with fictional lines made using Qwen3-TTS stock voices. Gary, the Clerk, radio guidance and gaze warnings use synthetic English speech. [Voice credits and licenses](dist/3d/assets/dialogue/CREDITS.md) · [Art and sound sources](dist/3d/assets/CREDITS.md).
 - On the **3D roof only**, click the left mouse button, press **F** (rebindable), or tap **Strike**. Aim at a nearby visible apparition. A hit staggers it; one, two or three hits banish it depending on difficulty. Banishment lasts until checkpoint revival or reload. Earlier chapters and Classic are unchanged.
 - The visual update adds floor-specific fittings, practical fixtures and signs, a refined phase effect, and individual face, workwear and movement details for each 3D pursuer.
 - Select **Play in Mobile** on either title screen. In 3D, use the left joystick and drag the scene to look. Open **Layout** to drag or resize any of the seven round controls. Portrait and landscape save separately. In 2D, use the left and right buttons. Each edition has separate jump, phase and interact buttons that accept simultaneous touches. Menu, status, subtitles and touch controls adapt to short landscape screens. During dialogue, the score and room tone duck while nearby threats stay audible. If a pause interrupts a line, it restarts when play resumes.
@@ -88,7 +115,7 @@ Eli is a living adult returning to finish a handover. Day is 17:59 before the fi
 
 ![Expanded development composition](media/cover.png)
 
-## Play locally
+## Play the Classic source locally
 
 ```sh
 npm ci
@@ -126,7 +153,9 @@ The reproducible space audit uses the **actual archived local 4200/4550/4900 bas
 - Chapter/section material families, distinct memory actors, readable warning states, continuity across scene beats, and visible abyss death at deep camera positions.
 - 120.32-second synth arrangement cycle, section variation, phase/chapter timbres, narrative ducking, pursuit and resolution layers, spatial alerts and separate mix controls. The actual 136-second review render has zero clipped/non-finite samples. **It has not been subjectively listened to.**
 
-## Verification
+## Earlier verification of the expanded 2D release
+
+For the combined RC53 package, use the [current report and reproduction commands](docs/releases-rc53.md). The following checks and package references describe the archived 2D build.
 
 Both **fresh-game → normal ending** and **fresh-game → complete ending** passed through real Chrome mouse/keyboard input, with **zero deaths in each run**. These were not coordinate/save-injected runs. A genuine completed browser profile was then reopened, revisited, switched to Chinese, journal-checked and reloaded successfully. Input/action logs, runtime hashes and real scene/ending screenshots are preserved in `docs/evidence/expanded/`.
 
@@ -143,12 +172,12 @@ npm run test:revisit               # uses the preceding completed test profile
 node scripts/verify-evidence.mjs   # rejects stale checked-in RC evidence
 node scripts/render-audio.mjs      # numeric synth review, not a listening test
 node scripts/render-media.mjs      # explicitly controlled composition previews
-npm run package                   # local RC archives only; never publishes
+python3 scripts/package-release.py # historical Classic build on its original checkout
 ```
 
 Chrome defaults to the macOS installation; override `CHROME`. Playtests stop at three deaths, a stalled-goal bound or their overall deadline. Test browsers now close gracefully so the harness does not damage its own profile storage.
 
-## Packages and remaining review
+## Original 2D packages and historical review status
 
 `releases/last-light-2.0.0-rc.1-html5.zip` contains the actual playable root `index.html`. The matching source ZIP includes runtime, source, tests, documentation and evidence. Runtime members are byte-compared; exact hashes are in `releases/SHA256.json` and its versioned copy.
 
@@ -158,4 +187,4 @@ The [jam entry](https://itch.io/jam/game-off-2026/rate/5327077) and the existing
 
 ## Credits and disclosure
 
-Created with AI assistance for code, procedural pixel art, synthesized music and sound effects, writing and testing. The 3D edition includes licensed artwork, recorded effects and performed English dialogue. The original 2D edition uses code-authored art and sound. Characters and events are fictional. Original source and content use MIT. Third-party assets and dependencies retain their licenses. Author and entrant: Tomhao10225101490.
+Created with AI assistance for code, procedural pixel art, synthesized music and sound effects, writing and testing. The 3D edition includes licensed artwork, recorded effects and performed English dialogue. Classic combines code-authored pixel art and sound with prerendered scenery, field recordings and instrument samples. See [sound credits](dist/3d/audio/CREDITS.md). Characters and events are fictional. Original source and content use MIT. Third-party assets and dependencies retain their licenses. Author and entrant: Tomhao10225101490.

@@ -1,19 +1,40 @@
 import {
-  Float32BufferAttribute, Matrix4, MeshDepthMaterial, MeshDistanceMaterial,
-  RGBADepthPacking, Vector3, Vector4
+  Uint16BufferAttribute,
+  Euler,
+  Matrix3,
+  Matrix4,
+  MeshDepthMaterial,
+  MeshDistanceMaterial,
+  Quaternion,
+  RGBADepthPacking,
+  Vector3,
+  Vector4
 } from './vendor/three.module.js';
+import { createLockMotion } from './nurse-groom.js';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const smooth = value => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
+const smooth = (value) => {
+  const t = clamp(value, 0, 1);
+  return t * t * (3 - 2 * t);
+};
 const masks = new WeakMap();
 const axes = ['x', 'y', 'z'];
 
 // Analytic damped spring keeps follow-through stable at irregular render rates.
-export function advanceSecondarySpring(position, velocity, target, dt, frequency = 11, damping = .76, result = [0, 0]) {
-  const step = clamp(Number.isFinite(dt) ? dt : 0, 0, .1);
+export function advanceSecondarySpring(
+  position,
+  velocity,
+  target,
+  dt,
+  frequency = 11,
+  damping = 0.76,
+  result = [0, 0]
+) {
+  const step = clamp(Number.isFinite(dt) ? dt : 0, 0, 0.1);
   const decay = Math.exp(-damping * frequency * step);
   const oscillation = frequency * Math.sqrt(1 - damping * damping);
-  const sine = Math.sin(oscillation * step), cosine = Math.cos(oscillation * step);
+  const sine = Math.sin(oscillation * step),
+    cosine = Math.cos(oscillation * step);
   const offset = position - target;
   const coupled = (velocity + damping * frequency * offset) / oscillation;
   result[0] = target + decay * (offset * cosine + coupled * sine);
@@ -21,178 +42,294 @@ export function advanceSecondarySpring(position, velocity, target, dt, frequency
   return result;
 }
 
-function clothMask(mesh, nurse = false) {
-  if (masks.has(mesh.geometry)) return masks.get(mesh.geometry);
-  const geometry = mesh.geometry;
+// All uniform meshes use the same metre-scale bind pose. The tailored waist
+// pins the upper edge. The seam at sector 7 wraps into sector 0.
+function clothMask(geometry) {
+  if (masks.has(geometry)) return masks.get(geometry);
   const positions = geometry.getAttribute('position');
-  const uv = geometry.getAttribute('uv');
-  const skin = geometry.getAttribute('skinIndex');
-  const weights = geometry.getAttribute('skinWeight');
-  const feet = new Set(mesh.skeleton.bones.flatMap((bone, index) => /foot|toebase/i.test(bone.name) ? [index] : []));
-  const image = mesh.material.map?.image;
-  let pixels = null, width = 0, height = 0;
-  if (image && !nurse && typeof document !== 'undefined') {
-    const canvas = document.createElement('canvas');
-    canvas.width = width = image.width;
-    canvas.height = height = image.height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    context.drawImage(image, 0, 0);
-    pixels = context.getImageData(0, 0, width, height).data;
+  const mask = new Uint16Array(positions.count * 2);
+  let count = 0;
+  for (let i = 0; i < positions.count; i++) {
+    const freedom = smooth((0.966 - positions.getY(i)) / 0.39);
+    if (!freedom) continue;
+    const angle = Math.atan2(positions.getZ(i), positions.getX(i)) / (2 * Math.PI);
+    mask[2 * i] = Math.round(freedom * 65535);
+    mask[2 * i + 1] = Math.round(((angle + 1) % 1) * 65535);
+    if (freedom > 0.1) count++;
   }
-  const values = new Float32Array(positions.count * 4);
-  let clothVertices = 0, hairVertices = 0;
-  for (let index = 0; index < positions.count; index++) {
-    const x = positions.getX(index), y = positions.getY(index), z = positions.getZ(index);
-    // Waist stays pinned. Hem freedom grows progressively over the actual dress.
-    let footWeight = 0;
-    if (skin && weights) {
-      for (let slot = 0; slot < 4; slot++) {
-        if (feet.has(skin.getComponent(index, slot))) footWeight += weights.getComponent(index, slot);
-      }
+  if (count) geometry.setAttribute('hem', new Uint16BufferAttribute(mask, 2, true));
+  masks.set(geometry, count);
+  return count;
+}
+
+const drape = {
+  key: 'twill',
+  attributes: `
+    attribute vec2 hem;
+    uniform vec3 folds[8];
+    uniform vec3 thighs[4];
+
+    uniform mat3 thighAxes[2];
+
+    // As a knee passes through the rest position of a fold, the nearest
+    // side of its capsule can suddenly flip. Carry the cloth's original
+    // outward direction in the thigh frame, including around the corner.
+    vec3 liftHem(vec3 point, vec3 hip, vec3 knee, mat3 facing, float side, float layer) {
+      vec3 axis = knee - hip;
+      float inverse = 1. / max(dot(axis, axis), .001);
+      float t = clamp(dot(point - hip, axis) * inverse, 0., 1.);
+      vec3 radial = point - mix(hip, knee, t);
+      float distanceToLeg = max(.0001, length(radial));
+      vec3 toward = radial / distanceToLeg;
+      vec3 rest = facing * (position - vec3(side*.1078, .9283, .0206));
+      rest -= axis * (dot(axis, rest) * inverse);
+      rest /= max(.0001, length(rest));
+      vec3 guide = radial + rest * max(0., .087 - dot(radial, rest));
+      guide /= max(.0001, length(guide));
+      float influence = smoothstep(-.085, .027, side * position.x);
+      vec3 direction = mix(toward, guide, influence);
+      direction /= max(.0001, length(direction));
+      float radius = mix(.130, .090, t * t) + layer;
+      float inset = radius - dot(radial, direction);
+      float crease = max(.016 - abs(inset), 0.);
+      return direction * (max(inset, 0.) + crease * crease / .064);
     }
-    const isNurseCloth = nurse && /Uniform dye|twill|placket|stitch/i.test(mesh.material.name);
-    const hem = (nurse ? (isNurseCloth ? smooth((1.15 - y) / .55) : 0) : smooth((.08 - y) / .98)) * (1 - smooth(footWeight));
-    let darkness = 0;
-    if (pixels && uv) {
-      const u = clamp(Math.round(uv.getX(index) * (width - 1)), 0, width - 1);
-      const v = clamp(Math.round(uv.getY(index) * (height - 1)), 0, height - 1);
-      const offset = (v * width + u) * 4;
-      darkness = 1 - smooth((Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]) - 22) / 42);
-    }
-    // UV colour isolates the existing dark locks, keeping face and red dress rigid at their roots.
-    const faceIsland = uv && uv.getX(index) > .72 && uv.getX(index) < .82 && uv.getY(index) > .74 && uv.getY(index) < .89;
-    const hair = (faceIsland ? 0 : darkness) * smooth((.94 - y) / .24) * smooth((y - .24) / .12) * (1 - smooth((Math.abs(x) - .17) / .065));
-    values.set([hem, hair, ((Math.atan2(z, x) / (2 * Math.PI) + 1) % 1) * 8,
-      clamp((x + .2) / .4, 0, .9999) * 4], index * 4);
-    if (hem > .1) clothVertices++;
-    if (hair > .1) hairVertices++;
-  }
-  geometry.setAttribute('secondaryMask', new Float32BufferAttribute(values, 4));
-  const result = { clothVertices, hairVertices };
-  masks.set(geometry, result);
-  return result;
+  `,
+  offset: `
+    float sector = hem.y * 8.;
+    int a = int(mod(floor(sector), 8.));
+    int b = int(mod(float(a + 1), 8.));
+    vec3 shift = mix(folds[a], folds[b], fract(sector)) * hem.x;
+    float freeEdge = smoothstep(0., .12, hem.x);
+    if (position.y < 1.067) {
+      vec3 p = (modelMatrix * vec4(transformed, 1.)).xyz + shift;
+      // The lining and outer twill are different surfaces. Projecting
+      // both onto the same cylinder collapses the shell at a bent knee.
+      float layer = .007 * smoothstep(-.08, .08, dot(normal.xz, position.xz));
+      float gather = 1. - smoothstep(.942, 1.067, position.y);
+      shift += gather * (liftHem(p, thighs[0], thighs[1], thighAxes[0], -1., layer)
+                       + liftHem(p, thighs[2], thighs[3], thighAxes[1],  1., layer));
+    }`
+};
+
+function tresses(count) {
+  return {
+    key: 'hair-' + count,
+    attributes: 'attribute float lockIndex; uniform vec3 guides[' + count + '];',
+    offset: `
+      int a = int(floor(lockIndex));
+      vec3 shift = mix(guides[a], guides[a+1], fract(lockIndex));
+      float freeEdge = smoothstep(0., .6, mod(lockIndex, 4.));`
+  };
 }
 
 const declarations = `
-attribute vec4 secondaryMask;
-uniform vec3 secondaryCloth[8];
-uniform vec3 secondaryHair[4];
 uniform mat4 secondaryInverse;
-uniform vec4 secondaryContact;
-uniform float secondaryContactActive;
-uniform float secondaryCeiling;
+uniform vec4 contactPlane;
+uniform float ceilingHeight;
 `;
-const deformation = `
-float clothIndex = secondaryMask.z;
-int clothA = int(floor(clothIndex));
-int clothB = int(mod(float(clothA + 1), 8.0));
-float hairIndex = secondaryMask.w;
-int hairA = int(floor(hairIndex));
-int hairB = min(hairA + 1, 3);
-vec3 secondaryOffset = mix(secondaryCloth[clothA], secondaryCloth[clothB], fract(clothIndex)) * secondaryMask.x;
-secondaryOffset += mix(secondaryHair[hairA], secondaryHair[hairB], fract(hairIndex)) * secondaryMask.y;
-float secondaryFree = smoothstep(0.0, 0.12, max(secondaryMask.x, secondaryMask.y));
-vec3 secondaryWorld = (modelMatrix * vec4(transformed, 1.0)).xyz + secondaryOffset;
-float secondaryDepth = dot(secondaryWorld, secondaryContact.xyz) - secondaryContact.w;
-secondaryOffset += secondaryContact.xyz * clamp(0.018 - secondaryDepth, 0.0, 0.35) * secondaryFree * secondaryContactActive;
-secondaryWorld = (modelMatrix * vec4(transformed, 1.0)).xyz + secondaryOffset;
-secondaryOffset.y += clamp(0.018 - secondaryWorld.y, 0.0, 0.35) * secondaryFree;
-secondaryOffset.y -= clamp(secondaryWorld.y - secondaryCeiling, 0.0, 0.35) * secondaryFree;
-transformed += (secondaryInverse * vec4(secondaryOffset, 0.0)).xyz;
+const resolveContact = `
+vec3 worldTip = (modelMatrix * vec4(transformed, 1.)).xyz + shift;
+float depth = dot(worldTip, contactPlane.xyz) - contactPlane.w;
+vec3 correction = contactPlane.xyz * clamp(.008 - depth, 0., .35) * freeEdge;
+float height = worldTip.y + correction.y;
+correction.y += (clamp(height, .008, ceilingHeight) - height) * freeEdge;
+transformed += (secondaryInverse * vec4(shift + correction, 0.)).xyz;
 #include <project_vertex>
 `;
 
-function installShader(material, uniforms) {
+function installShader(material, uniforms, deformation) {
   const previous = material.onBeforeCompile;
-  const previousKey = material.customProgramCacheKey.bind(material);
-  const baseKey = previousKey();
+  const baseKey = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = declarations + shader.vertexShader.replace('#include <project_vertex>', deformation);
+    shader.vertexShader =
+      deformation.attributes +
+      declarations +
+      shader.vertexShader.replace('#include <project_vertex>', deformation.offset + resolveContact);
   };
-  material.customProgramCacheKey = () => baseKey + '|last-light-secondary-v1';
+  material.customProgramCacheKey = () => baseKey + '|rounds:' + deformation.key;
   material.needsUpdate = true;
 }
 
-export function installCrimsonSecondaryMotion(actor) {
-  if ((!actor.crimson && !actor.nurse) || actor.secondaryMotion || !actor.pose?.figure) return;
-  const systems = [];
-  actor.pose.figure.traverse(mesh => {
-    if (!mesh.isSkinnedMesh) return;
-    const counts = clothMask(mesh, actor.nurse);
-    const uniforms = {
-      secondaryCloth: { value: Array.from({ length: 8 }, () => new Vector3()) },
-      secondaryHair: { value: Array.from({ length: 4 }, () => new Vector3()) },
-      secondaryInverse: { value: new Matrix4() },
-      secondaryContact: { value: new Vector4(0, 1, 0, 0) },
-      secondaryContactActive: { value: 0 },
-      secondaryCeiling: { value: 10000 }
-    };
-    installShader(mesh.material, uniforms);
-    const shadowOptions = { map: mesh.material.map, alphaTest: mesh.material.alphaTest, side: mesh.material.side };
-    mesh.customDepthMaterial = new MeshDepthMaterial({ ...shadowOptions, depthPacking: RGBADepthPacking });
-    mesh.customDistanceMaterial = new MeshDistanceMaterial(shadowOptions);
-    installShader(mesh.customDepthMaterial, uniforms);
-    installShader(mesh.customDistanceMaterial, uniforms);
-    mesh.material.addEventListener('dispose', () => {
-      mesh.customDepthMaterial.dispose();
-      mesh.customDistanceMaterial.dispose();
-    });
-    systems.push({ mesh, uniforms, counts, values: [...uniforms.secondaryCloth.value, ...uniforms.secondaryHair.value], velocities: Array.from({ length: 12 }, () => new Vector3()) });
+function bindPasses(mesh, uniforms, deformation) {
+  const { map, alphaTest, side } = mesh.material;
+  const depth = new MeshDepthMaterial({ map, alphaTest, side, depthPacking: RGBADepthPacking });
+  const distance = new MeshDistanceMaterial({ map, alphaTest, side });
+  mesh.customDepthMaterial = depth;
+  mesh.customDistanceMaterial = distance;
+  for (const material of [mesh.material, depth, distance]) installShader(material, uniforms, deformation);
+  mesh.material.addEventListener('dispose', () => {
+    depth.dispose();
+    distance.dispose();
   });
-  actor.secondaryMotion = {
-    systems, previous: new Vector3(), previousVelocity: new Vector3(),
-    position: new Vector3(), velocity: new Vector3(), acceleration: new Vector3(),
-    down: new Vector3(), target: new Vector3(), normal: new Vector3(), tangent: new Vector3(),
-    initialized: false, springResult: [0, 0]
+}
+
+const vectors = (count) => Array.from({ length: count }, () => new Vector3());
+
+// The dial and its three links share one hinge at the brooch. At a
+// five-centimetre arm, sqrt(g/L) is roughly 14 radians per second.
+function hangingWatch(figure) {
+  const pin = figure.getObjectByName('RoundsFob');
+  if (!pin) return null;
+  return {
+    pin,
+    rest: pin.quaternion.clone(),
+    rotation: new Euler(0, 0, 0, 'ZXY'),
+    frame: new Quaternion(),
+    load: new Vector3(),
+    speed: new Vector3()
   };
 }
 
-export function updateCrimsonSecondaryMotion(actor, { dt = 0, time = 0, reduced = false, surfaceContact, ceiling = 10000 } = {}) {
-  installCrimsonSecondaryMotion(actor);
-  const state = actor.secondaryMotion;
-  if (!state?.systems.length) return;
+function settleWatch(state, step, reset, reduced) {
+  if (!state.watch || (step === 0 && !reset)) return;
+  const { pin, rest, rotation, frame, load, speed } = state.watch;
+  // Express gravity and inertia in the quiet frame of the pin, never in
+  // the swinging dial's own axes. The back of the case rests on the cloth.
+  pin.parent.getWorldQuaternion(frame).multiply(rest).invert();
+  load.set(0, -9.81, 0).addScaledVector(state.acceleration, -.52).applyQuaternion(frame);
+  const range = reduced ? .43 : 1;
+  const side = clamp(.085 * load.x, -.44, .44) * range;
+  const tilt = -.063 - clamp(.072 * load.z, 0, .55) * range;
+  if (reset) {
+    rotation.set(tilt, 0, side);
+    speed.set(0, 0, 0);
+  } else {
+    const next = advanceSecondarySpring(rotation.z, speed.z, side, step, 14, .54, state.springResult);
+    rotation.z = next[0];
+    speed.z = next[1];
+    advanceSecondarySpring(rotation.x, speed.x, tilt, step, 17, .71, next);
+    rotation.x = Math.min(-.06, next[0]);
+    speed.x = next[0] > -.06 ? 0 : next[1];
+  }
+  pin.quaternion.setFromEuler(rotation).premultiply(rest);
+  pin.updateWorldMatrix(false, false);
+}
+
+export function installCrimsonSecondaryMotion(actor) {
+  if (!actor.nurse || actor.secondaryMotion || !actor.pose?.figure) return;
+  const systems = [],
+    folds = vectors(8),
+    thighs = vectors(4),
+    thighAxes = [new Matrix3(), new Matrix3()];
+  const contactPlane = { value: new Vector4(0, 0, 0, 0) };
+  const ceilingHeight = { value: 10000 };
+  actor.pose.figure.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const isHair = mesh.geometry.hasAttribute('lockIndex');
+    const clothVertices = mesh.material.name.startsWith('Uniform dye |') ? clothMask(mesh.geometry) : 0;
+    if (!isHair && !clothVertices) return;
+    const locks = isHair ? createLockMotion(mesh) : null;
+    const values = locks ? locks.values : folds;
+    const inverse = new Matrix4();
+    const uniforms = { contactPlane, ceilingHeight, secondaryInverse: { value: inverse } };
+    uniforms[isHair ? 'guides' : 'folds'] = { value: values };
+    if (!isHair) {
+      uniforms.thighs = { value: thighs };
+      uniforms.thighAxes = { value: thighAxes };
+    }
+    bindPasses(mesh, uniforms, isHair ? tresses(values.length) : drape);
+    const counts = { clothVertices, hairVertices: isHair ? mesh.geometry.getAttribute('position').count : 0 };
+    systems.push({ mesh, counts, inverse, values, locks, active: false });
+  });
+  actor.secondaryMotion = {
+    watch: hangingWatch(actor.pose.figure),
+    systems,
+    contactPlane,
+    ceilingHeight,
+    folds,
+    thighs,
+    thighAxes,
+    velocities: vectors(8),
+    previous: new Vector3(),
+    previousVelocity: new Vector3(),
+    position: new Vector3(),
+    velocity: new Vector3(),
+    acceleration: new Vector3(),
+    down: new Vector3(),
+    target: new Vector3(),
+    tangent: new Vector3(),
+    initialized: false,
+    springResult: [0, 0]
+  };
+}
+
+export function updateCrimsonSecondaryMotion(
+  actor,
+  { dt = 0, time = 0, reduced = false, surfaceContact, ceiling = 10000 } = {}
+) {
+  const s = actor.secondaryMotion;
+  if (!s?.systems.length) return;
+  actor.group.getWorldPosition(s.position);
+  if (dt === 0 && s.initialized && s.position.distanceToSquared(s.previous) < 1e-12) return;
   actor.body.group.updateWorldMatrix(true, true);
-  actor.group.getWorldPosition(state.position);
-  const step = clamp(Number.isFinite(dt) ? dt : 0, 0, .1);
-  const displacement = state.position.distanceTo(state.previous);
-  const reset = !state.initialized || displacement > 2 || dt > .25;
-  if (reset || step === 0) state.velocity.set(0, 0, 0);
-  else state.velocity.subVectors(state.position, state.previous).divideScalar(step);
-  state.acceleration.subVectors(state.velocity, state.previousVelocity).multiplyScalar(step > 0 ? 1 / step : 0).clampLength(0, 28);
-  if (reset) state.acceleration.set(0, 0, 0);
-  state.previous.copy(state.position);
-  state.previousVelocity.copy(state.velocity);
-  state.initialized = true;
-  state.normal.fromArray(surfaceContact?.normal ?? [0, 1, 0]);
-  state.tangent.set(-state.normal.z, 0, state.normal.x);
-  if (state.tangent.lengthSq() < .1) state.tangent.set(1, 0, 0);
-  for (const system of state.systems) {
-    const { mesh, uniforms, velocities, values } = system;
-    uniforms.secondaryInverse.value.copy(mesh.matrixWorld).invert();
-    uniforms.secondaryContact.value.set(state.normal.x, state.normal.y, state.normal.z, surfaceContact?.offset ?? 0);
-    uniforms.secondaryContactActive.value = surfaceContact ? 1 : 0;
-    uniforms.secondaryCeiling.value = ceiling - .018;
-    state.down.set(0, -1, 0).transformDirection(mesh.matrixWorld);
-    for (let index = 0; index < values.length; index++) {
-      const hair = index >= 8;
-      const angle = (index % 8) / 8 * Math.PI * 2;
-      const spread = hair ? (index - 9.5) / 1.5 : Math.cos(angle);
-      const length = hair ? .17 : .22;
-      state.target.set(-state.down.x, -1 - state.down.y, -state.down.z).multiplyScalar(length);
-      state.target.addScaledVector(state.acceleration, hair ? -.0025 : -.0017);
-      state.target.addScaledVector(state.velocity, hair ? -.009 : -.006);
-      if (surfaceContact) state.target.addScaledVector(state.tangent, spread * (hair ? .055 : .075));
-      if (!reduced) state.target.x += Math.sin(time * (hair ? 3.1 : 2.4) + index * 1.7) * (hair ? .006 : .004);
-      state.target.clampLength(0, hair ? .28 : .34);
-      const position = values[index], velocity = velocities[index];
-      if (reset) { position.copy(state.target); velocity.set(0, 0, 0); continue; }
-      for (const axis of axes) {
-        const next = advanceSecondarySpring(position[axis], velocity[axis], state.target[axis], step, hair ? 9 : 12, reduced ? .95 : .76, state.springResult);
-        position[axis] = next[0];
-        velocity[axis] = next[1];
-      }
+  const step = clamp(Number.isFinite(dt) ? dt : 0, 0, 0.1);
+  const reset = !s.initialized || s.position.distanceToSquared(s.previous) > 4 || dt > 0.25;
+  if (reset || step === 0) s.velocity.set(0, 0, 0);
+  else s.velocity.subVectors(s.position, s.previous).divideScalar(step);
+  s.acceleration
+    .subVectors(s.velocity, s.previousVelocity)
+    .multiplyScalar(step > 0 ? 1 / step : 0)
+    .clampLength(0, 28);
+  if (reset) s.acceleration.set(0, 0, 0);
+  settleWatch(s, step, reset, reduced);
+  s.previous.copy(s.position);
+  s.previousVelocity.copy(s.velocity);
+  s.initialized = true;
+  const plane = s.contactPlane.value;
+  if (surfaceContact) plane.fromArray(surfaceContact.normal).setW(surfaceContact.offset);
+  else plane.set(0, 0, 0, 0);
+  s.tangent.set(-plane.z, 0, plane.x);
+  if (s.tangent.lengthSq() < 0.1) s.tangent.set(1, 0, 0);
+  s.ceilingHeight.value = ceiling - 0.008;
+  for (let i = 0; i < 2; i++) {
+    const { hip, knee } = actor.pose.legs[i];
+    s.thighAxes[i].setFromMatrix4(hip.object.matrixWorld);
+    s.thighs[2 * i].setFromMatrixPosition(hip.object.matrixWorld);
+    s.thighs[2 * i + 1].setFromMatrixPosition(knee.object.matrixWorld);
+  }
+  for (const system of s.systems) {
+    if (!system.mesh.visible) {
+      system.active = false;
+      continue;
+    }
+    system.inverse.copy(system.mesh.matrixWorld).invert();
+    system.locks?.move(step, reset || !system.active, reduced);
+    system.active = true;
+  }
+
+  // The eight folds are shared by the whole outfit. Seams follow the cloth
+  // exactly, including on the first frame of a distance transition.
+  s.down.set(0, -1, 0).transformDirection(actor.pose.figure.matrixWorld);
+  for (let i = 0; i < s.folds.length; i++) {
+    const spread = Math.cos((i * Math.PI) / 4);
+    s.target.set(-s.down.x, -1 - s.down.y, -s.down.z).multiplyScalar(0.102);
+    s.target.addScaledVector(s.acceleration, -0.0013);
+    s.target.addScaledVector(s.velocity, -0.0045);
+    if (surfaceContact) s.target.addScaledVector(s.tangent, spread * 0.041);
+    if (!reduced) s.target.x += Math.sin(time * 2.4 + i * 1.7) * 0.004;
+    s.target.clampLength(0, 0.144);
+    const position = s.folds[i],
+      velocity = s.velocities[i];
+    if (reset) {
+      position.copy(s.target);
+      velocity.set(0, 0, 0);
+      continue;
+    }
+    for (const axis of axes) {
+      const next = advanceSecondarySpring(
+        position[axis],
+        velocity[axis],
+        s.target[axis],
+        step,
+        12,
+        reduced ? 0.95 : 0.76,
+        s.springResult
+      );
+      position[axis] = next[0];
+      velocity[axis] = next[1];
     }
   }
 }

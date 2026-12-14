@@ -8,9 +8,12 @@ import {join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const origin = process.env.ORIGIN || 'http://127.0.0.1:8786';
+const entry = new URL(process.env.PACKED ? '/index.html' : '/3d/index.html', origin).href;
+const paced = process.env.LIFT_30HZ === '1';
+const profiling = paced || !!process.env.LIFT_PROFILE;
 const output = resolve(process.env.EVIDENCE_DIR || 'docs/evidence/lift-light-local');
 await mkdir(output,{recursive:true});
-assert.ok((await fetch(origin+'/3d/index.html')).ok,'Start the project preview before this test');
+assert.ok((await fetch(entry)).ok,'Start the project preview before this test');
 const profile = await mkdtemp(join(tmpdir(),'last-light-lift-'));
 const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',[
   '--headless=new','--no-first-run','--no-default-browser-check','--mute-audio','--enable-webgl',
@@ -19,6 +22,31 @@ const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Cont
 let socket, counter=0;
 const pending = new Map();
 const report = {scope:'Five-stop real-input elevator/phase smoke; completed-save fixture is separate, not a fresh full ending', rides:[], visual:[], errors:[]};
+report.cadence = paced ? 'rAF paced at 30 Hz' : 'display';
+
+// Keep the browser clock, rendering, player input and game simulation intact.
+// Deliver callbacks together on the first display tick after 32 ms. This
+// stresses per-frame work queues without pretending to emulate a slower GPU.
+function paceFrames() {
+  const request = window.requestAnimationFrame.bind(window);
+  const pending = new Map();
+  let previous = -Infinity, nextID = 0, running = false;
+  function frame(time) {
+    if (time - previous >= 32) {
+      previous = time;
+      for (const [id, callback] of [...pending]) if (pending.delete(id)) callback(time);
+    }
+    running = pending.size > 0;
+    if (running) request(frame);
+  }
+  window.requestAnimationFrame = callback => {
+    pending.set(++nextID, callback);
+    if (!running) request(frame);
+    running = true;
+    return nextID;
+  };
+  window.cancelAnimationFrame = id => pending.delete(id);
+}
 const deadline = setTimeout(()=>chrome.kill(),180000);
 function send(method,params={}) {
   return new Promise((resolve,reject)=>{
@@ -52,14 +80,15 @@ async function phase() {
   for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{...point,type,button:'right',buttons:type==='mousePressed'?2:0,clickCount:1});
 }
 async function screenshot(name) {
+  if(profiling&&name!=='failure')return;
   const r=await send('Page.captureScreenshot',{format:'png'});
   await writeFile(join(output,name+'.png'),Buffer.from(r.data,'base64'));
 }
 async function diagnostics() {
   return evaluate(`(()=>{const v=window.__view;if(!v)return null;const m=v.bloodMoon;
     const p=m.group.position.clone().project(v.camera);
-    return{quality:v.renderQuality,resolution:[v.canvas.width,v.canvas.height],interference:v.grade.uniforms.interference.value,
-      blur:v.grade.uniforms.blur.value,blood:v.grade.uniforms.blood.value,sky:!!v.sky,
+    return{quality:v.renderQuality,resolution:[v.canvas.width,v.canvas.height],jitter:v.grade.uniforms.lifeJitter.value,
+      bloodEdge:v.grade.uniforms.bloodEdge.value,blood:v.grade.uniforms.blood.value,sky:!!v.sky,
       moon:{visible:m.group.visible,opacity:m.material.opacity,screen:[p.x,p.y,p.z]},
       cab:{visible:v.liftCab.group.visible,local:v.liftCab.group.worldToLocal(v.camera.position.clone()).toArray()},
       fade:document.getElementById('shift-cinematic').hidden?0:parseFloat(document.getElementById('shift-cinematic').style.getPropertyValue('--scene-black'))||0};})()`);
@@ -68,6 +97,7 @@ async function rideTo(to, shots=false) {
   await tap('KeyE');
   await until(()=>evaluate('document.getElementById("lift-panel").open'),'lift directory');
   assert.equal(await evaluate('document.querySelectorAll("#lift-floor-list button").length'),5);
+  if(profiling)await evaluate('window.rideFrames=[]');
   await click(`#lift-floor-list [data-floor-id="${to}"]`);
   const samples=[];
   const beats=shots ? [[.44,'board'],[1.15,'inside'],[2.25,'moving'],[3.63,'exit']] : [];
@@ -92,8 +122,9 @@ async function rideTo(to, shots=false) {
     await delay(45);
   }
   assert.ok(done,'Lift reached '+to);
-  report.rides.push({to,samples});
   await delay(350);
+  const frames=profiling?await evaluate('window.rideFrames.splice(0)'):undefined;
+  report.rides.push({to,samples,frames});
   assert.equal((await diagnostics()).fade,0,'Arrival must not cut to a second fade');
   console.log('Lift arrived: '+to);
 }
@@ -112,13 +143,47 @@ try {
     else if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error')report.errors.push(m.params.args.map(a=>a.value||a.description).join(' '));
   };
   await send('Runtime.enable');await send('Page.enable');
-  await send('Page.navigate',{url:origin+'/3d/index.html'});
+  if(profiling){
+    await send('Emulation.setDeviceMetricsOverride',{width:2560,height:1440,deviceScaleFactor:1,mobile:false});
+    await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('last-light-3d-v1-settings',JSON.stringify({quality:'high',adaptive:false}))`});
+  }
+  if (paced) await send('Page.addScriptToEvaluateOnNewDocument', { source: '(' + paceFrames + ')()' });
+  await send('Page.navigate',{url:entry});
   await until(()=>evaluate('Boolean(window.lastLight3D)'),'runtime');
-  await evaluate(`import('./visual.js').then(({Visual})=>{const render=Visual.prototype.render;Visual.prototype.render=function(...args){const result=render.apply(this,args);window.__view=this;return result;};})`);
+  await evaluate(`import('./visual.js').then(({Visual})=>{
+    const render=Visual.prototype.render;
+    Visual.prototype.render=function(...args){
+      const now=performance.now(),result=render.apply(this,args);
+      if(window.rideFrames&&rideFrames.length<2400){
+        const s=args[0];
+        rideFrames.push([s.level.id,Math.round((s.liftRide?.elapsed??0)*1e3),Math.round(args[2]*1e4)/10,
+          Math.round((performance.now()-now)*10)/10,this.frameTarget.width,this.frameTarget.height,
+          this.incoming.links.length,this.incoming.reflect.size,this.incoming.textures.size,
+          this.incoming.pendingMeshes?.length ?? 0]);
+      }
+      window.__view=this;return result;
+    };
+  })`);
   await click('#start');
+  if(await evaluate('!!document.querySelector("#memory:not([hidden])")'))await tap('Enter');
+  await until(()=>evaluate('!document.querySelector("#memory:not([hidden])")'),'intro ended',35000);
   await until(async()=> (await snapshot())?.creatureAssets?.status==='ready','creature assets',60000);
   await delay(3000);
-  assert.equal((await diagnostics()).interference,0,'Quiet scene contains no animated film grain');
+  assert.equal((await diagnostics()).jitter,0,'Quiet scene contains no camera jitter');
+  if (profiling) {
+    report.targets = await evaluate(`(() => {
+      const { frameTarget: main, bindingTarget: pass } = window.__view;
+      return {
+        screen: [main.width, main.height],
+        staging: [pass.width, pass.height],
+        independent: pass.texture !== main.texture && pass.depthTexture !== main.depthTexture,
+        sameFormat: pass.samples === main.samples && pass.texture.type === main.texture.type
+      };
+    })()`);
+    assert.deepEqual(report.targets, {
+      screen: [2560, 1440], staging: [1, 1], independent: true, sameFormat: true
+    });
+  }
   await screenshot('boiler-clean');
   // Normal keyboard walk back to the physical B2 lift landing.
   await key('KeyS',true);await delay(650);await key('KeyS',false);await delay(250);
@@ -133,7 +198,7 @@ try {
   await phase();await delay(1200);
   const night=await snapshot();assert.equal(night.phase,'night');
   const d=await diagnostics();assert.ok(d.moon.visible&&d.moon.opacity>.9);
-  assert.equal(d.interference,0,'A blood moon alone must not produce screen static');
+  assert.equal(d.jitter,0,'A blood moon alone must not produce camera jitter');
   report.visual.push({beat:'blood-moon',...d});
   await screenshot('roof-blood-moon-clean');
   // Actual Settings controls, each quality still runs the same phase grading.
@@ -142,7 +207,7 @@ try {
     await evaluate(`(()=>{const el=document.getElementById('quality');el.value='${quality}';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await click('#close-panel');await click('#start');await delay(450);
     const tier=await diagnostics();
-    assert.equal(tier.quality,quality);assert.ok(tier.blood>.8);assert.equal(tier.interference,0);
+    assert.equal(tier.quality,quality);assert.ok(tier.blood>.8);assert.equal(tier.jitter,0);
     report.visual.push({beat:'quality-'+quality,...tier});
     await screenshot('roof-night-'+quality);
   }

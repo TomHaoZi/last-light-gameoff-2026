@@ -1,6 +1,7 @@
 import {createPlayer, stepPlayer} from './core.js';
 import {commitShift} from './phase.js';
 import {updateLife} from './player-state.js';
+import { stepIndex, strideAngle } from './3d/stride.js';
 
 // Movement uses the normal fixed-step physics. The new track still takes
 // about forty-five seconds to clear even at the faster chase pace.
@@ -70,6 +71,41 @@ export function annexFloorAt(x) {
   return y;
 }
 
+// The reaching fingers touch at ghostX + 12. Plant the heels behind that
+// plane and vault each prop on a ballistic arc, including changes of floor.
+export const ANNEX_REACH = 8;
+const PIXELS_PER_METRE = 20;
+export function poseRunner(c, speed, dt) {
+  const x = c.ghostX - ANNEX_REACH;
+  c.speed = speed / PIXELS_PER_METRE;
+  c.stride += strideAngle(c.speed * dt, dt);
+  c.footfall = Math.max(c.footfall, stepIndex(c.stride, c.speed));
+  c.ghostY = annexFloorAt(x);
+  c.vault = 0;
+  c.flight = 0;
+  c.bend = 0;
+  for (const part of CHASE_OBSTACLES) {
+    const launch = part.x - 27;
+    // Leave the rear boot clear of solid props. The last bridge and stair
+    // are only 50 pixels apart, so put a boot down promptly after a span.
+    const land = part.x + part.w + (part.h ? 33 : part.phase ? 13 : 23);
+    if (x < launch - 18) break;
+    if (x > land + 20) continue;
+    const t = (x - launch) / (land - launch);
+    // The knees stay loaded for a moment on either side of contact.
+    const anticipation = 1 - Math.abs(launch - 6 - x) / 10;
+    const recovery = 1 - Math.abs(land + 5 - x) / 14;
+    c.bend = Math.max(c.bend, anticipation * .72, recovery);
+    if (t > 0 && t < 1) {
+      c.flight = t;
+      c.vault = 4 * t * (1 - t);
+      const top = part.h ? 17 + 1.23 * part.h : part.phase ? 52 : 39;
+      c.ghostY = part.y + (part.landingY - part.y) * t - top * c.vault;
+      break;
+    }
+  }
+}
+
 export function needsAnnex(world) {
   return world.floor===1 && (!world.expanded || world.sector===2) && !world.events.includes(ESCAPED);
 }
@@ -95,7 +131,8 @@ function armRun(world) {
   chase.active=false;
   chase.elapsed=0;
   chase.ghostX=world.player.x-99;
-  chase.ghostY=annexFloorAt(world.player.x);
+  chase.stride = chase.footfall = 0;
+  poseRunner(chase, 0, 0);
   chase.danger=0;
   chase.latched=false;
   chase.next=CHASE_OBSTACLES.findIndex(o=>o.x+o.w>world.player.x);
@@ -171,7 +208,7 @@ export function stepAnnex(world,input,dt) {
   // small lead, then the pursuer matches their pace between the office bays.
   const stride=CHASE_SPEED*(p.x-chase.ghostX>114?1.025:.93);
   chase.ghostX+=stride*dt;
-  chase.ghostY+=(annexFloorAt(chase.ghostX)-chase.ghostY)*Math.min(1,dt*9);
+  poseRunner(chase, stride, dt);
   chase.danger=Math.max(0,Math.min(1,1-(p.x-chase.ghostX-12)/125));
   while(chase.next<CHASE_OBSTACLES.length&&p.x>CHASE_OBSTACLES[chase.next].x+CHASE_OBSTACLES[chase.next].w)chase.next++;
   world.camera=Math.max(0,Math.min(world.worldWidth-480,p.x-142));
@@ -202,5 +239,6 @@ export function annexScore(world) {
   const next=CHASE_OBSTACLES[c.next];
   const imminent=next&&next.x-world.player.x<CHASE_SPEED ? next : null;
   return {progress:Math.max(0,(world.player.x-CHASE_START)/(CHASE_DOOR-CHASE_START)),
+    footfall:c.footfall,airborne:c.vault>.015,
     danger:c.danger,elapsed:c.elapsed,obstacle:imminent?.id??null,obstacleType:imminent?.obstacleType??null};
 }

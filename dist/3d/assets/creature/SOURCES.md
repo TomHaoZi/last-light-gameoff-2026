@@ -1,6 +1,12 @@
 # Late Worker model and wardrobe
 
-**Current local workshop variants:** `late-worker-shift.glb` and `archive-nurse-rounds.glb` retain the MakeHuman-derived bodies, wardrobe, textures and rig described below. LAST LIGHT added the service instruments, costume hardware, sewn pouches, document/pen details, shoe fittings and fitted near/distance geometry. Both `.blend` assemblies and the additive build script `art/blender/build_shift_actors.py` are retained. Older models named below are historical sources, not additional live enemies.
+**17:59 cast.** The four people in the recollection reuse the MakeHuman-derived `late-worker-shift.glb` body, work suit and skeleton described below. LAST LIGHT adds fitted features, skin and eye shading, raised stitched trim, shaped hems, the `portrait-kit.glb` accessories, independent facial and body performances and procedural inverse kinematics. The movement is hand-directed and procedural.
+
+The current workshop variants are `late-worker-shift.glb` and `archive-nurse-rounds.glb`. They use the licensed MakeHuman bodies and the 163-joint human skeleton described below. LAST LIGHT added the instruments, watches, sewn pouches, document and pen details, shoe fittings and fitted near and distance cuts.
+
+**The Clerk.** In RC53 the original head from `mourning-clerk-human.glb` is a fitting form for all layers of the bandages. The jaw carries the lower bindings. The gown and cap share new procedural cotton maps. A 164th joint suspends the three links, case and dial from a fixed pin. Her watch stopped at 17:59. The service uniform, ward insignia, watch movement and face dressing were made for LAST LIGHT.
+
+Open `art/blender/archive-nurse-rounds.blend` for the editable parts. To build the Clerk from the retained sources, run `blender --background --factory-startup --python-exit-code 1 --python art/blender/build_shift_actors.py -- nurse` from the project root with Blender 4.5.17. The build uses the `ward_*.py` modules in `scripts/blender`. Older models named below are historical sources.
 
 `late-worker.glb` is a fitted and recolored combination of the MakeHuman Team’s human character mesh, rigging, eyes, skin and clothing. The model geometry, source textures and weights are derived from these artist assets, shared under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 

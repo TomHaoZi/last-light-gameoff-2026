@@ -1,0 +1,240 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "Chrome device metrics and touch emulation. Resume a roof save during the chapter title. Hit-test centres and compare the bounds of the active title, chapter, phase, dialogue, tool and health text with one another and with visible controls. Zero safe-area insets. This matrix checks the default layouts. A separate input run at 868 × 390 and 390 × 844 jumps during the title, edits the layout, reloads, rotates and taps Skip.",
+  "matrix": [
+    {
+      "lang": "en",
+      "viewport": [
+        1024,
+        768
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        320,
+        568
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        375,
+        667
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        390,
+        844
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        412,
+        915
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        568,
+        320
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        640,
+        360
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        736,
+        414
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        768,
+        1024
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "en",
+      "viewport": [
+        844,
+        390
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        1024,
+        768
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        320,
+        568
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        375,
+        667
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        390,
+        844
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        412,
+        915
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        568,
+        320
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        640,
+        360
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        736,
+        414
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        768,
+        1024
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    },
+    {
+      "lang": "zh",
+      "viewport": [
+        844,
+        390
+      ],
+      "controls": 13,
+      "interceptedCentres": 0,
+      "textIntersections": 0
+    }
+  ],
+  "input": {
+    "initial": [
+      "mobile-stick",
+      "touch-sprint",
+      "touch-quiet",
+      "touch-jump",
+      "touch-use",
+      "touch-shift",
+      "touch-attack",
+      "shift-cinematic-skip"
+    ],
+    "custom": [
+      "mobile-stick",
+      "touch-sprint",
+      "touch-quiet",
+      "touch-jump",
+      "touch-use",
+      "touch-shift",
+      "touch-attack",
+      "shift-cinematic-skip"
+    ],
+    "portrait": [
+      "mobile-stick",
+      "touch-sprint",
+      "touch-quiet",
+      "touch-jump",
+      "touch-use",
+      "touch-shift",
+      "touch-attack",
+      "shift-cinematic-skip"
+    ],
+    "jump": 0.39916666666666656,
+    "skipped": true
+  }
+}

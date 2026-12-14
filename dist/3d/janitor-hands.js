@@ -2,6 +2,9 @@ import { Group, MathUtils, ShaderChunk } from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { ROOF_STRIKE } from './roof-combat.js';
 import { installWoundFinish } from './wound-finish.js';
+import { mill, relief } from './cloth-relief.js';
+import { durations, handAction, gestureFor } from './body-motion.js';
+import { defenceBeat } from './mourning-capture.js';
 
 const asset = new URL('./assets/janitor/janitor-service-pair.glb', import.meta.url).href;
 const { damp, smoothstep } = MathUtils;
@@ -28,6 +31,42 @@ function nearWallProjection(shader) {
      gl_Position.z += projectionMatrix[3][2] * ${(1/depthScale - 1).toFixed(8)};`);
 }
 
+// The sleeve is cut from two gores. Follow the elbow curve in model-janitor.py
+// rather than projecting a planar stitch through the folds or across the dial.
+function coverall(shader) {
+  nearWallProjection(shader);
+  shader.vertexShader = 'varying vec3 cutPoint;\n' + shader.vertexShader.replace(
+    '#include <begin_vertex>', '#include <begin_vertex>\ncutPoint=position;'
+  );
+  shader.fragmentShader = relief + mill + 'varying vec3 cutPoint;\n' + shader.fragmentShader
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      float lengthwise=cutPoint.z;
+      float t=clamp((lengthwise-.045)/.34,0.,1.);
+      vec2 radial=cutPoint.xy-vec2(.005+.075*t*t,-.002-.070*t-.056*t*t);
+      radial.y/=.78+.10*t;
+      float phi=atan(radial.y,radial.x+.00001);
+      float radius=.039+.026*t+.006*sin(3.14159*t);
+      float wear=smoothstep(-.004,.007,length(radial)-radius);
+      // The far seam has geometric thread. The near one has a recessed
+      // join and two staggered runs of waxed thread at 4.6 mm pitch.
+      float d=(phi-2.36-.074*sin(4.2*t))*radius;
+      float warp=lengthwise+.00028*sin(19.*phi+91.*lengthwise);
+      float joinLine=piping(d,.00155);
+      float welt=piping(abs(d)-.0032,.0024);
+      float needle=.48+.47*twill(1366.*lengthwise+1.32*sign(d));
+      float wax=piping(abs(d)-.0032,.00064)*needle;
+      float yarn=herringbone(vec2(46.*phi,1000.*warp));
+      float nap=twill(149.*phi+1.7*sin(57.*lengthwise)+.4*yarn);
+      float edge=piping(lengthwise-.052,.010);
+      float rise=.000049*yarn+.000041*nap-.00091*joinLine+.00034*welt+.00041*wax;
+      diffuseColor.rgb*=.73+.32*wear-.33*joinLine+.096*welt+.10*yarn+.055*nap-.37*edge;
+      diffuseColor.rgb+=vec3(.014,.012,.008)*wear+.091*vec3(1.,.85,.61)*wax;`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor=clamp(roughnessFactor+.05*yarn-.095*wear-.19*wax,.52,.99);`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal=surfaceHeight(normal,-vViewPosition,rise);`);
+}
+
 export class JanitorHands {
   constructor(camera) {
     this.camera = camera;
@@ -43,20 +82,15 @@ export class JanitorHands {
     this.wrench.visible = false;
     // The shaft crosses the palm through the closed finger loops. Both
     // remain in the same rig space throughout the strike and recoil.
-    this.wrench.position.set(.0154, -.0292, -.112);
-    this.wrench.rotation.set(.04, -.35, 1.73);
+    this.wrench.position.set(.0051, -.0284, -.0795);
+    this.wrench.rotation.set(.08, -.20, 1.668);
     this.wrench.scale.setScalar(.89);
     this.group.add(this.wrench);
     camera.add(this.group, this.counterHand);
     this.fingers = [];
     this.counterFingers = [];
     this.handInk = [];
-    this.action = 0;
-    this.grip = 0;
-    this.brace = 0;
-    this.air = 0;
-    this.roll = 0;
-    this.shiftPose = 0;
+    this.reset();
     this.ready = new GLTFLoader().loadAsync(asset).then(({ scene }) => {
       const watchHand = scene.getObjectByName('WatchHandAssembly');
       const freeHand = scene.getObjectByName('FreeHandAssembly');
@@ -72,7 +106,7 @@ export class JanitorHands {
           if (object.morphTargetDictionary?.Operate != null) fingers.push(object);
           const material = object.material;
           if (!material.userData.woundFinish) {
-            material.onBeforeCompile = nearWallProjection;
+            material.onBeforeCompile = /cotton twill/.test(material.name) ? coverall : nearWallProjection;
             if (/weathered skin|keratin/.test(material.name)) this.handInk.push(installWoundFinish(material,'hands'));
           }
           object.castShadow = false;
@@ -102,11 +136,30 @@ export class JanitorHands {
       }).catch(error => { console.warn('Roof tool model unavailable.', error); return false; });
   }
 
-  operate() {
-    this.action = .63;
+  reset() {
+    this.gesture='press';
+    this.action=this.grip=this.brace=this.air=this.roll=this.shiftPose=0;
+    this.transition=null;
   }
 
-  update(state, dt, walk = 0, velocity = 0, capture = null, shot = null, lifeShot = null) {
+  operate(cue='lift-call',tile,level) {
+    this.transition=this.action>0?this.pose():null;
+    this.gesture=gestureFor(cue,tile,level);
+    this.action=durations[this.gesture];
+  }
+
+  pose(){
+    const age=durations[this.gesture]-this.action;
+    const pose=handAction(this.gesture,age);
+    if(this.transition){
+      const weight=smoothstep(age,0,.14);
+      for(const key in pose)pose[key]=MathUtils.lerp(this.transition[key],pose[key],weight);
+      if(weight===1)this.transition=null;
+    }
+    return pose;
+  }
+
+  update(state, dt, walk = 0, velocity = 0, capture = null, shot = null, lifeShot = null, body = null) {
     const group = this.group;
     group.visible = state.mode === 'playing' || state.mode === 'paused';
     this.counterHand.visible = false;
@@ -125,35 +178,39 @@ export class JanitorHands {
     }
     const reduced = Boolean(state.reduceMotion || state.reducedMotion || state.reducedEffects);
     const time = state.time || 0;
-    const active = this.action > 0;
+    if(state.life!=='alive')this.action=0;
     this.action = Math.max(0, this.action - dt);
-    const cycle = 1 - this.action / .63;
-    const reach = active ? smoothstep(cycle, 0, .34) * (1 - smoothstep(cycle, .61, 1)) : 0;
-    const contact = smoothstep(cycle, .24, .52) * (1 - smoothstep(cycle, .65, .96));
+    const gesture=this.pose();
+    // When the right hand carries the roof tool, work with the left. Never
+    // yank the held prop through the station to imitate an empty palm.
+    const reach=armed?0:gesture.reach;
+    const contact=armed?0:gesture.grip;
     const phaseFlash = state.shiftFx || 0;
     this.shiftPose = damp(this.shiftPose, phaseFlash, phaseFlash > this.shiftPose ? 24 : 12, dt);
     const shift = this.shiftPose;
     const caught = state.life === 'dying' && state.deathCause === 'ghost';
     const fallen = state.life === 'dying' && !caught && !capture;
-    const protect = caught ? smoothstep(state.lifeTimer, 0, .14) * (1 - smoothstep(state.lifeTimer, .50, 1.02)) : 0;
+    const lifeTime = capture?.time ?? lifeShot?.time ?? state.lifeTimer ?? 0;
+    const protect = caught ? smoothstep(lifeTime, 0, .14) * (1 - smoothstep(lifeTime, .50, 1.02)) : 0;
     this.air = damp(this.air, state.grounded === false && !fallen ? 1 : 0, 8, dt);
-    this.grip = damp(this.grip, Math.min(1, .27 + contact*.59 + shift*.25 + impact*.29 + (state.sprint ? .26 : 0)), 12, dt);
-    this.brace = damp(this.brace, Math.min(1, this.air*.65 + protect + impact*.65 + reach*(1-contact)*.28), 15, dt);
+    this.grip = damp(this.grip, Math.min(1, .43 + contact*.56 + shift*.27 + impact*.29 + (state.sprint ? .26 : 0)), 16, dt);
+    this.brace = damp(this.brace, Math.min(1, this.air*.65 + protect + impact*.65 + reach*(1-contact)*.18+gesture.open), 20, dt);
     const sway = reduced ? 0 : Math.min(1, velocity / 4);
     const breath = reduced ? 0 : Math.sin(time * 1.54);
     this.roll = damp(this.roll, state.night ? 1 : 0, 13, dt);
     // Screen-edge placement scales down on tall/narrow mobile viewports.
     const side = Math.min(1, this.camera.aspect / 1.4);
     const lift = reduced ? .38 : 1;
-    const running = state.chase?.started && state.sprint && state.life === 'alive' && !reduced;
-    const pump = running ? Math.sin(walk * .65) * sway : 0;
-    const swing = running ? Math.cos(walk * .65) * sway : 0;
-    const drop = fallen ? smoothstep(state.lifeTimer, .18, .86) * .21 : 0;
+    const run=body?.running||0;
+    const beat=walk*.5-.33;
+    const pump=Math.sin(beat)*sway*(.19+run*.81);
+    const swing=Math.cos(beat)*sway*(.34+run*.66);
+    const drop = fallen ? smoothstep(lifeTime, .18, .86) * .21 : 0;
     group.position.set(
-      .223*side - reach*.055 - protect*.087 - impact*.045 - swing*.014 + Math.sin(walk*.53)*sway*.006,
-      -.230 - drop + pump*.016 + (breath*.002 + this.air*.022 + shift*.065 + reach*.106 + protect*.127 + impact*.075)*lift +
-        Math.sin(walk)*sway*.005,
-      -.423 - reach*.062 + protect*.058 + impact*.042 - swing*.024 + Math.cos(walk)*sway*.003
+      .223*side - reach*.055 - protect*.087 - impact*.045 - swing*.022 + Math.sin(beat)*sway*.006,
+      -.230 - drop + pump*.032 + (breath*.0034 + this.air*.022 + shift*.065 + reach*.106 + protect*.127 + impact*.075)*lift +
+        Math.sin(walk)*sway*.007,
+      -.423 - reach*.062 + protect*.058 + impact*.042 - swing*.046 + Math.cos(walk)*sway*.003
     );
     group.rotation.set(
       .38 + pump*.07 + (shift*.27 + reach*.20 + protect*.48 + impact*.22 - this.air*.09)*lift,
@@ -161,6 +218,22 @@ export class JanitorHands {
       -.04 - this.roll*.15 - (shift*.32 - reach*.22 - protect*.45 - impact*.19)*lift
     );
     const checkWatch = shot?.wrist ?? 0;
+    const relax=(armed?0:1)*(1-Math.max(checkWatch,reach,protect,impact,shift,this.air*.81,run*.49));
+    group.position.x+=side*(.044*relax-.031*(body?.side||0));
+    group.position.y+=-.044*relax-.023*(body?.height||0)+1.08*(body?.compression||0)+.017*run;
+    group.position.z+=.014*relax;
+    group.rotation.x+=-.12*relax-.081*(body?.height||0);
+    group.rotation.y+=.114*(body?.side||0);
+    group.rotation.z+=-.16*relax+.113*(body?.side||0)+.046*pump;
+    if(!armed){
+      const rest=relax*(1-run);
+      group.position.x+=(.018*rest+gesture.x*lift)*side;
+      group.position.y+=gesture.y*lift-.024*rest;
+      group.position.z+=gesture.z*lift;
+      group.rotation.x+=gesture.pitch*lift-.071*rest;
+      group.rotation.y+=gesture.yaw*lift;
+      group.rotation.z+=gesture.roll*lift+.11*rest;
+    }
     group.position.x -= .102 * side * checkWatch;
     group.position.y += .116 * checkWatch;
     group.position.z -= .048 * checkWatch;
@@ -187,35 +260,78 @@ export class JanitorHands {
       mesh.morphTargetInfluences[Brace] = armed ? 0 : this.brace;
       if (ToolGrip != null) mesh.morphTargetInfluences[ToolGrip] = +armed;
     }
-    if (capture) this.defend(capture, side, lift, reduced ? 0 : Math.sin(time*49)*(capture.grip ?? 0));
-    else if (lifeShot) {
-      const brace = lifeShot.brace * (lifeShot.revival ? .63 : .37);
-      this.defend({ brace, drop: lifeShot.drop * .59 }, side, lift);
+    if (capture || lifeShot) this.resist(capture ?? lifeShot,side,lift);
+    else if(state.life==='alive'&&!state.departing&&!state.liftRide&&!state.liftArrival){
+      const free=this.counterHand;
+      const job=armed&&!tool.swinging?gesture.reach:0;
+      const running=reduced?0:run*(1-job)*(1-this.air);
+      const leap=reduced?0:this.air*(1-job);
+      const plant=reduced?0:Math.max(0,-(body?.compression||0)*12)*(1-job);
+      const weight=Math.max(running,leap,job,plant);
+      if(weight>.01){
+        // The leading wrist follows the opposite heel strike by 30 ms.
+        const phase=beat-.29;
+        const forward=.5-.5*Math.cos(phase);
+        const high=.5-.5*Math.sin(phase);
+        const power=running*(armed?.55:1);
+        free.visible=true;
+        free.position.set(
+          (-.301+.053*power*forward+.061*leap+.106*job-.023*(body?.side||0))*side,
+          -.492+power*(.127+.127*high)+.235*leap+.33*job+.09*plant,
+          -.399-power*(.044+.067*forward)-.069*leap-.124*job);
+        free.rotation.set(
+          .29+power*(.25+.15*high)+.19*leap+.30*job,
+          -.42+.16*power*forward-.108*leap-.12*job,
+          .083-.18*power*high-.26*leap-.12*job);
+        if(job>0){
+          free.position.x-=gesture.x*lift*side;free.position.y+=gesture.y*lift;
+          free.position.z+=gesture.z*lift;
+          free.rotation.x+=gesture.pitch*lift;
+          free.rotation.y-=gesture.yaw*lift;free.rotation.z-=gesture.roll*lift;
+          group.position.y-=.071*job;group.rotation.z+=.18*job;
+        }
+        for(const mesh of this.counterFingers){
+          const {Operate,Brace}=mesh.morphTargetDictionary;
+          const open=Math.min(1,leap*.78+plant*.53+(job?gesture.open:0));
+          mesh.morphTargetInfluences[Operate]=Math.min(1,.27+power*(.44+.13*high)+(job?gesture.grip*.71:0))*(1-open);
+          mesh.morphTargetInfluences[Brace]=open;
+        }
+      }
     }
     if (this.minute) this.minute.rotation.y = -this.roll*minuteArc;
   }
 
-  defend(capture, side, lift, shake = 0) {
-    const { brace, resistance = 0, drop = 0, impulse = 0 } = capture;
-    const recovery = capture.beat === 'revival' ? 1 - capture.rise : 0;
-    const action = Math.max(brace, .53 * recovery, .30 * drop);
-    if (action <= .004) return;
-    const pressure = lift * action;
-    const turn = (capture.side ?? 0) * resistance;
-    this.group.position.set(.223 * side - .11 * pressure - .041 * turn + shake*.004, -.23 + .17 * pressure
-      - (.17 * drop + .09 * recovery) * lift, -.423 - .16 * pressure + .059 * impulse);
-    this.group.rotation.set(.38 + .69 * pressure - .37 * drop, .40 - .80 * pressure + .22 * turn,
-      -.04 + .48 * pressure + .17 * drop);
-    this.counterHand.visible = action > .04;
-    this.counterHand.position.set(-.26 * side + .14 * pressure + .026 * turn, -.38 + .27 * pressure
-      - (.12 * drop + .072 * recovery) * lift, -.39 - .20 * pressure + .05 * impulse);
-    this.counterHand.rotation.set(.56 + .56 * pressure - .32 * drop - shake*.023, -.40 + .71 * pressure,
-      -.02 - .52 * pressure - .18 * drop + shake*.019);
-    for (const [index, hand] of [this.fingers,this.counterFingers].entries()) {
-      for (const mesh of hand) {
-        const { Operate, Brace } = mesh.morphTargetDictionary;
-        mesh.morphTargetInfluences[Operate] = (.36 + .17*index)*resistance;
-        mesh.morphTargetInfluences[Brace] = Math.min(1, (.91-.12*index)*action + .14*drop + (index ? .045 : 0)*(capture.grip ?? 0));
+  resist(capture, side, lift) {
+    const {lerp}=MathUtils;
+    for(let i=0;i<2;i++){
+      const free=i===1, sign=free?-1:1;
+      const hand=free?this.counterHand:this.group;
+      const fingers=free?this.counterFingers:this.fingers;
+      const {weight,force,wrench,slip,recoil,fold,fan,jitter}=defenceBeat(capture,free);
+      const push=force*lift;
+      const peel=wrench*lift;
+      const slipSide=slip*lift;
+      const tremor=lift===1?jitter:0;
+      const turn=(capture.side??0)*peel;
+      if(free){
+        hand.visible=weight>.008;
+        hand.position.set(-.254*side,-.493,-.396);
+        hand.rotation.set(.31,-.45,.07);
+      }
+      const {position:p,rotation:r}=hand;
+      const x=sign*side*((free?.265:.245)-(free?.137:.111)*push+.049*slipSide)-.036*turn;
+      const y=(free?-.403:-.294)+(free?.302:.245)*push-.117*slipSide-.057*peel+.032*recoil*lift;
+      const z=-.403-(free?.181:.15)*push+.081*peel+.062*slipSide;
+      p.set(lerp(p.x,x+tremor,weight),lerp(p.y,y-tremor,weight),lerp(p.z,z,weight));
+      const pitch=.39+.716*push-.264*slipSide-(free?.281:.028)*peel;
+      const yaw=sign*(.4-.83*push+.283*peel)+.139*turn;
+      const roll=sign*(-.053+.41*push-(free?.87:.303)*peel+.249*slipSide);
+      r.set(lerp(r.x,pitch,weight),lerp(r.y,yaw,weight),lerp(r.z,roll+5*tremor,weight));
+      for(const mesh of fingers){
+        const {Operate,Brace}=mesh.morphTargetDictionary;
+        const weights=mesh.morphTargetInfluences;
+        weights[Operate]=lerp(free?0:weights[Operate],fold,weight);
+        weights[Brace]=lerp(free?0:weights[Brace],fan,weight);
       }
     }
   }

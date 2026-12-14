@@ -1,7 +1,9 @@
 import { ANNEX_WINGS, CHASE_DOOR, CHASE_LAMP, CHASE_OBSTACLES, CHASE_START, annexFloorAt, annexWingAt } from './backrooms.js';
 import {drawChaseProp} from './chase-props.js';
-import {drawApparition,drawContactDrops,drawPhaseRipple} from './actor-art.js';
+import {drawContactDrops,drawPhaseRipple} from './actor-art.js';
+import {drawPursuer} from './classic-pursuer.js';
 import {drawLifeShading} from './cinematic-art.js';
+import {handoverAt} from './3d/mourning-audio.js';
 
 const WALL_DAY=['#e1d194','#b5a265','#8e7b4f','#514f3b'];
 const WALL_NIGHT=['#a7b399','#738474','#505f58','#303e41'];
@@ -270,7 +272,7 @@ function lamp(a,s,x,door){
   a.rect(sx+13,78,13,4,'#d9edb5');a.glow(sx+20,83,27,30,'#c7e5ac',.26);
 }
 
-export function drawBackrooms(a,s){
+export function drawBackrooms(a,s,preview=false){
   const c=a.c,chase=s.backrooms,p=s.player,zh=s.lang==='zh',night=s.night;
   const wing=annexWingAt(p.x);
   const wall=WALLS[wing.name][+night];
@@ -301,12 +303,7 @@ export function drawBackrooms(a,s){
   }
   for(const o of CHASE_OBSTACLES)if(o.x-a.cam<560&&o.x+o.w-a.cam>-8)crossing(a,s,o);
   lamp(a,s,CHASE_LAMP,false);lamp(a,s,CHASE_DOOR,true);
-  const gx=chase.ghostX-a.cam, stride=Math.sin(s.time*15);
-  c.save();c.translate(Math.round(gx),Math.round(chase.ghostY)-37);c.scale(1.39,1.62);
-  drawApparition(a,{kind:'clerk',state:'chase',facing:1,seed:7},0,-2+stride*1.4);
-  // Bent reaching arm and fingers extend from the service clerk's sleeve.
-  a.rect(4,-5,9,5,'#28383b');a.rect(11,-6,8,4,'#485954');a.rect(18,-7,6,3,'#929a82');
-  a.rect(23,-8,3,1,'#b7b696');a.rect(24,-6,3,1,'#9d9e84');c.restore();
+  drawPursuer(a,chase,s.reducedEffects);
   a.player(p,s.reducedEffects);
   if(!s.reducedEffects&&chase.active){
     const lamp=wing.name==='stair'?'#e5ad89':night?'#b7d9d9':'#e1d5a3';
@@ -328,6 +325,7 @@ export function drawBackrooms(a,s){
       c.globalAlpha=1;
     }
   }
+  if(preview)return;
   if(!s.reducedEffects&&s.shiftFx>0)drawPhaseRipple(a,s);
   if(s.death?.kind==='ghost'&&p.lifeState==='dying')drawContactDrops(a,p.x-a.cam+7,p.y+11,s.death.time-.04,p.dir,s.reducedEffects);
   drawLifeShading(a,s);
@@ -338,7 +336,8 @@ export function drawBackrooms(a,s){
     a.rect(x,4,2,2,col);a.rect(x+4,4,2,2,col);a.rect(x,6,6,2,col);a.rect(x+2,8,2,1,col);}
   a.rect(343,5,124,3,'#5b685c');a.rect(343,5,124*progress,3,'#dcbb79');
   a.rect(0,246,480,24,'#203236');a.line(0,246,480,'#aa9866');
-  a.label(zh?'后室 · 一直向右跑':'THE BACKROOMS / KEEP RUNNING',9,260,'#f1d18e',8);
+  const radio = chase.active && p.lifeState === 'alive' && handoverAt(chase.elapsed);
+  a.label(radio ? radio.words[zh ? 1 : 0] : zh?'后室 · 一直向右跑':'THE BACKROOMS / KEEP RUNNING',9,260,'#f1d18e',8);
   const jump=s.controlKeys?.jump??'Space',shift=s.controlKeys?.shift??'RMB',right=s.controlKeys?.right??'→';
   a.label(zh?`${jump} 跳  ·  ${shift} 换相`:`${jump} jump   ${shift} shift`,214,260,'#d6dbc1',8);
   a.label(zh?'出口 →':'EXIT →',433,260,'#e1c787',8);

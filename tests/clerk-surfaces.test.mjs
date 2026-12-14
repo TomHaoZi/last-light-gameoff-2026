@@ -18,6 +18,9 @@ test('a lost target goes from a real wall anchor to ceiling travel, landing and 
   assert.ok(poses.get('ceiling')>2.8 && max-min>4);
   assert.equal(s.life,'dying');
   assert.ok(events.some(e=>e.id==='clerkAbove'&&e.position.y>2.8));
+  const cries = events.filter(e => e.type === 'clerk-voice');
+  assert.ok(cries.every(e => e.emitter === g.key));
+  assert.equal(cries.find(e => e.id === 'clerkWrongWay').position.y, 0, 'event history stays at the point of emission');
   assert.ok(events.some(e=>e.name==='mourning-scrape'));
 });
 

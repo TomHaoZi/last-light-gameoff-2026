@@ -1,0 +1,287 @@
+{
+  "baseline": "d6465f2cdb776329ea983b621c779219123ddb2b908c2b3c0c83194f13b767ab",
+  "candidate": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "These full campaigns ran on the immediately preceding RC53 candidate. The current package uses the same navigation, controls simulation, enemy, map, collision and save modules. Its menu, sound, story and visual integration changed. The per-file hashes were compared between both extracted packages.",
+  "commonClassicModules": {
+    "simulation.js": "0e593905b39af55057c2dd22bf9e253ca8827f3e14028c02a2b2f43fe23e20fc",
+    "player-state.js": "4f8466b208c5103169b0d39b8b1fbd35b71c43b85af6b0773b7d4a8d091c2d15",
+    "enemies.js": "498ef8ed22cba00c8855af692f327c671b681d716c9bbede88f86f7011ca1040",
+    "level-data.js": "fe8521a54ba524dc73413a814c2042faf9e21c02c9e3f1666d3dc611939ab4c4",
+    "phase.js": "e879df18d6e0870dc5bdffe47133bb1b640be4573872e84668b881a664842ac0",
+    "core.js": "25be625c63c1ad496abf5f316b0434ba4bac9f65fe1ef7c08ff52cb293d95dca",
+    "doors.js": "687b8595dd3e4d3282a94a685b4eadb5cff1c5597e48cdd644b48aafd796a49b",
+    "backrooms.js": "23f794b388dfcd7e9020d2bb04c5fca3944ac2f43e8b154b0a78d9efcc4a4d13",
+    "chapters.js": "2d782678cb3938ef977789d1a33005c5718d307a7cdb4126f744703e903de627",
+    "world.js": "ecbc61f0a7ca45363818b93039440203c8762833e096fb6734da97c7e6cc0cd3",
+    "spatial.js": "74da7c64af50aa83de6d4f8f246af749e03e63d027b4a16fdd018da2ffbb447c",
+    "save.js": "65d37221b38adc01f7a746790acf56b1102899e6bb31c121f46db501c84d4470",
+    "save-slot.js": "cd48327336a73a4f9e624671ca56262ea57b805a20bf9f91c88510ea0dd0f1ba"
+  },
+  "journeys": {
+    "normal": {
+      "ending": "normal",
+      "finished": true,
+      "hp": 3,
+      "evidence": [],
+      "mechanisms": 18,
+      "deaths": 0,
+      "relayLandings": 131,
+      "switchedInAir": 71,
+      "scenes": 48,
+      "endingTime": 675.192,
+      "chase": {
+        "seconds": 45.05,
+        "jumps": 37,
+        "switches": 9,
+        "heldForward": true,
+        "retried": false
+      },
+      "sections": [
+        {
+          "id": "0/duty-room",
+          "cleared": true,
+          "landings": 6,
+          "airSwitches": 3
+        },
+        {
+          "id": "0/loading",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "0/steam-hall",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 3
+        },
+        {
+          "id": "0/cooling-shaft",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "0/return-bridge",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 3
+        },
+        {
+          "id": "0/valve-hall",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        },
+        {
+          "id": "1/lift-lobby",
+          "cleared": true,
+          "landings": 6,
+          "airSwitches": 3
+        },
+        {
+          "id": "1/work-maze",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 3
+        },
+        {
+          "id": "1/archive",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "1/pantry",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "1/fire-corridor",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 4
+        },
+        {
+          "id": "1/gary-office",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        },
+        {
+          "id": "2/machine-room",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/water-tower",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/greenhouse",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/exterior",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/antenna",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        },
+        {
+          "id": "2/beacon",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        }
+      ]
+    },
+    "complete": {
+      "ending": "complete",
+      "finished": true,
+      "hp": 3,
+      "evidence": [
+        "fire-order",
+        "gary-lamp",
+        "public-list",
+        "handover",
+        "evacuation",
+        "emergency-circuit"
+      ],
+      "mechanisms": 18,
+      "deaths": 0,
+      "relayLandings": 131,
+      "switchedInAir": 71,
+      "scenes": 49,
+      "endingTime": 712.542,
+      "chase": {
+        "seconds": 45.05,
+        "jumps": 37,
+        "switches": 9,
+        "heldForward": true,
+        "retried": false
+      },
+      "sections": [
+        {
+          "id": "0/duty-room",
+          "cleared": true,
+          "landings": 6,
+          "airSwitches": 3
+        },
+        {
+          "id": "0/loading",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "0/steam-hall",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 3
+        },
+        {
+          "id": "0/cooling-shaft",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "0/return-bridge",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 3
+        },
+        {
+          "id": "0/valve-hall",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        },
+        {
+          "id": "1/lift-lobby",
+          "cleared": true,
+          "landings": 6,
+          "airSwitches": 3
+        },
+        {
+          "id": "1/work-maze",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 3
+        },
+        {
+          "id": "1/archive",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "1/pantry",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "1/fire-corridor",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 4
+        },
+        {
+          "id": "1/gary-office",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        },
+        {
+          "id": "2/machine-room",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/water-tower",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/greenhouse",
+          "cleared": true,
+          "landings": 7,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/exterior",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 4
+        },
+        {
+          "id": "2/antenna",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        },
+        {
+          "id": "2/beacon",
+          "cleared": true,
+          "landings": 8,
+          "airSwitches": 5
+        }
+      ]
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { callAt, firstCall } from './annex-calls.js';
+
 // The same D Phrygian motif accelerates on complete bar lines. The clock runs
 // from the chase timer, while instrumentation and the pursuer react to distance.
 const SECTION_PULSES = 8 * 16;
@@ -17,15 +19,12 @@ const timeAt = index => {
 const ROOTS = [38, 38, 39, 36, 38, 43, 39, 33];
 const CELLO = [0, null, 0, 7, null, 1, 0, null, 0, 7, null, 3, 1, null, 7, null];
 const ANSWER = [12, null, null, 13, null, 7, null, null, 10, null, 8, null, 7, null, null, null];
-const CALLS = ['howl', 'snarl', 'scream', 'snarl', 'howl', 'scream', 'snarl'];
-const CALL_SPACING = [4.4, 4.05, 5, 4.35];
 const WARNINGS = {
   hurdle: [690, 880, 0.066],
   rack: [785, 650, 0.066],
   gap: [740, 485, 0.078],
   bridge: [826, 1150, 0.084],
 };
-const SAMPLES = { howl: 'creature-howl', snarl: 'creature-growl', scream: 'creature-alert' };
 const PITCH = n => 440 * 2 ** ((n - 69) / 12);
 const clamp = n => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
 
@@ -58,13 +57,14 @@ export function softPeakCeiling(context) {
 }
 
 export class ChaseScore {
-  constructor(context, { music, effects, noise, spatial = false, recording }) {
+  constructor(context, { music, effects, noise, spatial = false, recording, samples }) {
     this.context = context;
     this.music = music;
     this.effects = effects;
     this.noise = noise;
     this.spatial = spatial;
     this.recording = recording;
+    this.samples = samples;
     // Precompute modest band-limited wave tables during audio unlock. The chase
     // never renders its vocal folds or strings in the game's animation callback.
     this.bow = periodic(context, [0, 1, .56, .23, .32, .105, .18, .04, .085, .07, .025]);
@@ -96,16 +96,16 @@ export class ChaseScore {
     if (earBalance) emitter.connect(earBalance);
     direct.connect(fx);
     const echo = c.createDelay(.2), echoGain = c.createGain();
-    echo.delayTime.value = .109;
-    echoGain.gain.value = .21;
+    // One narrow corridor reflection, short enough to fuse with the attack.
+    echo.delayTime.value = .037;
+    echoGain.gain.value = .105;
     direct.connect(echo).connect(echoGain).connect(fx);
     score.gain.value = 0;
     level(score, now, 1, .1);
     const section = { score, lowStrings, violas, rims, fx, voice, colour, emitter, earBalance, sources: new Set(),
       nodes: [score, lowStrings, violas, rims, fx, voice, colour, emitter, echo, echoGain].concat(earBalance ?? []),
       next: nextPulse(elapsed), lastElapsed: elapsed, lastPosition: -Infinity,
-      nextCall: elapsed + .43, callIndex: Math.floor(elapsed / 5),
-      nextStep: elapsed + .21, stepIndex: 0, obstacle: null,
+      lastCall: callAt(elapsed), footfall: null, airborne: null, obstacle: null,
       duckUntil: -Infinity, duckDepth: 1 };
     this.live = section;
     return section;
@@ -163,6 +163,16 @@ export class ChaseScore {
     this.play(source, [filter, gain], at, duration, offset % this.noise.duration);
   }
 
+  // Keep the same score grid at every tempo. Each down-bow has space for its
+  // own attack, but the open cello strings can ring across the next beat.
+  orchestra(take, at, bus, level, pitch, duration) {
+    return this.samples?.play(take, at, bus, level, {
+      rate: 2 ** ((pitch - (take === 'heel' ? 36 : 50)) / 12), duration,
+      attack: take === 'tremolo' ? .19 : .003,
+      release: take === 'tremolo' ? .42 : duration * .33
+    });
+  }
+
   beat(index, at, progress, danger) {
     const { score, lowStrings, violas, rims } = this.live;
     const bar = Math.floor(index / 16), pulse = index % 16;
@@ -173,7 +183,8 @@ export class ChaseScore {
     // drum patterns take over as the corridor starts demanding combinations.
     const roll = final && bar % 2 === 1;
     if (pulse === 0 || pulse === 6 || (pulse === 10 && rise) || (pulse === 14 && final)) {
-      this.note(at, 125, 38, .18, pulse === 0 ? .27 : .16, score);
+      const head = this.orchestra('heel', at, score, pulse === 0 ? .36 : .21, pulse === 0 ? 36 : 39, .47);
+      this.note(at, 125, 38, .18, (pulse === 0 ? .27 : .16) * (head ? .66 : 1), score);
       this.scrape(at + .003, .062, .104, 1850, 420, score, index * .07);
     }
     if (pulse === 8 || (high && pulse === 14 && !breath)) {
@@ -183,10 +194,16 @@ export class ChaseScore {
     const bowNote = CELLO[pulse];
     if (bowNote !== null && !breath && (rise || pulse % 2 === 0 || pulse === 3)) {
       const pitch = PITCH(root + bowNote);
-      this.note(at + .006, pitch * .986, pitch, final ? .17 : .21, pulse % 4 ? .077 : .115, lowStrings, this.bow, .016);
+      const detached = rise || pulse % 4 === 0;
+      const attack = this.orchestra(detached ? 'spiccato' : 'pluck', at + .003, lowStrings,
+        pulse % 4 ? .152 : .218, root + bowNote + 12, detached ? .204 : .36);
+      this.note(at + .006, pitch * .986, pitch, final ? .17 : .21,
+        (pulse % 4 ? .077 : .115) * (attack ? .63 : 1), lowStrings, this.bow, .016);
       if (high && pulse % 4 === 0) this.note(at + .012, pitch * 1.995, pitch * 2.003, .21, .046, violas, this.reed, .032);
     }
     if (pulse === 0) {
+      if (bar % (high ? 2 : 4) === 1)
+        this.orchestra('tremolo', at + .027, violas, .123 + danger * .064, root + 19, 1.56);
       this.note(at, PITCH(root - 12), PITCH(root - 12), .78, .14, score, 'sine', .065);
       if (rise && bar % 2 === 0) {
         const note = PITCH(root + (bar % 4 ? 19 : 13));
@@ -252,13 +269,15 @@ export class ChaseScore {
       // Preserve lateral readability for bass-heavy calls even where the HRTF
       // has little interaural level difference at their fundamental.
       earBalance.pan.setTargetAtTime(.28 * side / Math.max(.4, Math.hypot(dx, dz)), now, .04);
-      emitter.positionY.setTargetAtTime(.17, now, .035);
+      emitter.positionY.setTargetAtTime(.17 + (state.threat.y || 0) - (listener.y || 0), now, .035);
       emitter.positionZ.setTargetAtTime(-dx * sn + dz * cs, now, .035);
     }
   }
 
   stepBehind(at, index, danger) {
     const { voice } = this.live;
+    this.samples?.play(index % 2 ? 'boot' : 'plate', at, voice, .113 + danger * .201,
+      { rate: index % 2 ? .71 : .83, duration: .29, release: .085 });
     // Long and short strides alternate. Only the creature bus sends the footfall
     // through rear panning and distance coloration, apart from the player's feet.
     this.note(at, index % 2 ? 93 : 112, 42, .087, .024 + danger * .047, voice, 'triangle');
@@ -274,32 +293,35 @@ export class ChaseScore {
     this.scrape(at + .045, .045, volume * .77, 2520, 1540, fx);
   }
 
-  roar(at, kind, proximity) {
+  roar(at, kind, proximity, take = firstCall(kind)) {
     const { voice } = this.live, c = this.context;
-    const duration = kind === 'howl' ? 1.7 : kind === 'snarl' ? .88 : 1.15;
-    const clip = this.recording?.(SAMPLES[kind]);
+    const duration = take.duration;
+    const sample = this.recording?.(take.file);
+    const clip = sample?.duration > take.offset + .12 ? sample : null;
     if (clip) {
       const source = c.createBufferSource(), gain = c.createGain();
       source.buffer = clip;
-      source.playbackRate.value = kind === 'howl' ? .84 : kind === 'snarl' ? .93 : 1.04;
-      const length = Math.min(clip.duration / source.playbackRate.value, duration + .32);
+      const speed = take.rate * (.975 + .055 * proximity);
+      source.playbackRate.value = speed;
+      const length = Math.min((clip.duration - take.offset) / speed, duration);
+      const strength = (this.spatial ? .62 : .47) * (.94 + .12 * proximity);
       gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(.64, at + .025);
-      gain.gain.setValueAtTime(.64, at + length * .78);
+      gain.gain.linearRampToValueAtTime(strength, at + .025);
+      gain.gain.setValueAtTime(strength, at + length * .78);
       gain.gain.linearRampToValueAtTime(0, at + length);
       source.connect(gain).connect(voice);
-      this.play(source, [gain], at, length);
+      this.play(source, [gain], at, length, take.offset);
     }
     // False-fold excitation splits into three shifting mouth resonances. The
     // rasp and breath are independent, leaving an intake before the voiced cry.
     this.duck(at, kind === 'scream' ? .61 : .71, .46);
     this.scrape(at, .31, .29, 1560, 650, voice);
-    const onset = at + .115;
+    const onset = at + Math.min(.1, .4 * take.peak);
     const throat = c.createOscillator(), vocal = c.createGain();
     throat.setPeriodicWave(this.folds);
-    const apex = kind === 'scream' ? 208 : kind === 'howl' ? 148 : 78;
+    const apex = (kind === 'scream' ? 208 : kind === 'howl' ? 148 : 78) * take.rate;
     throat.frequency.setValueAtTime(apex * .59, onset);
-    throat.frequency.exponentialRampToValueAtTime(apex, onset + duration * .29);
+    throat.frequency.exponentialRampToValueAtTime(apex, at + take.peak);
     throat.frequency.exponentialRampToValueAtTime(apex * .46, onset + duration);
     const effects = [vocal];
     const tremor = c.createOscillator(), depth = c.createGain();
@@ -307,7 +329,7 @@ export class ChaseScore {
     depth.gain.value = 6.5;
     tremor.connect(depth).connect(throat.frequency);
     this.play(tremor, [depth], onset, duration);
-    envelope(vocal, onset, clip ? .34 : .81, duration * .22, duration);
+    envelope(vocal, onset, clip ? .34 : .81, at + take.peak - onset, duration);
     throat.connect(vocal);
     for (const [closed, open, amplitude, q] of [[400, 750, 1.15, 3], [1070, 1510, .76, 4], [2290, 2770, .38, 5]]) {
       const mouth = c.createBiquadFilter(), band = c.createGain();
@@ -333,12 +355,11 @@ export class ChaseScore {
     group.lastElapsed = elapsed;
     // A sudden rush and an airborne footfall gap belong to the pursuer,
     // not to the player's jump or to the musical downbeat.
-    const airborne = Boolean(this.spatial && state.threat?.y > .18);
-    if (airborne && !group.airborne) this.scrape(now+.01,.15,.12,1840,690,group.voice);
-    if (!airborne && group.airborne) {
-      this.stepBehind(now+.01,group.stepIndex++,danger);
-      group.nextStep = elapsed+.22;
-    }
+    const { airborne = false, footfall = 0 } = state;
+    const planted = group.footfall !== null && footfall > group.footfall;
+    if (airborne && group.airborne === false) this.scrape(now+.01,.15,.12,1840,690,group.voice);
+    if (!airborne && (group.airborne || planted)) this.stepBehind(now+.01, footfall, danger);
+    group.footfall = footfall;
     group.airborne = airborne;
     if (danger > .72 && !group.encroaching) {
       this.scrape(now+.012,.36,.20,1220,455,group.voice);
@@ -356,16 +377,10 @@ export class ChaseScore {
       group.next++;
     }
     if (progress >= .95 && !group.cadence) { this.finalPhrase(now + .025); group.cadence = true; }
-    if (elapsed >= group.nextCall) {
-      const kind = CALLS[group.callIndex % CALLS.length];
-      this.roar(now + .012, kind, danger);
-      group.callIndex++;
-      group.nextCall = elapsed + CALL_SPACING[group.callIndex % CALL_SPACING.length] - progress * .66 - danger * .73;
-    }
-    if (elapsed >= group.nextStep) {
-      if (!airborne) this.stepBehind(now + .012, group.stepIndex, danger);
-      group.stepIndex++;
-      group.nextStep = elapsed + .347 - progress * .041 - danger * .034 + (group.stepIndex % 2 ? .018 : -.018);
+    const call = callAt(elapsed);
+    if (call && call !== group.lastCall) {
+      group.lastCall = call;
+      if (elapsed - call.at < .18) this.roar(now + .012, call.kind, danger, call);
     }
     if (state.obstacle != null && group.obstacle !== state.obstacle) {
       group.obstacle = state.obstacle;

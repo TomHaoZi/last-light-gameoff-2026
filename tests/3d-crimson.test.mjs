@@ -50,6 +50,26 @@ test('the Red Clerk rapidly closes only after losing sight; reacquisition stops 
   assert.equal(sim.night,true,'the stopped clock persists after revival');
 });
 
+test('a prone clerk occupies the ceiling, then releases sight when the corridor is empty during the dive', () => {
+  const sim = entry();
+  const ghost = sim.ghosts[0];
+  Object.assign(sim, { x: 10.8, z: 20.294, yaw: 0, pitch: -.42 });
+  Object.assign(ghost, { x: 10.709, z: 18.675, y: 3.13, facing: .0563,
+    climb: { surface: 'ceiling', mode: 'overhead', normal: [1, 0], angle: Math.PI } });
+  assert.equal(crimsonOnScreen(sim.map, sim, ghost, TILE), false);
+  sim.pitch = .58;
+  assert.ok(crimsonOnScreen(sim.map, sim, ghost, TILE));
+
+  const t = 26 / 120 / .43;
+  Object.assign(ghost.climb, { surface: 'drop', mode: 'drop', age: t * .43,
+    angle: Math.PI * (1 - t * t * (3 - 2 * t)) });
+  ghost.y = 3.13 * (1 - t * t);
+  sim.pitch = .41;
+  assert.ok(crimsonOnScreen(sim.map, sim, ghost, TILE));
+  sim.yaw = 1.76;
+  assert.equal(crimsonOnScreen(sim.map, sim, ghost, TILE), false);
+});
+
 test('Red Archive persists separate latches and never changes the six-record ending requirement', () => {
   const sim = entry();
   sim.z = 6.5*TILE;

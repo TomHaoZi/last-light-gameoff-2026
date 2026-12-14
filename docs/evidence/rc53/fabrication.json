@@ -1,0 +1,44 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "tool": "Blender 4.5.17 LTS, factory startup, CPU Cycles",
+  "method": "Generated the five models in an empty temporary tree. Compared all five GLBs with their source files before release compression. Rendered and quantized the Classic props again and compared the PNG directly with the shipped image. All six comparisons are byte for byte.",
+  "editableParts": 2946,
+  "models": [
+    {
+      "source": "dist/3d/assets/env/last-minute.glb",
+      "bytes": 2918012,
+      "sha256": "59c84d8577ede2b726240629201e5bb50381a84645738b47647ae10b63a07b61",
+      "parts": 789
+    },
+    {
+      "source": "dist/3d/assets/env/night-service.glb",
+      "bytes": 1809652,
+      "sha256": "3912726828efd6e1a516033e8de7f91d7f029c27b834ae9788c85a7e4d1b6701",
+      "parts": 523
+    },
+    {
+      "source": "dist/3d/assets/env/portrait-kit.glb",
+      "bytes": 792160,
+      "sha256": "732436d5148fccf2a10c1ceecf00e1c4701bb7ea4255db1de307c2d2452bcdf0",
+      "parts": 197
+    },
+    {
+      "source": "dist/3d/assets/env/transfer-gallery.glb",
+      "bytes": 1400228,
+      "sha256": "c12aa2abd3be23284f4e835f18032fa0928cf64e9c10eaf5795b2157db72452b",
+      "parts": 429
+    },
+    {
+      "source": "dist/3d/assets/env/west-district.glb",
+      "bytes": 1165928,
+      "sha256": "0c782c2826142fc718c8ddf317c024187ea767c7256a888a80d653f4ecdb142b",
+      "parts": 1008
+    }
+  ],
+  "classic": {
+    "source": "dist/classic-castings.png",
+    "bytes": 151992,
+    "sha256": "9a0787bcc6ad52965bab97c6db4bf8370dcbd7ae40e4a361247c19904d63db76",
+    "renders": 13
+  }
+}

@@ -326,6 +326,32 @@ test('a short voice transient has no repeated tap in any channel', async () => {
   }
 });
 
+test('resuming a voice skips its first syllable, the needle and the intercom contact', async () => {
+  const rate = 24000;
+  for (const channel of ['intercom', 'gramophone']) {
+    const context = new OfflineAudioContext(2, rate / 2, rate);
+    const sound = new HorrorAudio();
+    sound.initialize(context);
+    sound.roomBus.disconnect();
+    sound.wet.disconnect();
+    const buffer = context.createBuffer(1, rate / 2, rate);
+    const wave = buffer.getChannelData(0);
+    for (let i = 0; i < rate / 25; i++) {
+      wave[i] = .4 * Math.sin(.17 * i);
+      wave[i + rate * .3] = .4 * Math.sin(.31 * i);
+    }
+    sound.noise = sound.tone = () => assert.fail('contact cue repeated on resume');
+    assert.equal(sound.playDialogue(buffer, channel, null, .5), null);
+    assert.ok(sound.playDialogue(buffer, channel, null, .2));
+    const samples = (await context.startRendering()).getChannelData(0);
+    const peak = (from, to) => samples.subarray(rate * from, rate * to)
+      .reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+    assert.ok(peak(0, .08) < .001, 'heard the original prefix again');
+    assert.ok(peak(.10, .17) > .05, 'missing the remaining syllable');
+    assert.ok(peak(.26, .49) < .001, 'audio restarted later in the line');
+  }
+});
+
 test('the same human sob localizes to opposite ears when the listener turns', async () => {
   const rate = 24_000;
   const context = new OfflineAudioContext(2, 7 * rate, rate);

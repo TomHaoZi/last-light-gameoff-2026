@@ -1,4 +1,10 @@
-# Progress · 2.0.0-rc.1
+# LAST LIGHT · Progress
+
+## 3.0.0-rc.53 · Release verification · 2026-12-14
+
+Added the time office opening and two endings, motion for Gary and the Clerk, contact animation, first-person hands, rain, baked lighting and Classic’s 18 work scenes. The stamped timecard now connects the animated menus. Both editions use new sound banks and a mix of human recordings and disclosed synthetic speech.
+
+Both checkouts produced the same 77,472,486-byte ZIP with 341 files. SHA-256 `944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282`. Each passed 390 tests, 258 syntax checks and 106 jump checks. Three 1440p High first-person campaigns finished with zero deaths. One 200 ms interval on the roof lift did not repeat in the next two runs. [Checks and limits](docs/releases-rc53.md).
 
 ## 3.0.0-rc.52 · Published · 2026-12-12
 

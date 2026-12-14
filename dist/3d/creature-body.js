@@ -386,11 +386,10 @@ export function makeCreatureBody(theme = 0, seed = 1) {
 }
 
 export function animateCreatureBody(body, { time, threat = 0, reach = 0, moving = true, reduced = false,
-  movementTime = time }) {
+  beat = time * 8 + body.seed * 2 }) {
   const { hips, torso, arms, legs, seed } = body;
   const urgency = smoothstep(threat, .23, .87);
   const stride = (moving ? 1 : .13) * (reduced ? .62 : 1);
-  const beat = movementTime * 8 + seed * 2;
   const weakSide = Math.sin(seed*2.7) < 0 ? -1 : 1;
   const hitch = reduced ? 0 : stride*Math.max(0,Math.sin(beat*weakSide+.54))**5;
   const drift = Math.sin(time * 3.4 + seed);
@@ -417,9 +416,9 @@ export function animateCreatureBody(body, { time, threat = 0, reach = 0, moving 
   for (const { hip, knee, ankle, side } of legs) {
     const weak = side === weakSide;
     const forward = side * Math.sin(beat - (weak ? .16 : 0)) * stride;
-    hip.rotation.x = -.063 + side * .049 + forward * (.18 + urgency * .28) + (weak ? .08*hitch : 0);
-    hip.rotation.z = side * (.043 + reach * .060 + (weak ? .033*hitch : 0));
-    knee.rotation.x = .104 + Math.max(0, -.18 + forward) * (.33 + urgency * .24) + (weak ? .15*hitch : 0);
-    ankle.rotation.x = -.064 - forward * .14 - (weak ? .10*hitch : 0);
+    hip.rotation.set(-.063 + side * .049 + forward * (.18 + urgency * .28) + (weak ? .08*hitch : 0),
+      0, side * (.043 + reach * .060 + (weak ? .033*hitch : 0)));
+    knee.rotation.set(.104 + Math.max(0, -.18 + forward) * (.33 + urgency * .24) + (weak ? .15*hitch : 0), 0, 0);
+    ankle.rotation.set(-.064 - forward * .14 - (weak ? .10*hitch : 0), 0, 0);
   }
 }

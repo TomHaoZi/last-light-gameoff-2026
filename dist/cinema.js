@@ -2,6 +2,24 @@ import {SCENES} from './chapters.js';
 
 const SOUND_BEATS={
  clock:[[[.50,'clock-step']],[[.08,'clock-trip']],[[1.35,'clock-key']]],
+ 'duty-signoff':[[[.12,'ending-page']],[[.31,'nib'],[.77,'nib'],[1.28,'nib']],[[.25,'aux-relay']]],
+ freight:[[[.69,'hook'],[1.42,'valve']],[[.37,'latch-slide'],[1.73,'iron-hit']]],
+ relief:[[[.18,'iron-hit'],[.46,'iron-hit'],[.87,'iron-hit']],[[.29,'ending-air']]],
+ coolant:[[[.29,'water'],[2.51,'pump']],[[.42,'latch-slide']]],
+ bridge:[[[.42,'latch-slide'],[2.49,'hook']],[[.18,'aux-relay']]],
+ 'main-valve':[[[.15,'valve'],[1.17,'hook'],[1.69,'hook'],[2.23,'hook']],[[.28,'ending-page']]],
+ register:[[[.33,'nib'],[.79,'nib'],[1.3,'nib']],[[.08,'ending-page']]],
+ 'public-list':[[[.17,'ending-page']],[[.49,'latch-slide']]],
+ record:[[[.11,'ending-page']],[[.23,'ink-line'],[.71,'ink-line']],[[.28,'clock-step']]],
+ phone:[[[.09,'phone-scene'],[.81,'receiver']],[[.14,'line-open']],[[2.52,'receiver']]],
+ 'fire-door':[[[.54,'latch-slide'],[1.39,'hook']],[[.1,'doorOpen'],[.8,'clock-step'],[1.64,'clock-step'],[2.44,'clock-step']],[[.48,'ending-air']]],
+ lunchbox:[[[1.25,'porcelain']],[[.29,'slide-box'],[1.62,'ending-lunch']],[[.83,'slide-box']]],
+ 'roof-power':[[[1.19,'aux-relay']],[[.28,'ending-air']]],
+ reservoir:[[[.28,'water'],[2.36,'hook']],[[.36,'drip']]],
+ plants:[[[.23,'water'],[1.31,'drip'],[2.23,'water']],[[.35,'latch-slide'],[1.7,'hook']]],
+ evacuation:[[[.35,'ending-page']],[[.38,'nib'],[1.18,'nib'],[2.14,'hook']]],
+ circuit:[[[1.19,'aux-relay']],[[.17,'ending-air']]],
+ 'last-door':[[[.17,'warningBell'],[1.87,'latch-slide']],[[.59,'hook'],[.84,'doorOpen']],[[.22,'ending-air']]],
  'ending-normal':[[[.56,'ending-latch']],[[.18,'ending-air']],[[.57,'clock-step']]],
  'ending-complete':[[[.56,'ending-latch']],[[.18,'ending-air']],[[.84,'ending-lunch']],[[.49,'ending-page']]]
 };
@@ -29,7 +47,7 @@ export function updateScene(world,input,dt){
  s.actors=[];
  if(s.id==='fire-door'){
   s.actors.push({x:p.x+72,y:p.y,pose:'hold',shade:'gary'});
-  if(s.beat>=1)for(let i=0;i<4;i++)s.actors.push(walk(-130+i*35,52));
+  if(s.beat>=1)for(let i=0;i<4;i++)s.actors.push({...walk(-130+i*35,52),style:i});
  }else if(s.id==='lunchbox')s.actors.push({x:p.x+92,y:p.y,pose:'receive',shade:'gary'});
  else if(ending){
   if(s.id==='ending-complete'&&s.beat>=1){for(let i=0;i<4;i++)s.actors.push(walk(-240+i*42,31));if(s.beat>=2)s.actors.push({...walk(-75,22,s.garyTime),shade:'gary',lunch:true});}

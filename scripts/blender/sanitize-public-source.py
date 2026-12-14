@@ -4,15 +4,18 @@ Run with Blender --background --factory-startup --python-exit-code 1
 --python scripts/blender/sanitize-public-source.py -- INPUT.blend OUTPUT.blend
 
 Packed assets/geometry are retained. Equal-length path redaction only touches
-private home-prefix bytes in the uncompressed file; no DNA/block offsets move.
+private path prefixes in the uncompressed file. No DNA/block offsets move.
 Gzip is a Blender-supported container and keeps public sources reasonably sized.
 """
-import bpy
 import gzip
 import hashlib
 import json
-from pathlib import Path
+import re
 import sys
+from array import array
+from pathlib import Path
+
+import bpy
 
 args = sys.argv[sys.argv.index('--') + 1:]
 if len(args) != 2:
@@ -25,10 +28,18 @@ raw_file = output.with_suffix('.public-raw.blend')
 if raw_file.exists():
     raise SystemExit('Temporary output already exists')
 
+def positions(points):
+    values = array('f', [0.0]) * (3 * len(points))
+    points.foreach_get('co', values)
+    return hashlib.sha256(values).hexdigest()
+
 def signature():
     return {
-        'meshes': sorted((o.name, len(o.data.vertices), len(o.data.polygons), len(o.vertex_groups))
+        'meshes': sorted((o.name, positions(o.data.vertices), len(o.data.polygons), len(o.vertex_groups))
                          for o in bpy.data.objects if o.type == 'MESH'),
+        'poses': sorted((o.name, key.name, positions(key.data))
+                        for o in bpy.data.objects if o.type == 'MESH' and o.data.shape_keys
+                        for key in o.data.shape_keys.key_blocks),
         'rigs': sorted((o.name, len(o.data.bones)) for o in bpy.data.objects if o.type == 'ARMATURE'),
         'images': sorted((i.name, tuple(hashlib.sha256(p.packed_file.data).hexdigest() for p in i.packed_files))
                          for i in bpy.data.images if i.type != 'RENDER_RESULT' and (i.users or i.use_fake_user)),
@@ -56,6 +67,13 @@ if len(replacement) > len(home):
     raise SystemExit('Home prefix too short for equal-length replacement')
 replacement = replacement.ljust(len(home), b'_')
 count = raw.count(home)
+for folder in [source.parent, output.parent]:
+    for candidate in [folder, *folder.parents]:
+        path = str(candidate).encode()
+        if path.startswith((home+b'/', b'/private/tmp/', b'/tmp/')):
+            raw = raw.replace(path, b'/SOURCE'.ljust(len(path), b'_'))
+raw = re.sub(rb'(?:/private)?/var/folders/[A-Za-z0-9_/.-]*',
+             lambda m: b'//SCRATCH'.ljust(len(m[0]), b'_'), raw)
 raw = raw.replace(home, replacement)
 if home in raw or not raw.startswith(b'BLENDER'):
     raise SystemExit('Public copy redaction/header check failed')

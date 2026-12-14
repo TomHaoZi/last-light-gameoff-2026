@@ -1,4 +1,8 @@
-import { BACKROOMS_LEVEL, BACKROOMS_TRACK, advancePursuit, beginPursuit, chaseBlocked, chaseFloor, runDistance } from './backrooms-track.js';
+import {
+  BACKROOMS_LEVEL, BACKROOMS_TRACK, advancePursuit, atFireDoor, beginPursuit,
+  chaseBlocked, chaseFloor, runDistance
+} from './backrooms-track.js';
+import { stepLength } from './body-motion.js';
 import { LEVELS, TILE, decodeLevel } from './levels.js';
 import { firstSightWall, updateMourningClerks } from './mourning-gaze.js';
 import { CRIMSON_ARCHIVE, hasCrimsonArchive } from './crimson-archive.js';
@@ -206,7 +210,7 @@ export class Simulation3D {
       yaw: spawnYaw,
       pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, hitTime: 0, grounded: true, coyote: .1,
       jumpBuffer: 0, moving: false, sprint: false, sprintExhausted: false, quiet: false, stamina: 1,
-      stepDistance: 0, hazardClock: 0, tension: 0, pursuer: null, atRisk: false, gaze: 0, watching: false,
+      gait: 0, hazardClock: 0, tension: 0, pursuer: null, atRisk: false, gaze: 0, watching: false,
       mourningCapture: null
     });
     this.roofCombat = this.level.id === 'roof' && this.levelIndex === this.levels.length - 1 ? createRoofCombat() : null;
@@ -641,9 +645,9 @@ export class Simulation3D {
     const travelled = Math.hypot(this.x - previousX, this.z - previousZ);
     this.moving = travelled > .0001;
     this.sprint &&= this.moving;
-    this.stepDistance = this.moving ? this.stepDistance + travelled : 0;
-    if (this.grounded && this.moving && this.stepDistance >= (this.quiet ? 1.65 : this.sprint ? 1.12 : 1.48)) {
-      this.stepDistance = 0;
+    const previousGait = this.gait;
+    if (!airborne && this.moving && !input.jump && !this.jumpBuffer) this.gait += travelled / stepLength(this);
+    if (Math.floor(this.gait) > Math.floor(previousGait)) {
       const kind = this.map.at(this.x, this.z)?.kind;
       const surface = this.chase ? 'carpet' : kind === 'd' || kind === 'n' ? 'grate' : 'concrete';
       this.emit('sound', { name: 'step', position: { surface, pace: this.quiet ? 'quiet' : this.sprint ? 'run' : 'walk' } });
@@ -776,7 +780,7 @@ export class Simulation3D {
     if (this.life !== 'alive') return;
     if (this.chase) {
       advancePursuit(this,dt);
-      if (this.life === 'alive' && this.chase.distance >= BACKROOMS_TRACK.length) {
+      if (this.life === 'alive' && atFireDoor(this.x, this.z, PLAYER_RADIUS)) {
         if (isBuildingCampaign(this.levels)) {
           this.activeLift = this.map.exit;
           this.startLiftRide({ from: 'backrooms', to: 'roof', direction: 'up', entry: 'arrival', source: 'exit' });

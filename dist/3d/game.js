@@ -3,6 +3,7 @@ import { cameraSnapshot, cameraPosition, mouseLookDelta } from './camera-motion.
 import { BACKROOMS_TRACK, nextChaseObstacle } from './backrooms-track.js';
 import { HorrorAudio } from './audio.js';
 import { Dialogue } from './dialogue.js';
+import { FilmPlayer } from './film-player.js';
 import { Simulation3D, SAVE_KEY, STEP } from './simulation.js';
 import { clerkCaptureFrame } from './mourning-capture.js';
 import { openRun, commitRun, restartRunSession } from './save.js';
@@ -17,7 +18,6 @@ import { SHIFT_SHOTS, ordinaryLifeShot, shiftShot } from './shift-cinematics.js'
 import { liftRidePose } from './lift-ride.js';
 import {
   LIFT_DIRECTORY_ORDER,
-  LIFT_SWAP_TIME,
   floorById,
   floorProgressSummary,
   transitBanner,
@@ -176,11 +176,14 @@ let showFps = prefs.showFps === true;
 state.reduceMotion = typeof prefs.reduced === 'boolean' ? prefs.reduced : matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sound = new HorrorAudio();
 const dialogue = new Dialogue(sound, $('dialogue'));
+const film = new FilmPlayer(sound,dialogue);
+let filmUnfocused = false, lastStill = null;
 dialogue.preload();
 const keys = new Map();
 const touchKeys = new Map();
 let edges = {}, noticeUntil = 0, lastChapter = -1, lastFrame = 0, accumulator = 0;
 let previousCamera = null, renderedCamera = null, skipLockedMotion = false;
+const actorTrail = [];
 let previouslyLocked = false, freeMouse = null, dragging = null, previousHUD = '', previousStamina = -1, visual = null, error = null;
 let overlayMode = '';
 let cinematic = null;
@@ -234,6 +237,9 @@ function readyVisual() {
   }
 }
 readyVisual();
+// Start the street load in the title screen. Continuing an ordinary save
+// avoids fetching the prologue altogether.
+if (!storedRun.progress || state.mode === 'won') film.prepare(visual);
 
 canvas.addEventListener('webglcontextlost', event => {
   event.preventDefault();
@@ -298,6 +304,8 @@ function updateScreen(force = false) {
   $('start').hidden = mode === 'error';
   $('choose-chapter').hidden = active || mode === 'error';
   $('reenter-building').hidden = active || mode !== 'won';
+  $('replay-ending').hidden = mode !== 'won';
+  screenText('replay-ending',lang === 'zh' ? '重看结局' : 'Watch ending again');
   $('leave-practice').hidden = active || !campaignState;
   $('practice-badge').hidden = !active || !campaignState;
   updateMouseLook();
@@ -339,7 +347,9 @@ function beginCinematic(kind) {
   const first = shiftShot(kind,0,state.reduceMotion);
   cinematicLayer.style.setProperty('--scene-black', first.black.toFixed(3));
   cinematicLayer.style.setProperty('--scene-caption', first.caption.toFixed(3));
-  cinematicSkip.textContent = lang === 'zh' ? '跳过开场' : 'Skip opening';
+  cinematicSkip.textContent = kind === 'threshold'
+    ? (lang === 'zh' ? '跳过进场' : 'Skip entry')
+    : (lang === 'zh' ? '跳过开场' : 'Skip opening');
 }
 
 function finishCinematic() {
@@ -376,6 +386,48 @@ cinematicSkip.onclick = () => {
   focusScene();
 };
 
+function rollFilm(kind) {
+  finishCinematic();
+  clearInput();
+  previousCamera = null;
+  accumulator = 0;
+  lastStill = null;
+  film.play(kind,visual);
+  filmUnfocused = false;
+}
+
+function endFilm(reason) {
+  if (!film.reel) return;
+  const kind=film.close(state,lang);
+  clearInput();
+  previousCamera = null;
+  accumulator = 0;
+  lastStill = null;
+  if(visual) {
+    visual.shadowTime = -1;
+    visual.renderQuality = null;
+    visual.overlayFrame = null;
+    visual.frameBudget.resetMeasurement();
+  }
+  updateScreen(true);
+  if(kind==='opening') {
+    if(reason!=='skip')beginCinematic('arrival');
+    notice(storedRun.issue ? t()[storedRun.issue] : t().firstSteps,8);
+    dialogue.play('boilerGuide');
+    focusScene();
+  } else {
+    if(reason==='fallback')dialogue.play(state.ending==='complete'?'recovered':'farewell',{repeat:true});
+    beginCinematic('success');
+    $('start').focus({preventScroll:true});
+  }
+}
+film.skip.onclick=()=>endFilm('skip');
+$('replay-ending').onclick=()=>{
+  if(state.mode!=='won'||film.reel)return;
+  sound.start().catch(e=>console.warn('Audio unavailable.',e));
+  rollFilm(state.ending);
+};
+
 function labels() {
   const copy = t();
   for (const { id } of preferences.actions) primaryBindings.set(id, preferences.label(id, lang, true));
@@ -390,7 +442,7 @@ function labels() {
     ['language', lang === 'en' ? '中文' : 'EN'], ['mute', muted ? copy.off : copy.on], ['pause', copy.pause],
     ['settings-button', copy.settings], ['classic-link', copy.play2D], ['controls-copy', copy.controls],
     ['volume-label', copy.volume], ['mouse-sensitivity-label', copy.mouseSensitivity], ['quality-label', copy.quality], ['adaptive-label', copy.adaptive], ['fps-label', copy.fpsMonitor], ['reduced-label', copy.reduced],
-    ['voice-edits', lang === 'zh' ? '录音为 LAST LIGHT 剪辑、均衡和混音。' : 'Edited, equalized and mixed for LAST LIGHT.'],
+    ['voice-edits', lang === 'zh' ? '真人录音与 Qwen3-TTS 合成对白。Gary、档案员与引导使用合成语音。实录乐器来自 Versilian Studios。' : 'Human recordings with synthetic English dialogue for Gary, the Clerk and guides (Qwen3-TTS). Instruments by Versilian Studios.'],
     ['voice-credits', lang === 'zh' ? '配音演员与录音来源' : 'Voice cast and recording credits'], ['restart', copy.restart], ['confirm-restart', copy.restartConfirm], ['health-label', copy.hp],
     ['touch-quiet', copy.quiet], ['touch-sprint', copy.sprint], ['touch-jump', copy.jump], ['touch-shift', copy.shift], ['touch-use', copy.touchUse], ['touch-attack', copy.strike],
     ['guide-title', copy.controlsTitle], ['guide-phase', copy.phaseControl], ['primer-action', copy.phaseControl], ['guide-move', copy.move], ['guide-look', copy.look],
@@ -425,7 +477,7 @@ function labels() {
 function loadChapter() {
   if (lastChapter === state.level.id) return;
   dialogue.stop();
-  visual?.load(state.level, state.map);
+  visual?.load(state.level, state.map, state.liftRide?.swapped);
   lastChapter = state.level.id;
   previousHUD = '';
   notice(lang === 'zh' ? state.level.subtitleZh : state.level.subtitle, 5);
@@ -491,7 +543,7 @@ function pursuitPrompt() {
   return promptKey('jump') + (part.kind === 'gap' ? (zh ? '跳过断口' : 'Jump the gap') : (zh ? '跨过矮栏' : 'Jump the barrier'));
 }
 
-function updateHUD() {
+function updateHUD(lifeTime = state.lifeTimer) {
   const objective = state.chase && !state.chase.started
     ? (lang === 'zh' ? '电梯停在夹层。你出来时，身后又响起了脚步声。' : 'The lift stopped between floors. A second pair of footsteps followed you out.')
     : currentObjective();
@@ -567,7 +619,7 @@ function updateHUD() {
     $('gaze-fill').style.transform = 'scaleX(' + state.gaze + ')';
     $('gaze-meter').setAttribute('aria-valuenow', Math.floor(state.gaze * 20) * 5);
   }
-  const execution = state.mode === 'playing' ? clerkCaptureFrame(state, state.reduceMotion) : null;
+  const execution = state.mode === 'playing' ? clerkCaptureFrame(state, state.reduceMotion, lifeTime) : null;
   const death = $('death');
   death.hidden = state.life === 'alive' || state.mode !== 'playing';
   death.classList.toggle('clerk-execution', Boolean(execution));
@@ -583,7 +635,7 @@ function updateHUD() {
       death.style.setProperty('--execution-veil', execution.veil.toFixed(3));
       death.style.setProperty('--execution-caption', execution.caption.toFixed(3));
     } else {
-      const frame = ordinaryLifeShot(state.life, state.deathCause, state.lifeTimer, state.reduceMotion);
+      const frame = ordinaryLifeShot(state.life, state.deathCause, lifeTime, state.reduceMotion);
       death.style.opacity = frame ? 1 : 0;
       death.classList.toggle('lamp-return', Boolean(frame?.revival));
       death.style.setProperty('--life-black', (frame?.black ?? 0).toFixed(3));
@@ -597,9 +649,10 @@ function processEvents() {
   for (const event of state.drain()) {
     if (event.type === 'sound') {
       sound.cue(event.name, event.position);
-      if (event.name === 'ending') beginCinematic('success');
+      if (event.name === 'ending') rollFilm(state.ending);
       if (event.name === 'door' && state.departing && !state.liftRide) beginCinematic('departure');
-      if (['interact', 'pickup', 'door', 'room-door', 'scene-door'].includes(event.name)) visual?.janitorHands.operate();
+      if (['interact', 'pickup', 'door', 'room-door', 'scene-door'].includes(event.name))
+        visual?.janitorHands.operate(event.name,event.position,state.level);
       if (event.name === 'mourning-bind' || event.name === 'mourning-floor') {
         visual?.air?.captureDust(state, event.name === 'mourning-floor');
         if (event.name === 'mourning-bind') visual?.air?.contactBlood(state,state.pursuer,10);
@@ -636,7 +689,7 @@ function processEvents() {
       if (state.deathCause === 'ghost' && state.pursuer?.kind !== 'mourning') visual?.air?.contactBlood(state,state.pursuer,7);
       clearInput(); dialogue.stop();
     }
-    if (!state.chase) dialogue.onGameEvent(event, state);
+    if (!state.chase && !(event.type === 'sound' && event.name === 'ending')) dialogue.onGameEvent(event, state);
   }
 }
 
@@ -720,7 +773,6 @@ async function start() {
   state.mode = 'playing';
   updateScreen();
   if (updated) notice(t().newerSave, 5);
-  else if (firstShift) notice(storedRun.issue ? t()[storedRun.issue] : t().firstSteps, 8);
   sound.setMuted(muted);
   sound.setVolume(volume);
   focusScene();
@@ -728,19 +780,25 @@ async function start() {
     requestMouseLook();
     sound.start().catch(e => console.warn('Audio unavailable.', e));
   }
+  if (firstShift) {
+    rollFilm('opening');
+  }
   sound.update(soundState());
   dialogue.resume();
-  if (firstShift) {
-    beginCinematic('arrival');
-    dialogue.play('boilerGuide');
-  }
-  else if (fromMenu) {
+  if (!firstShift && fromMenu) {
     beginCinematic('threshold');
     if (state.roofCombat && state.completed.size === 0) dialogue.play('roofGuide');
   }
 }
 
 function swapChapterState(next) {
+  film.cancel();
+  film.holdPreview(Boolean(campaignState));
+  // The title already renders a pristine entry room. The first visit to
+  // that very chapter can keep the fitted set, including in-flight uploads.
+  // Keep distinct simulations and save objects. Never reuse a played scene.
+  const pristine=state===campaignState && state.mode==='menu' && !storedRun.progress &&
+    state.level===next.level && state.level.id===lastChapter && !state.time;
   const { quality, autoResolution, reduceMotion, difficulty } = state;
   clearInput();
   state = next;
@@ -749,7 +807,13 @@ function swapChapterState(next) {
   finishCinematic();
   settledSuccess = null;
   accumulator = 0;
-  lastChapter = -1;
+  if(!pristine)lastChapter = -1;
+  else {
+    visual.last=null;
+    visual.overlayFrame=null;
+    visual.frameBudget.resetMeasurement();
+    notice(lang==='zh'?state.level.subtitleZh:state.level.subtitle,5);
+  }
   loadChapter();
   labels();
 }
@@ -795,6 +859,7 @@ $('chapter-close').onclick = () => chapterDialog.close();
 $('reenter-building').onclick = () => {
   if (starting || error) return;
   if (state.reenterBuilding('roof')) {
+    film.cancel();
     lastChapter = -1;
     loadChapter();
     finishCinematic();
@@ -906,7 +971,7 @@ function pause() {
   state.mode = 'paused';
   dialogue.pause();
   clearInput();
-  saveProgress();
+  if(!film.reel)saveProgress();
   if (document.pointerLockElement === canvas) document.exitPointerLock();
   updateScreen();
   requestAnimationFrame(focusResume);
@@ -914,6 +979,10 @@ function pause() {
 
 function transitionToMenuWhenUnfocused() {
   if (state.mode === 'playing') pause();
+  if(film.reel && state.mode==='won') {
+    filmUnfocused=true;
+    dialogue.pause();
+  }
   clearInput();
   sound.update({ ...soundState(), paused: true });
 }
@@ -981,13 +1050,17 @@ function soundState() {
       moved: liftRidePose(state.liftRide, true).moving,
       to: state.liftRide.to,
     } : null,
-    bloodMoon: Boolean(state.night && state.level.id === 'roof'),
+    bloodMoon: Boolean(state.night && state.level.id === 'roof' && state.mode!=='won' && !film.reel),
     chase: active ? { progress: Math.min(1, run.distance / BACKROOMS_TRACK.length), elapsed: run.elapsed,
       danger: run.danger, threat: state.ghosts[0],
+      footfall: state.ghosts[0]?.footfall, airborne: state.ghosts[0]?.y > .05,
       obstacle: part && part.at >= run.distance && part.at - run.distance <= BACKROOMS_TRACK.speed ? part.id : null,
       obstacleType: part?.kind ?? null } : null,
     level: state.levelIndex, tension: state.tension, ghosts: state.ghosts, crimson: Boolean(state.level.crimson),
-    paused: modelBlocked || state.mode === 'paused' || state.mode === 'menu' || document.hidden || Boolean(error)
+    // The ending card is out in the street. Do not bring the rooftop
+    // machinery, heartbeat or a surviving patrol back up over the decay.
+    memory: Boolean(film.reel || state.mode==='won'),
+    paused: modelBlocked || state.mode === 'paused' || state.mode === 'menu' || document.hidden || filmUnfocused || Boolean(error)
   };
 }
 
@@ -1048,6 +1121,7 @@ $('confirm-restart').onclick = async () => {
     return;
   }
   storedRun = restarted;
+  film.cancel();
   state.reset();
   state.difficulty = preferences.difficulty;
   dialogue.reset();
@@ -1074,7 +1148,7 @@ document.addEventListener('pointerlockerror', () => {
   if (state.mode === 'playing') notice(t().captureFailed, 5);
 });
 function mouseLook(dx, dy) {
-  if (modelBlocked) return;
+  if (modelBlocked || film.reel) return;
   const delta = mouseLookDelta(dx, dy, mouseSensitivity);
   if (delta) state.look(delta.yaw, delta.pitch);
 }
@@ -1111,6 +1185,7 @@ function pressBinding(code, repeat = false) {
   }
   if (modelBlocked) return Boolean(action);
   if (state.mode !== 'playing' || !action) return false;
+  if(film.reel && !repeat)endFilm('skip');
   if (!repeat && !keys.has(code)) {
     if (!held(action) && edgeActions.has(action)) edges[action] = true;
     keys.set(code, action);
@@ -1131,6 +1206,13 @@ window.addEventListener('keydown', event => {
         selectLiftFloor(floorId);
       }
     }
+    return;
+  }
+  if(film.reel && !film.layer.hidden && !event.defaultPrevented && !event.repeat && !event.isComposing &&
+      !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey &&
+      ['Enter','NumpadEnter','Space'].includes(event.code) && !$('panel').open && !chapterDialog.open) {
+    endFilm('skip');
+    event.preventDefault();
     return;
   }
   if (!event.defaultPrevented && event.code === 'Enter' && ['arrival','threshold'].includes(cinematic?.kind) && !$('panel').open) {
@@ -1162,6 +1244,12 @@ window.addEventListener('keydown', event => {
 window.addEventListener('keyup', event => releaseBinding(event.code));
 bindRightMouse($('stage'), pressBinding, releaseBinding);
 window.addEventListener('blur', transitionToMenuWhenUnfocused);
+window.addEventListener('focus', () => {
+  if(filmUnfocused) {
+    filmUnfocused=false;
+    if(state.mode==='won') { sound.update(soundState());dialogue.resume(); }
+  }
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) transitionToMenuWhenUnfocused(); });
 
 for (const button of document.querySelectorAll('[data-touch]')) {
@@ -1192,6 +1280,10 @@ for (const button of document.querySelectorAll('[data-touch]')) {
 }
 canvas.addEventListener('pointerdown', event => {
   if (modelBlocked) return;
+  if (film.reel && event.button===0) {
+    if(document.pointerLockElement===canvas)endFilm('skip');
+    return;
+  }
   if (state.mode === 'playing' && state.life === 'alive' && state.roofCombat && !state.departing &&
       event.button === 0 && event.pointerType === 'mouse' && !isMobilePlay()) edges.attack = true;
   if (state.mode !== 'playing' || event.button !== 0 || document.pointerLockElement === canvas || dragging) return;
@@ -1205,7 +1297,7 @@ canvas.addEventListener('click', event => {
   if (event.pointerType === 'mouse' || (!event.pointerType && !coarsePointer.matches)) requestMouseLook();
 });
 canvas.addEventListener('pointermove', event => {
-  if (modelBlocked) return;
+  if (modelBlocked || film.reel) return;
   if (event.pointerType === 'mouse') {
     if (state.mode !== 'playing' || isMobilePlay() || document.pointerLockElement === canvas || liftDialog.open) {
       freeMouse = null;
@@ -1257,7 +1349,6 @@ function frame(time) {
     modelBlocked = blocked;
     if (blocked) {
       dialogue.pause();
-      if (document.pointerLockElement === canvas) document.exitPointerLock();
     }
     else if (state.mode === 'playing') dialogue.resume();
   }
@@ -1267,6 +1358,9 @@ function frame(time) {
     $('model-loading').hidden = !blocked;
     if (blocked) {
       const failed = asset.status === 'error', zh = lang === 'zh';
+      // A short transfer must not cost the camera lock acquired by Start.
+      // A failed transfer needs the pointer for Retry and Return.
+      if (failed && document.pointerLockElement === canvas) document.exitPointerLock();
       screenText('model-loading-title', failed ? (zh ? '场景未能载入' : 'The scene could not load') : (zh ? '正在准备场景' : 'Preparing the scene'));
       screenText('model-loading-copy', failed ? (zh ? '连接中断了。重试载入后继续，当前进度已保留。' : 'The connection was interrupted. Retry to continue from here. Your progress is preserved.') : (zh ? '还差一点，楼里的脚步也会等你。' : 'One moment. The footsteps in the building will wait too.'));
       screenText('model-retry', zh ? '重试载入' : 'Retry loading');
@@ -1274,7 +1368,7 @@ function frame(time) {
       $('model-retry').hidden = !failed;
     }
   }
-  if (state.mode === 'playing' && !error && !modelBlocked && !liftDialog.open) {
+  if (state.mode === 'playing' && !error && !modelBlocked && !liftDialog.open && !film.reel) {
     if (state.departing && !state.liftRide && cinematic?.kind !== 'departure') beginCinematic('departure');
     if (state.level.crimson) state.viewAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     accumulator += dt;
@@ -1284,7 +1378,7 @@ function frame(time) {
       // or discard a queued interaction during the opaque slice.
       const departing = state.departing;
       if (!(cinematic?.kind === 'threshold' && cinematic.time < .40)) {
-        previousCamera = cameraSnapshot(state);
+        if (accumulator < STEP * 2) previousCamera = cameraSnapshot(state, actorTrail);
         state.step(keyboardInput());
         // Chapter assets must be checked before any step in the new room.
         if (lastChapter !== state.level.id) { accumulator = 0; break; }
@@ -1296,16 +1390,36 @@ function frame(time) {
       }
     }
   } else accumulator = 0;
-  sound.update(soundState());
+  const audible = soundState();
+  sound.update(audible);
   processEvents();
+  dialogue.followTransfer(audible.chase);
   if (state.mode === 'won' && document.pointerLockElement === canvas) document.exitPointerLock();
   updateScreen();
-  updateHUD();
+  const filmFrame = film.update(document.hidden || filmUnfocused ? 0 : dt, state, lang, modelBlocked || !!error);
+  if (typeof filmFrame==='string')endFilm(filmFrame);
   const shot = advanceCinematic(modelBlocked ? 0 : dt);
   if (time >= noticeUntil) $('notice').hidden = true;
   if (state.mode === 'playing') renderedCamera = cameraPosition(state, previousCamera, accumulator / STEP);
   else if (state.mode !== 'paused') renderedCamera = null;
-  if (!error) visual?.render(state, dt, elapsed, shot, renderedCamera, state.mode === 'menu' || chapterDialog.open);
+  updateHUD(renderedCamera?.lifeTimer);
+  if (!error && visual) {
+    // Preserve the last menu exposure while the save lock is pending.
+    // A late room draw here can stall Start and duplicate a film upload.
+    const waitingToStart = starting && state.mode === 'menu';
+    const filmCoversRoom = film.reel && (!film.layer.hidden || modelBlocked);
+    if (film.reel?.kind === 'opening' && state.mode === 'playing') visual.prepareLanding(film.reel.time);
+    if (filmFrame && typeof filmFrame==='object') film.draw(visual,filmFrame,state);
+    else if (film.still && state.mode==='won' && !chapterDialog.open) {
+      const resized=visual.resize(state.quality);
+      if(resized || lastStill!==film.still || visual.renderQuality!==state.quality) {
+        film.draw(visual,film.still,state);lastStill=film.still;visual.renderQuality=state.quality;
+      }
+    } else if (!waitingToStart && !filmCoversRoom) {
+      lastStill=null;
+      visual.render(state, dt, elapsed, shot, renderedCamera, state.mode === 'menu' || chapterDialog.open);
+    }
+  }
   const stats = visual?.frameBudget;
   const fpsLabel = showFps && stats?.fps ?
     Math.round(stats.fps) + ` FPS · ${canvas.width} × ${canvas.height}` : '';
@@ -1323,6 +1437,7 @@ window.lastLight3D = Object.freeze({
   snapshot: () => ({
     chapter: state.levelIndex, scene: state.level.id, mode: state.mode, phase: state.night ? 'night' : 'day', difficulty: state.difficulty,
     simulationTime: state.time, creatureAssets: visual?.creatureReadiness() ?? null,
+    film: film.reel ? {...film.reel, status:film.status} : null,
     x: state.x, y: state.y, z: state.z, yaw: state.yaw, pitch: state.pitch,
     mouseLocked: document.pointerLockElement === canvas, hp: state.hp, deaths: state.progress.deaths,
     injury: { time: state.hitTime, edge: visual?.grade.uniforms.bloodEdge.value ?? 0 },

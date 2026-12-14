@@ -1,3 +1,4 @@
+import {warmRotor,extractor,roomLight,beam,bootShadow,safeLamps} from './classic-facilities.js';
 import {drawBackrooms} from './backrooms-art.js';
 import {phaseActive} from './phase.js';
 import {WORK_OBJECTS} from './story.js';
@@ -33,7 +34,7 @@ export class Art{
    for(let k=0;k<5;k++){let yy=y+h-13-(k*7+id*13)%20;this.rect(x+k*18-4,yy,20,h-(yy-y),blend('#748b81','#243e50',n));this.rect(x+k*18-2,yy-2,16,2,blend('#a0a58b','#3d5365',n));for(let z=0;z<3;z++){this.rect(x+k*18+z*5,yy+5,2,3,blend('#c5bb83','#e8c27b',n));}}
    if(n>0){c.globalAlpha=n;this.rect(x+w-20,y+8,7,7,'#e6dfad');this.rect(x+w-17,y+6,5,7,night[0]);c.globalAlpha=1;}
    this.rect(x+w/2-1,y,3,h,RAMPS.iron[3]);this.line(x,y+h/2,w,RAMPS.iron[2]);this.rect(x-2,y+h,w+4,4,RAMPS.iron[3]);this.line(x-2,y+h,w+4,RAMPS.iron[0]);}
- fan(x,y,r=13){this.box(x-r-3,y-r-3,r*2+6,r*2+6,RAMPS.iron);this.rect(x-r,y-r,r*2,r*2,RAMPS.iron[3]);for(let k=0;k<4;k++){const angle=this.t*(1-this.n*.94)*5+k*Math.PI/2;for(let d=2;d<r-1;d++){const bx=x+Math.cos(angle)*d,by=y+Math.sin(angle)*d;this.rect(bx-1,by-1,4,4,RAMPS.iron[k<2?2:1]);if(d%2===0)this.rect(bx-1,by-1,2,1,RAMPS.iron[0]);}}this.box(x-2,y-2,4,4,RAMPS.rust);this.rect(x-r,y-r,1,r*2,RAMPS.iron[0]);}
+ fan(x,y,r=13){extractor(this,x,y,r);}
  desk(x,y,id){this.box(x,y,56,5,RAMPS.rust);this.rect(x+3,y+5,3,23,RAMPS.iron[2]);this.rect(x+48,y+5,3,23,RAMPS.iron[3]);this.box(x+34,y+6,16,20,RAMPS.teal);this.line(x+37,y+12,10,RAMPS.teal[3]);this.rect(x+39,y+10,4,1,RAMPS.gold[1]);this.box(x+4,y-15,19,13,RAMPS.iron);this.rect(x+6,y-13,14,8,blend('#aac49b','#476364',this.n));this.label(id%2?'17:59':'SAVE',x+7,y-7,'#436660',4);this.rect(x+11,y-2,4,2,RAMPS.iron[2]);for(let i=0;i<3;i++){this.rect(x+28+i%2,y-2-i*2,15-i*2,2,i===2?'#d4cda9':'#a9ad92');this.line(x+30,y-3-i*2,8,'#eef0cc');}this.box(x+45,y-8,5,7,RAMPS.gold);}
  lamp(x,y){this.rect(x-1,y-18,2,17,RAMPS.iron[3]);this.box(x-10,y,21,4,RAMPS.iron);this.rect(x-7,y+4,15,2,blend('#e7ddb0','#ffdda2',this.n));if(this.n>.05){this.glow(x,y+6,40,16,'#efd293',.24*this.n);this.glow(x,y+58,55,39,'#efb968',.17*this.n);}}
  wall(floor,cam){const r=RAMPS.brick;this.rect(0,0,480,270,blend('#526e66','#233e45',this.n));const par=cam*.24;for(let row=0;row<7;row++)for(let i=-1;i<18;i++){const v=(i*7+row*11+30)%3,x=i*36-(par%36)+(row%2?18:0),y=row*32;this.rect(x,y,35,31,blend([r[1],'#78816b','#737d68'][v],['#344e4d','#314b4b','#2d484a'][v],this.n));this.line(x,y,35,blend('#919781','#3c5753',this.n));this.rect(x+34,y+1,1,30,blend(r[2],r[3],this.n));if(v===1){this.rect(x+24,y+20,6,2,blend('#637261','#294448',this.n));this.rect(x+26,y+18,4,2,blend('#637261','#294448',this.n));}if(v===2){this.line(x+3,y+4,10,blend('#9a9d80','#47605a',this.n));}}
@@ -52,6 +53,7 @@ export class Art{
    this.rect(0,212,480,30,blend('#3e5c54','#203c40',this.n));this.line(0,213,480,blend('#87947b','#435b54',this.n));
  }
  platform(p){const {x,y,w,phase,surface}=p,xx=x-this.cam;const isActive=phaseActive(p,this.gameplayNight);if(xx>500||xx+w< -20||!isActive||y<(this.viewTop??-1e6)-25||y>(this.viewBottom??1e6))return;const r=phase==='night'?RAMPS.blue:phase==='day'?RAMPS.gold:RAMPS.iron;
+   if(!phase)beam(this,xx,y,w,x,surface==='carpet');
    if(phase){this.glow(xx+w/2,y+3,w*.65,13,phase==='night'?'#78a9c4':'#e8bd72',.08);this.box(xx,y,w,7,r);for(let k=0;k<w-6;k+=12){this.rect(xx+3+k,y+3,6,2,r[2]);this.rect(xx+3+k,y,3,1,r[0]);}}
    else if(this.floor===1&&surface==='carpet')this.archiveCarpet(xx,x,y,w);
    else{this.box(xx,y,w,18,surface==='carpet'?RAMPS.teal:RAMPS.iron);this.rect(xx+1,y+3,w-2,4,blend('#798b77','#4c685e',this.n));for(let k=0;k<w;k+=24){const variant=Math.floor((x+k)/24)%3;this.line(xx+k+3,y+2,variant===0?14:variant===1?8:18,'#b4b79a');this.rect(xx+k+19,y+8,3,3,RAMPS.iron[3]);this.rect(xx+k+19,y+8,2,1,RAMPS.rust[0]);this.rect(xx+k+20,y+11,2,4,RAMPS.rust[2]);if(surface==='grate'){for(let j=0;j<3;j++)this.rect(xx+k+3+j*5,y+7,2,7,RAMPS.iron[3]);}else if(variant===1){this.rect(xx+k+5,y+12,9,2,RAMPS.iron[3]);this.rect(xx+k+8,y+10,6,3,RAMPS.iron[3]);}}}}
@@ -164,7 +166,7 @@ export class Art{
   this.rect(x-1,y+7,3,5,iron[2]);this.line(x-1,y+7,3,iron[0]);
   this.rect(x-1,y+d.h-10,3,5,iron[2]);this.line(x-1,y+d.h-10,3,iron[0]);
  }
- hazard(h,active,floor){const x=h.x-this.cam;if(x<-60||x>520||h.y<(this.viewTop??-1e6)-35||h.y>(this.viewBottom??1e6))return;this.c.save();this.c.translate(0,h.y==null?0:h.y+18-228);this.box(x,222,h.w,6,RAMPS.rust);for(let k=3;k<h.w-3;k+=7)this.rect(x+k,223,3,2,RAMPS.gold[1]);if(h.type==='steam'){this.pipe(x+h.w/2-4,207,8,17,true);if(active)for(let k=0;k<4;k++){const rise=(this.t*38+k*11)%48;this.rect(x+7+Math.sin(this.t*3+k)*5,207-rise,12+k*2,4,'#d0d5bd');}}
+ hazard(h,active){const x=h.x-this.cam;if(x<-60||x>520||h.y<(this.viewTop??-1e6)-35||h.y>(this.viewBottom??1e6))return;this.c.save();this.c.translate(0,h.y==null?0:h.y+18-228);this.box(x,222,h.w,6,RAMPS.rust);for(let k=3;k<h.w-3;k+=7)this.rect(x+k,223,3,2,RAMPS.gold[1]);if(h.type==='steam'){this.pipe(x+h.w/2-4,207,8,17,true);if(active)for(let k=0;k<4;k++){const rise=(this.t*38+k*11)%48;this.rect(x+7+Math.sin(this.t*3+k)*5,207-rise,12+k*2,4,'#d0d5bd');}}
    else if(h.type==='fan'){this.fan(x+h.w/2,208,13);if(active)this.glow(x+h.w/2,208,35,28,'#d57c63',.12);}
    else if(h.type==='wire'){for(let k=0;k<3;k++){const yy=217+k*3+Math.sin(this.t*18+k)*2;this.line(x+3,yy,h.w-6,active?'#9fc9d1':'#4d625f');}if(active&&Math.floor(this.t*16)%2)this.glow(x+h.w/2,216,30,12,'#8ed8e8',.2);}
    else{this.box(x+3,205,h.w-6,17,RAMPS.iron);for(let k=0;k<4;k++)this.rect(x+6+k*7+(active?Math.floor(this.t*15)%3:0),210,3,8,RAMPS.rust[active?0:2]);}
@@ -259,17 +261,18 @@ export class Art{
     this.previewTime=(this.previewTime??s.time)+Math.max(0,Math.min(.1,dt));
     this.t=this.previewTime;
    }else{this.previewTime=null;this.t=s.time;}
-this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.floor(s.camera);this.viewTop=s.cameraY||0;this.viewBottom=this.viewTop+280;const c=this.c;c.imageSmoothingEnabled=false;if(drawStoryScene(this,s))return;if(s.backrooms){drawBackrooms(this,s);return;}const shot=mourningShot(s);if(s.expanded)sceneryBackdrop(this,s);else this.wall(s.floor,this.cam);
-   c.save();c.beginPath();c.rect(0,0,480,246);c.clip();c.translate(0,-Math.floor(s.cameraY||0));
+   warmRotor(this,dt,s.reducedEffects||(!preview&&s.mode!=='playing'),s.night);
+   this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.floor(s.camera);this.viewTop=s.cameraY||0;this.viewBottom=this.viewTop+280;const c=this.c;c.imageSmoothingEnabled=false;if(drawStoryScene(this,s))return;if(s.backrooms){drawBackrooms(this,s,preview);return;}const shot=mourningShot(s);if(s.expanded)sceneryBackdrop(this,s);else this.wall(s.floor,this.cam);
+   c.save();c.beginPath();c.rect(0,0,480,preview?270:246);c.clip();c.translate(0,-Math.floor(s.cameraY||0));
    if(s.expanded)sectorDecor(this,s);else this.officeMezzanine(s);
-   if(s.expanded)this.serviceRoute(s);
+   if(s.expanded){roomLight(this,s);this.serviceRoute(s);}
    for(const p of s.platforms)this.platform(p);
    for(const w of s.walls||[])if(phaseActive(w,s.night))this.box(w.x-this.cam,w.y,w.w,w.h,RAMPS.iron);
-   for(const lamp of s.checkpoints||[]){const x=lamp.x-this.cam;if(x<-30||x>510||lamp.y<this.viewTop-50||lamp.y>this.viewBottom)continue;this.pipe(x+4,lamp.y-8,5,36,true);this.box(x-4,lamp.y-15,18,11,RAMPS.iron);this.rect(x,lamp.y-12,10,5,'#ffe1a0');this.glow(x+5,lamp.y+5,42,53,'#efc879',lamp.id===s.checkpointId?.2:.09);this.label('SAFE',x-3,lamp.y-20,'#dac997',5);}
+   safeLamps(this,s);
    this.officePhonograph(s);
    for(const e of s.evidence||[])if(!e.got)this.item({...e,kind:'note'},0);
    for(const d of s.doors||[])this.swingDoor(d);
-   for(const h of s.hazards){const cycle=(s.time+(h.offset||0))%(h.period||1),phase=h.day?!s.night:s.night;this.hazard({...h,warningNow:phase&&!h.disabled&&h.period&&cycle<h.warning},!h.disabled&&phase&&(!h.period||cycle>h.warning&&cycle<h.warning+1.4),s.floor);}
+   for(const h of s.hazards){const cycle=(s.time+(h.offset||0))%(h.period||1),phase=h.day?!s.night:s.night;this.hazard({...h,warningNow:phase&&!h.disabled&&h.period&&cycle<h.warning},!h.disabled&&phase&&(!h.period||cycle>h.warning&&cycle<h.warning+1.4));}
    for(let i=-1;!s.expanded&&i<6;i++){if(s.floor===1&&this.cam>3300&&this.cam<4140)continue;const wx=i*239-((this.cam*.72)%239);if(s.floor===0){this.box(wx+30,185,44,27,RAMPS.iron);this.label(i%2?'B-13':'PURGE',wx+37,199,'#9fb09a',5);this.pipe(wx+82,151,7,61,true);}else if(s.floor===1){this.box(wx+18,183,64,29,RAMPS.teal);this.rect(wx+24,189,24,4,RAMPS.iron[3]);this.label(i%2?'NO EXIT':'ARCHIVE',wx+27,204,'#aeb89d',5);}else{this.box(wx+20,190,68,22,RAMPS.iron);for(let k=0;k<4;k++)this.rect(wx+27+k*14,181-k%2*3,8,10,RAMPS.cloth);}}
    if(this.n>0&&!s.expanded){c.globalAlpha=this.n*.2;this.rect(0,0,480,246,'#132d43');c.globalAlpha=1;for(let i=0;i<4;i++){const fx=(i*137-(this.cam*.18)%137+500)%500;this.rect(fx,70+i*33,28,2,'#7794a044');}}
    for(let i=0;i<s.items.length;i++)this.item(s.items[i],i);
@@ -277,6 +280,7 @@ this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.fl
    c.save();c.translate(0,(s.exitY??200)-200);this.elevator(s.exitX,s.expanded?s.station.done:s.items.every(i=>i.got),s.floor,s.door,s.controlKeys?.interact);
    if(s.floor===2&&(!s.expanded||s.sector===5)){const x=s.exitX-100-this.cam;this.box(x-6,193,14,35,RAMPS.iron);this.rect(x-2,197,6,6,s.events?.includes('emergency-light')?'#f3d98e':'#716d55');this.label(`${s.controlKeys?.interact??'E'} · LIGHT`,x-16,187,'#d3c59d',5);}c.restore();if(s.expanded)sectorActors(this,s);
    if(shot)drawMourningShot(this,shot);else{
+    bootShadow(this,s);
     this.player(s.player,s.reducedEffects);
     if(s.death?.kind==='ghost'){
      const p=s.player,k=Math.min(1,s.death.time/.15),x=p.x-this.cam;
@@ -288,10 +292,29 @@ this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.fl
    for(const p of s.particles)this.rect(p.x-this.cam,p.y-(s.cameraY||0),p.size??2,p.size??2,p.color);
    if(s.expanded)sceneryCanopy(this,s);
    for(let i=-1;!s.expanded&&i<4;i++){const x=i*390-((this.cam*1.13)%390)-12;this.pipe(x,-4,9,68,true,[RAMPS.iron[1],RAMPS.iron[2],RAMPS.iron[3],'#19393f']);this.pipe(x,63,34,7,false,[RAMPS.iron[1],RAMPS.iron[2],RAMPS.iron[3],'#19393f']);}
+   if(preview)return;
    if(!shot)drawLifeShading(this,s);
    this.rect(0,246,480,24,'#142e34');this.line(0,246,480,'#49665f');for(let i=0;i<3;i++){const lit=i<s.player.hp;this.box(10+i*14,252,10,10,lit?RAMPS.rust:RAMPS.iron);this.rect(13+i*14,254,4,5,lit?'#f0c477':'#31494c');if(lit)this.glow(15+i*14,255,10,8,'#eab86e',.12);}this.label(`HP ${s.player.hp}/3`,54,260,s.player.hp===1?'#ef897c':'#d7c79c',6);this.label(s.lang==='zh'?s.shortZh:s.short,92,259,'#b4c6af',6);this.label(`${s.items.filter(i=>i.got).length}/3`,450,259,'#e9c28a',7);
    if(s.expanded)this.routeObjective(s);
-   if(s.messageTimer>0&&!s.scene&&shot?.kind!=='capture'){const lines=this.wrap(s.message,430,7);const h=lines.length*11+12;this.rect(12,28,456,h,'#142b34ee');this.line(12,28,456,'#a8a783');lines.forEach((line,i)=>this.label(line,22,41+i*11,'#e8dfb9',7));}
+   if(!s.scene&&shot?.kind!=='capture'){
+     let y=28;
+     if(s.messageTimer>0){
+       const lines=this.wrap(s.message,430,7),h=lines.length*11+10;
+       this.rect(12,y,456,h,'#101c21ed');
+       this.line(12,y,456,'#897453');
+       this.rect(12,y,2,h,'#c3a265');
+       lines.forEach((line,i)=>this.label(line,22,y+13+i*11,'#ece3c8',7));
+       y+=h+2;
+     }
+     if(s.voiceCaption&&!(s.messageTimer>0&&s.message.includes(s.voiceCaption))){
+       const words=s.voiceCaption;
+       c.font='8px monospace';
+       const w=Math.ceil(c.measureText(words).width)+25;
+       this.rect(12,y,w,15,'#0d171df2');
+       for(const [i,h] of [3,7,5,9,3].entries())this.rect(17+i*2,y+8-(h+1)/2,1,h,'#ebae69');
+       this.label(words,32,y+11,'#ffe7b8',8);
+     }
+   }
    if(s.player.lifeState==='alive'&&([ ...s.items.filter(i=>i.present!==false&&!i.got),...(s.evidence||[]).filter(i=>!i.got)].some(i=>Math.hypot(i.x-s.player.x,i.y-s.player.y-14)<38)||(s.doors||[]).some(d=>d.phase==='closed'&&Math.abs(d.x-s.player.x)<43&&Math.abs(d.y-s.player.y)<65)||(s.player.hp<s.player.maxHp&&(s.checkpoints||[]).some(l=>Math.hypot(l.x-s.player.x,l.y-s.player.y)<28))))this.label(`[${s.controlKeys?.interact??'E'}]`,s.player.x-this.cam-1,s.player.y-(s.cameraY||0)-8,'#f2d89e',6);
    const eye=s.officeGaze;
    if(eye?.looking&&s.player.lifeState==='alive'){

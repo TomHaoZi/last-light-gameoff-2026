@@ -1,0 +1,557 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "prior": "96d29698652a8ee3e281fc813af747723a4860fae367463298812e26e9e7ee1b",
+  "method": "Three new desktop Chrome profiles per build. Instrumented chapter selections at 2560 × 1440 High. First callback measures the instrumented draw return, not a screen scanout. The interval window for each room starts at first simulation and ends at the next selection. logMS lists timed WebGL getProgramInfoLog calls taking more than 6 ms. A wait can include unrelated queued GPU work. longEntryIntervalsMS lists entry frames above 33.5 ms before the first screenshot, rounded to milliseconds. idleTasksMS covers long animation frames involving render-idle.js. slowHaloDrawsMS captures draws identified as BloodMoon that took at least 3 ms. Pan and shift samples run after entry. Crimson stays at night. These runs are independent of the complete campaigns.",
+  "before": [
+    {
+      "boiler": {
+        "firstCallbackMS": 152,
+        "startMS": 489,
+        "logMS": [
+          21,
+          35,
+          24,
+          16,
+          7
+        ],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      },
+      "office": {
+        "firstCallbackMS": 105,
+        "startMS": 1039,
+        "logMS": [
+          34,
+          60,
+          41,
+          36,
+          44,
+          26,
+          40,
+          14
+        ],
+        "longEntryIntervalsMS": [
+          67,
+          50,
+          50,
+          50
+        ],
+        "idleTasksMS": [
+          80,
+          59,
+          62,
+          58
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 60,
+        "startMS": 412,
+        "logMS": [
+          35,
+          22,
+          14
+        ],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [
+          53
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 188,
+        "startMS": 545,
+        "logMS": [
+          34,
+          25,
+          38,
+          31,
+          24,
+          23,
+          29
+        ],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [
+          55,
+          51
+        ],
+        "slowHaloDrawsMS": [
+          36
+        ],
+        "panMaxMS": 33.3,
+        "nearShiftMaxMS": 33.3
+      }
+    },
+    {
+      "boiler": {
+        "firstCallbackMS": 147,
+        "startMS": 569,
+        "logMS": [
+          44,
+          22,
+          27,
+          24
+        ],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      },
+      "office": {
+        "firstCallbackMS": 101,
+        "startMS": 1017,
+        "logMS": [
+          34,
+          51,
+          42,
+          37,
+          46,
+          27,
+          35,
+          19
+        ],
+        "longEntryIntervalsMS": [
+          67,
+          67,
+          50
+        ],
+        "idleTasksMS": [
+          70,
+          55,
+          65,
+          56
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 33.3,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 64,
+        "startMS": 411,
+        "logMS": [
+          44,
+          15
+        ],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [
+          62
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 184,
+        "startMS": 513,
+        "logMS": [
+          35,
+          33,
+          44,
+          23,
+          26,
+          33,
+          17
+        ],
+        "longEntryIntervalsMS": [
+          50,
+          50
+        ],
+        "idleTasksMS": [
+          54,
+          62,
+          53
+        ],
+        "slowHaloDrawsMS": [
+          27
+        ],
+        "panMaxMS": 33.4,
+        "nearShiftMaxMS": 33.4
+      }
+    },
+    {
+      "boiler": {
+        "firstCallbackMS": 147,
+        "startMS": 574,
+        "logMS": [
+          32,
+          23,
+          27,
+          13
+        ],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      },
+      "office": {
+        "firstCallbackMS": 102,
+        "startMS": 1021,
+        "logMS": [
+          34,
+          45,
+          42,
+          36,
+          47,
+          32,
+          43,
+          9
+        ],
+        "longEntryIntervalsMS": [
+          67,
+          50,
+          50,
+          50
+        ],
+        "idleTasksMS": [
+          65,
+          57,
+          66,
+          53,
+          62
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 50,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 65,
+        "startMS": 406,
+        "logMS": [
+          38,
+          27,
+          8
+        ],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [
+          58
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 192,
+        "startMS": 510,
+        "logMS": [
+          39,
+          39,
+          17,
+          33,
+          23,
+          19,
+          19
+        ],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [
+          58,
+          54
+        ],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      }
+    }
+  ],
+  "previousPackage": "58489a4f246d839a4f845b4361695a53effbfc0fbaee7d1151947d794b1aaf15",
+  "previousCandidate": [
+    {
+      "boiler": {
+        "firstCallbackMS": 6,
+        "startMS": 695,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      },
+      "office": {
+        "firstCallbackMS": 107,
+        "startMS": 1011,
+        "logMS": [],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 33.4,
+        "nearShiftMaxMS": 16.7
+      },
+      "crimson": {
+        "firstCallbackMS": 62,
+        "startMS": 415,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 237,
+        "startMS": 596,
+        "logMS": [
+          32,
+          18,
+          27,
+          15,
+          23
+        ],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      }
+    },
+    {
+      "boiler": {
+        "firstCallbackMS": 108,
+        "startMS": 668,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      },
+      "office": {
+        "firstCallbackMS": 108,
+        "startMS": 1049,
+        "logMS": [],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 33.4,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 63,
+        "startMS": 416,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 190,
+        "startMS": 528,
+        "logMS": [
+          38,
+          27,
+          22,
+          28,
+          18
+        ],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      }
+    },
+    {
+      "boiler": {
+        "firstCallbackMS": 150,
+        "startMS": 860,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      },
+      "office": {
+        "firstCallbackMS": 104,
+        "startMS": 1014,
+        "logMS": [],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 33.3,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 65,
+        "startMS": 414,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 190,
+        "startMS": 531,
+        "logMS": [
+          33,
+          23,
+          37,
+          26,
+          25
+        ],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 33.4,
+        "nearShiftMaxMS": 16.7
+      }
+    }
+  ],
+  "after": [
+    {
+      "boiler": {
+        "firstCallbackMS": 101,
+        "startMS": 620,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      },
+      "office": {
+        "firstCallbackMS": 92,
+        "startMS": 1081,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      },
+      "crimson": {
+        "firstCallbackMS": 59,
+        "startMS": 404,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 178,
+        "startMS": 529,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      }
+    },
+    {
+      "boiler": {
+        "firstCallbackMS": 4,
+        "startMS": 591,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      },
+      "office": {
+        "firstCallbackMS": 108,
+        "startMS": 1082,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 33.3,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 58,
+        "startMS": 412,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 197,
+        "startMS": 537,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      }
+    },
+    {
+      "boiler": {
+        "firstCallbackMS": 18,
+        "startMS": 697,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      },
+      "office": {
+        "firstCallbackMS": 104,
+        "startMS": 1021,
+        "logMS": [],
+        "longEntryIntervalsMS": [
+          50
+        ],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.8
+      },
+      "crimson": {
+        "firstCallbackMS": 61,
+        "startMS": 429,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": null
+      },
+      "roof": {
+        "firstCallbackMS": 179,
+        "startMS": 541,
+        "logMS": [],
+        "longEntryIntervalsMS": [],
+        "idleTasksMS": [],
+        "slowHaloDrawsMS": [],
+        "panMaxMS": 16.8,
+        "nearShiftMaxMS": 16.7
+      }
+    }
+  ]
+}

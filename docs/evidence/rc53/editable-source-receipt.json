@@ -1,0 +1,47 @@
+{
+  "method": "Blender 4.5.17 LTS reopened each public copy. Compared mesh and shape-key coordinates, polygon/group counts, armatures and packed image hashes with the original. Verified the expanded files for private path markers.",
+  "files": [
+    {
+      "path": "art/blender/archive-nurse-rounds.blend",
+      "bytes": 24004589,
+      "sha256": "9529acb287c8e1853390ef43c7df369d3e74de1a1f861c007cb8ed690415b3ac",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/janitor-service-pair.blend",
+      "bytes": 1665795,
+      "sha256": "eb6c47aa15b8f9bfd39eaae416ff29564780ea25b1507c24f6a6a2b029ef9c59",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/last-minute.blend",
+      "bytes": 767238,
+      "sha256": "f6fa5e83ee512331e6498a969f7da2903607e626063ef51e12827d17f5d455ac",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/night-service.blend",
+      "bytes": 578178,
+      "sha256": "3996fe4c5d143f3e57f1a3a497d5f95a842c44597f6db056086b15ad1f677eec",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/portrait-kit.blend",
+      "bytes": 450858,
+      "sha256": "da9aa53c6552156d2106d46ddd2de6505d6ec5f6f9d3e577ffdb017df5773047",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/transfer-gallery.blend",
+      "bytes": 419978,
+      "sha256": "5881611af5b597dbbb1d764d4e065c45688623873b776bd3a731670e6f1d0636",
+      "reopened": true
+    },
+    {
+      "path": "art/blender/west-district.blend",
+      "bytes": 505669,
+      "sha256": "0629998e375d3a1283b41b427d665498246cbc6eb813011139552358853cfb89",
+      "reopened": true
+    }
+  ]
+}

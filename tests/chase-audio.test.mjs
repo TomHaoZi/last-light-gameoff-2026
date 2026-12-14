@@ -127,3 +127,34 @@ test('chase tempo climbs on bar boundaries without duplicating pulses or warning
   assert.ok(calls.filter(call => call === 'scream').length >= 3);
   score.update(null);
 });
+
+test('pursuit boots use planted contacts, suppress mid-vault steps and resume without a second cry', () => {
+  for (const spatial of [true, false]) {
+    const rate = 24_000;
+    const context = new OfflineAudioContext(2, rate, rate);
+    const score = new ChaseScore(context, {
+      music: context.createGain(), effects: context.createGain(),
+      noise: context.createBuffer(1, rate, rate), spatial
+    });
+    const steps = [], calls = [];
+    score.stepBehind = (_at, step) => steps.push(step);
+    score.roar = (_at, kind, _danger, mark) => calls.push([kind, mark.at]);
+    score.beat = () => {};
+    const run = (elapsed, footfall, airborne = false) => score.update({ ...base, elapsed, footfall, airborne });
+    run(0, 0);
+    run(.12, 1);
+    run(.13, 1);
+    run(.44, 2, true);
+    score.update(null);
+    run(.46, 2, true);
+    run(.55, 3, true);
+    run(.81, 4);
+    run(.82, 4);
+    run(1.56, 7);
+    run(8.96, 44);
+    run(10.23, 47);
+    score.update(null);
+    assert.deepEqual(steps, [1, 4, 7, 44, 47]);
+    assert.deepEqual(calls, [['howl', .43], ['scream', 8.91]]);
+  }
+});

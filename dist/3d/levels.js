@@ -1,6 +1,7 @@
 import { doorTopology } from './door-topology.js';
 
 export const TILE = 2.4;
+export const INTERIOR_WALL_HEIGHT = 3.28;
 export const ROOF_WALL_HEIGHT = 1.38;
 
 const DAY = "day";

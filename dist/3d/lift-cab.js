@@ -130,9 +130,9 @@ export class LiftCab {
     // Overhead fluorescent diffuser + real warm cab PointLight
     box(darkIron, 0, 2.51, 1.02, 1.02, 0.05, 0.38);
     this.overheadLamp = box(ceilingLightMat, 0, 2.48, 1.02, 0.90, 0.03, 0.26);
-    this.cabLight = new THREE.PointLight('#ffe4b8', 5.4, 5.2, 1.5);
-    this.cabLight.position.set(0, 2.34, 0.98);
-    this.group.add(this.cabLight);
+    // The lamp lives on the persistent lighting rig. Switching the whole
+    // inventory of point lights would recompile every surface on boarding.
+    this.cabLight = new THREE.PointLight('#ffe4b8', 0, 5.2, 1.5);
 
     // Interior brass button panel on the left wall (passenger's right when facing door)
     box(darkIron, -0.84, 1.22, 0.42, 0.04, 0.62, 0.24);
@@ -245,10 +245,12 @@ export class LiftCab {
     this.group.rotation.set(0, anchorYaw, 0);
     this.group.visible = true;
     this.group.updateMatrixWorld(true);
+    this.cabLight.position.set(0, 2.34, .98).applyMatrix4(this.group.matrixWorld);
   }
 
   hide() {
     this.group.visible = false;
+    this.cabLight.intensity = 0;
   }
 
   update(pose, ride, time, blood = 0, reduced = false) {

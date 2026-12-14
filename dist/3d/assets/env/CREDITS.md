@@ -1,6 +1,8 @@
 # Environment model credits
 
-**Local model workshop (unpublished).** Passenger lift, roof headhouse, modular floors/walls, registry door joinery, floor-specific facilities, service equipment, three workstation cabinets and their moving mechanisms are project-authored geometry. The registry leaves use the credited Poly Haven wood maps; the wrapped service wrench retains Will Evarts’ CC0 Pipe Wrench. Pre-existing meshes and credits below are retained. Editable assemblies and rebuild scripts are catalogued in the repository's `docs/model-pass-inventory.md`.
+**The last minute.** The booth and fire doors in `last-minute.glb`, service equipment in `night-service.glb`, six blocks in `west-district.glb`, overhead equipment in `transfer-gallery.glb`, and the fitted cap, hair, wire frames and coif in `portrait-kit.glb` are original LAST LIGHT work. The editable scenes live under `art/blender/` with matching generators under `scripts/blender/`. Classic uses a pixel atlas derived from Blender renders and hand-authored moving parts. The film cast uses the existing credited character meshes. See the surface credits for photographic materials.
+
+**Model workshop.** Passenger lift, roof headhouse, modular floors/walls, registry door joinery, floor-specific facilities, service equipment, three workstation cabinets and their moving mechanisms are project-authored geometry. The registry leaves use the credited Poly Haven wood maps; the wrapped service wrench retains Will Evarts’ CC0 Pipe Wrench. Pre-existing meshes and credits below are retained. Editable assemblies and rebuild scripts are catalogued in the repository's `docs/model-pass-inventory.md`.
 
 Poly Haven makes these models available for modification and redistribution under Creative Commons CC0 1.0. [Poly Haven asset license](https://polyhaven.com/license) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 

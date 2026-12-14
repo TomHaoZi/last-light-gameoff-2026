@@ -47,12 +47,14 @@ function makeMaterials(visual) {
   return paint;
 }
 
-function laminate(visual) {
+function* laminate(visual) {
   const image = document.createElement('canvas');
   image.width = image.height = 256;
   const ctx = image.getContext('2d');
   const pixels = ctx.createImageData(image.width, image.height);
+  const { data } = pixels;
   for (let row = 0; row < image.height; row++) {
+    if (row && row % 64 === 0) yield;
     for (let col = 0; col < image.width; col++) {
       const grain = row + 5 * Math.sin(col * .024 + row * .08);
       const ring = Math.abs(Math.sin(grain * .32 + Math.sin(col * .032)));
@@ -60,7 +62,10 @@ function laminate(visual) {
       const blotch = .07 * Math.sin(Math.hypot((col - 148) * .12, (row - 84) * .4));
       const patina = .9 + .065 * Math.sin(grain * 2.92) + blotch - rings;
       const at = (row * image.width + col) * 4;
-      pixels.data.set([245 * patina, 223 * patina, 201 * patina, 255], at);
+      data[at] = 245 * patina;
+      data[at+1] = 223 * patina;
+      data[at+2] = 201 * patina;
+      data[at+3] = 255;
     }
   }
   ctx.putImageData(pixels, 0, 0);
@@ -415,10 +420,10 @@ function archiveCeiling(visual, x, z) {
   return replaceServiceEquipment(visual, 'ArchiveSuspension', kit.group, [0, -4.8]);
 }
 
-function deskRegister(visual, x, z) {
+function deskRegister(visual, x, z, surface) {
   const kit = new Kit(visual, 'F4 records desk', x, z);
   const { wood, steel, graphite, brass, paint, polymer, paper, red, enamel } = kit.materials;
-  wood.map = laminate(visual);
+  wood.map = surface;
   kit.rect(graphite, 0, .075, .06, 1.99, .13, .75, .019);
   kit.rect(wood, 0, .49, .06, 1.92, .77, .74, .055);
   kit.rect(wood, 0, .95, .07, 2.21, .12, .88, .026);
@@ -673,16 +678,20 @@ function rooftopIrrigation(visual, x, z) {
   kit.finish({ castShadow: false });
 }
 
-export function decorateModels(visual) {
+export function* decorateModels(visual) {
   const { x, z } = visual.decoded.spawn;
   const mounts = [];
+  if(visual.crimson)return Promise.resolve(mounts);
   if (visual.theme === 0) {
     mounts.push(pressureManifold(visual, x - 3.96, z - 5.72));
     mounts.push(servicePortal(visual, x + 1.20, z - 5.96));
     const wall = visual.decoded.get(20, 5);
     if (wall?.kind === '#') mounts.push(coolingBank(visual, wall.x, wall.z + 1.23));
   } else if (visual.theme === 1) {
-    deskRegister(visual, x - 2.52, z - 4.63);
+    const surface = yield* laminate(visual);
+    yield;
+    deskRegister(visual, x - 2.52, z - 4.63, surface);
+    yield;
     mounts.push(archiveCeiling(visual, x - .52, z - 7.40));
     const cabinet = visual.decoded.get(9, 16);
     if (cabinet?.kind === '.') filingCabinet(visual, cabinet.x, cabinet.z + .76);
@@ -690,6 +699,7 @@ export function decorateModels(visual) {
     if (wall?.kind === '#') mounts.push(handoverBoard(visual, wall.x, wall.z + 1.25));
   } else {
     rooftopIntake(visual, x + 4.82, z - 5.13);
+    yield;
     rooftopBed(visual, x - 3.58, z - 4.42);
     const wall = visual.decoded.get(9, 6);
     if (wall?.kind === '#') rooftopIrrigation(visual, wall.x + 1.23, wall.z);

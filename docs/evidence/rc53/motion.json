@@ -1,0 +1,224 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "method": "Measured poses sampled from the live rig. Hz denotes animation samples per second. Positions and clearances are in metres except contact entries marked mm. slipMax is horizontal drift of a planted ankle. gripRange is distance between knuckle markers. maxWristTravel is in m/s and twist is in degrees. approach covers 217 poses at 240 Hz.",
+  "rates": [
+    {
+      "hz": 30,
+      "footSamples": 224,
+      "holdSamples": 69,
+      "gripRange": [
+        0.02383817574570135,
+        0.028662451632386315
+      ],
+      "slip95": 0.0008623321175959995,
+      "slipMax": 0.002012025220336113,
+      "maxWristTravel": 1.8205282207913047,
+      "maxWristTwist": 28.9917895158935
+    },
+    {
+      "hz": 60,
+      "footSamples": 445,
+      "holdSamples": 139,
+      "gripRange": [
+        0.02383817574570135,
+        0.02867190416741698
+      ],
+      "slip95": 0.0019367638361935681,
+      "slipMax": 0.002071119887013245,
+      "maxWristTravel": 1.8206408669212801,
+      "maxWristTwist": 28.9917895158935
+    },
+    {
+      "hz": 144,
+      "footSamples": 1067,
+      "holdSamples": 334,
+      "gripRange": [
+        0.023839801872636693,
+        0.028675431641252365
+      ],
+      "slip95": 0.002094718082396271,
+      "slipMax": 0.0027349549464053976,
+      "maxWristTravel": 1.820813409944341,
+      "maxWristTwist": 28.99253318774658
+    }
+  ],
+  "crossRateError": 0,
+  "contacts": [
+    {
+      "kind": "normal",
+      "time": 10.58,
+      "samples": 1814,
+      "hits": 32,
+      "mm": 0.74,
+      "wristDegrees": 66.6
+    },
+    {
+      "kind": "normal",
+      "time": 10.63,
+      "samples": 1814,
+      "hits": 42,
+      "mm": -0.09,
+      "wristDegrees": 66.7
+    },
+    {
+      "kind": "normal",
+      "time": 10.97,
+      "samples": 1814,
+      "hits": 45,
+      "mm": -0.08,
+      "wristDegrees": 68
+    },
+    {
+      "kind": "normal",
+      "time": 11.6,
+      "samples": 1814,
+      "hits": 44,
+      "mm": 0.03,
+      "wristDegrees": 71.3
+    },
+    {
+      "kind": "normal",
+      "time": 12.4,
+      "samples": 1814,
+      "hits": 40,
+      "mm": 0.15,
+      "wristDegrees": 76.7
+    },
+    {
+      "kind": "normal",
+      "time": 13.29,
+      "samples": 1814,
+      "hits": 39,
+      "mm": 0.23,
+      "wristDegrees": 77.4
+    },
+    {
+      "kind": "opening",
+      "time": 10.52,
+      "samples": 172,
+      "hits": 32,
+      "mm": 0.56,
+      "wristDegrees": 69.1
+    },
+    {
+      "kind": "opening",
+      "time": 10.68,
+      "samples": 172,
+      "hits": 32,
+      "mm": 0.35,
+      "wristDegrees": 69.6
+    },
+    {
+      "kind": "opening",
+      "time": 10.95,
+      "samples": 174,
+      "hits": 37,
+      "mm": 0.02,
+      "wristDegrees": 70.9
+    },
+    {
+      "kind": "opening",
+      "time": 11.34,
+      "samples": 174,
+      "hits": 37,
+      "mm": 0.05,
+      "wristDegrees": 70.5
+    },
+    {
+      "kind": "opening",
+      "time": 11.75,
+      "samples": 174,
+      "hits": 35,
+      "mm": 0.1,
+      "wristDegrees": 69.7
+    },
+    {
+      "kind": "opening",
+      "time": 12.4,
+      "samples": 174,
+      "hits": 35,
+      "mm": 0.1,
+      "wristDegrees": 69.7
+    },
+    {
+      "kind": "complete",
+      "time": 8.27,
+      "samples": 1726,
+      "hits": 11,
+      "mm": 1.17,
+      "wristDegrees": 18.5
+    },
+    {
+      "kind": "complete",
+      "time": 8.43,
+      "samples": 1718,
+      "hits": 80,
+      "mm": 0.98,
+      "wristDegrees": 18.4
+    },
+    {
+      "kind": "complete",
+      "time": 8.64,
+      "samples": 1716,
+      "hits": 81,
+      "mm": 1.05,
+      "wristDegrees": 20.8
+    },
+    {
+      "kind": "complete",
+      "time": 8.83,
+      "samples": 1718,
+      "hits": 86,
+      "mm": 0.96,
+      "wristDegrees": 29.8
+    },
+    {
+      "kind": "complete",
+      "time": 9.05,
+      "samples": 1718,
+      "hits": 84,
+      "mm": 1.04,
+      "wristDegrees": 40.3
+    },
+    {
+      "kind": "complete",
+      "time": 9.39,
+      "samples": 1718,
+      "hits": 79,
+      "mm": 0.91,
+      "wristDegrees": 29.6
+    },
+    {
+      "kind": "complete",
+      "time": 9.7,
+      "samples": 1718,
+      "hits": 79,
+      "mm": 0.97,
+      "wristDegrees": 29.4
+    },
+    {
+      "kind": "complete",
+      "time": 10.04,
+      "samples": 1718,
+      "hits": 81,
+      "mm": 1.1,
+      "wristDegrees": 54
+    }
+  ],
+  "approach": {
+    "poses": 217,
+    "lid": 0.002574245723402188,
+    "hook": 0.008875444903880012,
+    "grip": 0.0011705457751250512
+  },
+  "firstPersonHand": {
+    "tool": "Blender 4.5.17 LTS",
+    "solver": "scripts/blender/finger_poses.py",
+    "method": "BVH tests count overlapping nonadjacent skin triangles. The working and braced influences sum to at most one, with the balance in the rest pose. The separately held pose is applied without interpolation.",
+    "step": 0.1,
+    "blendSamples": 66,
+    "heldSamples": 1,
+    "overlapPairs": 0
+  }
+}

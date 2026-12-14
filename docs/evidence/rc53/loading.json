@@ -1,0 +1,129 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "harness": "scripts/browser-model-readiness.mjs",
+  "errors": [],
+  "shaderErrors": [],
+  "cases": [
+    {
+      "name": "roof-delay",
+      "chapter": "roof",
+      "kind": "delay",
+      "attempts": 1,
+      "day": [
+        "1/5",
+        "15/9",
+        "8/1",
+        "25/1"
+      ],
+      "night": [
+        "14/6",
+        "20/11",
+        "8/1",
+        "25/1"
+      ],
+      "passed": true,
+      "blockedInput": true,
+      "authored": 6,
+      "actors": 6
+    },
+    {
+      "name": "roof-permanent",
+      "chapter": "roof",
+      "kind": "permanent",
+      "attempts": 1,
+      "day": [
+        "1/5",
+        "15/9",
+        "8/1",
+        "25/1"
+      ],
+      "night": [
+        "14/6",
+        "20/11",
+        "8/1",
+        "25/1"
+      ],
+      "passed": true,
+      "authored": 0,
+      "actors": 6
+    },
+    {
+      "name": "office-delay",
+      "chapter": "office",
+      "kind": "delay",
+      "attempts": 1,
+      "passed": true,
+      "blockedInput": true,
+      "authored": 30,
+      "actors": 30
+    },
+    {
+      "name": "office-first503",
+      "chapter": "office",
+      "kind": "first503",
+      "attempts": 2,
+      "passed": true,
+      "blockedInput": true,
+      "authored": 30,
+      "actors": 30
+    },
+    {
+      "name": "office-permanent",
+      "chapter": "office",
+      "kind": "permanent",
+      "attempts": 3,
+      "passed": true,
+      "blockedInput": true,
+      "authored": 30,
+      "actors": 30
+    },
+    {
+      "name": "crimson-delay",
+      "chapter": "crimson",
+      "kind": "delay",
+      "attempts": 1,
+      "passed": true,
+      "blockedInput": true,
+      "authored": 1,
+      "actors": 1
+    },
+    {
+      "name": "crimson-first503",
+      "chapter": "crimson",
+      "kind": "first503",
+      "attempts": 2,
+      "passed": true,
+      "blockedInput": true,
+      "authored": 1,
+      "actors": 1
+    },
+    {
+      "name": "crimson-permanent",
+      "chapter": "crimson",
+      "kind": "permanent",
+      "attempts": 3,
+      "passed": true,
+      "blockedInput": true,
+      "authored": 1,
+      "actors": 1
+    },
+    {
+      "name": "office-unrelated503",
+      "chapter": "office",
+      "kind": "unrelated503",
+      "attempts": 1,
+      "passed": true,
+      "authored": 30,
+      "actors": 30
+    },
+    {
+      "name": "crimson-unrelated503",
+      "chapter": "crimson",
+      "kind": "unrelated503",
+      "attempts": 1,
+      "passed": true,
+      "authored": 1,
+      "actors": 1
+    }
+  ]
+}

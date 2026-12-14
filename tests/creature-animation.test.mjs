@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { registerHooks } from 'node:module';
 import { readFile } from 'node:fs/promises';
-import { ARCHIVE_CEILING, clerkSurfaceBasis, clerkSurfaceContact } from '../dist/3d/clerk-surfaces.js';
+import { ARCHIVE_CEILING, clerkSurfaceBasis, clerkSurfaceContact, crawlWeight } from '../dist/3d/clerk-surfaces.js';
 
 registerHooks({ resolve(specifier, context, next) {
   if (specifier === 'three') return { url: new URL('../dist/3d/vendor/three.module.js', import.meta.url).href, shortCircuit: true };
@@ -37,6 +37,7 @@ globalThis.fetch = async request => {
   return new Response(result);
 };
 const { Group, Matrix4, Vector3 } = await import('three');
+const { FootContacts } = await import('../dist/3d/surfaces.js');
 const { createMourningFigure, preloadMourningFigure, poseCrimsonFigure, poseMourningFigure } = await import('../dist/3d/mourning-figure.js');
 const { createCreature, preloadCreatureAsset, updateCreature } = await import('../dist/3d/creature.js');
 assert.equal(await preloadMourningFigure(), true);
@@ -171,4 +172,109 @@ test('Office nurse flattens along wall and ceiling instead of hanging perpendicu
   const hands=figure.pose.arms.map(a=>new Vector3(...contact.normal).dot(a.wrist.object.getWorldPosition(new Vector3()))-contact.offset);
   assert.ok(hands.every(gap=>gap>=.03&&gap<.25),surface+JSON.stringify(hands));
  }
+});
+
+test('the three charge gaits plant skinned heels and toes across refresh rates', () => {
+  for (const role of ['worker', 'crimson', 'office']) for (const hz of [30, 60, 144]) {
+    const worker = role === 'worker', index = [30, 60, 144].indexOf(hz);
+    const figure = createCreature(index, index, null, worker ? null : 'mourning', role === 'crimson');
+    const material = worker ? 'Service boots' : 'Worn ward shoes';
+    const shoe = figure.lodParts.find(o => o.visible && o.material.name === material);
+    const rest = shoe.geometry.attributes.position;
+    const soles = [[], []];
+    for (let i = 0; i < rest.count; i++) {
+      if (rest.getY(i) < (worker ? .021 : .001)) soles[Number(rest.getX(i) > 0)].push(i);
+    }
+    const probes = soles.map(vertices => {
+      vertices.sort((a, b) => rest.getZ(a) - rest.getZ(b));
+      const contact = vertices.reduce((a, b) => rest.getY(a) < rest.getY(b) ? a : b);
+      return [vertices[0], vertices.at(-1), contact];
+    });
+    const dt = 1 / hz, travel = { worker: 7.3, crimson: 9.6, office: 8.8 }[role] * dt;
+    const previous = [null, null], contacts = [0, 0];
+    for (let frame = 0; frame < hz * 3; frame++) {
+      figure.group.position.z += travel;
+      updateCreature(figure, { time: frame * dt, dt, travel, moving: true, charging: true,
+        distance: 4, threat: 1, transfer: worker ? { started: true, danger: .8, vault: 0 } : null });
+      figure.group.updateMatrixWorld(true);
+      for (const [i, foot] of figure.feet.entries()) {
+        const planted = foot.stance && frame > .75 * hz;
+        const sample = planted ? probes[i].map(vertex =>
+          shoe.getVertexPosition(vertex, new Vector3()).applyMatrix4(shoe.matrixWorld)) : null;
+        if (sample && previous[i]) {
+          contacts[i]++;
+          for (let j = 0; j < sample.length; j++) {
+            assert.ok(sample[j].distanceTo(previous[i][j]) < .001, 'sole slipped over 1 mm');
+          }
+          assert.ok(sample[2].y > -.0005 && sample[2].y < .002, 'sole left the floor');
+        }
+        previous[i] = sample;
+      }
+    }
+    assert.ok(contacts.every(n => n > 0), 'sampled both support legs at ' + hz + ' Hz');
+  }
+});
+
+test('a ceiling turn and the first step after a drop keep the actual wrist and ankle paths continuous', () => {
+  const figure = actor();
+  const joints = [...figure.pose.arms.map(a => a.wrist), ...figure.pose.legs.map(l => l.ankle)];
+  const climb = { normal: [1, 0], anchor: { x: 0, z: 0 }, angle: Math.PI / 2, age: 1 };
+  const ghost = { climb, facing: Math.PI / 2 };
+  let previous, time = 0;
+  function sample(surface, y, x = .48) {
+    Object.assign(climb, { surface, mode: surface });
+    const basis = clerkSurfaceBasis(ghost);
+    figure.group.position.set(x, y, 0);
+    if (basis) figure.group.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(
+      ...[basis.right, basis.up, basis.forward].map(v => new Vector3(...v))));
+    else figure.group.rotation.set(0, ghost.facing, 0);
+    pose(figure, time += 1 / 60, { surface, surfaceWeight: crawlWeight(climb),
+      surfaceContact: clerkSurfaceContact(ghost), travel: .06 });
+    const points = joints.map(j => j.object.getWorldPosition(new Vector3()));
+    if (previous) for (let i = 0; i < points.length; i++) {
+      const step = points[i].distanceTo(previous[i]);
+      assert.ok(step < .38, (surface ?? 'landing') + ' ' + joints[i].object.name + ' moved ' + step);
+    }
+    previous = points;
+  }
+  for (let i = 0; i < 60; i++) {
+    sample('wall', 2.46, 0);
+    previous = null;
+  }
+  sample('wall', 2.46, 0);
+  for (let f = 0; f <= 20; f++) {
+    const t = f / 20, s = t * t * (3 - 2 * t);
+    climb.angle = Math.PI / 2 * (1 + s);
+    sample('corner', 2.46 + .67 * s, .48 * s);
+  }
+  for (let f = 0; f < 45; f++) sample('ceiling', 3.13);
+  for (let f = 0; f < 26; f++) {
+    const t = f / 26;
+    climb.age = .43 * t;
+    climb.angle = Math.PI * (1 - t * t * (3 - 2 * t));
+    sample('drop', 3.13 * (1 - t * t));
+  }
+  sample(null, 0);
+});
+
+test('contact shading follows the closest live soles and clears on a phase cut', () => {
+  const soles = new FootContacts();
+  soles.clear();
+  for (const distance of [9, 6, 4, 2]) {
+    const figure = createCreature(1, 0);
+    figure.group.position.set(0, 0, distance);
+    updateCreature(figure, { dt: 1 / 60, time: 0, distance });
+    soles.include(figure, distance);
+    if (distance === 6) {
+      assert.equal(soles.count.value, 2);
+      assert.ok(soles.points.value[2] > 5);
+    }
+  }
+  assert.equal(soles.count.value, 4);
+  for (let i = 0; i < 16; i += 4) {
+    assert.ok(Math.abs(soles.points.value[i + 1]) < .002);
+    assert.ok(soles.points.value[i + 2] < 5);
+  }
+  soles.clear();
+  assert.equal(soles.count.value, 0);
 });

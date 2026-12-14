@@ -1,4 +1,8 @@
+import { STRIPS } from './performances.js';
+export { Performances } from './performances.js';
+
 export const FIELD_FOLEY = [
+  ...STRIPS,
   'eli-catch', 'eli-breath', 'eli-recover',
   'boiler-release', 'office-ballast', 'archive-mechanism', 'roof-rain'
 ];

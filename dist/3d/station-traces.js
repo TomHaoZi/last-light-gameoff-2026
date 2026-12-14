@@ -75,4 +75,5 @@ export function mountStationTrace(visual) {
   stain.position.set(x-dx*.56+dz*.19,.006,z-dz*.56-dx*.19);
   stain.rotation.set(-Math.PI/2,0,Math.atan2(dx,dz));
   visual.stage.add(stain);
+  return stain;
 }

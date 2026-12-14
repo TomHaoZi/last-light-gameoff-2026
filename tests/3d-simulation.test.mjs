@@ -519,3 +519,23 @@ test('the far wall stops runners beside the physical exit frame', () => {
   assert.equal(chaseBlocked(centerX, endZ - .76, 0, .23), false);
   assert.equal(chaseBlocked(centerX, endZ - 3, 0, .23), true, 'the cabin recess is not an endless walkable void');
 });
+
+test('the fire door boards a runner only when their whole body clears the jamb', () => {
+  const { centerX, endZ } = BACKROOMS_TRACK;
+  for (const offset of [-2.4, -.59, .59, 2.4]) {
+    const sim = new Simulation3D({ progress: { schema: 1, chapter: 1, backrooms: true } });
+    sim.mode = 'playing';
+    sim.x = centerX + offset;
+    sim.z = endZ + .35;
+    for (let i = 0; i < .6 / STEP; i++) sim.step({ forward: 1 });
+    assert.ok(!sim.liftRide && !sim.departing, 'the sides of the landing are solid');
+    assert.ok(sim.z < endZ && sim.z >= endZ - .48);
+    assert.ok(sim.blocks(sim.x, sim.z - .07));
+    assert.equal(sim.x, centerX + offset);
+    for (let i = 0; i < 1 / STEP && !sim.departing; i++) {
+      sim.step({ forward: 1, side: -Math.sign(offset) });
+    }
+    assert.equal(sim.liftRide?.to, 'roof');
+    assert.ok(Math.abs(sim.x - centerX) <= .58);
+  }
+});

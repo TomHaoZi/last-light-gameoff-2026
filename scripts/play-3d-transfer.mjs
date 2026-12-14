@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { BACKROOMS_TRACK, nextChaseObstacle, rackLane } from '../dist/3d/backrooms-track.js';
+import { BACKROOMS_TRACK, chaseBlocked, nextChaseObstacle, rackLane } from '../dist/3d/backrooms-track.js';
 
 // Real controls only. Keep W held through the entire pursuit, including every jump and switch.
 export function transferControls(state) {
@@ -30,6 +30,11 @@ export async function runTransfer({snapshot,input,onCrossing,onShift,onFrame,mis
   }
   const passed = new Map();
   const started = Date.now();
+  // The last opening is on the left. Crossing the corridor to probe the
+  // right wall costs part of our head start, so turn back sooner there.
+  const rightWall = testSideWall === 'right';
+  const wallX = BACKROOMS_TRACK.centerX + (rightWall ? 2 : -2.05);
+  const stopZ = BACKROOMS_TRACK.endZ - .76 + .28;
   let minimumLead = Infinity, state, before, wallContact = null, sideWallVerified = false;
   try {
     await set('KeyW',true);
@@ -44,13 +49,14 @@ export async function runTransfer({snapshot,input,onCrossing,onShift,onFrame,mis
       if (!state.chase || state.chase.exiting) break;
       const controls = transferControls({...state, night:state.phase === 'night'});
       if (testSideWall && !nextChaseObstacle(state.chase.distance) && !sideWallVerified) {
-        controls.side = 0;
-        if (state.chase.distance >= BACKROOMS_TRACK.length - .12) {
-          if (!wallContact) wallContact = { elapsed: state.chase.elapsed, x: state.x, z: state.z };
-          if (state.chase.elapsed - wallContact.elapsed >= .35) {
-            assert.ok(Math.abs(state.x - BACKROOMS_TRACK.centerX) > 1.7);
-            assert.ok(state.chase.distance < BACKROOMS_TRACK.length);
-            assert.ok(Math.abs(state.z - wallContact.z) < .12);
+        controls.side = Math.abs(wallX - state.x) > .21 ? Math.sign(wallX - state.x) : 0;
+        if (state.z <= stopZ + .012) {
+          wallContact ??= { elapsed: state.chase.elapsed, x: state.x, z: state.z };
+          wallContact.held = state.chase.elapsed - wallContact.elapsed;
+          if (wallContact.held >= (rightWall ? .12 : .35)) {
+            assert.ok((state.x - BACKROOMS_TRACK.centerX) * (rightWall ? 1 : -1) > 1.7);
+            assert.ok(Math.abs(state.z - stopZ) <= .012 && Math.abs(state.z - wallContact.z) <= .012);
+            assert.ok(chaseBlocked(state.x, state.z - .07, state.y, .28), 'one step further hits the wall');
             sideWallVerified = true;
           }
         }
@@ -90,5 +96,5 @@ export async function runTransfer({snapshot,input,onCrossing,onShift,onFrame,mis
   const elapsed = state.chase?.elapsed ?? before.chase.elapsed;
   assert.ok(elapsed >= 40 && elapsed < 56);
   return { metres:BACKROOMS_TRACK.length, elapsed, wallSeconds:(Date.now()-started)/1000,
-    minimumLead, sideWallVerified, passed:[...passed.values()] };
+    minimumLead, sideWallVerified, wallContact, passed:[...passed.values()] };
 }

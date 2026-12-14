@@ -1,19 +1,26 @@
-import { preloadMourningFigure, retryMourningFigure, mourningFigureLoadState } from './mourning-figure.js';
+import { ArrivalPass, behindDoors, phaseAssemblies, primeCar, releaseBatches } from './arrival-pass.js';
+import { preloadMourningFigure, retryMourningFigure, mourningFigureLoadState, prepareMourningTextures } from './mourning-figure.js';
 import { CRIMSON_FOV } from './crimson-gaze.js';
-import { ARCHIVE_CEILING, clerkSurfaceBasis, clerkSurfaceContact } from './clerk-surfaces.js';
+import { CORNER_SECONDS, clerkSurfaceBasis, clerkSurfaceContact, crawlWeight } from './clerk-surfaces.js';
 const clerkSurfaceMatrix = new THREE.Matrix4();
 const clerkSurfaceAxes = [new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 const clerkPreviousRotation = new THREE.Quaternion();
 const clerkTargetRotation = new THREE.Quaternion();
 import { firstSightWall, mourningHiddenByPartition } from './mourning-gaze.js';
+import { catchGuard } from './clerk-grip.js';
 import { clerkCaptureFrame } from './mourning-capture.js';
 import { ordinaryLifeShot } from './shift-cinematics.js';
 import * as THREE from 'three';
-import { applyWorldWeather, createSurfaceSet } from './surfaces.js';
+import { applyWorldWeather, attachIrradiance, createSurfaceSet, FootContacts, prepareSurfaceSets } from './surfaces.js';
+import { practicalPasses, developField, selectSockets, stepSocket } from './practical-field.js';
 import { decorateModels } from './models.js';
 import { MAP_DRESSING, mountMapDressing } from './map-dressing.js';
-import { trackBoilerBatch, updateBoilerBatches } from './dressing-visibility.js';
+import { InteriorBatches } from './dressing-visibility.js';
 import { mountRoofSkyline, updateRoofSkyline } from './roof-skyline.js';
+import { mountWestDistrict } from './west-district.js';
+import { roofRain } from './roof-rain.js';
+import { underPlant } from './district-sites.js';
+import { mountNightService, serviceLighting, serviceMotion } from './night-service.js';
 import { mountArchitecture, mountCityGround, mountDetail, mountFit, mountJunctions, mountRoofCorners, mountRoofSplices, mountSignTrays, mountThresholdDetail, mountUtilities } from './architecture-kit.js';
 import { ARCHIVE_STAIR, createArchiveDoors } from './archive-access.js';
 import { sceneDoorPlans } from './scene-doors.js';
@@ -24,12 +31,15 @@ import { planCityGround } from './city-ground-layout.js';
 import { evidenceModel, evidenceStand, mountInspectionDetails } from './inspection-details.js';
 import { mountEnvironment, mountRoofNurseries } from './environment-assets.js';
 import { FrameBudget } from './frame-budget.js';
-import { mountPhotoSurfaces } from './photo-surfaces.js';
+import { mountPhotoSurfaces, releasePhotos } from './photo-surfaces.js';
 import { makeReflectionProbe, makeAtmosphere } from './lighting.js';
-import { createCreature, isSharedCreatureGeometry, preloadCreatureAsset, scheduleOfficeCreatureTextures, updateCreature } from './creature.js';
-import { makeOfficeProgramWarmup } from './office-phase-programs.js';
+import { createCreature, isSharedCreatureGeometry, preloadCreatureAsset, updateCreature } from './creature.js';
+import { prepareOpening, prepareScenery } from './opening-pass.js';
+import { compileForView, makeOfficeProgramWarmup } from './office-phase-programs.js';
 import { waitForRenderIdle } from './render-idle.js';
 import { JanitorHands } from './janitor-hands.js';
+import { BodyMotion } from './body-motion.js';
+import { contactYaw, recoilView, sampleGhost } from './camera-motion.js';
 import { mountBackroomsSet, preloadBackroomsSet } from './backrooms-set.js';
 import { BACKROOMS_TRACK } from './backrooms-track.js';
 import { AirEffects } from './air-effects.js';
@@ -37,7 +47,7 @@ import { mountServiceLift, poseServiceLift } from './service-lift.js';
 import { LiftCab } from './lift-cab.js';
 import { mountShellProfiles } from './shell-profiles.js';
 import { dressLanding } from './lift-workshop.js';
-import { liftLandingPose, liftRidePose } from './lift-ride.js';
+import { liftLandingPose } from './lift-ride.js';
 import { liftPassenger } from './lift-passenger.js';
 import { createBloodMoon, updateBloodMoon } from './blood-moon.js';
 import { MOON_DIRECTION } from './moon-state.js';
@@ -54,8 +64,8 @@ import { mountArchiveInterior } from './archive-interior.js';
 import { mountPlantSets, updatePlantSets } from './plant-sets.js';
 import { dressArchitecture, makeChamferedBox } from './architectural-details.js';
 import { mountCheckpointLamps } from './checkpoint-lamp.js';
-import { ROOF_WALL_HEIGHT } from './levels.js';
-import { arrivalLiftFor, exitLiftFace, liftPortal, LIFT_RIDE_DURATION } from './building-lift.js';
+import { decodeLevel, LEVELS, INTERIOR_WALL_HEIGHT, ROOF_WALL_HEIGHT } from './levels.js';
+import { arrivalLiftFor, exitLiftFace, liftPortal } from './building-lift.js';
 
 const TILE = 2.4;
 const HALF = TILE / 2;
@@ -236,14 +246,6 @@ function emit(color, strength = 1.3) {
 
 function tint(value) {
   return new THREE.Color().setScalar(.77 + value * .27);
-}
-
-function placeSign(group, texture, x, y, z, width = 1.6, height = .4) {
-  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthWrite: false }));
-  sign.position.set(x, y, z);
-  sign.scale.set(width, height, 1);
-  group.add(sign);
-  return sign;
 }
 
 const SKY_VERTEX = `
@@ -455,77 +457,6 @@ void main() {
 }
 `;
 
-async function warmMourningGeometry(renderer, figure) {
-  const geometries = new Set();
-  figure.traverse(object => { if (object.isMesh) geometries.add(object.geometry); });
-  const scene = new THREE.Scene();
-  const camera = new THREE.Camera();
-  const target = new THREE.WebGLRenderTarget(1, 1);
-  const material = new THREE.MeshBasicMaterial({ toneMapped: false });
-  const sample = new THREE.Mesh(geometries.values().next().value, material);
-  sample.frustumCulled = false;
-  scene.add(sample);
-  try {
-    for (const geometry of geometries) {
-      await waitForRenderIdle();
-      if (renderer.getContext().isContextLost()) return;
-      sample.geometry = geometry;
-      const previous = renderer.getRenderTarget();
-      try {
-        // Upload one mesh per idle frame without drawing to the game viewport.
-        renderer.setRenderTarget(target);
-        renderer.render(scene, camera);
-      } finally {
-        renderer.setRenderTarget(previous);
-      }
-    }
-  } finally {
-    target.dispose();
-    material.dispose();
-  }
-}
-
-async function warmMourningMaterials(visual, figure) {
-  const { renderer, stage, frameTarget, camera, scene, rig, lamp } = visual;
-  if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
-  const context = renderer.getContext();
-  let active = true;
-  const isCurrent = () => active && stage === visual.stage && !context.isContextLost();
-  const finish = makeOfficeProgramWarmup(renderer, stage, rig, lamp.shadow, isCurrent);
-  const meshes = [];
-  figure.traverse(object => {
-    if (!object.isMesh) return;
-    meshes.push([object, object.castShadow, object.receiveShadow]);
-    object.castShadow = object.receiveShadow = true;
-  });
-  let limit;
-  const prepare = async () => {
-    await waitForRenderIdle();
-    if (!isCurrent()) return;
-    const previous = renderer.getRenderTarget();
-    let linked;
-    try {
-      renderer.setRenderTarget(frameTarget);
-      linked = renderer.compileAsync(figure, camera, scene);
-    } finally {
-      renderer.setRenderTarget(previous);
-    }
-    await linked;
-    if (isCurrent()) await finish(figure);
-  };
-  try {
-    const timeout = new Promise(resolve => { limit = setTimeout(resolve, 425); });
-    await Promise.race([prepare(), timeout]);
-  } finally {
-    active = false;
-    clearTimeout(limit);
-    for (const [mesh, casts, receives] of meshes) {
-      mesh.castShadow = casts;
-      mesh.receiveShadow = receives;
-    }
-  }
-}
-
 export class Visual {
   constructor(canvas) {
     this.canvas = canvas;
@@ -537,7 +468,9 @@ export class Visual {
     this.scene = new THREE.Scene();
     this.scene.matrixAutoUpdate = false;
     this.camera = new THREE.PerspectiveCamera(66, 1, .045, 143);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    // Only a full-screen colour pass reaches the canvas. Resolve geometry
+    // once, in the multisampled HDR target shared by play and the film.
+    this.renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.02;
@@ -557,6 +490,8 @@ export class Visual {
     this.probes = new Map();
     this.atmosphere = makeAtmosphere();
     this.janitorHands = new JanitorHands(this.camera);
+    this.bodyMotion = new BodyMotion();
+    this.footContacts = new FootContacts();
     this.liftCab = new LiftCab();
     this.scene.add(this.liftCab.group);
     this.bloodMoon = createBloodMoon();
@@ -566,6 +501,11 @@ export class Visual {
     this.liftMotion = 0;
     this.rig = new THREE.Group();
     this.scene.add(this.rig, this.camera);
+    // Keep shader signatures stable through the lift doors and the red archive.
+    // These are sockets for the real lamp and portrait key, not extra fill.
+    this.archiveKey = new THREE.SpotLight('#e4dad0',0,8,.64,.72,2);
+    this.archiveKey.position.set(0,1,0);
+    this.rig.add(this.archiveKey, this.archiveKey.target, this.liftCab.cabLight);
     this.fill = new THREE.HemisphereLight('#b7c6cf', '#2a221c', .68);
     this.rim = new THREE.DirectionalLight('#ffd9a4', 1.6);
     this.rim.position.set(-24, 39, -42);
@@ -604,6 +544,9 @@ export class Visual {
       samples: this.maxFrameSamples,
       depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType)
     });
+    // Clone before the first resize. This 1 px pass must match the main
+    // framebuffer format without sharing any of its colour or depth data.
+    this.bindingTarget = this.desktopPointer.matches ? this.frameTarget.clone() : null;
     this.postScene = new THREE.Scene();
     this.grade = new THREE.ShaderMaterial({
       uniforms: {
@@ -632,8 +575,19 @@ export class Visual {
     this.size = [0, 0, 0];
   }
 
-  load(level, decoded) {
-    if (this.stage) this.clearStage();
+  load(level, decoded, inLift=false) {
+    const direct = !inLift && this.desktopPointer.matches &&
+      this.renderer.extensions.has('KHR_parallel_shader_compile');
+    const title = direct && !this.stage && level.id === 'boiler';
+    this.opening = null;
+    this.scenery = null;
+    const waiting = level.id === 'office' ? this.waitingOffice : null;
+    this.waitingOffice = null;
+    if (this.stage) this.clearStage(inLift);
+    this.linkIncoming = true;
+    this.incoming = new ArrivalPass();
+    this.lightFields = [];
+    this.pendingField = null;
     this.frameBudget.resetMeasurement();
     this.overlayFrame = null;
     this.phasePrograms = null;
@@ -641,11 +595,13 @@ export class Visual {
     this.bloodMoon.group.visible = false;
     this.decoded = decoded;
     this.crimson = Boolean(level.crimson);
+    this.archiveKey.intensity = 0;
     this.requiresMourningFigure = Boolean(level.mourning);
     this.preloadTransfer = level.id === 'office' || this.crimson;
     this.theme = ['boiler', 'office', 'roof'].indexOf(level.theme || level.id);
     if (this.theme < 0) this.theme = /roof|garden|antenna/i.test(level.id) ? 2 : /office|archive/i.test(level.id) ? 1 : 0;
-    if (level.mourning) this.prepareMourningAsset(this.crimson);
+    if (level.mourning) this.prepareMourningAsset();
+    else void preloadCreatureAsset();
     this.palette = [BOILER, OFFICE, ROOF][this.theme];
     const outdoors = this.theme === 2;
     if (!this.probes.has(outdoors)) this.probes.set(outdoors, makeReflectionProbe(outdoors));
@@ -659,9 +615,15 @@ export class Visual {
       ...(arrival ? [{ tile: decoded.get(arrival.col, arrival.row), face: arrival.face }] : []),
       { tile: decoded.exit, face: exitLiftFace(decoded) },
     ];
+    this.interiorBatches = level.id === 'boiler' || level.id === 'office'
+      ? new InteriorBatches(decoded, this.liftPortals) : null;
     this.departureLift = null;
     this.ambience = [];
-    this.nearestFixtures = [];
+    this.serviceKit = null;
+    this.fixtureSlots = this.nearLights.map(()=>({source:null,pending:null,want:false,level:0}));
+    this.fieldNight = {value:this.crimson?1:0};
+    this.weatherClock={value:0};
+    this.fixtureOrigin = null;
     this.fixtureSearchTime = -Infinity;
     this.kinetics = [];
     this.safeLamps = [];
@@ -674,6 +636,8 @@ export class Visual {
     this.velocity = 0;
     this.walk = 0;
     this.nightBlend = this.crimson ? 1 : 0;
+    this.janitorHands.reset();
+    this.bodyMotion.reset();
     this.creatureExposure = 1;
     this.shadowTime = -1;
     this.ghosts = new Map();
@@ -681,6 +645,10 @@ export class Visual {
     this.fogCold = new THREE.Color(this.crimson ? '#101219' : this.palette.nightSky);
     this.scene.background = this.fogWarm.clone();
     this.scene.fog = new THREE.FogExp2(this.fogWarm, this.theme === 2 ? .019 : .058);
+    if (!this.startedBake && this.desktopPointer.matches) {
+      this.startedBake = true;
+      prepareSurfaceSets([BOILER, OFFICE, ROOF], this.theme);
+    }
     this.materials = this.makeMaterials();
     this.materials.floor.userData.castShadow = false;
     this.groups = { neutral: this.stage, day: new THREE.Group(), night: new THREE.Group() };
@@ -698,7 +666,17 @@ export class Visual {
       this.stage.add(this.archiveFixtureFallback);
     }
 
+    const steps = this.assembleLanding({ level, decoded, inLift, waiting, arrival, outdoors });
+    this.incoming.begin(steps, inLift);
+    if (title) this.opening = prepareOpening(this);
+    this.scenery = direct && (outdoors || level.id === 'office') ? prepareScenery(this) : this.opening;
+  }
+
+  // One construction order for chapter selection, play and lift travel.
+  // Yields are safe boundaries between complete batches of geometry.
+  *assembleLanding({ level, decoded, inLift, waiting, arrival, outdoors }) {
     if (level.id === 'backrooms') {
+      releasePhotos(this, null);
       this.fogWarm.set('#686344');
       this.fogCold.set('#384c50');
       this.air = new AirEffects(this.stage);
@@ -707,6 +685,7 @@ export class Visual {
       this.sky = null;
       if (this.bloodMoon) this.bloodMoon.group.visible = false;
       this.backroomsSet = mountBackroomsSet(this, BACKROOMS_TRACK);
+      yield;
       this.makeSceneDoors(level, decoded);
       if (arrival) this.makeArrivalLift(arrival);
       this.makeArrivalLift({ tileX: decoded.exit.x, tileZ: decoded.exit.z, face: [0, -1], code: 'B½' }, true);
@@ -716,7 +695,7 @@ export class Visual {
       this.sourcedDoorsReady = mountSourcedDoors(this);
       this.environmentReady = Promise.all([this.backroomsSet.ready, this.sourcedDoorsReady]);
       const stage = this.stage;
-      this.environmentReady.then(() => { if (this.stage === stage) this.overlayFrame = null; });
+      this.environmentReady.then(() => { if (this.stage === stage) { this.overlayFrame = null; this.linkIncoming=true; } });
       return;
     }
 
@@ -733,7 +712,9 @@ export class Visual {
     this.cityGroundFallback = this.cityLamp = null;
     this.inspection = [];
     for (const wall of decoded.walls) this.makeWall(wall);
+    yield;
     for (const floor of decoded.floors) this.makeFloor(floor);
+    yield;
     if (decoded.shortcut) this.markShortcut(decoded.shortcut.pads);
     this.roofNurseries = [];
     this.mapDressing = new Map();
@@ -744,9 +725,11 @@ export class Visual {
       this.batches.nurseryFallback = new Batch(nurseryFallback);
     }
     this.makePropClusters();
+    yield;
     if (this.crimson) this.makeArchiveWing();
     this.makeArrival();
-    const serviceEquipmentReady = decorateModels(this);
+    const serviceEquipmentReady = yield* decorateModels(this);
+    yield;
     mountWallSigns(this, TILE);
     const lampFallback = new THREE.Group();
     this.stage.add(lampFallback);
@@ -754,7 +737,7 @@ export class Visual {
     for (const lamp of decoded.lamps) this.makeSafeLamp(lamp);
     for (const station of decoded.stations) this.makeStation(station);
     if (decoded.power) this.makeStation(decoded.power, true);
-    mountStationTrace(this);
+    this.stationTrace = mountStationTrace(this);
     for (const clue of decoded.clues) this.makeClue(clue);
     for (const note of decoded.notes || []) this.makePhonographMarker(note);
     for (const hazard of decoded.hazards) this.makeHazard(hazard);
@@ -763,66 +746,102 @@ export class Visual {
     this.arrivalDoorMount = this.arrivalDoorLeft = this.arrivalDoorRight = this.arrivalDoorLight = null;
     this.makeSceneDoors(level, decoded);
     this.makeDoorRooms(decoded);
+    yield;
     this.makeDoor(decoded.exit);
     const arrivalLift = arrivalLiftFor(level, decoded);
     if (arrivalLift) this.makeArrivalLift(arrivalLift);
     this.skyline = null;
     if (this.theme === 2) this.makeSkyline();
+    yield;
+    serviceLighting(this);
+    this.pendingField = practicalPasses(decoded, this.ambience.slice(), this.mapDressing, this.theme);
+    if (!inLift) this.bakeLight();
     Object.values(this.batches).forEach(batch => batch.build());
-    if (this.theme === 0) {
+    if (this.interiorBatches) {
       for (const key of ['neutral', 'day', 'night']) {
         for (const mesh of this.batches[key].group.children) {
-          if (mesh.isInstancedMesh) trackBoilerBatch(this, [mesh]);
+          if (mesh.isInstancedMesh) this.interiorBatches.trackMesh(mesh);
         }
       }
     }
     this.makeParticles();
+    yield;
     if (this.crimson && decoded.ghosts[0]) {
       // Give the first silhouette a neutral practical, not luminous skin or fabric.
       const tile = decoded.ghosts[0];
-      const practical = new THREE.SpotLight('#e4dad0',22,8,.64,.72,2);
+      const practical = this.archiveKey;
+      practical.intensity = 22;
       practical.position.set(tile.x-.71,2.63,tile.z+1.08);
       practical.target.position.set(tile.x,1.27,tile.z);
-      this.stage.add(practical,practical.target);
     }
     this.workstationsReady = this.crimson ? Promise.resolve() : mountWorkstations(this);
     this.environmentReady = Promise.all([
       serviceEquipmentReady, mountEnvironment(this), mountArchiveInterior(this), mountPlantSets(this), mountCheckpointLamps(this, lampFallback),
-      mountRoofNurseries(this, nurseryFallback), mountMapDressing(this), mountRoofSkyline(this),
+      mountRoofNurseries(this, nurseryFallback), mountMapDressing(this), mountRoofSkyline(this),mountNightService(this),mountWestDistrict(this),
       mountArchitecture(this), mountInspectionDetails(this), mountJunctions(this), mountUtilities(this), mountDetail(this), mountFit(this), mountSignTrays(this), mountRoofCorners(this), mountRoofSplices(this), mountCityGround(this), mountThresholdDetail(this), mountShellProfiles(this)
     ]);
     this.surfacesReady = mountPhotoSurfaces(this);
+    yield;
     this.sourcedDoorsReady = mountSourcedDoors(this);
     const stage = this.stage;
-    const redraw = () => { if (this.stage === stage) this.overlayFrame = null; };
+    const redraw = () => { if (this.stage === stage) { this.overlayFrame = null; this.linkIncoming=true; } };
     const creature = level.mourning ? this.mourningAsset : preloadCreatureAsset();
-    for (const ready of [this.environmentReady, this.workstationsReady, this.surfacesReady, this.sourcedDoorsReady, creature]) ready.then(redraw, redraw);
+    const tool = outdoors ? this.janitorHands.loadWrench() : null;
+    for (const ready of [this.environmentReady, this.workstationsReady, this.surfacesReady, this.sourcedDoorsReady, this.liftReady, creature, tool]) ready?.then(redraw, redraw);
     // Sculpt both phases at chapter entry so Shift never has to build a mesh.
-    decoded.ghosts.forEach((tile, index) => this.addCreature(tile.col + '/' + tile.row, index, level.mourning ? 'mourning' : null));
+    for (const [index, tile] of decoded.ghosts.entries()) {
+      this.addCreature(tile.col + '/' + tile.row, index, level.mourning ? 'mourning' : null, waiting?.[index]);
+      if (!waiting?.[index]) yield;
+    }
   }
 
-  addCreature(key, index, kind) {
-    const actor = createCreature(index, this.theme, this.renderer, kind, this.crimson);
+  addCreature(key, index, kind, ready) {
+    const actor = ready ?? createCreature(index, this.theme, this.renderer, kind, this.crimson);
     actor.group.visible = false;
     this.stage.add(actor.group);
     this.ghosts.set(key, actor);
     return actor;
   }
 
-  prepareMourningAsset(crimson = false) {
-    const desktop = this.desktopPointer.matches;
-    const warmup = async figure => {
-      await warmMourningGeometry(this.renderer, figure);
-      await warmMourningMaterials(this, figure);
+  prepareOfficeCast() {
+    // A full line of clerks has thousands of joints. Fit one fresh skeleton
+    // per idle turn, off-scene. No actor is simulated, lit or drawn early.
+    const waiting = this.waitingOffice = [];
+    const asset = this.mourningAsset ?? this.prepareMourningAsset();
+    if (!this.desktopPointer.matches) return;
+    const fit = async () => {
+      if (!await asset || waiting !== this.waitingOffice) return;
+      const office = LEVELS.find(level => level.id === 'office');
+      const count = decodeLevel(office).ghosts.length;
+      for (let i = 0; i < count; i++) {
+        if (this.officeExpress) await new Promise(requestAnimationFrame);
+        else await waitForRenderIdle();
+        if (waiting !== this.waitingOffice || this.renderer.getContext().isContextLost()) return;
+        waiting.push(createCreature(i, 1, this.renderer, 'mourning'));
+      }
     };
-    this.mourningAsset = preloadMourningFigure(desktop ? warmup : undefined, crimson);
-    if (desktop && !crimson) scheduleOfficeCreatureTextures(this.renderer);
-    return this.mourningAsset;
+    void fit().catch(() => {}); // Normal entry creates any unfinished actors.
+  }
+
+  prepareMourningAsset(request = preloadMourningFigure()) {
+    this.mourningAsset = request;
+    // Stream shared maps on approach. The landing pass binds the actual
+    // fitted cast, so the loader never draws a second, uncostumed figure.
+    if (this.desktopPointer.matches) {
+      request.then(ready => {
+        if (ready) prepareMourningTextures(this.renderer, () => this.officeExpress || this.sealed);
+      });
+    }
+    return request;
   }
 
   creatureReadiness() {
-    if (!this.requiresMourningFigure) return { status: 'ready' };
-    const asset = mourningFigureLoadState(this.crimson);
+    if (this.incoming?.assembly || this.opening?.pending) return { status: 'loading' };
+    if (!this.requiresMourningFigure) {
+      for (const actor of this.ghosts.values()) if (!actor.body) return { status: 'loading' };
+      return { status: 'ready' };
+    }
+    const asset = mourningFigureLoadState();
     if (asset.status !== 'ready') return asset;
     const actors = [...this.ghosts.values()].filter(actor => actor.kind === 'mourning');
     const failed = actors.find(actor => actor.assetError);
@@ -831,9 +850,9 @@ export class Visual {
   }
 
   retryCreatureAsset() {
-    this.mourningAsset = retryMourningFigure(this.crimson);
-    this.mourningAsset.then(() => { this.overlayFrame = null; });
-    return this.mourningAsset;
+    const retry = this.prepareMourningAsset(retryMourningFigure());
+    retry.then(() => { this.overlayFrame = null; });
+    return retry;
   }
 
   preparePhasePrograms() {
@@ -842,64 +861,258 @@ export class Visual {
     const office = this.theme === 1;
     if (this.phasePrograms || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
     const actors = [...this.ghosts.values()];
-    const nightActors = office ? this.decoded.ghosts.filter(tile => tile.phase === 'night')
+    const sharedCast = office && this.scenery;
+    const nightActors = office && !sharedCast ? this.decoded.ghosts.filter(tile => tile.phase === 'night')
       .map(tile => this.ghosts.get(tile.col + '/' + tile.row)).filter(Boolean) : [];
-    const targets = [...nightActors, this.groups.night, this.groups.day, this.air.mesh, ...actors.filter(actor => !nightActors.includes(actor))];
+    const targets = [...nightActors, this.groups.night, this.groups.day];
+    if (!this.opening?.pending) {
+      // A direct visit can link the two LODs of one fitted clerk. All
+      // thirty use the same programs, with independent bones and uniforms.
+      const cast = sharedCast ? actors.slice(0, 1) : actors.filter(actor => !nightActors.includes(actor));
+      targets.push(this.air.mesh, ...cast);
+    }
+    targets.push(this.liftCab.group);
+    // These layouts can first enter the frustum mid-turn or at nightfall.
+    if (this.rain) targets.unshift(this.rain);
+    if (this.opening) targets.unshift(this.janitorHands.group, this.janitorHands.counterHand);
+    if (this.theme === 2) targets.unshift(this.bloodMoon.group);
+    if (this.stationTrace) targets.unshift(this.stationTrace);
     const isCurrent = () => this.stage === stage && this.phasePrograms === task &&
-      this.renderQuality === 'high' && !renderer.getContext().isContextLost();
-    const finishOfficeProgram = office ? makeOfficeProgramWarmup(renderer, stage, this.rig, this.lamp.shadow, isCurrent) : null;
-    const prepare = async () => {
+      isDetailedQuality(this.renderQuality) && !renderer.getContext().isContextLost();
+    const schedule = this.opening ? waitForRenderIdle : () => new Promise(requestAnimationFrame);
+    const finishProgram = this.scenery?.finish ?? makeOfficeProgramWarmup(renderer, stage, this.rig, this.lamp.shadow, isCurrent, schedule);
+    // The perforated condenser grille first enters the headlamp's shadow
+    // frustum a step outside the lift. Prepare its alpha-tested depth pass
+    // independently so other shaders never wait for the scenery download.
+    if (this.theme === 2) {
+      void this.environmentReady.then(() => {
+        if (!isCurrent()) return;
+        // The sun and lamp both cast shadows here. Use the fitted nursery
+        // boxes and grille, which replace their stand-ins as the lift moves.
+        if (this.sealed) return finishProgram(stage, { shadowsOnly: true });
+        const grille = stage.getObjectByName('Environment asset: roof-condenser');
+        if (grille) return finishProgram(grille);
+      }).catch(() => { /* The normal visible draw still links the material. */ });
+    }
+    const prepare = async (target) => {
+      if (target === this.janitorHands.group) {
+        await this.janitorHands.ready;
+        if (!isCurrent()) return;
+      }
+      if (target === this.liftCab.group) {
+        await this.sourcedDoorsReady;
+        if (!isCurrent()) return;
+        target = this.liftModels();
+      }
+      if (target === this.groups.night || target === this.groups.day) target = phaseAssemblies(target);
+      const actor = target.group ? target : null;
+      const authored = actor && await (actor.kind === 'mourning' ? preloadMourningFigure() : preloadCreatureAsset());
+      await schedule();
+      if (this.stage !== stage || this.phasePrograms !== task || renderer.getContext().isContextLost()) return;
+      if (!isDetailedQuality(this.renderQuality)) {
+        this.phasePrograms = null;
+        return;
+      }
+      if (actor && authored && !actor.group.userData.authoredCreature) updateCreature(actor, { time: 0 });
+      const group = actor?.group ?? target;
+      await compileForView(this, group);
+      if (!isCurrent()) return;
+      await finishProgram(group);
+    };
+    const start = async () => {
+      // On chapter entry the room can enter view all at once. The title
+      // and moving lift have their own budgets for staggered preparation.
+      if (this.scenery && !this.opening) return Promise.all(targets.map(prepare));
       for (const target of targets) {
-        const actor = target.group ? target : null;
-        const authored = actor && await (actor.kind === 'mourning' ? preloadMourningFigure(undefined, actor.crimson) : preloadCreatureAsset());
-        await waitForRenderIdle();
-        if (this.stage !== stage || this.phasePrograms !== task || renderer.getContext().isContextLost()) return;
-        if (this.renderQuality !== 'high') {
-          this.phasePrograms = null;
-          return;
-        }
-        if (actor && authored && !actor.group.userData.authoredCreature) updateCreature(actor, { time: 0 });
-        const previous = renderer.getRenderTarget();
-        let compile;
-        try {
-          // Match the scene pass format and light rig without drawing a hidden phase.
-          renderer.setRenderTarget(this.frameTarget);
-          compile = renderer.compileAsync(actor?.group ?? target, this.camera, this.scene);
-        } finally {
-          renderer.setRenderTarget(previous);
-        }
-        await compile;
-        if (finishOfficeProgram && isCurrent()) await finishOfficeProgram(actor?.group ?? target);
+        await prepare(target);
+        if (!isCurrent()) break;
       }
     };
-    const task = prepare().catch(() => {});
+    const task = start().catch(() => {});
     this.phasePrograms = task;
   }
 
-  clearStage() {
+  prepareLanding(elapsed) {
+    // With a fully opaque film leader there is no use drawing the boiler
+    // room to the canvas. Spend the time staging only pending resources.
+    const batch = this.incoming;
+    if (!batch) return;
+    if (!this.linkIncoming && !batch.links.length && !batch.reflect.size && !batch.textures.size) {
+      // Use the quiet booth shots, after loading and before the cast enters.
+      // An immediate skip takes the regular render path without a catch-up.
+      if (elapsed >= 2.1 && elapsed < 5.65 && this.opening && !this.opening.pending) batch.bindOpening(this);
+      return;
+    }
+    const previous = this.renderer.getRenderTarget();
+    try {
+      this.renderer.setRenderTarget(this.frameTarget);
+      this.linkIncomingMaterials(null, true);
+      this.sealed = true;
+    } finally {
+      this.renderer.setRenderTarget(previous);
+    }
+  }
+
+  liftModels() {
+    // The same scan is used at all shutter widths. Link a single copy with
+    // the live shadow rig before a quick departure brings it into frame.
+    const group = new THREE.Group();
+    const shutter = this.door?.userData.curtain ??
+      this.sceneDoorHolders.find(holder => holder.userData.curtain)?.userData.curtain;
+    if (shutter) group.children.push(shutter);
+    group.children.push(this.liftCab.group);
+    return group;
+  }
+
+  firstShiftModels() {
+    // The title hides both wrists and may cull an entire actor. Link their
+    // real scene variants alongside the film, without changing visibility.
+    const group = this.liftModels();
+    group.children.push(this.janitorHands.group, this.janitorHands.counterHand);
+    if (this.theme === 0 && !this.backroomsSet) {
+      for (const actor of this.ghosts.values()) {
+        if (!actor.group.userData.authoredCreature) updateCreature(actor, { time:0 });
+        group.children.push(actor.group);
+      }
+    }
+    return group;
+  }
+
+  linkIncomingMaterials(ride, sealed) {
+    if (this.pendingField) {
+      this.bakeLight(sealed ? performance.now()+1.95 : Infinity);
+      if (this.pendingField) return;
+    }
+    const {renderer}=this;
+    if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
+    const incoming=this.incoming;
+    if (ride && !ride.swapped && this.carPrimed !== ride && ride.elapsed > .42 && ride.elapsed < 1.20 &&
+        (ride.to === 'roof') !== (this.theme === 2) && this.lamp.castShadow) {
+      this.carPrimed = ride;
+      primeCar(this,ride);
+    } else if (ride && !ride.swapped && this.carPrimed === ride && incoming.reflect.size) {
+      incoming.advance(this);
+    }
+    if (sealed && this.linkIncoming) {
+      // The cab conceals the player's hands and the room can cull the
+      // distance LOD of an actor. Link both layouts without drawing either.
+      if (this.theme === 2) incoming.collect(this.bloodMoon.group, true, true);
+      incoming.collect(this.janitorHands.group,true,true);
+      incoming.collect(this.janitorHands.counterHand,true,true);
+      incoming.collect(this.liftModels(),true,true);
+      // The opening has a dedicated, shared strip upload for the cast.
+      // Never race it with a full-size copy during an immediate skip.
+      if (this.opening) {
+        for (const actor of this.ghosts.values()) incoming.collect(actor.group, false, true);
+      } else {
+        const actor = this.ghosts.values().next().value;
+        if (actor) incoming.collect(actor.group, true, true);
+      }
+      for(const texture of this.lightFields)incoming.textures.add(texture);
+    }
+    if (this.linkIncoming) {
+      this.linkIncoming=false;
+      incoming.collect(this.scene,sealed);
+      if(!sealed)incoming.link(this,false);
+    }
+    if(sealed)incoming.advance(this,ride);
+    else if(this.sealed) {
+      // Rendering no longer depends on the staging queue. Discard leftovers
+      // even when a slow connection mounted the scenery late in the ride.
+      incoming.open(this);
+    }
+  }
+
+  clearStage(inLift=false) {
     this.backroomsSet?.dispose();
     this.backroomsSet = null;
-    const transientGeometries = new Set();
+    const owned = new Set(this.localTextures);
     const materials = new Set();
-    const skeletons = new Set();
     this.stage.traverse(object => {
-      if (object.isInstancedMesh) object.dispose();
-      if (object.isSkinnedMesh) skeletons.add(object.skeleton);
+      if (object.isInstancedMesh) owned.add(object);
+      if (object.isSkinnedMesh) owned.add(object.skeleton);
       if (object.geometry && !isSharedCreatureGeometry(object.geometry) && !isSharedSourcedDoorGeometry(object.geometry) &&
         ![unitBox, unitCylinder, unitSphere, unitPlane].includes(object.geometry)) {
-        transientGeometries.add(object.geometry);
+        owned.add(object.geometry);
       }
       if (Array.isArray(object.material)) object.material.forEach(material => materials.add(material));
       else if (object.material) materials.add(object.material);
     });
     for (const material of Object.values(this.materials)) materials.add(material);
-    for (const skeleton of skeletons) skeleton.dispose();
-    for (const geo of transientGeometries) geo.dispose();
-    for (const material of materials) material.dispose();
-    for (const texture of this.localTextures) texture.dispose();
+    // A program is destroyed with its last material. Give the incoming
+    // stage a chance to acquire the same programs before dropping the old
+    // references. Only keep one owner per linked variant, for one handoff.
+    this.retirePrograms();
+    const resident = new Set();
+    this.outgoing = new Set();
+    for (const material of materials) {
+      const programs = this.renderer.properties.has(material) && this.renderer.properties.get(material).programs;
+      if (programs?.size && Array.from(programs.values()).some(p=>!resident.has(p))) {
+        for (const program of programs.values()) resident.add(program);
+        this.outgoing.add(material);
+      } else material.dispose();
+    }
+    const carried = this.outgoing;
+    setTimeout(() => {
+      if (this.outgoing === carried) void waitForRenderIdle().then(() => {
+        if (this.outgoing === carried) this.retirePrograms();
+      });
+    }, 1400);
+    // A pending GLB can resolve after a quick return to the chapter picker.
+    for (const actor of this.ghosts.values()) actor.retired = true;
     this.scene.remove(this.stage);
+    if (inLift) releaseBatches(owned);
+    else for (const resource of owned) resource.dispose();
     this.sky = null;
-    this.particles = this.rain = null;
+    this.particles = this.rain = this.stationTrace = null;
+  }
+
+  retirePrograms() {
+    if (!this.outgoing) return;
+    // The model cache can supply the very same material object twice.
+    this.stage.traverse(({material}) => {
+      if (Array.isArray(material)) for (const part of material) this.outgoing.delete(part);
+      else if (material) this.outgoing.delete(material);
+    });
+    for (const material of this.outgoing) material.dispose();
+    this.outgoing = null;
+  }
+
+  bakeLight(deadline) {
+    const ready=developField(this.pendingField,deadline);
+    if(!ready)return;
+    this.pendingField=null;
+    const {light,lens,rect}=ready;
+    const fields = [light,lens].map(({data,width,height},i)=>{
+      const tex = new THREE.DataTexture(data,width,height);
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = i ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+      tex.generateMipmaps = Boolean(i);
+      tex.needsUpdate = true;
+      return tex;
+    });
+    this.localTextures.push(...fields);
+    this.lightFields=fields;
+    const fallback=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
+    fallback.needsUpdate=true;
+    this.localTextures.push(fallback);
+    const contact={value:fallback}, stage=this.stage;
+    const floor = this.crimson ? 'crimson' : ['boiler','office','roof'][this.theme];
+    const atlas = new URL('./assets/surfaces/'+floor+'-occlusion.webp',import.meta.url);
+    this.floorLightReady = new THREE.TextureLoader().loadAsync(atlas.href).then(texture=>{
+      if(stage!==this.stage){texture.dispose();return false;}
+      texture.flipY=false;
+      texture.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());
+      texture.needsUpdate=true;
+      this.localTextures.push(texture);
+      fields.push(texture);
+      if(this.sealed)this.incoming.textures.add(texture);
+      contact.value=texture;
+      this.overlayFrame=null;
+      return true;
+    }).catch(()=>false);
+    attachIrradiance(this.materials, fields, this.fieldNight, new THREE.Vector4(...rect),
+      this.theme, this.crimson, contact, this.weatherClock, this.footContacts);
   }
 
   makeMaterials() {
@@ -935,7 +1148,7 @@ export class Visual {
     const m = this.materials;
     const b = this.batches.neutral;
     const roof = this.theme === 2;
-    const height = roof ? ROOF_WALL_HEIGHT : 3.28;
+    const height = roof ? ROOF_WALL_HEIGHT : INTERIOR_WALL_HEIGHT;
     // Leave an actual hole behind a lift portal instead of hiding a solid
     // wall inside the moving cab. Collision stays on the closed landing gate.
     const socket = this.liftPortals.find(({tile, face:[dx,dz]}) => tile.col + dx === col && tile.row + dz === row);
@@ -1028,7 +1241,11 @@ export class Visual {
     const m = this.materials;
     const b = this.batches.neutral;
     const roof = this.theme === 2;
-    const pattern = (tile.row * 19 + tile.col * 13 + (dx + 2) * 7 + dz * 17) % 19;
+    // The old row coefficient was a multiple of the modulus, producing
+    // a run of identical louvres along both sides of the pressure gallery.
+    const governor=this.theme===0 && tile.col===1 && tile.row===16 && dx===1;
+    const rowPitch=this.theme===0 && dx ? 11 : 19;
+    const pattern = governor ? 8 : (tile.row * rowPitch + tile.col * 13 + (dx + 2) * 7 + dz * 17) % 19;
     const panel = (material, offset, y, width, height, depth, u = 0) =>
       b.box(material, x + dx * offset + dz * u, y, z + dz * offset - dx * u, width, height, depth, angle);
     const trim=(batch,material,offset,y,width,height,depth,u=0)=>
@@ -1283,6 +1500,7 @@ export class Visual {
       this.batches.archiveFixture.box(m.dark, x, y + .07, z, 1.12, .145, .38);
       this.batches.archiveFixture.box(lens, x, y - .029, z, .90, .042, .24);
       this.lightSource(x, y - .11, z, damaged ? 10.8 : 21, type, damaged ? .46 : .64);
+      this.ambience.at(-1).vertical=narrow;
       return;
     } else {
       const b=this.detailPoint(type==='safe'?'BoilerExitLight':'BoilerWorkLight',x,y,z);
@@ -1391,6 +1609,7 @@ export class Visual {
   }
 
   makeArrival() {
+    if(this.crimson)return;
     const m = this.materials;
     const batch = this.batches.neutral;
     const { x, z } = this.decoded.spawn;
@@ -1730,7 +1949,7 @@ export class Visual {
         for (const side of [-1, 1]) {
           const offset = side * (hinge.halfSpan + width / 2);
           frame.box(m.wall, hinge.x + hinge.tangentX * offset, 1.64,
-            hinge.z + hinge.tangentZ * offset, width, 3.28, .32, hinge.yaw);
+            hinge.z + hinge.tangentZ * offset, width, INTERIOR_WALL_HEIGHT, .32, hinge.yaw);
         }
         frame.box(m.wall, hinge.x, 2.96, hinge.z, hinge.halfSpan * 2, .64, .32, hinge.yaw);
       }
@@ -1991,7 +2210,7 @@ export class Visual {
     const fallback = new THREE.Group();
     fallback.name = 'Midground skyline fallback';
     this.stage.add(fallback);
-    this.skyline = { fallback, sites: [], lights: [] };
+    this.skyline = { fallback, sites: [], lights: [],cx:mx,cz:mz };
     const near = this.batches.skylineFallback = new Batch(fallback);
     for (let i = 0; i < 48; i++) {
       const angle = i / 48 * Math.PI * 2 + rng() * .073;
@@ -2033,8 +2252,10 @@ export class Visual {
       }
     }
     for(const [name,points] of planCityGround(mx,mz,towerFootprints)) {
-      for(const [x,y,z,yaw,sx,sy,sz] of points) this.architecturePoint(name,x,y,z,
-        Math.sin(yaw),Math.cos(yaw),'neutral',this.cityGround,[sx,sy,sz]);
+      for(const [x,y,z,yaw,sx,sy,sz] of points) {
+        if(underPlant(name,x,z,mx,mz))continue;
+        this.architecturePoint(name,x,y,z,Math.sin(yaw),Math.cos(yaw),'neutral',this.cityGround,[sx,sy,sz]);
+      }
     }
   }
 
@@ -2052,17 +2273,14 @@ export class Visual {
     this.particles.frustumCulled = false;
     this.stage.add(this.particles);
     if (this.theme === 2) {
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(48 * 6), 3));
-      this.rain = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-        color: '#bedcf0', transparent: true, opacity: 0, depthWrite: false
-      }));
-      this.rain.frustumCulled = false;
+      this.rain=roofRain(this.fieldNight,this.weatherClock);
       this.stage.add(this.rain);
     }
   }
 
-  updateGhosts(state, dt, reduced, execution = null) {
+  updateGhosts(state, dt, reduced, execution = null, view = null) {
+    this.footContacts.clear();
+    const lifeTime = view?.lifeTimer ?? state.lifeTimer;
     const seen = new Set();
     let faceExposure = 1;
     for (const [index, ghost] of (state.ghosts || []).entries()) {
@@ -2072,72 +2290,88 @@ export class Visual {
         (ghost.phase !== 'day' || !state.night) &&
         (ghost.kind !== 'mourning' || !mourningHiddenByPartition(this.decoded, state, ghost, TILE));
       let actor = this.ghosts.get(key);
-      if (!visible) {
+      if (!visible || this.opening?.pending) {
         if (actor) actor.group.visible = false;
         continue;
       }
-      const toward = Math.atan2(state.x - ghost.x, state.z - ghost.z);
       if (!actor) actor = this.addCreature(key, index, ghost.kind);
       const wasVisible = actor.group.visible;
       actor.group.visible = true;
+      const last = actor.logicalPosition ??= {};
+      const continuous = wasVisible && actor.placed && last.source === ghost;
+      const { x: px, y: py, z: pz, time: previousTime } = last;
+      const { x, y, z, time } = sampleGhost(last, view, index, ghost, state.time || 0);
+      last.source = ghost;
+      const step = continuous && time >= previousTime && state.mode !== 'menu'
+        ? Math.min(.1, time - previousTime) : dt;
+      const eye = view || state;
+      const toward = Math.atan2(eye.x - x, eye.z - z);
       const threat = typeof ghost.alert === 'number' ? ghost.alert : Number(Boolean(ghost.chase || ghost.state === 'chase'));
-      const distance = Math.hypot(state.x - ghost.x, state.z - ghost.z);
+      const distance = Math.hypot(eye.x - x, eye.z - z);
       const relativeBearing = -toward - (state.yaw || 0);
       const inView = THREE.MathUtils.smoothstep(Math.cos(relativeBearing), .70, .93);
       const proximity = 1 - THREE.MathUtils.smoothstep(distance, .96, 3.22);
       faceExposure = Math.min(faceExposure, 1 - .79 * proximity * inView);
       const attacking = state.life === 'dying' && (state.deathCause === 'ghost' || state.deathCause === 'gaze') && ghost === state.pursuer;
       const capture = attacking && ghost.kind === 'mourning' ? execution : null;
-      const attack = capture?.reach ?? (attacking ? THREE.MathUtils.smoothstep(state.lifeTimer, 0, .18) *
-        (1 - .44 * THREE.MathUtils.smoothstep(state.lifeTimer, .47, .93)) : 0);
-      const { x, z } = ghost;
-      const previousPosition = actor.logicalPosition;
-      const dx = previousPosition ? x - previousPosition.x : 0;
-      const dz = previousPosition ? z - previousPosition.z : 0;
-      const surface=ghost.climb?.surface;
-      const travel = Math.hypot(dx, dz, surface && previousPosition ? (ghost.y || 0)-previousPosition.y : 0);
-      actor.logicalPosition = {x, y: ghost.y || 0, z};
-      const moving = wasVisible && actor.placed && travel > .002;
+      const attack = capture?.reach ?? (attacking ? THREE.MathUtils.smoothstep(lifeTime, 0, .18) *
+        (1 - .44 * THREE.MathUtils.smoothstep(lifeTime, .47, .93)) : 0);
+      const dx = continuous ? x - px : 0;
+      const dz = continuous ? z - pz : 0;
+      const { climb } = last;
+      const surface = climb?.surface;
+      const travel = Math.hypot(dx, dz, surface && continuous ? y - py : 0);
+      const moving = step > 0 && travel > .08 * step;
       const bearing = moving && threat < .33 && !attack ? Math.atan2(dx, dz) : toward;
       const turn = bearing - actor.group.rotation.y;
       clerkPreviousRotation.copy(actor.group.quaternion);
       if (this.crimson && !attack) actor.group.rotation.y = ghost.facing ?? 0;
       else actor.group.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) *
-        (wasVisible ? Math.min(1, dt * (attack ? 17 : 8)) : 1);
+        (continuous ? 1 - Math.exp(-step * (attack ? 20 : 8.6)) : 1);
       const stagger = state.reduceMotion ? 0 : (ghost.stagger ?? 0);
       actor.group.rotation.x = -.22 * Math.min(1, stagger * 2);
       actor.group.rotation.z = .13 * Math.sin(stagger * 14) * stagger;
       if(surface&&!attack){
-        const {right,up,forward}=clerkSurfaceBasis(ghost);
+        const {right,up,forward}=clerkSurfaceBasis(last);
         [right,up,forward].forEach((v,i)=>clerkSurfaceAxes[i].fromArray(v));
         actor.group.quaternion.setFromRotationMatrix(clerkSurfaceMatrix.makeBasis(...clerkSurfaceAxes));
       }
-      if (this.crimson && actor.placed && wasVisible && !attack) {
+      if (this.crimson && continuous && !attack && surface !== 'drop') {
         clerkTargetRotation.copy(actor.group.quaternion);
         actor.group.quaternion.copy(clerkPreviousRotation);
-        if (!ghost.watching) actor.group.quaternion.slerp(clerkTargetRotation,1-Math.exp(-Math.max(0,dt)*18));
+        if (!ghost.watching) {
+          const angle = actor.group.quaternion.angleTo(clerkTargetRotation);
+          const turn = angle * (1 - Math.exp(-step * 18));
+          // As the soles leave the wall, coordinate the new bearing with
+          // the push across the ceiling. No lateral snap on the first tile.
+          const rate = surface === 'ceiling' ? 8 * THREE.MathUtils.smoothstep(climb.age, 0, .021) : 8;
+          actor.group.quaternion.rotateTowards(clerkTargetRotation, Math.min(turn, step * rate));
+        }
       }
-      actor.group.position.set(x, ghost.y || 0, z);
+      actor.group.position.set(x, y, z);
       // The fitted nurse no longer needs the old red dress/hair berth. Leave
       // room for bent knees when seeking, then let contact IK own the crawl.
-      if (this.crimson && ghost.climb?.normal && ghost.climb.mode !== 'overhead') {
-        const [nx, nz] = ghost.climb.normal;
-        const leave = ghost.climb.surface === 'corner' ? Math.min(1, (ghost.climb.age || 0) / .33) : 0;
+      if (this.crimson && climb?.normal && climb.mode !== 'overhead') {
+        const [nx, nz] = climb.normal;
+        const leave = climb.surface === 'corner' ? THREE.MathUtils.smoothstep(climb.age, 0, CORNER_SECONDS) : 0;
         // Keep the wide seek berth, then close in so a four-limb crawl can actually plant.
-        const flatten = ghost.climb.mode === 'climb' ? THREE.MathUtils.smoothstep(ghost.climb.age, 0, .28) : 0;
+        const flatten = climb.mode === 'seek' ? 0 : climb.mode === 'climb' ? THREE.MathUtils.smoothstep(climb.age, 0, .28) : 1;
         const extra = (.10 - .08 * flatten) * (1 - leave);
-        if (extra > 0 && (ghost.climb.mode === 'seek' || surface === 'wall' || surface === 'corner' || surface === 'drop')) {
+        if (extra > 0 && (climb.mode === 'seek' || surface === 'wall' || surface === 'corner')) {
           actor.group.position.x += nx * extra;
           actor.group.position.z += nz * extra;
         }
       }
       actor.placed = true;
-      const surfaceContact=clerkSurfaceContact(ghost);
-      updateCreature(actor, { time: state.time || 0, threat, attack, night: state.night, distance, reduced,
-        moving, dt, travel, gazeLock: ghost.gaze || 0, watching: ghost.watching, charging: ghost.charging, capture, stagger,
-        surface,surfaceContact,surfaceWeight:ghost.climb?.mode==='climb' ? THREE.MathUtils.smoothstep(ghost.climb.age,0,.19) :
-          ghost.climb?.mode==='drop' ? 1-THREE.MathUtils.smoothstep(ghost.climb.age,.12,.43) : 1, flinch:ghost.flinch,
-        transfer: state.chase ? { danger: state.chase.danger, vault: ghost.y || 0, started: state.chase.started } : null });
+      const surfaceContact=clerkSurfaceContact(last);
+      updateCreature(actor, { time, threat, attack, night: state.night, distance, reduced,
+        moving, dt: step, travel, gazeLock: ghost.gaze || 0, watching: ghost.watching, charging: ghost.charging, capture, stagger,
+        surface, surfaceContact, surfaceWeight: crawlWeight(climb), flinch:ghost.flinch,
+        transfer: state.chase ? {
+          danger: state.chase.danger, vault: y, started: state.chase.started,
+          stride: last.stride, elapsed: state.chase.elapsed + time - state.time
+        } : null });
+      if (!surface) this.footContacts.include(actor, distance);
       this.air.breathe(actor, distance, state, this.theme, reduced);
     }
     for (const [key, actor] of this.ghosts) if (!seen.has(key)) actor.group.visible = false;
@@ -2158,15 +2392,22 @@ export class Visual {
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
-    if(this.frameTarget.samples!==samples){this.frameTarget.dispose(); this.frameTarget.samples=samples;}
+    if (this.frameTarget.samples !== samples) {
+      for (const target of [this.frameTarget, this.bindingTarget]) {
+        if (!target) continue;
+        target.dispose();
+        target.samples = samples;
+      }
+    }
     this.frameTarget.setSize(rw, rh);
     this.atmosphere.target.setSize(Math.max(1, Math.round(rw / 3)), Math.max(1, Math.round(rh / 3)));
     this.grade.uniforms.texel.value.set(1 / rw, 1 / rh);
     return true;
   }
 
-  updateLights(state, time, night, exposure) {
+  updateLights(state, time, night, exposure, dt) {
     const roof = this.theme === 2;
+    this.fieldNight.value=night;
     const office = this.theme === 1;
     const steady = state.reduceMotion || state.reducedMotion;
     this.fill.color.set(state.chase ? '#eee1b0' : office ? '#b9c9bf' : roof ? '#dbe5f4' : '#cdd8e2').lerp(COLD, night * .8);
@@ -2214,26 +2455,32 @@ export class Visual {
     atm.lampPos.value.copy(this.lamp.position);
     atm.lampDir.value.copy(this.view);
     atm.lampColor.value.copy(this.lamp.color);
-    atm.lampStrength.value = (this.crimson ? 1.35 : roof ? (.35 + night * .55) : office ? (.72 + night * .58) : (.95 + night * .52)) * exposure;
-    if (time < this.fixtureSearchTime || time - this.fixtureSearchTime >= .12) {
+    atm.lampStrength.value = (this.crimson ? .91 : roof ? (.35 + night * .55) : office ? (.52 + night * .51) : (.46 + night * .54)) * exposure;
+    const near = this.fixtureSlots;
+    const jumped=!this.fixtureOrigin || Math.abs(state.x-this.fixtureOrigin.x)+Math.abs(state.z-this.fixtureOrigin.z)>4;
+    if (jumped || time < this.fixtureSearchTime || time - this.fixtureSearchTime >= .095) {
+      this.fixtureOrigin = {x:state.x,z:state.z};
       this.fixtureSearchTime = time;
-      this.nearestFixtures = this.ambience
-        .map(source => ({ source, distance: (source.x - state.x) ** 2 + (source.z - state.z) ** 2 }))
+      const sorted = this.ambience
+        .map(source => ({ source, distance: (source.x - state.x) ** 2 + (source.z - state.z) ** 2,
+          held:near.some(slot=>slot.source===source&&slot.want) }))
         .filter(({ source, distance }) => distance < (office ? 14 : 20) ** 2 &&
           (roof || (state.chase
             ? state.canSee({x:state.x,z:state.z,y:0}, {x:source.x,z:source.z,y:source.y-1.32})
             : !firstSightWall(this.decoded, state.x, state.z, source.x, source.z, TILE))))
-        .sort((a, b) => a.distance - b.distance).slice(0, this.nearLights.length);
+        .sort((a, b) => a.distance*(a.held?.90:1) - b.distance*(b.held?.90:1))
+        .slice(0, near.length).map(entry=>entry.source);
+      selectSockets(near,sorted);
     }
-    const near = this.nearestFixtures;
     for (let i = 0; i < this.nearLights.length; i++) {
       const light = this.nearLights[i];
       const entry = near[i];
-      if (!entry) {
+      const source = stepSocket(entry,dt,jumped);
+      if (!source) {
         light.intensity = 0;
         continue;
       }
-      const { source, distance } = entry;
+      const distance = (state.x-source.x)**2+(state.z-source.z)**2;
       light.position.set(source.x, source.y, source.z);
       const seed = source.x * 33 + source.z * 5;
       const pulse = steady ? 1 : office ? .96 + .04 * Math.sin(time * 2 + seed) :
@@ -2244,17 +2491,18 @@ export class Visual {
       light.decay = office ? 2 : 1.7;
       light.color.copy(source.color);
       if (source.type === 'general') light.color.lerp(COLD, night * .91);
-      light.intensity = source.strength * power * pulse * (1 - Math.min(1, distance / 400) ** 1.4);
+      light.intensity = source.strength * power * pulse * (1 - Math.min(1, distance / 400) ** 1.4) *
+        entry.level*entry.level*(3-2*entry.level);
     }
     const { bulbs, tints } = this.atmosphere.uniforms;
     for (let i = 0; i < bulbs.value.length; i++) {
       const entry = near[i];
-      if (!entry) {
+      if (!entry.source) {
         bulbs.value[i].set(0, 0, 0, 0);
         continue;
       }
       const { source } = entry;
-      const scattering = office ? this.nearLights[i].intensity * .067 : source.strength * .095;
+      const scattering = this.nearLights[i].intensity * (office ? .067 : .103);
       const ceilingSource = source.y > 2.3 || source.type === 'bulkhead';
       bulbs.value[i].set(source.x, source.y, source.z, ceilingSource ? scattering : 0);
       tints.value[i].copy(this.nearLights[i].color);
@@ -2266,7 +2514,8 @@ export class Visual {
         (office && source.type === 'general' ? .19 + variation - night * .085 : .23 + variation + night * .08);
     }
     for (const { tile, pool, beacon } of this.safeLamps) {
-      const active = state.checkpoint === tile || state.checkpoint === `${tile.col}/${tile.row}`;
+      const active = state.checkpoint === tile || state.checkpoint === `${tile.col}/${tile.row}` ||
+        (state.checkpoint?.col===tile.col&&state.checkpoint?.row===tile.row);
       pool.material.opacity = active ? .31 + .06 * Math.sin(time * 3) : .12;
       if (active) beacon.material.opacity += .15;
     }
@@ -2283,6 +2532,13 @@ export class Visual {
     }
     this.wasPlaying = playing;
     const resized = this.resize(quality);
+    if (!this.incoming.finishLanding(state.liftRide)) {
+      // The car, lens and its shadow map keep moving as the next room is built.
+      this.applyLiftRide(state, reduced, state.time);
+      this.renderer.shadowMap.needsUpdate = true;
+      this.drawScene(state, state.time, isDetailedQuality(quality));
+      return;
+    }
     if (!menuBackdrop && (!shot || shot.settled) && this.desktopPointer.matches && (state.mode === 'paused' || state.mode === 'won')) {
       const previous = this.overlayFrame;
       this.overlayFrame = { mode: state.mode, quality, reduced };
@@ -2298,14 +2554,20 @@ export class Visual {
       const stage = this.stage;
       void waitForRenderIdle().then(() => { if (this.stage === stage) void preloadBackroomsSet(); });
     }
-    if (this.theme === 0 && state.completed?.size > 0 && !this.mourningAsset) this.prepareMourningAsset();
+    this.officeExpress=state.liftRide?.to==='office' && !state.liftRide.swapped;
+    if (!this.waitingOffice && (this.officeExpress || (state.level.id === 'boiler' && state.completed?.size))) {
+      this.prepareOfficeCast();
+    }
     if (menuBackdrop && !reduced) this.menuTime += dt;
     const time = (state.time || 0) + (menuBackdrop && !reduced ? this.menuTime : 0);
-    const lifeTime = state.lifeTimer ?? state.lifeTime ?? 0;
+    const lifeTime = interpolated?.lifeTimer ?? state.lifeTimer ?? state.lifeTime ?? 0;
     const dying = ['dying', 'dead'].includes(state.life);
     const revival = ['respawning', 'reviving'].includes(state.life);
     const target = state.night ? 1 : 0;
-    this.nightBlend = THREE.MathUtils.lerp(this.nightBlend, target, Math.min(1, dt * 13.5));
+    // Contact and geometry change on the same simulation tick. The practicals
+    // take exactly the 180 ms relay stroke to settle, independent of refresh.
+    const flash = THREE.MathUtils.smoothstep(state.shiftFx||0,0,1);
+    this.nightBlend = target ? 1-flash : flash;
     const night = this.nightBlend;
     const shift = Math.min(1, Math.max(0, state.shiftFx || 0));
     const completion = this.decoded?.stations?.length
@@ -2326,14 +2588,14 @@ export class Visual {
     const continuous = playing && state.life === 'alive' && this.last?.life === 'alive' &&
       this.last.level === state.level && this.last.playing;
     const distance = continuous ? Math.hypot(position.x - this.last.x, position.z - this.last.z) : 0;
-    this.last = { x: position.x, z: position.z, life: state.life, level: state.level, playing };
-    if (!continuous || distance > 1) this.velocity = 0;
-    else this.velocity += (Math.min(12, distance / Math.max(dt, .000001)) - this.velocity) * (1 - Math.exp(-dt * 9));
-    this.walk += this.velocity * dt * 2.8;
-    const bob = reduced || this.crimson ? 0 : Math.sin(this.walk) * this.velocity * .011;
-    const lean = reduced || this.crimson ? 0 : Math.cos(this.walk * .52) * this.velocity * .003;
+    this.last = { x: position.x, z: position.z, life: state.life, level: state.level, time: state.time, playing };
+    const body=this.bodyMotion.update(state,dt,reduced,continuous && distance<=1);
+    this.walk=body.phase*2;
+    this.velocity=body.speed*4;
+    const bob=this.crimson?0:body.bob;
+    const lean=this.crimson?0:body.roll;
     const caught = dying && (state.deathCause === 'ghost' || state.deathCause === 'gaze');
-    const capture = clerkCaptureFrame(state, reduced);
+    const capture = clerkCaptureFrame(state, reduced, lifeTime);
     const lifeShot = capture ? null : ordinaryLifeShot(state.life, state.deathCause, lifeTime, reduced);
     const descent = capture?.stretch ?? lifeShot?.descent ?? 0;
     const logicalY=position.y||0;
@@ -2347,52 +2609,29 @@ export class Visual {
     if (menuBackdrop && !reduced) yaw += Math.sin(this.menuTime * .13) * .085;
     let pitch = (state.pitch || 0) + (shot?.pitch ?? 0) + (capture ? (reduced ? 0 : -.26 * descent) : lifeShot?.pitch ?? 0);
     if (menuBackdrop && !reduced) pitch += Math.sin(this.menuTime * .17) * .022;
-    const faceExposure = this.updateGhosts(state, dt, reduced, capture);
-    if (caught && state.pursuer && capture && !reduced) {
-      const actor = this.ghosts.get(state.pursuer.key ?? state.pursuer.id);
-      const target = this.captureTarget.set(state.pursuer.x, 1.69, state.pursuer.z);
+    const faceExposure = this.updateGhosts(state, dt, reduced, capture, interpolated);
+    if (caught && state.pursuer && !reduced) {
+      const { pursuer } = state;
+      const actor = this.ghosts.get(pursuer.key ?? pursuer.id);
+      const target = this.captureTarget.set(pursuer.x, capture ? 1.69 : 1.76, pursuer.z);
       if (actor?.head) {
         actor.head.getWorldPosition(target);
-        target.y += .12;
+        target.y += capture ? .065 : .158;
       }
+      const hold = capture?.aim ?? (THREE.MathUtils.smoothstep(lifeTime, .015, .165) *
+        (1 - THREE.MathUtils.smoothstep(lifeTime, .57, .99)));
       const angle = Math.atan2(target.x - state.x, state.z - target.z);
-      const back = -Math.sin(angle) * capture.recoil + Math.cos(angle) * capture.slide;
-      const sideways = Math.cos(angle) * capture.recoil + Math.sin(angle) * capture.slide;
-      // The camera is a witness to the contact, never allowed to drift through a wall.
-      for (const fraction of [.33, .67, 1]) {
-        const x = state.x + back * fraction, z = state.z + sideways * fraction;
-        if (state.blocks(x, z, .12)) break;
-        this.camera.position.x = x;
-        this.camera.position.z = z;
-      }
-      const dx = target.x - this.camera.position.x, dz = target.z - this.camera.position.z;
-      const facing = Math.atan2(dx, -dz) - yaw;
-      yaw += Math.atan2(Math.sin(facing), Math.cos(facing)) * capture.aim;
-      const head = Math.atan2(target.y - this.camera.position.y, Math.max(.25, Math.hypot(dx, dz)));
-      pitch = THREE.MathUtils.lerp(pitch, THREE.MathUtils.lerp(head, -.49, capture.drop), capture.aim);
-    } else if (caught && state.pursuer && !reduced) {
-      const actor = this.ghosts.get(state.pursuer.key ?? state.pursuer.id);
-      const target = this.captureTarget.set(state.pursuer.x, 1.76, state.pursuer.z);
-      if (actor?.head) {
-        actor.head.getWorldPosition(target);
-        target.y += .158;
-      }
-      const hold = THREE.MathUtils.smoothstep(lifeTime, .015, .165) *
-        (1 - THREE.MathUtils.smoothstep(lifeTime, .57, .99));
-      const approach = Math.atan2(target.x - state.x, -(target.z - state.z));
-      const recoil = .41 * hold;
-      const x = state.x - Math.sin(approach) * recoil;
-      const z = state.z + Math.cos(approach) * recoil;
-      if (this.decoded.at(x, z)?.kind !== '#') {
-        this.camera.position.x = x;
-        this.camera.position.z = z;
-      }
-      const dx = target.x - this.camera.position.x;
-      const dz = target.z - this.camera.position.z;
-      const facing = Math.atan2(dx, -dz) - yaw;
-      yaw += Math.atan2(Math.sin(facing), Math.cos(facing)) * hold;
-      const headPitch = Math.atan2(target.y - this.camera.position.y, Math.max(.25, Math.hypot(dx, dz)));
-      pitch = THREE.MathUtils.lerp(pitch, headPitch, hold);
+      const recoil = capture?.recoil ?? .41 * hold;
+      const slide = capture?.slide ?? 0;
+      const eye = this.camera.position;
+      recoilView(eye, state,
+        -Math.sin(angle) * recoil + Math.cos(angle) * slide,
+         Math.cos(angle) * recoil + Math.sin(angle) * slide);
+      const dx = target.x - eye.x, dz = target.z - eye.z;
+      const bearing = Math.atan2(pursuer.x - state.x, state.z - pursuer.z);
+      yaw = contactYaw(yaw, bearing, Math.atan2(dx, -dz), hold);
+      const head = Math.atan2(target.y - eye.y, Math.max(.25, Math.hypot(dx, dz)));
+      pitch = THREE.MathUtils.lerp(pitch, THREE.MathUtils.lerp(head, -.49, capture?.drop ?? 0), hold);
     }
     const activeDoorMount = (state.pendingTransit?.source === 'arrival' && this.arrivalDoorMount)
       ? this.arrivalDoorMount : this.doorMount;
@@ -2422,14 +2661,19 @@ export class Visual {
       this.camera.fov = this.crimson ? fov : THREE.MathUtils.lerp(this.camera.fov, fov, 1 - Math.exp(-dt * 9));
       this.camera.updateProjectionMatrix();
     }
-    this.janitorHands.update(state, dt, this.walk, this.velocity, capture, shot, lifeShot);
+    this.janitorHands.update(state, dt, this.walk, this.velocity, capture, shot, lifeShot, body);
+    if (caught && capture && state.pursuer && dt > 0) {
+      const actor = this.ghosts.get(state.pursuer.key ?? state.pursuer.id);
+      catchGuard(actor, this.janitorHands, capture);
+    }
     // Prevent the flashlight from flattening a face at arm’s length.
     this.creatureExposure = THREE.MathUtils.lerp(this.creatureExposure, faceExposure, Math.min(1, dt * 13));
     const exposure = capture ? (capture.lamp ?? 1) * (1 - .71 * (capture.grip ?? 0)) * (this.crimson ? .61 : .80) :
       caught ? 1 - .94 * THREE.MathUtils.smoothstep(lifeTime, .015, .19) : this.creatureExposure;
     this.applyLiftRide(state, reduced, time);
-    this.updateLights(state, time, night, exposure);
-    updateBoilerBatches(this);
+    serviceMotion(this.serviceKit,state,time,night,reduced);
+    this.updateLights(state, time, night, exposure, dt);
+    this.interiorBatches?.update(this.camera.position, this.lamp.position);
     for(const [i,holder] of this.roomLeaves.entries())this.poseArchiveLeaf(holder,state.roomDoors[i]?.progress??0);
     for (const [i, holder] of this.sceneDoorHolders.entries()) {
       const door = state.sceneDoors?.[i];
@@ -2485,6 +2729,7 @@ export class Visual {
       if(this.cityLamp)this.cityLamp.emissiveIntensity=.37+night*1.28;
       this.materials.windows.color.setRGB(.29 + night * .95, .21 + night * .66, .11 + night * .25);
       updateRoofSkyline(this.skyline,night);
+      this.skyline.district?.(time,night,reduced);
       this.materials.distant.color.copy(this.scene.background).lerp(COLD, .15 + .08 * night);
     }
     for (const motor of this.kinetics) {
@@ -2527,9 +2772,19 @@ export class Visual {
     uniforms.bloodMoon.value = this.moonBlood;
     uniforms.bloodEdge.value = vision.bloodEdge;
     uniforms.hitPulse.value = vision.impact;
-    const cinematic = detailed;
+    this.drawScene(state, time, detailed);
+  }
+
+  drawScene(state, time, cinematic) {
+    const uniforms = this.grade.uniforms;
     this.renderer.setRenderTarget(this.frameTarget);
-    this.renderer.render(this.scene, this.camera);
+    const sealed=behindDoors(state.liftRide);
+    if (!this.incoming.assembly) this.linkIncomingMaterials(state.liftRide,sealed);
+    if(this.sealed!==sealed)this.renderer.shadowMap.needsUpdate=true;
+    this.sealed=sealed;
+    this.stage.visible=!sealed;
+    try { this.renderer.render(this.scene, this.camera); }
+    finally { this.stage.visible=true; }
     const mist = this.atmosphere;
     const hasShafts = cinematic && !state.liftRide && (mist.uniforms.bulbs.value.some(bulb => bulb.w !== 0) || mist.uniforms.lampStrength.value > .001);
     if (hasShafts) {
@@ -2545,7 +2800,7 @@ export class Visual {
     uniforms.shafts.value = hasShafts ? 1 : 0;
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.postScene, this.postCamera);
-    if (cinematic) this.preparePhasePrograms();
+    if (cinematic && !this.incoming.assembly && !this.pendingField) this.preparePhasePrograms();
   }
 
   applyLiftRide(state, reduced, time) {
@@ -2558,7 +2813,8 @@ export class Visual {
     }
     const destination = Boolean(ride.swapped);
     const useArrival = destination ? ride.entry !== 'exit' : ride.source === 'arrival';
-    const mount = useArrival ? this.arrivalDoorMount : this.departureLift?.mount ?? this.doorMount;
+    const landing = useArrival ? this.arrivalDoorMount : this.departureLift?.mount ?? this.doorMount;
+    const mount = this.incoming.assembly ? this.liftCab.group : landing;
     if (!mount) { this.liftCab.hide(); return; }
     const portal = { x: mount.position.x, z: mount.position.z, yaw: mount.rotation.y };
     const passenger = liftPassenger(ride, portal, reduced);
@@ -2572,6 +2828,7 @@ export class Visual {
       this.camera.lookAt(delta.copy(this.camera.position).add(this.view));
       this.camera.rotateZ(passenger.roll);
     }
+    if (this.incoming.assembly) return;
     const slide = pose.doorOpen * pose.doorOpen * (3 - 2 * pose.doorOpen);
     const leaves = useArrival ? {left: this.arrivalDoorLeft, right: this.arrivalDoorRight} : this.departureLift;
     if (leaves?.left) {
@@ -2626,32 +2883,19 @@ export class Visual {
     const shown = quality !== 'low';
     this.particles.visible = shown;
     if (this.rain) {
-      this.rain.visible = shown && !reduced && night > .2;
-      if (this.rain.visible) {
-        const drops = this.rain.geometry.getAttribute('position');
-        const wind = .21 + .08 * Math.sin(time * .55);
-        for (let i = 0; i < drops.count / 2; i++) {
-          const [a, b, c, speed] = this.flakes[i];
-          const age = (b + time * (.54 + .26 * speed)) % 1;
-          const x = state.x + (a - .5) * 21 + wind * age * 9;
-          const z = state.z + (c - .5) * 21 - age * .9;
-          const y = (1 - age) * 8;
-          const length = .12 + .17 * speed;
-          drops.setXYZ(i * 2, x, y, z);
-          drops.setXYZ(i * 2 + 1, x - wind * length, y + length, z + length * .09);
-        }
-        drops.needsUpdate = true;
-        this.rain.material.opacity = .24 * night;
-      }
+      this.rain.visible = shown && !reduced && night > .01;
+      this.rain.material.uniforms.texelHeight.value=this.frameTarget.height;
+      this.weatherClock.value=shown&&!reduced?time:0;
     }
     if (!shown) return;
     const attribute = this.particles.geometry.getAttribute('position');
     const wrap = x => x - Math.floor(x);
+    const t=reduced?0:time;
     for (const [i, [a, b, c, speed]] of this.flakes.entries()) {
       attribute.setXYZ(
-        i, state.x + (wrap(a + time * .014 * speed) - .5) * 29,
-        wrap(b + time * (this.theme === 2 ? -.29 : .037) * speed) * (this.theme === 2 ? 7 : 3.13),
-        state.z + (wrap(c + time * .009 * speed) - .5) * 27
+        i, state.x + (wrap(a + t * .014 * speed-state.x/29) - .5) * 29,
+        wrap(b + t * (this.theme === 2 ? -.29 : .037) * speed) * (this.theme === 2 ? 7 : 3.13),
+        state.z + (wrap(c + t * .009 * speed-state.z/27) - .5) * 27
       );
     }
     attribute.needsUpdate = true;

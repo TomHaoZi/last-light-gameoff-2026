@@ -1,5 +1,6 @@
 import { TILE } from './levels.js';
 import { annexDoorways, annexRoomAt, annexWallBlocks } from './annex-doorways.js';
+import { stepIndex, strideAngle } from './stride.js';
 
 // Both the renderer and collision simulation use these edges, measured from
 // the lift threshold towards the fire door. Forward travel decreases world Z.
@@ -68,6 +69,15 @@ export function chaseFloor(distance, night, x = centerX) {
   return true;
 }
 
+// The landing starts before the wall. Passing its Z mark alone cannot board the lift.
+function clearsLiftFrame(x, radius) {
+  return Math.abs(x - centerX) + radius <= .86;
+}
+
+export function atFireDoor(x, z, radius) {
+  return z <= endZ && clearsLiftFrame(x, radius);
+}
+
 export function chaseBlocked(x, z, y, radius) {
   const localX = x - centerX;
   const travelled = runDistance(z);
@@ -77,7 +87,7 @@ export function chaseBlocked(x, z, y, radius) {
   // physical lift passenger animation, not walking into an unbounded void.
   const rearPlane = startZ + TILE + .76;
   const exitPlane = endZ - .76;
-  if ((z + radius >= rearPlane || z - radius <= exitPlane) && Math.abs(localX) + radius > .86) return true;
+  if ((z + radius >= rearPlane || z - radius <= exitPlane) && !clearsLiftFrame(x, radius)) return true;
   if (z + radius > rearPlane + 1.65 || z - radius < exitPlane - 1.65) return true;
   return BACKROOMS_TRACK.obstacles.some(part =>
     part.height > y + .012 && travelled + radius > part.at && travelled - radius < part.at + part.length &&
@@ -95,7 +105,7 @@ export function beginPursuit(sim) {
   sim.chase = { started: false, elapsed: 0, releaseDelay: 1.08, distance: 0, danger: 0, headStart: lead };
   sim.ghosts = [{
     key: 'transfer-pursuer', index: 0, phase: 'both', active: true, alert: 0,
-    x: centerX, z: startZ + lead, y: 0, home: sim.checkpoint
+    x: centerX, z: startZ + lead, y: 0, home: sim.checkpoint, stride: 0, footfall: 0
   }];
 }
 
@@ -112,6 +122,16 @@ export function advancePursuit(sim, dt) {
     return;
   }
   ghost.alert = .9;
+  const { x, z } = ghost;
+  followRunner(sim, run, ghost, dt);
+  const travel = Math.hypot(ghost.x - x, ghost.z - z);
+  if (travel > .08 * dt && dt > 0) {
+    ghost.stride += strideAngle(travel, dt);
+    ghost.footfall = Math.max(ghost.footfall, stepIndex(ghost.stride, travel / dt));
+  }
+}
+
+function followRunner(sim, run, ghost, dt) {
   const playerRoom=annexRoomAt(BACKROOMS_TRACK,sim.x,sim.z);
   const ghostRoom=annexRoomAt(BACKROOMS_TRACK,ghost.x,ghost.z);
   if(playerRoom||ghostRoom) {

@@ -1,5 +1,7 @@
 import { LIFT_RIDE_DURATION, LIFT_SWAP_TIME, LIFT_THRESHOLD_OFFSET } from './building-lift.js';
 
+export const LIFT_REOPEN_TIME = 3.08;
+
 const smooth = (a, b, t) => {
   const x = Math.max(0, Math.min(1, (t - a) / (b - a)));
   return x * x * (3 - 2 * x);
@@ -48,8 +50,7 @@ export function liftRidePose(ride, reduced = false) {
   if (t < 0.34) doorOpen = smooth(0.0, 0.32, t);
   else if (t < 0.96) doorOpen = 1;
   else if (t < 1.50) doorOpen = 1 - smooth(0.96, 1.48, t);
-  else if (t < 3.08) doorOpen = 0;
-  else doorOpen = smooth(3.08, 3.48, t);
+  else doorOpen = smooth(LIFT_REOPEN_TIME, 3.48, t);
 
   let localZ = 1.08;
   let localYaw = 0; // Game yaw 0 looks along local -Z: out through the doors.
@@ -102,7 +103,7 @@ export function liftRidePose(ride, reduced = false) {
   const shaftDark = smooth(1.40, 1.50, t) * (1 - smooth(1.56, 2.06, t));
 
   return {
-    phase: t < 0.96 ? 'enter' : t < LIFT_SWAP_TIME ? 'close' : t < 3.08 ? 'move' : 'exit',
+    phase: t < 0.96 ? 'enter' : t < LIFT_SWAP_TIME ? 'close' : t < LIFT_REOPEN_TIME ? 'move' : 'exit',
     doorOpen,
     localZ,
     localYaw,

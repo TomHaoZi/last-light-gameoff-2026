@@ -44,7 +44,7 @@ export function ordinaryLifeShot(life, kind, time, reduced = false) {
     const drop = smooth(caught ? .37 : .10, caught ? .92 : .66, time);
     const brace = smooth(0, .16, time) * (1 - smooth(.38, .83, time));
     return {
-      drop, brace, descent: reduced ? 0 : drop * (fall ? .40 : 1.10),
+      time, drop, brace, descent: reduced ? 0 : drop * (fall ? .40 : 1.10),
       pitch: reduced ? 0 : -(fall ? .28 : .19) * drop,
       roll: reduced ? 0 : drop * (caught ? -.24 : .23),
       black: smooth(.44, 1.02, time), caption: smooth(.22, .46, time)
@@ -53,7 +53,7 @@ export function ordinaryLifeShot(life, kind, time, reduced = false) {
   if (life !== 'respawning') return null;
   const returnToFeet = smooth(.13, .65, time);
   return {
-    drop: 0, brace: 1 - returnToFeet,
+    time, drop: 0, brace: 1 - returnToFeet,
     descent: reduced ? 0 : .57 * (1 - returnToFeet),
     pitch: reduced ? 0 : -.105 * (1 - returnToFeet),
     roll: reduced ? 0 : .06 * (1 - returnToFeet),

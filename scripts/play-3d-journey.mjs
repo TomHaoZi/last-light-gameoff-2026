@@ -18,7 +18,7 @@ const journeys = [
   {
     complete: `N2 W6 N4 W2 @1 * N3 @B S * E5! * E5! @A @guard:night N E10! * @C N2 * N2 @guard:outer N W8! S W @lamp @guard:west W2 N @P W3 @2 E6 @E`,
     normal: `N2 W6 N7 W2 @B
-      S E5! * E5! @A @guard:night N E10! * @C N2 * N3 W8! @E`,
+      S E5! * E5! @A @guard:night N E10! * @C N2 * N2 @guard:outer N W8! @E`,
   },
 ];
 
@@ -259,9 +259,16 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, quic
       else await moveTo('x', centre(col));
       col += dx * Number(count);
       row += dz * Number(count);
-      await hold(sprint ? ['ShiftLeft', key] : [key], () => whenPlaying(state =>
-        dx * (centre(col) - state.x) + dz * (centre(row) - state.z) <= .07,
-      'walk to ' + col + '/' + row, Number(count) * 740 + 1000));
+      await hold(sprint ? ['ShiftLeft', key] : [key], () => whenPlaying(state => {
+        // The outer lookout patrols onto the bridge. Stop to face it on
+        // approach instead of walking blindly to the centre of its tile.
+        // @guard:outer finishes the interrupted walk after the encounter.
+        if (chapter===2 && col===23 && row===3 && direction==='N' && state.phase==='night') {
+          const sentry=state.roofCombat.figures.find(f=>f.key==='25/1');
+          if(sentry.active && Math.hypot(state.x-sentry.x,state.z-sentry.z)<3.35) return true;
+        }
+        return dx * (centre(col) - state.x) + dz * (centre(row) - state.z) <= .07;
+      }, 'walk to ' + col + '/' + row, Number(count) * 740 + 1000));
     } catch (error) {
       throw Error(`Chapter ${chapter + 1}, ${command}, tile ${col}/${row}: ${error.message}`, { cause: error });
     }

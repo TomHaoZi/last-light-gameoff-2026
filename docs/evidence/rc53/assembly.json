@@ -1,0 +1,31 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "tool": "Blender 4.5.17 LTS, two CPU threads per job",
+  "method": "Repeated after the authoring script cleanup in a new temporary directory. Reference files match the input tree at c8d6252. All four new GLBs compared byte for byte with the corresponding GLBs before lossless deployment packing. Packed points to hashes in the player manifest. The hand sweep reported zero overlapping skin triangle pairs in 67 sampled poses.",
+  "models": [
+    {
+      "source": "dist/3d/assets/janitor/janitor-service-pair.glb",
+      "bytes": 2231084,
+      "sha256": "04e55cc176abd45ceba2ee4d33b89d5b5fad589df64137acaa9887a42b39dee3",
+      "packed": "e273b4e6559c17c5861ca68c4996e75264b7cb59f36b5c8a19bff7fe51b3c2f5"
+    },
+    {
+      "source": "dist/3d/assets/env/portrait-kit.glb",
+      "bytes": 792160,
+      "sha256": "732436d5148fccf2a10c1ceecf00e1c4701bb7ea4255db1de307c2d2452bcdf0",
+      "packed": "869a4ff5ff20b1706e12e00ed002b9baf3ea7b7d180af4cd9b50bc9f617fd12a"
+    },
+    {
+      "source": "dist/3d/assets/env/west-district.glb",
+      "bytes": 1165928,
+      "sha256": "0c782c2826142fc718c8ddf317c024187ea767c7256a888a80d653f4ecdb142b",
+      "packed": "36bb43b3bddf3ef53c89b149a2a732f298da65ec1e200cbce648a98dda868371"
+    },
+    {
+      "source": "dist/3d/assets/creature/archive-nurse-rounds.glb",
+      "bytes": 23874144,
+      "sha256": "5ee38859c4c6cbe267527762618bbf7e36d87fb747b28edcb991b04303fc65c4",
+      "packed": "7119b9a4733c3bc40139c6a6267f70c90b85d545b49ec327d91babbc3a220154"
+    }
+  ]
+}

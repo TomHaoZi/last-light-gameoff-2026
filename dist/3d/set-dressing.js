@@ -66,6 +66,7 @@ function printSign(ctx, w, h, set, sign) {
 
 /** One small atlas and one mesh per floor. No decal is placed on a phase-dependent surface. */
 export function mountWallSigns(visual, tileSize) {
+  if(visual.crimson)return;
   const { decoded, stage, theme, localTextures } = visual;
   const set = SETS[theme];
   const [w, h] = CELL;
@@ -91,11 +92,12 @@ export function mountWallSigns(visual, tileSize) {
 
     const archive = theme===1;
     const overCabinet=archive && sign.mark==='401';
-    const size=overCabinet ? .62 : 1;
+    const shift=theme===0 && sign.mark==='B-17';
+    const size=overCabinet ? .62 : shift?.66:1;
     const outset = tileSize * .5 + (archive ? .128 : .165);
     const width = (theme === 2 ? 1.58 : 1.73)*size;
     const height = width * h / w;
-    const center = theme === 2 ? .88 : overCabinet ? 2.55 : 2.16;
+    const center = theme === 2 ? .88 : overCabinet ? 2.55 : shift ? 2.083 : 2.16;
     if (archive) {
       const x=support.x+dx*(tileSize*.5+.018),z=support.z+dz*(tileSize*.5+.018);
       const fallback=visual.architecturePoint('ArchiveSignTray',x,center,z,dx,dz,'neutral',visual.signMounts,[size,size,1]);
@@ -109,7 +111,7 @@ export function mountWallSigns(visual, tileSize) {
     ];
     for (const corner of triangulation) {
       const [x, y, u, v] = corners[corner];
-      positions.push(support.x + dx * outset + dz * x, center + y, support.z + dz * outset - dx * x);
+      positions.push(support.x + dx * outset + dz * x+(shift?.245:0), center + y, support.z + dz * outset - dx * x);
       uv.push(u / canvas.width, 1 - v / canvas.height);
     }
   }

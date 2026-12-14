@@ -1,0 +1,149 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "Sampled the camera transform, field of view, focus distance and projection in the extracted game at fixed time intervals within each shot. Adjacent samples crossing a cut are excluded. Reduced motion must keep position, orientation, angle of view and focal distance exactly constant within each shot. These are mathematical pose samples, not browser frame timings. Per-shot peaks use 60 samples per second across all five aspect ratios.",
+  "samplesPerSecond": [
+    24,
+    30,
+    48,
+    60,
+    90,
+    120,
+    144,
+    240
+  ],
+  "viewports": [
+    [
+      2560,
+      1440
+    ],
+    [
+      2560,
+      1080
+    ],
+    [
+      1280,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      768,
+      1024
+    ]
+  ],
+  "frames": 377930,
+  "inShotPairs": 376490,
+  "reducedMotionFixed": true,
+  "shots": [
+    {
+      "shot": "opening.second",
+      "peakAngleAt60Deg": 0.179832,
+      "peakDistanceAt60M": 0.002373,
+      "peakFocusChangeAt60M": 0.000643
+    },
+    {
+      "shot": "opening.receipt",
+      "peakAngleAt60Deg": 0.1388,
+      "peakDistanceAt60M": 0.001515,
+      "peakFocusChangeAt60M": 0.000219
+    },
+    {
+      "shot": "opening.return",
+      "peakAngleAt60Deg": 0.110889,
+      "peakDistanceAt60M": 0.012236,
+      "peakFocusChangeAt60M": 0.038077
+    },
+    {
+      "shot": "opening.decision",
+      "peakAngleAt60Deg": 0.105403,
+      "peakDistanceAt60M": 0.004025,
+      "peakFocusChangeAt60M": 0.001085
+    },
+    {
+      "shot": "opening.hold",
+      "peakAngleAt60Deg": 0.041579,
+      "peakDistanceAt60M": 0.002514,
+      "peakFocusChangeAt60M": 0.002442
+    },
+    {
+      "shot": "opening.kept",
+      "peakAngleAt60Deg": 0.029523,
+      "peakDistanceAt60M": 0.002117,
+      "peakFocusChangeAt60M": 0.030331
+    },
+    {
+      "shot": "normal.shut",
+      "peakAngleAt60Deg": 0.015173,
+      "peakDistanceAt60M": 0.004509,
+      "peakFocusChangeAt60M": 0.004234
+    },
+    {
+      "shot": "normal.left",
+      "peakAngleAt60Deg": 0.053348,
+      "peakDistanceAt60M": 0.002045,
+      "peakFocusChangeAt60M": 0.00192
+    },
+    {
+      "shot": "normal.time",
+      "peakAngleAt60Deg": 0.133842,
+      "peakDistanceAt60M": 0.002508,
+      "peakFocusChangeAt60M": 0.002869
+    },
+    {
+      "shot": "normal.street",
+      "peakAngleAt60Deg": 0.108097,
+      "peakDistanceAt60M": 0.141146,
+      "peakFocusChangeAt60M": 0.13526
+    },
+    {
+      "shot": "complete.unlatch",
+      "peakAngleAt60Deg": 0.04676,
+      "peakDistanceAt60M": 0.004583,
+      "peakFocusChangeAt60M": 0.004279
+    },
+    {
+      "shot": "complete.evacuate",
+      "peakAngleAt60Deg": 0.546895,
+      "peakDistanceAt60M": 0.00262,
+      "peakFocusChangeAt60M": 0.043291
+    },
+    {
+      "shot": "complete.take",
+      "peakAngleAt60Deg": 0.14629,
+      "peakDistanceAt60M": 0.002465,
+      "peakFocusChangeAt60M": 0.00212
+    },
+    {
+      "shot": "complete.relief",
+      "peakAngleAt60Deg": 0.038579,
+      "peakDistanceAt60M": 0.016439,
+      "peakFocusChangeAt60M": 0.001376
+    },
+    {
+      "shot": "complete.home",
+      "peakAngleAt60Deg": 0.327499,
+      "peakDistanceAt60M": 0.001677,
+      "peakFocusChangeAt60M": 0.000689
+    },
+    {
+      "shot": "complete.time",
+      "peakAngleAt60Deg": 0.139242,
+      "peakDistanceAt60M": 0.00261,
+      "peakFocusChangeAt60M": 0.002985
+    },
+    {
+      "shot": "complete.corrected",
+      "peakAngleAt60Deg": 0.197402,
+      "peakDistanceAt60M": 0.002192,
+      "peakFocusChangeAt60M": 0.000712
+    },
+    {
+      "shot": "complete.street",
+      "peakAngleAt60Deg": 0.048713,
+      "peakDistanceAt60M": 0.016987,
+      "peakFocusChangeAt60M": 0.003634
+    }
+  ]
+}

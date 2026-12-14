@@ -141,7 +141,7 @@ async function coldChapter(chapter) {
   await until("document.querySelector('#chapter-picker').open", 'chapter picker');
   await click(`[data-chapter-id="${chapter}"]`);
   await until(async () => (await snapshot())?.mode === 'playing', 'practice launched');
-  assert.equal((await snapshot()).scene,chapter==='crimson'?'crimson-archive':'office');
+  assert.equal((await snapshot()).scene,chapter==='crimson'?'crimson-archive':chapter);
 }
 async function verifyWaiting(record, kind) {
   await until(async () => (await snapshot())?.creatureAssets?.status === (kind === 'permanent' ? 'error' : 'loading'), 'model readiness gate');
@@ -252,6 +252,40 @@ try {
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   const selected = process.env.MODEL_SCENARIO?.split(',');
+  // The roof has six workers in two phases. A slow response should fit
+  // exactly six imported rigs. A failed one must expose six local rigs.
+  for (const kind of ['delay', 'permanent']) {
+    const name = 'roof-' + kind;
+    if (selected && !selected.includes(name)) continue;
+    fault = { name, kind, file: 'late-worker-shift.glb', attempts: 0, recovered: false, gate: deferred() };
+    const record = { name, chapter: 'roof', kind, passed: false };
+    cases.push(record);
+    await coldChapter('roof');
+    if (kind === 'delay') await verifyWaiting(record, kind);
+    await until(async () => (await snapshot()).simulationTime > .3, 'workers ready for active play');
+    await until('window.__modelReadinessProbe?.actors.length === 6', 'all six workers present');
+    const visible = async () => {
+      const model = await read('window.__modelReadinessProbe');
+      assert.ok(model.actors.every(a => a.skins && a.authored === (kind === 'delay') && !a.error));
+      const keys = model.actors.filter(a => a.visibleMeshes > 0).map(a => a.key);
+      assert.ok(keys.length > 0, 'activated workers have visible geometry');
+      return keys;
+    };
+    record.day = await visible();
+    await tap('MouseRight');
+    await until(async () => (await snapshot()).phase === 'night', 'the other workers appear');
+    await delay(280);
+    record.night = await visible();
+    assert.equal(new Set([...record.day, ...record.night]).size, 6);
+    record.models = await read('window.__modelReadinessProbe');
+    record.attempts = fault.attempts;
+    assert.equal(record.attempts, 1);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(shaderErrors, []);
+    await screenshot(name + '-night');
+    record.passed = true;
+    console.log(JSON.stringify({ name, passed: true, day: record.day, night: record.night }));
+  }
   for (const chapter of ['office','crimson']) for (const kind of ['delay','first503','permanent']) {
     const name = chapter + '-' + kind;
     if (selected && !selected.includes(name)) continue;

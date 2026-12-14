@@ -1,7 +1,8 @@
 import {
-  TextureLoader, RepeatWrapping, SRGBColorSpace, Vector2
+  Texture, TextureLoader, RepeatWrapping, SRGBColorSpace, Vector2
 } from 'three';
 import { waitForRenderIdle } from './render-idle.js';
+import { uploadTexture } from './texture-transfer.js';
 
 const FLOOR = ['boiler', 'archive-floor', 'roof'];
 const SURFACES = {
@@ -13,8 +14,10 @@ const SURFACES = {
 };
 
 function varyArchivePlaster(material) {
-  material.customProgramCacheKey = () => 'archive-plaster-panel-uv-v1';
+  const weather = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => key + ':archive-plaster-panel-uv-v2';
   material.onBeforeCompile = shader => {
+    weather.call(material, shader);
     // Offset each wall column horizontally. Salt and damp still run down
     // the wall, and all four material channels stay registered.
     shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `
@@ -32,61 +35,120 @@ function varyArchivePlaster(material) {
   };
 }
 
-export async function mountPhotoSurfaces(visual) {
-  const stage = visual.stage;
-  const loader = new TextureLoader();
-  const anisotropy = Math.min(8, visual.renderer.capabilities.getMaxAnisotropy());
-  const targets = [{ material: visual.materials.floor, asset: FLOOR[visual.theme] }];
-  if (visual.theme === 0) targets.push({ material: visual.materials.wall, asset: 'block' });
-  if (visual.theme === 1) targets.push({ material: visual.materials.wall, asset: 'archive-plaster' });
+// Keep exactly one set per viewport. Office ↔ archive uses the same real
+// plaster and terrazzo; changing floors needn't decode or re-upload them.
+const surfacesByView = new WeakMap();
 
-  return Promise.all(targets.map(async ({ material, asset }) => {
-    const names = ['color', 'normal', 'arm'];
-    const results = await Promise.allSettled(names.map(role => loader.loadAsync(
-      new URL('./assets/surfaces/' + asset + '-' + role + '.webp', import.meta.url).href
-    )));
-    if (visual.stage !== stage || results.some(result => result.status !== 'fulfilled')) {
-      for (const result of results) if (result.status === 'fulfilled') result.value.dispose();
-      return { asset, loaded: false };
-    }
-    const previous = new Set([
-      material.map, material.normalMap, material.aoMap, material.roughnessMap, material.metalnessMap
-    ]);
-    const [map, normalMap, surfaceMap] = results.map(result => result.value);
-    for (const texture of [map, normalMap, surfaceMap]) {
-      texture.wrapS = RepeatWrapping;
-      texture.wrapT = RepeatWrapping;
+function free(textures) {
+  for (const texture of textures) {
+    texture.dispose();
+    texture.image?.close?.();
+  }
+}
+
+export function releasePhotos(view, nextTheme) {
+  const old = surfacesByView.get(view);
+  if (!old || old.theme === nextTheme) return;
+  surfacesByView.delete(view);
+  for (const maps of old.ready.values()) free(maps);
+}
+
+async function decode(asset, role) {
+  const url = new URL('./assets/surfaces/' + asset + '-' + role + '.webp', import.meta.url).href;
+  if (typeof createImageBitmap === 'function') {
+    const response = await fetch(url);
+    if (!response.ok) throw Error('No map for ' + asset);
+    const blob = await response.blob();
+    try {
+      const image = await createImageBitmap(blob, {
+        imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none'
+      });
+      const texture = new Texture(image);
+      texture.flipY = false;
+      return texture;
+    } catch { /* Fall through to the browser's image decoder. */ }
+  }
+  return new TextureLoader().loadAsync(url);
+}
+
+async function prepare(view, bank, asset) {
+  const results = await Promise.allSettled(['color', 'normal', 'arm'].map(role => decode(asset, role)));
+  const maps = results.filter(t => t.status === 'fulfilled').map(t => t.value);
+  let retained = false;
+  try {
+    if (maps.length !== 3) return;
+    const renderer = view.renderer;
+    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    // During the office reveal, advance one strip per surface each frame.
+    // A late network response must go back to the shared idle queue as
+    // soon as the player can move. Never wait for a map to release input.
+    const schedule = () => view.theme === 1 && view.scenery && !view.last?.time
+      ? new Promise(requestAnimationFrame) : waitForRenderIdle();
+    const current = () => bank === surfacesByView.get(view) && !renderer.getContext().isContextLost();
+    maps[0].colorSpace = SRGBColorSpace;
+    for (const [index,texture] of maps.entries()) {
+      texture.wrapS = texture.wrapT = RepeatWrapping;
       texture.anisotropy = anisotropy;
       texture.needsUpdate = true;
-    }
-    map.colorSpace = SRGBColorSpace;
-    if (asset.startsWith('archive-')) {
-      // Prepare one photographed map per idle opportunity. The neutral
-      // surfaces keep their existing material until all three maps are ready.
-      for (const texture of [map, normalMap, surfaceMap]) {
-        await waitForRenderIdle();
-        if (visual.stage !== stage) {
-          for (const item of [map, normalMap, surfaceMap]) item.dispose();
-          return { asset, loaded: false };
+      // Even a decoded field can take an entire frame if the five remaining
+      // maps hit the renderer simultaneously. Never expose a partial PBR set.
+      if (texture.image.width >= 1536 && typeof ImageBitmap !== 'undefined' &&
+          texture.image instanceof ImageBitmap && typeof createImageBitmap === 'function') {
+        const ready = await uploadTexture(renderer, texture, current, 256, schedule).catch(() => null);
+        if (ready) {
+          maps[index] = ready;
+          texture.dispose();
+          continue;
         }
-        visual.renderer.initTexture(texture);
       }
+      await waitForRenderIdle();
+      if (!current()) return;
+      renderer.initTexture(texture);
     }
+    bank.ready.set(asset, maps);
+    retained = true;
+    return maps;
+  } catch { return; }
+  finally {
+    if (!retained) free(maps);
+    bank.pending.delete(asset);
+  }
+}
+
+export async function mountPhotoSurfaces(visual) {
+  const {stage, theme, materials} = visual;
+  releasePhotos(visual, theme);
+  if (!surfacesByView.has(visual)) surfacesByView.set(visual, {theme, ready:new Map(), pending:new Map()});
+  const bank = surfacesByView.get(visual);
+  const targets = [{ material: materials.floor, asset: FLOOR[theme] }];
+  if (theme === 0) targets.push({ material: materials.wall, asset: 'block' });
+  if (theme === 1) {
+    // Both plaster sets have the same maps. Use the same UV layout from
+    // the first frame, so the photo handoff only changes the samplers.
+    varyArchivePlaster(materials.wall);
+    targets.push({ material: materials.wall, asset: 'archive-plaster' });
+  }
+
+  return Promise.all(targets.map(async ({ material, asset }) => {
+    let maps = bank.ready.get(asset);
+    if (!maps) {
+      if (!bank.pending.has(asset)) bank.pending.set(asset, prepare(visual, bank, asset));
+      maps = await bank.pending.get(asset);
+      if (!maps || visual.stage !== stage) return { asset, loaded: false };
+    }
+    const previous = new Set([material.map, material.normalMap, material.aoMap, material.roughnessMap, material.metalnessMap]);
+    const [map, normalMap, surfaceMap] = maps;
     const { tint, normal, roughness = 1 } = SURFACES[asset];
     material.map = map;
     material.normalMap = normalMap;
     material.normalScale = new Vector2(normal, normal);
     if (asset === 'archive-floor') material.aoMapIntensity = .78;
-    material.aoMap = surfaceMap;
-    material.roughnessMap = surfaceMap;
-    material.metalnessMap = surfaceMap;
+    material.aoMap = material.roughnessMap = material.metalnessMap = surfaceMap;
     material.color.set(tint);
     material.roughness = roughness;
-    if (asset === 'archive-plaster') varyArchivePlaster(material);
     material.needsUpdate = true;
     for (const texture of previous) texture?.dispose();
     visual.localTextures = visual.localTextures.filter(texture => !previous.has(texture));
-    visual.localTextures.push(map, normalMap, surfaceMap);
     return { asset, loaded: true };
   }));
 }

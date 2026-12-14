@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs';
 
 // Inspect the actual collector without requiring a generated ZIP in a checkout.
 // Historical releases are not copied, replaced or rebuilt by these tests.
@@ -27,11 +28,27 @@ assert.equal(probe.status,0,probe.stderr);
 const result=JSON.parse(probe.stdout);
 const files=new Set(result.files);
 
+test('npm builds the same dual-edition candidate labelled in the lockfile and release notes', () => {
+  const json = file => JSON.parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
+  const project = json('package.json');
+  const lock = json('package-lock.json');
+  assert.equal(project.scripts.package, 'python3 scripts/package-3d.py');
+  assert.equal(project.version, lock.version);
+  assert.equal(project.version, lock.packages[''].version);
+  assert.equal(project.version, result.build.version);
+  assert.ok(result.notes.split('\n')[0].endsWith(project.version));
+  assert.ok(files.has('index.html') && files.has('classic/index.html'));
+});
+
 test('release collector requires the active detailed nurse, real-door and physical-lift modules',()=>{
  for(const path of ['door-topology.js','annex-doorways.js','building-lift.js','lift-ride.js','lift-passenger.js','lift-cab.js','blood-moon.js','moon-state.js','assets/creature/archive-nurse-rounds.glb','BUILD.json','RELEASE_NOTES.md'])assert.ok(files.has(path),path);
- assert.equal(result.build.version,'3.0.0-rc.52');
- assert.match(result.build.status,/scoped verification/);
- assert.match(result.notes,/not a new complete browser campaign/i);
+ assert.equal(result.build.version,'3.0.0-rc.53');
+ assert.match(result.build.status,/Release candidate/);
+ assert.match(result.notes,/Device emulation cannot establish physical handset performance/);
+ for(const path of ['film-player.js','film-sound.js','film-portrait.js','film-drape.js','arrival-pass.js','assets/env/portrait-kit.glb',
+   'surface-worker.js','assets/env/last-minute.glb','assets/env/west-district.glb',
+   'assets/env/night-service.glb','classic/classic-score.js','classic/classic-inserts.js','classic/classic-castings.png'])
+   assert.ok(files.has(path),path);
 });
 test('release collector excludes development review pages and inactive historical models',()=>{
  for(const path of ['nurse-review.html','lift-review.html','assets/creature/archive-nurse-detailed.glb','assets/creature/late-worker.glb','assets/creature/hooded-horror-woman.glb','assets/janitor/janitor.glb','assets/env/roof-strike-wrench.glb','assets/creature/archive-nurse.glb','assets/creature/kuntilanak-merah.glb','assets/creature/mourning-wings.glb'])assert.equal(files.has(path),false,path);

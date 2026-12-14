@@ -5,6 +5,8 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { waitForRenderIdle } from './render-idle.js';
 import { annexDoorways } from './annex-doorways.js';
 import { mountServiceEquipment } from './service-equipment.js';
+import { mountTransferGallery } from './transfer-gallery.js';
+import { makeOfficeProgramWarmup } from './office-phase-programs.js';
 
 // The conversion from longitudinal distance to world Z is the same one used
 // by the chase simulation. There is no floor mesh beneath pits or phase spans.
@@ -176,8 +178,8 @@ export function planAnnexSet(track) {
               ? 'RIGHT   >'
               : '<   LEFT'
             : ob.phase === 'night'
-              ? '18:00  /  X'
-              : '17:59  /  X',
+              ? '18:00  /  NIGHT'
+              : '17:59  /  DAY',
         accent: ob.kind === 'bridge' ? '#d9d4a2' : '#bcd8b5'
       });
   }
@@ -412,6 +414,7 @@ function instanceSet(groups, placements, kits) {
   let lastCell = null,
     lastDoor = -1;
   return {
+    get batches() { return buckets.map(({ inst }) => inst); },
     update(z, door = 0, dt = 0, night = false) {
       const cell = Math.floor(z / 6);
       const newCell = lastCell !== cell;
@@ -621,6 +624,44 @@ function preloadImportedKit(file, name, fit) {
   return importedKits.get(file);
 }
 
+// The first side bays enter the streaming cell during the very first airborne
+// shift. Stage their *actual* instanced variants and full-size maps separately,
+// without delaying input or moving the cost to the first draw of the course.
+async function prepareRecess(visual, batches, mounted) {
+  const { renderer, stage, frameTarget, scene, camera, rig, lamp } = visual;
+  const current = () => mounted() && stage === visual.stage && !renderer.getContext().isContextLost();
+  const reflect = makeOfficeProgramWarmup(renderer, stage, rig, lamp.shadow, current);
+  const textures = new Set();
+  const models = new THREE.Group();
+  // Borrow the drawables, never reparent them or force them into view.
+  for (const batch of batches) {
+    if (!batch.instanceColor) batch.setColorAt(0, new THREE.Color(1, 1, 1));
+    models.children.push(batch);
+    for (const name of ['map','normalMap','roughnessMap','metalnessMap','aoMap']) {
+      const texture = batch.material[name];
+      if (texture) textures.add(texture);
+    }
+  }
+  await waitForRenderIdle();
+  if (!current()) return;
+  const previous = renderer.getRenderTarget();
+  let compiling;
+  try {
+    renderer.setRenderTarget(frameTarget);
+    compiling = renderer.compileAsync(models, camera, scene);
+  } finally {
+    renderer.setRenderTarget(previous);
+  }
+  await compiling;
+  if (!current()) return;
+  await reflect(models);
+  for (const texture of textures) {
+    await waitForRenderIdle();
+    if (!current()) return;
+    if (!renderer.properties.get(texture).__webglTexture) renderer.initTexture(texture);
+  }
+}
+
 export function mountBackroomsSet(visual, track) {
   const plan = planAnnexSet(track),
     fallback = previewKits();
@@ -639,6 +680,7 @@ export function mountBackroomsSet(visual, track) {
   const signHardwareReady = wallSigns(visual, track, plan.signs);
   contactPatches(visual, plan.contacts);
   const animateDust = driftingFibres(visual, plan.lights, track);
+  const gallery = mountTransferGallery(visual,track);
   const removeFallback = () => {
     for (const list of fallback.values())
       for (const { geometry, material } of list) {
@@ -688,19 +730,24 @@ export function mountBackroomsSet(visual, track) {
       const instances = instanceSet(visual.groups, plan.placements.filter(item => item.name === key), new Map([[key, kit]]));
       instances.update(visual.camera.position.z);
       decor.push(instances);
+      void prepareRecess(visual, instances.batches, () => active).catch(error => {
+        if (active) console.warn('Annex preparation deferred to first draw',error);
+      });
       visual.renderer.shadowMap.needsUpdate = true;
     }
     return true;
   });
   return {
-    ready: Promise.all([ready, portalsReady, signHardwareReady]).then(([mounted]) => mounted),
+    ready: Promise.all([ready, portalsReady, signHardwareReady, gallery.ready]).then(([mounted]) => mounted),
     update(state, dt) {
       meshes.update(state.z, state.door, state.reduceMotion ? 0 : dt, state.night);
       for (const instances of decor) instances.update(state.z);
       animateDust(state);
+      gallery.update(state,dt);
     },
     dispose() {
       active = false;
+      gallery.dispose();
       meshes.clear();
       for (const instances of decor) instances.clear();
       removeFallback();

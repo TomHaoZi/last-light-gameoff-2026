@@ -1,6 +1,6 @@
 import { Box3, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+import { boxBounds } from './dressing-visibility.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
-import { trackBoilerBatch } from './dressing-visibility.js';
 
 const url = new URL('./assets/env/architecture-rc27.glb',import.meta.url).href;
 const junctionUrl = new URL('./assets/env/junctions-rc29.glb',import.meta.url).href;
@@ -10,7 +10,11 @@ const fitUrl = new URL('./assets/env/fit-rc32.glb',import.meta.url).href;
 const loader = new GLTFLoader();
 const up = new Vector3(0,1,0);
 const boilerCellSize = 6;
-const spreadBoilerFamilies = new Set(['PipeSaddle', 'SupplyUnion', 'BoilerLouvre', 'PhaseDeckNight']);
+const spreadBoilerFamilies = new Set([
+  'PipeSaddle', 'SupplyUnion', 'BoilerLouvre', 'PhaseDeckNight', 'PhaseDeckDay',
+  'BoilerJunction', 'CeilingFeed', 'BoilerControlPlate', 'BoilerCeilingJoist',
+  'PipeCorner', 'PipeStop', 'BoilerWorkLight'
+]);
 
 function groupedCells(points,cellSize=boilerCellSize) {
   const cells = new Map();
@@ -164,11 +168,8 @@ async function mountKit(visual,architecture,file) {
       });
       if (!group.children.length) continue;
       (parent ?? (phase === 'neutral' ? stage : visual.groups[phase])).add(group);
-      if (split) for (const {bounds: {min, max}, instances} of cells) {
-        trackBoilerBatch(visual, instances, {
-          minX: min.x, minY: min.y, minZ: min.z, maxX: max.x, maxY: max.y, maxZ: max.z,
-          corners: [[min.x,min.z],[min.x,max.z],[max.x,min.z],[max.x,max.z]]
-        });
+      if (split) for (const {bounds, instances} of cells) {
+        visual.interiorBatches?.track(instances, boxBounds(bounds));
       }
       if (fallback) fallback.visible = false;
       for (const original of fallbacks ?? []) original.visible = false;

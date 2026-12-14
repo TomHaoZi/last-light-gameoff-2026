@@ -1,5 +1,8 @@
 import { drawJanitor } from './actor-art.js';
 import { sceneText } from './cinema.js';
+import {counter,keyRoom} from './classic-counter.js';
+import {finalShift} from './classic-exit.js';
+import {workInsert} from './classic-inserts.js';
 
 const PAINT = ['#819185', '#546d68', '#3b5354', '#263c44'];
 const STEEL = ['#abb39a', '#718983', '#485d5d', '#253c43'];
@@ -98,8 +101,11 @@ function punchClock(a, hour, active) {
   a.glow(213, 69, 64, 28, '#e1b771', active ? .13 : .045);
 }
 
-function opening(a, scene, reduced) {
+function opening(a, scene, reduced,zh) {
   const { beat, time } = scene;
+  if(beat===1||beat===0&&time>=1.19){
+    if (counter(a, scene, reduced)) return;
+  } else if(keyRoom(a,scene,reduced,silhouette,zh))return;
   const changed = beat > 0;
   const open = beat === 2 ? ease(1.39, 1.92, time) : 0;
   clockWall(a, changed, open);
@@ -206,6 +212,7 @@ function handoverPage(a, time, zh) {
 }
 
 function ending(a, world, scene, settled) {
+  if(finalShift(a,world,scene,settled,silhouette))return;
   const { beat, time } = scene;
   const full = scene.id === 'ending-complete';
   const reduced = world.reducedEffects;
@@ -255,15 +262,16 @@ function ending(a, world, scene, settled) {
 export function drawStoryScene(a, world) {
   const scene = world.scene;
   const settled = world.mode === 'won' && world.expanded;
-  if (!settled && scene?.id !== 'clock' && !scene?.id.startsWith('ending-')) return false;
+  if (!settled && !scene) return false;
   if (settled) {
     const complete = world.ending === 'complete';
     ending(a, world, { id: complete ? 'ending-complete' : 'ending-normal', beats: complete ? 4 : 3, beat: complete ? 3 : 2, time: 4.2 }, true);
     a.rect(0, 246, 480, 24, '#20343c');
     return true;
   }
-  if (scene.id === 'clock') opening(a, scene, world.reducedEffects);
-  else ending(a, world, scene, false);
+  if (scene.id === 'clock') opening(a, scene, world.reducedEffects,world.lang==='zh');
+  else if(scene.id.startsWith('ending-')) ending(a, world, scene, false);
+  else if(!workInsert(a,world,scene))return false;
   a.rect(0, 0, 480, 13, '#20343c');
   a.rect(0, 245, 480, 25, '#20343c');
   const lines = a.wrap(sceneText(world), 426, 9);

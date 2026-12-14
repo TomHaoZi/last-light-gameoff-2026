@@ -1,0 +1,96 @@
+{
+  "archive": "last-light-3d-3.0.0-rc.53-html5.zip",
+  "bytes": 77472486,
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "fileCount": 341,
+  "uncompressedBytes": 112530905,
+  "previousBytes": 86776092,
+  "previous": "0cea8236eacdf1e3e35263a3f84650f775f0da409feeec130d2aafd8e8ad5faf",
+  "decrease": 9303606,
+  "fraction": 0.107214,
+  "costs": {
+    "newModels": {
+      "files": [
+        "assets/env/portrait-kit.glb",
+        "assets/env/last-minute.glb",
+        "assets/env/transfer-gallery.glb",
+        "assets/env/west-district.glb",
+        "assets/env/night-service.glb"
+      ],
+      "zipBytes": 1342654
+    },
+    "floorMaps": {
+      "files": [
+        "assets/surfaces/boiler-occlusion.webp",
+        "assets/surfaces/office-occlusion.webp",
+        "assets/surfaces/crimson-occlusion.webp",
+        "assets/surfaces/roof-occlusion.webp"
+      ],
+      "zipBytes": 464874
+    },
+    "classicCastings": {
+      "files": [
+        "classic/classic-castings.png"
+      ],
+      "zipBytes": 150716
+    },
+    "handRig": {
+      "files": [
+        "assets/janitor/janitor-service-pair.glb"
+      ],
+      "zipBytes": 1215625
+    },
+    "titlePlates": {
+      "files": [
+        "print/linen.webp",
+        "print/ticket.webp",
+        "print/time.webp",
+        "print/wordmark.webp"
+      ],
+      "zipBytes": 89578
+    },
+    "recordedBanks": {
+      "files": [
+        "audio/west-strings.m4a",
+        "audio/contact-strip.m4a"
+      ],
+      "zipBytes": 927561
+    },
+    "qwen": {
+      "files": [
+        "assets/dialogue/clerk-listen.m4a",
+        "assets/dialogue/clerk-return.m4a",
+        "assets/dialogue/clerk-stay.m4a",
+        "assets/dialogue/keep-open.m4a",
+        "assets/dialogue/mourning-boiler-en.m4a",
+        "assets/dialogue/mourning-boiler3d-en.m4a",
+        "assets/dialogue/mourning-breath-en.m4a",
+        "assets/dialogue/mourning-guide-en.m4a",
+        "assets/dialogue/mourning-roof-en.m4a",
+        "assets/dialogue/mourning-turn-en.m4a",
+        "assets/dialogue/mourning-glance-en.m4a",
+        "assets/dialogue/relay-close-en.m4a",
+        "assets/dialogue/relay-run-en.m4a",
+        "assets/dialogue/return.m4a",
+        "assets/dialogue/window.m4a"
+      ],
+      "zipBytes": 502922
+    },
+    "allModels": {
+      "files": 70,
+      "zipBytes": 65070268
+    }
+  },
+  "packing": {
+    "models": 70,
+    "unchanged": 1,
+    "streams": 3672,
+    "compressed": 1083,
+    "images": 70,
+    "jpeg": 54,
+    "webp": 16,
+    "identicalPixels": 79921152
+  },
+  "sourceGLBPayloadReduction": 13229088,
+  "method": "Totals use the real archive byte count including ZIP headers. Group sizes are the compressed file payload only. The five sets and the hand rig are also part of allModels. sourceGLBPayloadReduction compares with the same edition of this game before the lossless release-only conversion. The verification script reads decoded streams and pixels from the extracted game."
+}

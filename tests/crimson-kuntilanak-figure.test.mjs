@@ -9,6 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = join(root, 'dist/3d/assets/creature/kuntilanak-merah.glb');
 const source = join(root, 'art/sourced/kuntilanak-merah/kuntilanak-merah-source.glb');
 const figure = readFileSync(join(root, 'dist/3d/mourning-figure.js'), 'utf8');
+const contacts = readFileSync(join(root, 'dist/3d/clerk-grip.js'), 'utf8');
 const sources = readFileSync(join(root, 'dist/3d/assets/creature/SOURCES.md'), 'utf8');
 
 function parseGlbJson(path) {
@@ -41,22 +42,27 @@ test('the previous credited kuntilanak is retained as a historical source, not t
   const sourceSha = createHash('sha256').update(readFileSync(source)).digest('hex');
   assert.equal(sourceSha, 'cb83f9b8b352b04b27838836720fb5833b0f4862ff46a87aa6482285056df3f5');
   assert.doesNotMatch(figure, /file: 'kuntilanak-merah'/);
-  assert.match(figure, /file: 'archive-nurse-rounds'/);
   assert.doesNotMatch(figure, /hooded-horror-woman/);
-  assert.match(figure, /preparedCrimson/);
-  assert.match(figure, /archive-nurse/);
+  assert.equal(figure.match(/file: 'archive-nurse-rounds'/g)?.length, 1);
   assert.match(sources, /fdhlan21/);
   assert.match(sources, /CC BY 4\.0/);
   assert.match(sources, /kuntilanak-merah-scary-f403d41cda214c06ab6044d780463b7e/);
   assert.doesNotMatch(figure, /loader\.loadAsync\(asset\('archive-nurse'\)\)\.then\(async \(\{ scene: figure \}\)/);
 });
 
-test('Office and Red Archive share the nurse source but keep their own prepared actors and calibrated poses', () => {
-  assert.match(figure, /actor\.crimson \? preparedCrimson : preparedOffice/);
-  assert.match(figure, /preparedCrimson = preparedOffice = scene/);
+test('the active clerk rig has one articulated skeleton for both calibrated poses', () => {
+  const nurse = parseGlbJson(join(root, 'dist/3d/assets/creature/archive-nurse-rounds.glb'));
+  assert.equal(nurse.skins.length, 1);
+  const names = nurse.skins[0].joints.map(index => nurse.nodes[index].name);
+  const original = parseGlbJson(join(root, 'dist/3d/assets/creature/archive-nurse-detailed.glb'));
+  const originalNames = original.skins[0].joints.map(index => original.nodes[index].name);
+  assert.equal(originalNames.length, 163);
+  assert.deepEqual(names, [...originalNames, 'RoundsFob']);
+  const spine = nurse.nodes.find(node => node.name === 'spine02');
+  assert.ok(spine.children.includes(nurse.skins[0].joints.at(-1)));
+  for (const name of ['head', 'jaw', 'finger1-3.L', 'finger1-3.R']) assert.ok(names.includes(name), name);
   assert.match(figure, /attachNurseCrimsonPose/);
   assert.match(figure, /attachOfficePose/);
-  assert.match(figure, /archive-nurse/);
 });
 
 test('the nurse family uses procedural horror motion and belly-to-surface climb, not historical Mixamo clips', () => {
@@ -69,7 +75,8 @@ test('the nurse family uses procedural horror motion and belly-to-surface climb,
   assert.match(figure, /crimsonFlinch/);
   assert.match(figure, /poseCrimsonClimb/);
   assert.match(figure, /alignCrimsonClimb/);
-  assert.match(figure, /reachToward/);
+  assert.match(contacts, /reachToward/);
+  assert.match(figure, /placeClerkContacts\(actor, surface, surfaceContact, ikWeight, step\)/);
   assert.match(figure, /clearCrimsonSurface/);
   assert.match(figure, /keepCrimsonOffSolids/);
   assert.match(figure, /plantCrimsonOnFloor/);
@@ -84,12 +91,10 @@ test('the nurse family uses procedural horror motion and belly-to-surface climb,
   // Office path is reached only after the crimson branch returns.
   const crimson = figure.indexOf('function poseCrimsonFigure');
   const mourning = figure.indexOf('export function poseMourningFigure');
-  const officeReturn = figure.indexOf('if (actor.crimson) {');
   assert.ok(crimson > 0 && mourning > crimson);
-  assert.ok(figure.indexOf('poseCrimsonFigure(', mourning) > mourning);
-  assert.ok(figure.indexOf('return;', officeReturn) > officeReturn);
+  assert.match(figure.slice(mourning), /if \(actor\.crimson\) return poseCrimsonFigure\(actor, frame\)/);
   // Both variants now need a surface-aligned torso; Office keeps its own
   // grief/gaze performance, but must not hang perpendicular to a ceiling.
   assert.ok(figure.indexOf('alignCrimsonClimb(actor,surface,actor.nurseCrawlBlend)', mourning) > mourning);
-  assert.ok(figure.indexOf('applyCrimsonClimbIK(actor,pose,surface', mourning) > mourning);
+  assert.ok(figure.indexOf('placeClerkContacts(actor, surface, surfaceContact', mourning) > mourning);
 });

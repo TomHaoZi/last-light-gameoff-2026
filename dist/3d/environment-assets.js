@@ -8,6 +8,9 @@ const modelPath = file => new URL('./assets/env/' + file + '.glb', import.meta.u
 
 function plans(visual) {
   const { x, z } = visual.decoded.spawn;
+  // F4's attendance rack and desk are fixed to a wall and a personnel
+  // counter. The sealed wing uses a different plan and has neither support.
+  if(visual.crimson)return [];
   if (visual.theme === 0) return [
     { file: 'steamtrap', place: [x - 4.58, 0, z - 2.83, .65, .95], footprint: [1.55, .74] },
     { file: 'compressor', place: [x - 3.74, 0, z - 4.34, Math.PI / 2, 1.15], footprint: [2.42, 1.07] },
@@ -193,10 +196,18 @@ async function mountGroup(visual, stage, anisotropy, placements, fitted = false)
       if (rotor) visual.kinetics.push({ rotor, speed: 3.8 });
     }
     stage.add(dressing);
-    visual.overlayFrame = null;
-    visual.renderer.shadowMap.needsUpdate = true;
-    const fallback = plan.replaces && stage.getObjectByName(plan.replaces);
-    if (fallback) fallback.visible = false;
+    const reveal = () => {
+      if (stage !== visual.stage) return;
+      visual.overlayFrame = null;
+      visual.renderer.shadowMap.needsUpdate = true;
+      const fallback = plan.replaces && stage.getObjectByName(plan.replaces);
+      if (fallback) fallback.visible = false;
+    };
+    // A freestanding cabinet can be behind the player for the whole
+    // arrival. Link it before the first turn, keeping its stand-in in place.
+    const pass = plan.optional ? visual.scenery : visual.opening;
+    if (pass) fittedSupports.push(pass.fit(dressing, textures).then(reveal));
+    else reveal();
   }
   await Promise.all(fittedSupports);
   return results.map((result, index) => ({

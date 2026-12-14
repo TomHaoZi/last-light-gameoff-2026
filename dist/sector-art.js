@@ -2,6 +2,9 @@ import {drawChaseProp} from './chase-props.js';
 import {RAMPS} from './art.js';
 import {phaseActive} from './phase.js';
 import {sceneText} from './cinema.js';
+import {castSprite} from './classic-exit.js';
+import {serviceBay} from './classic-facilities.js';
+import {casting} from './classic-sprites.js';
 const ACCENTS = ['#ddae70', '#b5c7a4', '#a9c5c6'];
 
 function plate(a, x, y, text, accent) {
@@ -65,6 +68,9 @@ function filing(a, x, y, numbered) {
 
 function officeDoor(a, x, y, mark, burned) {
   const metal = RAMPS.iron, wood = RAMPS.rust;
+  a.rect(x-3,y+104,60,12,metal[3]);
+  a.box(x-3,y+104,59,5,metal);
+  a.line(x,y+109,48,metal[2]);
   a.box(x, y, 53, 104, metal);
   a.box(x + 4, y + 3, 45, 101, wood);
   a.box(x + 10, y + 14, 33, 40, wood);
@@ -130,7 +136,7 @@ function boilerRoom(a, s, p, x, y) {
     a.rect(x - 108, y - 18, 4, 8, r.iron[3]);
     a.line(x - 108, y - 18, 3, r.gold[0]);
     if (duty) {
-      a.desk(x + 25, y + 8, 0);
+      if(!casting(a,'desk',x+7,y-42,103,82))a.desk(x + 25, y + 8, 0);
       officeDoor(a, x - 64, y - 73, 'DUTY', s.night);
       a.box(x + 101, y - 62, 36, 24, r.iron);
       a.rect(x + 105, y - 58, 27, 15, r.iron[3]);
@@ -191,8 +197,8 @@ function boilerRoom(a, s, p, x, y) {
 function officeRoom(a, s, p, x, y) {
   const r = RAMPS;
   if (s.sector === 0 || s.sector === 1) {
-    a.desk(x - 129, y + 7, 0);
-    a.desk(x + 50, y + 15, 1);
+    a.desk(x - 129, y + 12, 0);
+    a.desk(x + 50, y + 12, 1);
     if (p.kind === 'O') officeDoor(a, x - 36, y - 75, 'STAFF', s.night);
     else {
       filing(a, x - 36, y - 72, true);
@@ -205,7 +211,7 @@ function officeRoom(a, s, p, x, y) {
     for (let i = 0; i < 4; i++) filing(a, x - 146 + i * 76, y - 72 - i % 2 * 6, true);
     a.box(x - 151, y + 32, 292, 5, r.iron);
     plate(a, x - 104, y - 95, '2014 / RECORDS', '#c9d1aa');
-    if (p.kind === 'B') a.desk(x + 67, y + 20, 0);
+    if (p.kind === 'B') a.desk(x + 67, y + 12, 0);
   } else if (s.sector === 3) {
     a.box(x - 147, y - 15, 128, 45, r.cloth);
     a.box(x - 151, y - 22, 137, 8, r.rust);
@@ -231,7 +237,7 @@ function officeRoom(a, s, p, x, y) {
       a.rect(x - 34, y - 70, 9, 10, '#465253');
     }
   } else {
-    a.desk(x - 130, y + 6, 0);
+    a.desk(x - 130, y + 12, 0);
     filing(a, x - 49, y - 75, false);
     officeDoor(a, x + 56, y - 73, 'GARY', s.night);
     a.box(x + 24, y - 68, 22, 33, r.iron);
@@ -319,6 +325,7 @@ export function sectorDecor(a, s) {
     a.ambientColors = ambientColors[+s.night];
     const painter = [boilerRoom, officeRoom, roofRoom][s.floor];
     painter(a, s, p, x, y + 45);
+    serviceBay(a,s,p,x,y+45);
     if (p.kind === 'O') {
       const [name, width, height, bottom] = [
         ['steamtrap', 44, 33, 39], ['ticketcase', 36, 43, -4], ['rainhead', 36, 46, 36]
@@ -341,10 +348,13 @@ export function sectorDecor(a, s) {
   }
 }
 export function memoryPerson(a,p){
- const x=p.x-a.cam,y=p.y,walk=Math.sin(a.t*9+p.x*.03)*2,col=p.shade==='gary'?RAMPS.cloth:RAMPS.blue;
- a.c.save();a.c.globalAlpha=p.shade==='gary'?.8:.47;
- a.box(x+2,y+4,9,8,RAMPS.skin);a.box(x+1,y+12,12,11,col);a.rect(x+2+walk,y+23,4,5,col[3]);a.rect(x+9-walk,y+23,4,5,col[3]);a.rect(x-2,y+(p.pose==='hold'?7:15),4,p.pose==='hold'?14:9,col[1]);a.rect(x+12,y+15,3,9,col[1]);
- if(p.shade==='gary'){a.box(x+1,y+1,12,4,RAMPS.cloth);a.line(x+2,y+1,8,RAMPS.gold[0]);}if(p.lunch)a.box(x+14,y+18,11,8,RAMPS.gold);a.c.restore();
+ const x=p.x-a.cam,kind=p.shade==='gary'?4:(p.style??(p.kind==='paper'?2:1));
+ if(x<-31||x>500)return;
+ const c=a.c;c.save();c.globalAlpha=kind===4?.84:.57;
+ c.translate(Math.round(x+7),Math.round(p.y+28));c.scale(.5,.5);
+ castSprite(a,kind,0,0,p.x,p.pose==='walk',{reach:p.pose==='receive'?1:0,hold:p.pose==='hold'?1:0});
+ c.restore();
+ if(p.lunch&&!casting(a,'pail',x+12,p.y+18,13,9))a.box(x+14,p.y+18,11,8,RAMPS.gold);
 }
 export function sectorActors(a,s){
  const station=s.station,x=station.x-a.cam,y=station.y;
@@ -352,7 +362,7 @@ export function sectorActors(a,s){
  else if(station.scene==='phone'){a.box(x-13,y-3,26,11,RAMPS.iron);a.rect(x-15,y-9,30,5,RAMPS.rust[station.done?2:0]);}
  else if(['archive','handover'].includes(station.kind)){a.box(x-10,y-8,20,23,RAMPS.cloth);a.label(station.done?'OK':'?',x-4,y+6,RAMPS.cloth[3],7);}
  else a.valve(x,y,10);
- a.label(station.done?'DONE':`[${s.controlKeys?.interact??'E'}]`,x-10,y-18,station.done?'#adc7a7':'#f2d397',6);
+ a.label(station.done?(s.lang==='zh'?'完成':'DONE'):`[${s.controlKeys?.interact??'E'}]`,x-10,y-18,station.done?'#adc7a7':'#f2d397',6);
  for(const p of s.echoes||[])if(phaseActive(p,s.night)&&Math.abs(p.y-s.player.y)<280)memoryPerson(a,{...p,shade:'echo',pose:'waiting'});
  if(s.pursuit?.active)a.ghost({xNow:s.pursuit.x,yNow:s.pursuit.y,spawned:true,kind:'watcher',state:'chase',seed:0,facing:1},true);
  if(s.scene){for(const p of s.scene.actors)memoryPerson(a,p);const k=Math.min(1,s.scene.time/2);

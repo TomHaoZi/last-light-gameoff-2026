@@ -19,6 +19,7 @@ const checkOfficeGaze=process.env.CHECK_OFFICE_GAZE==='1';
 const checkRelays=process.env.CHECK_RELAYS==='1';
 const checkRecovery=process.env.CHECK_RELAY_RECOVERY==='1';
 const sceneStills=process.env.SCENE_STILLS==='1';
+const fullStory=process.env.ALL_STORY==='1';
 const storyFrameTimes={clock:[.68,.36,1.62],'ending-normal':[.9,2.25,2.28],'ending-complete':[.9,2.25,1.45,1.68]};
 if(!Number.isInteger(limit)||limit<1||limit>18)throw Error('MAX_SECTORS must be between 1 and 18');
 await mkdir(out,{recursive:true});
@@ -109,6 +110,10 @@ try{
   await send('Page.reload');await sleep(300);
   if(checkAnnex&&!replayAnnex&&!(await snapshot()).backrooms)throw Error('Entry lamp save did not load');
  }
+ if(process.env.QA_LANG==='zh'&&await evaluate("document.documentElement.lang!=='zh'")){
+   await click('#language');await sleep(150);
+   if(!(await evaluate("document.documentElement.lang==='zh'")))throw Error('Language did not switch');
+ }
  await click();await sleep(100);
  if(replayAnnex){
   const selector='#visit-entries button:last-child';
@@ -129,8 +134,10 @@ try{
    if(checkAnnex)await screenshot('start');
    const capture=checkAnnex?async state=>{
     const firstBridge=CHASE_OBSTACLES.find(obstacle=>obstacle.phase);
+    const rack=CHASE_OBSTACLES.find(obstacle=>obstacle.kind==='rack');
     const frames=[['pursuit',370],['bridge-in-air',firstBridge.x+8],['night',firstBridge.x+66],['lamp',CHASE_LAMP+10],
       ['exit',CHASE_DOOR-200],['door-moving',CHASE_DOOR-38],['door-open',CHASE_DOOR-10]];
+    if(state.backrooms?.ghostX>=rack.x+10 && state.backrooms.ghostX<=rack.x+rack.w)frames.push(['vault',-1]);
     if(state.death?.kind==='ghost'&&state.death.time>.25)frames.push(['captured',-1]);
     if(state.player.lifeState==='respawning')frames.push(['revived',-1]);
     for(const [name,x] of frames){
@@ -147,6 +154,7 @@ try{
     if(receipt.jumps.length!==CHASE_OBSTACLES.length||receipt.switches.length!==CHASE_OBSTACLES.filter(obstacle=>obstacle.phase).length||!receipt.checkpoint||!receipt.failedAndRetried||errors.length)throw Error('Chase input/console check failed');
     const after=await snapshot();if(after.sector!==3||after.floor!==1)throw Error('Chase exit did not lead to pantry');
     if(replayAnnex&&(after.ending!=='complete'||!after.evidence.includes('night-letter')))throw Error('Chapter replay lost prior ending or evidence');
+    if(process.env.RECORD_MIX)console.log(JSON.stringify({liveMix:await saveMix(send,process.env.RECORD_MIX,40)}));
     passed=true;break;
    }
    room='';data=null;action=null;lastSupport='';navigation=null;goalWatch=null;lastProgress=Date.now();continue;
@@ -182,9 +190,9 @@ try{
    const sceneKey=`${s.scene.id}/${s.scene.beat}`;
    const shotName=`scene-${s.floor}-${s.sector}-${s.scene.id}-${s.scene.beat}`;
    if(sceneKey!==lastScene){lastScene=sceneKey;log.push({event:'scene',snapshot:s});await screenshot(shotName);}
-   const stillAt=sceneStills?storyFrameTimes[s.scene.id]?.[s.scene.beat]:undefined;
+   const stillAt=sceneStills?(storyFrameTimes[s.scene.id]?.[s.scene.beat]??(fullStory?1.71:undefined)):undefined;
    if(stillAt!==undefined&&s.scene.time>=stillAt)await screenshot(shotName+'-action');
-   if(!stillAt&&s.scene.time>1.1&&Date.now()-lastAdvance>500){await tap('KeyE');lastAdvance=Date.now();}
+   if(!fullStory&&!stillAt&&s.scene.time>1.1&&Date.now()-lastAdvance>500){await tap('KeyE');lastAdvance=Date.now();}
    lastProgress=Date.now();await sleep(60);continue;
   }
   if(!['alive','hurt'].includes(s.player.lifeState)){await stop();action=null;await sleep(30);lastProgress=Date.now();continue;}

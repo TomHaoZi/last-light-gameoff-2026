@@ -3,7 +3,26 @@ const lerp = (a,b,k) => a+(b-a)*k;
 const ease = t => t*t*(3-2*t);
 const directions = [[1,0],[-1,0],[0,1],[0,-1]];
 const MID_CEILING = 3.13;
+const WALL_END = 2.46;
+const CLIMB_SPEED = 3.35;
+export const CORNER_SECONDS = .33;
+
 export const ARCHIVE_CEILING = 3.265;
+// The floor anchor is at the shoes. Ease it towards the pelvis as the
+// climber gains height so her head clears the corner before she turns.
+export const PELVIS = .94;
+export const climbPivot = height => PELVIS * ease(clamp((height - .12) / 2.03, 0, 1));
+
+// During the roll the fall is driven by the pelvis rather than by an
+// ankle sweeping across the room. The gaze samples use the same origin.
+export const fallPivot = height => lerp(PELVIS, -.17, clamp(height / MID_CEILING, 0, 1));
+
+export function crawlWeight(climb) {
+  if (!climb?.surface) return 0;
+  if (climb.mode === 'climb') return ease(clamp(climb.age / .19, 0, 1));
+  if (climb.mode === 'drop') return 1 - ease(clamp((climb.age - .12) / .31, 0, 1));
+  return 1;
+}
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 
 export function clerkSurfaceBasis(ghost) {
@@ -43,7 +62,13 @@ export function clerkSurfaceContact(ghost) {
   const wall=climb.anchor.x*nx+climb.anchor.z*nz-.32;
   const angle=climb.surface==='corner' ? clamp(climb.angle-Math.PI/2,0,Math.PI/2) : 0;
   const upright=Math.cos(angle),overhead=Math.sin(angle);
-  return {normal:[nx*upright,-overhead,nz*upright],offset:wall*upright-ARCHIVE_CEILING*overhead};
+  const support = { normal: [nx, 0, nz], offset: wall };
+  if (climb.surface === 'wall') return support;
+  return {
+    normal: [nx * upright, -overhead, nz * upright],
+    offset: wall * upright - ARCHIVE_CEILING * overhead,
+    wall: support
+  };
 }
 
 export function findClimbAnchor(map,ghost,player,tileSize,blocked) {
@@ -77,6 +102,15 @@ function flyTo(ghost,target,amount,supported,blocks) {
   return move===len;
 }
 
+// Keep the impact location in the event log. Only a sustained voice also
+// identifies a live emitter, so the panner can follow her around the corner.
+function clerkCue(ghost, name, type = 'sound') {
+  const { x, y = 0, z, key } = ghost;
+  const cue = { name, id: name, position: { x, y, z } };
+  if (type === 'clerk-voice') cue.emitter = key;
+  return cue;
+}
+
 // Runs only while unobserved. Space between transitions is real simulation
 // travel anchored to wall-adjacent volumes and supported ceiling tiles.
 export function advanceClerkSurfaces(state,ghost,dt,tileSize,supported,blockedSight) {
@@ -88,7 +122,7 @@ export function advanceClerkSurfaces(state,ghost,dt,tileSize,supported,blockedSi
   const c=ghost.climb;
   if (!c) return false;
   c.age+=dt;
-  const cue=(name,type='sound')=>state.emit(type,{name,id:name,position:{x:ghost.x,y:ghost.y??0,z:ghost.z}});
+  const cue = (name, type = 'sound') => state.emit(type, clerkCue(ghost, name, type));
   if (c.mode==='seek') {
     const from=state.map.at(ghost.x,ghost.z);
     const next=from===c.anchor.cell ? c.anchor : state.ghostRoute(from,c.anchor.cell);
@@ -97,15 +131,18 @@ export function advanceClerkSurfaces(state,ghost,dt,tileSize,supported,blockedSi
       cue('mourning-scrape'); cue('clerkWrongWay','clerk-voice');
     } else if (!next||c.age>1.35) {ghost.climb=null;ghost.reclimb=state.time+3;}
   } else if (c.mode==='climb') {
-    ghost.y=Math.min(2.46,(ghost.y??0)+dt*3.35);
-    ghost.stride=(ghost.stride??0)+3.35*dt;
+    ghost.y = Math.min(WALL_END, (ghost.y ?? 0) + dt * CLIMB_SPEED);
+    ghost.stride = (ghost.stride ?? 0) + dt * CLIMB_SPEED;
     c.angle= Math.PI/2*ease(clamp(c.age/.23,0,1));
     if (c.age>.39&&!c.scrape) {c.scrape=true;cue('mourning-scrape');}
-    if (ghost.y>=2.46) Object.assign(c,{mode:'corner',age:0,surface:'corner'});
+    if (ghost.y >= WALL_END) Object.assign(c,{mode:'corner',age:0,surface:'corner'});
   } else if (c.mode==='corner') {
-    const t=ease(clamp(c.age/.33,0,1));
-    c.angle=lerp(Math.PI/2,Math.PI,t);
-    ghost.y=lerp(2.46,MID_CEILING,t);
+    const u = clamp(c.age / CORNER_SECONDS, 0, 1);
+    const t = ease(u);
+    c.angle = lerp(Math.PI / 2, Math.PI, t);
+    // Cubic Hermite lift. Keep the wall velocity on entry and clear the
+    // ceiling with zero upward velocity as the arms take the weight.
+    ghost.y = lerp(WALL_END, MID_CEILING, t) + CLIMB_SPEED * CORNER_SECONDS * u * (1 - u) ** 2;
     ghost.x=c.anchor.x+c.normal[0]*.48*t; ghost.z=c.anchor.z+c.normal[1]*.48*t;
     if(t>=1){ghost.facing=Math.atan2(...c.normal);Object.assign(c,{mode:'overhead',age:0,surface:'ceiling'});cue('clerkAbove','clerk-voice');}
   } else if (c.mode==='overhead') {
@@ -117,7 +154,9 @@ export function advanceClerkSurfaces(state,ghost,dt,tileSize,supported,blockedSi
     } else {
       const here=state.map.at(state.x,state.z);
       const next=!blockedSight?state:state.ghostRoute(state.map.at(ghost.x,ghost.z),here);
-      if(next)flyTo(ghost,next,dt*7,supported,(...args)=>state.blocks(...args));
+      // Gather both feet before accelerating away from the corner.
+      const push = ease(clamp(c.age / .172, 0, 1));
+      if (next) flyTo(ghost, next, dt * 7 * push, supported, (...args) => state.blocks(...args));
     }
   } else if (c.mode==='drop') {
     const t=clamp(c.age/.43,0,1);
@@ -136,5 +175,8 @@ export function scheduleClerkFlinch(ghost,time,visible,range,emit,red=false) {
   ghost.flinch={at:time,kind:(seed>>>6)%3,side:(seed&1)?1:-1};
   ghost.nextFlinch=time+3.5+((seed>>>0)%340)/100;
   emit('sound',{name:'mourning-creak',position:{x:ghost.x,y:ghost.y??0,z:ghost.z}});
-  if(red&&!ghost.whispered&&range<11){ghost.whispered=true;emit('clerk-voice',{id:'clerkKeepLooking',position:{x:ghost.x,y:ghost.y??0,z:ghost.z}});}
+  if (red && !ghost.whispered && range < 11) {
+    ghost.whispered = true;
+    emit('clerk-voice', clerkCue(ghost, 'clerkKeepLooking', 'clerk-voice'));
+  }
 }

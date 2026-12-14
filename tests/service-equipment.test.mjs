@@ -11,7 +11,14 @@ import {BACKROOMS_TRACK} from '../dist/3d/backrooms-track.js';
 const vendor=new URL('../dist/3d/vendor/three.module.js',import.meta.url).href;
 const hook=registerHooks({resolve(s,c,n){return s==='three'?{url:vendor,shortCircuit:true}:n(s,c);}});
 const T=await import(vendor);
-const {decorateModels}=await import('../dist/3d/models.js');
+const {decorateModels: assembly}=await import('../dist/3d/models.js');
+
+function decorateModels(visual) {
+  const work = assembly(visual);
+  let step;
+  do step = work.next(); while (!step.done);
+  return step.value;
+}
 const {mountServiceEquipment,replaceServiceEquipment}=await import('../dist/3d/service-equipment.js');
 const {condenserStand}=await import('../dist/3d/environment-assets.js');
 const {wallSigns,planAnnexSet}=await import('../dist/3d/backrooms-set.js');

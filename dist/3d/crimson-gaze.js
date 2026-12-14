@@ -1,6 +1,9 @@
 import { archiveGateOccludes } from './archive-access.js';
 import { EYE_HEIGHT, firstSightWall } from './mourning-gaze.js';
-import { ARCHIVE_CEILING, advanceClerkSurfaces, clerkSurfaceBasis, scheduleClerkFlinch } from './clerk-surfaces.js';
+import {
+  ARCHIVE_CEILING, PELVIS, advanceClerkSurfaces, clerkSurfaceBasis, climbPivot, fallPivot,
+  crawlWeight, scheduleClerkFlinch
+} from './clerk-surfaces.js';
 
 export const CRIMSON_FOV = 65;
 const HALF_VERTICAL = Math.tan(CRIMSON_FOV * Math.PI / 360);
@@ -15,12 +18,22 @@ export function crimsonOnScreen(map, viewer, ghost, tileSize) {
   const eye = viewer.y + EYE_HEIGHT;
   const bearing = ghost.facing ?? 0;
   const basis=clerkSurfaceBasis(ghost);
+  const weight = crawlWeight(ghost.climb);
+  const turn = weight * Math.PI / 2;
+  const upright = Math.cos(turn), prone = Math.sin(turn);
+  const pivot = climbPivot(ghost.y ?? 0) * weight;
+  const dropping = ghost.climb?.surface === 'drop';
+  const originY = (ghost.y ?? 0) + (dropping ? fallPivot(ghost.y) : 0);
   for (const [side, height] of SAMPLES) {
-    const h=basis ? .78*height : height;
-    const x = ghost.x + (basis ? basis.right[0]*side+basis.up[0]*h : Math.cos(bearing)*side);
-    const z = ghost.z + (basis ? basis.right[2]*side+basis.up[2]*h : -Math.sin(bearing)*side);
+    // Project the same body axis as the renderer. Testing a standing body
+    // beneath the ceiling used to freeze her when only empty air was visible.
+    const reach = dropping ? height - PELVIS : height;
+    const h = upright * reach + prone * (dropping ? .06 : side ? .06 : .18);
+    const along = prone * reach - (dropping ? 0 : pivot);
+    const x = ghost.x + (basis ? basis.right[0]*side+basis.up[0]*h+basis.forward[0]*along : Math.cos(bearing)*side);
+    const z = ghost.z + (basis ? basis.right[2]*side+basis.up[2]*h+basis.forward[2]*along : -Math.sin(bearing)*side);
     const dx = x - viewer.x, dz = z - viewer.z;
-    const sampleHeight=(ghost.y ?? 0)+(basis ? basis.right[1]*side+basis.up[1]*h : h);
+    const sampleHeight=originY+(basis ? basis.right[1]*side+basis.up[1]*h+basis.forward[1]*along : h);
     if(sampleHeight<0||sampleHeight>ARCHIVE_CEILING)continue;
     const dy = sampleHeight - eye;
     const forward = dx * sx - dz * cz;
@@ -74,7 +87,8 @@ export function updateCrimsonClerk(state, dt, tileSize, sanctuary, rules, suppor
         ghost.facing = Math.atan2(tx,tz);
         ghost.stride = (ghost.stride ?? 0) + amount;
         if (ghost.stride >= (ghost.nextStride ?? 1.55)) {
-          ghost.nextStride = ghost.stride + ((ghost.dragStep = !ghost.dragStep) ? 1.62 : 2.34);
+          ghost.dragStep = !ghost.dragStep;
+          ghost.nextStride = ghost.stride + (ghost.dragStep ? 1.62 : 2.34);
           state.emit('sound', {name:'mourning-drag', position:ghost});
         }
       }

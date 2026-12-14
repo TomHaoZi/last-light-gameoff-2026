@@ -2,11 +2,37 @@ import { Box3, Color, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/utils/BufferGeometryUtils.js';
 import { TILE } from './levels.js';
-import { dressingBounds, trackBoilerBatch } from './dressing-visibility.js';
+import { dressingBounds } from './dressing-visibility.js';
 
 const loader = new GLTFLoader();
 const up = new Vector3(0,1,0);
 const chunkSize = TILE * 2;
+
+// The generator has a five-centimetre, zero-optical-thickness gauge cover.
+// Render the dial through a thin pane: the direct ray is undeviated, while
+// the authored normals, scratches, roughness and a grazing reflection survive.
+// Screen-space volume refraction would rerender the *entire* gallery for it.
+export function instrumentGlass(material) {
+  if (material.name !== 'portable_generator_glass' || material.thickness > 0) return;
+  material.transmission = 0;
+  material.transparent = true;
+  material.depthWrite = false;
+  material.clearcoat = 1;
+  material.clearcoatNormalMap = material.normalMap;
+  material.clearcoatRoughness = .105;
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float gaugeEdge = pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);
+      float deposit = clamp(roughnessFactor * .28 + diffuseColor.a * .085, .04, .38);
+      float mask = mix(deposit, .95, gaugeEdge);
+      outgoingLight += (.88 / max(.06,mask) - .88) *
+        (reflectedLight.directSpecular + reflectedLight.indirectSpecular);
+      diffuseColor.a = mask;
+      #include <opaque_fragment>
+    `);
+  };
+  material.customProgramCacheKey = () => 'instrument-glass';
+}
 
 function dressingChunks(points) {
   const chunks = new Map();
@@ -73,10 +99,11 @@ export async function mountMapDressing(visual) {
         points, bounds: dressingBounds(points, size), instances: []
       }));
       for (const [partIndex, part] of batchParts(parts).entries()) {
+        instrumentGlass(part.material);
         for (const chunk of chunks) {
           const batch = new InstancedMesh(part.geometry, part.material, chunk.points.length);
           batch.userData.dressingPart = partIndex;
-          batch.castShadow = size[1] > .2;
+          batch.castShadow = size[1] > .2 && part.material.name !== 'portable_generator_glass';
           batch.receiveShadow = true;
           for (const [i,{x,y,z,yaw,light}] of chunk.points.entries()) {
             place.compose(origin.set(x,y,z),angle.setFromAxisAngle(up,yaw),scale);
@@ -96,7 +123,11 @@ export async function mountMapDressing(visual) {
           visual.localTextures.push(texture);
         }
         stage.add(group);
-        for (const chunk of chunks) trackBoilerBatch(visual, chunk.instances, chunk.bounds);
+        if (visual.opening) {
+          await visual.opening.fit(group, textures);
+          if (stage !== visual.stage) return [key, 0];
+        }
+        for (const chunk of chunks) visual.interiorBatches?.track(chunk.instances, chunk.bounds);
         fallback.visible = false;
         visual.renderer.shadowMap.needsUpdate = true;
       }

@@ -1,9 +1,11 @@
-import { GUIDANCE_LINES, MOURNING_LINES, SOB_FILES, decodeOfficeRecording, fileForVoice, mourningCryURL,
+import { FIRE_DOOR, GAZE_TAKES, GUIDANCE_LINES, MOURNING_LINES, SOB_FILES, handoverAt, nextSob, shapeSob, decodeOfficeRecording, fileForVoice, mourningCryURL,
   mourningVoiceURL } from './3d/mourning-audio.js';
 import { ChaseScore, softPeakCeiling } from './3d/chase-score.js';
-import { FIELD_FOLEY, FIELD_STEPS, fieldFoleyURL } from './3d/field-foley.js';
+import { PURSUIT_TAKES } from './3d/annex-calls.js';
+import {classicScore,scored,cutFoley} from './classic-score.js';
+import { FIELD_FOLEY, FIELD_STEPS, fieldFoleyURL, Performances } from './3d/field-foley.js';
 
-// Music is synthesized locally. Physical actions also use bundled field recordings.
+// The sequencer performs both sampled and synthesized parts in the browser.
 export const SFX_GAIN = Object.freeze({
   footstepConcrete:.12, // soft sole, beneath the melody
   footstepGrate:.18, // a thin resonant plate needs more presence
@@ -16,11 +18,12 @@ export class Sound {
   constructor(){this.ctx=null;this.muted=false;this.focus=true;this.night=false;this.floor=0;this.menu=true;this.notes=0;this.next=0;this.phoneRang=false;this.micro=0;this.audit=[];this.volumes={master:.8,music:.7,sfx:.85};this.voices=0;this.voiceEnds=[];this.maxVoices=48;this.tension=0;this.sector=0;this.sceneId='';this.resolution=false;this.narrativeKey='';this.lastEffect=new Map();
     this.guidanceReady = new Map();
     this.guidanceAudio = new Map();
-    this.sobs = [];
+    this.sobs = new Map();
     this.sobVoices = new Set();
-    this.guidanceSeq = 0;
+    this.pausedVoice = null;
     this.officeVoice = null;
     this.lastWarning = -Infinity;
+    this.warningIndex = 0;
     this.foley = new Map();
     this.lastStep = -1;
     this.nextRunBreath = 0;
@@ -46,9 +49,14 @@ export class Sound {
     const chaseMusic = c.createGain(), chaseEffects = c.createGain();
     chaseMusic.gain.value = 1.78; chaseEffects.gain.value = 1.36;
     chaseMusic.connect(this.musicVolume); chaseEffects.connect(this.sfxVolume);
-    this.chaseScore = new ChaseScore(c, { music: chaseMusic, effects: chaseEffects, noise: this.noiseBuffer });
+    this.samples = new Performances(c, this.foley);
+    this.chaseScore = new ChaseScore(c, {
+      samples: this.samples,
+      music: chaseMusic, effects: chaseEffects, noise: this.noiseBuffer,
+      recording: name => this.foley.get(name)
+    });
     this.preloadGuidance();
-    const files = new Set([...FIELD_FOLEY, ...Object.values(FIELD_STEPS), 'door-steel']);
+    const files = new Set([...FIELD_FOLEY, ...Object.values(FIELD_STEPS), 'door-steel', ...PURSUIT_TAKES]);
     for (const file of files) {
       void decodeOfficeRecording(c, fieldFoleyURL(file)).then(buffer => {
         if (buffer) this.foley.set(file, buffer);
@@ -57,11 +65,14 @@ export class Sound {
     this.room();this.setPhase(this.night,true);this.next=c.currentTime+.07;this.timer=setInterval(()=>this.schedule(),40);this.setVolumes(this.volumes);await c.resume();
   }
   preloadGuidance() {
-    for (const line of [GUIDANCE_LINES.boiler, GUIDANCE_LINES.roof, ...Object.values(MOURNING_LINES)]) {
+    for (const line of [GUIDANCE_LINES.boiler, GUIDANCE_LINES.roof, MOURNING_LINES.guide, ...GAZE_TAKES, ...FIRE_DOOR]) {
       this.loadGuidance(fileForVoice(line));
     }
-    void Promise.all(SOB_FILES.map(file => decodeOfficeRecording(this.ctx, mourningCryURL(file))))
-      .then(buffers => { this.sobs = buffers.filter(Boolean); });
+    for (const file of SOB_FILES) {
+      void decodeOfficeRecording(this.ctx, mourningCryURL(file)).then(buffer => {
+        if (buffer) this.sobs.set(file, buffer);
+      });
+    }
   }
 
   loadGuidance(file) {
@@ -85,23 +96,38 @@ export class Sound {
     if (cue === 'glance') {
       if (now - this.lastWarning < 6) return;
       this.lastWarning = now;
+      return this.playVoice(cue, GAZE_TAKES[this.warningIndex++ % GAZE_TAKES.length]);
     }
     return this.playVoice(cue, MOURNING_LINES[cue]);
   }
 
   isMourningPlaying(cue = 'guide') {
-    return Boolean(this.officeVoice && this.officeVoice.cue === cue && !this.muted && this.focus);
+    return Boolean(this.officeVoice?.source && this.officeVoice.cue === cue && !this.muted && this.focus);
   }
 
-  async playVoice(cue, line) {
+  voiceCaption(lang) {
+    const entry = this.officeVoice;
+    if (!entry?.source || !this.focus || this.muted || entry.line.at != null) return '';
+    const { line, at, offset } = entry;
+    const clock = this.ctx.currentTime - at + offset;
+    if (clock < 0 || clock > line.seconds) return '';
+    const words = line.next && clock >= line.next.at ? line.next.words : line.words;
+    return words[lang === 'zh' ? 1 : 0];
+  }
+
+  async playVoice(cue, line, offset = 0) {
     const context = this.ctx;
     if (!context || !line || this.menu || this.muted || !this.focus || this.officeVoice?.cue === cue) return;
     this.stopOfficeVoice();
-    const generation = this.guidanceSeq;
-    const floor = this.floor;
+    const entry = this.officeVoice = { cue, line, offset };
     const file = fileForVoice(line);
     const buffer = this.guidanceAudio.get(file) ?? await this.loadGuidance(file);
-    if (!buffer || generation !== this.guidanceSeq || this.floor !== floor || this.menu || this.muted || !this.focus) return;
+    if (entry !== this.officeVoice) return;
+    const stale = line.at != null && (line !== this.transmission || this.transferTime - line.at > .12);
+    if (!buffer || stale || offset >= buffer.duration || this.menu || this.muted || !this.focus) {
+      this.officeVoice = null;
+      return;
+    }
     const at = context.currentTime + .006;
     const source = context.createBufferSource();
     source.buffer = buffer;
@@ -110,9 +136,13 @@ export class Sound {
     filter.frequency.value = line.channel === 'warning' ? 94 : 145;
     const voice = context.createGain();
     voice.gain.value = .88;
+    if (offset) {
+      voice.gain.setValueAtTime(0, at);
+      voice.gain.linearRampToValueAtTime(.88, at + .005);
+    }
     source.connect(filter).connect(voice).connect(this.master);
-    this.officeVoice = { cue, source };
-    const duckDuration = buffer.duration;
+    Object.assign(entry, { source, at, level: voice.gain });
+    const duckDuration = buffer.duration - offset;
     for (const [node, level] of [[this.guidanceMusic,.27],[this.guidanceRoom,.38]]) {
       node.gain.cancelScheduledValues(at);
       node.gain.setValueAtTime(node.gain.value,at);
@@ -120,7 +150,7 @@ export class Sound {
       node.gain.setValueAtTime(level,at+duckDuration);
       node.gain.linearRampToValueAtTime(1,at+duckDuration+.29);
     }
-    if (line.channel !== 'warning') this.noise(at,.040,.022,1600,this.sfx,1.2);
+    if (!offset && line.channel !== 'warning') this.noise(at,.040,.022,1600,this.sfx,1.2);
     source.onended = () => {
       if (this.officeVoice?.source === source) this.officeVoice = null;
       source.disconnect();
@@ -129,16 +159,37 @@ export class Sound {
     };
     this.audit.push('voice-'+cue);
     if (this.audit.length > 80) this.audit.shift();
-    source.start(at);
+    source.start(at, offset);
+  }
+
+  pauseOfficeVoice() {
+    if (!this.officeVoice) return;
+    const { cue, line, offset, at } = this.officeVoice;
+    this.stopOfficeVoice();
+    // Threats are tied to a moment. Only instructions survive a pause.
+    if (line.channel === 'warning' || line.at != null) return;
+    const elapsed = at == null ? 0 : Math.max(0, this.ctx.currentTime - at);
+    this.pausedVoice = { cue, line, offset: offset + elapsed };
+  }
+
+  resumeOfficeVoice() {
+    if (!this.pausedVoice) return;
+    const { cue, line, offset } = this.pausedVoice;
+    this.pausedVoice = null;
+    return this.playVoice(cue, line, offset);
   }
 
   stopOfficeVoice() {
-    this.guidanceSeq++;
+    this.pausedVoice = null;
     if (!this.officeVoice) return;
-    const { source } = this.officeVoice;
+    const { source, level } = this.officeVoice;
     this.officeVoice = null;
-    source.stop();
+    if (!source) return;
     const at = this.ctx.currentTime;
+    level.cancelScheduledValues(at);
+    level.setValueAtTime(level.value, at);
+    level.linearRampToValueAtTime(0, at + .005);
+    source.stop(at + .005);
     for (const node of [this.guidanceMusic,this.guidanceRoom]) {
       node.gain.cancelScheduledValues(at);
       node.gain.setValueAtTime(node.gain.value,at);
@@ -149,6 +200,7 @@ export class Sound {
   stopSobs() {
     for (const slot of this.sobVoices) {
       const at = this.ctx.currentTime;
+      slot.gain.gain.cancelScheduledValues(at);
       slot.gain.gain.setTargetAtTime(.0001, at, .02);
       slot.source.stop(at + .08);
     }
@@ -156,16 +208,20 @@ export class Sound {
   }
 
   playSob(at, attack) {
-    if (!this.focus || this.muted || !this.sobs.length) return false;
-    const speed = attack ? .81 : .97 + Math.random() * .08;
-    const buffer = this.sobs[Math.floor(Math.random() * this.sobs.length)];
-    const duration = attack ? Math.min(1.3, buffer.duration) : buffer.duration;
+    if (!this.focus || this.muted) return false;
+    if (!attack && this.samples?.cryAt(at, this.sfx, this.sobVoices)) return true;
+    if (!this.sobs.size) return false;
+    const phrase = nextSob(this.sobs, this.lastSob);
+    const speed = attack ? .81 : .94 + Math.random() * .13;
+    const buffer = this.sobs.get(phrase.file);
+    const duration = attack ? Math.min(1.3, phrase.length) : phrase.length;
     if (!this.reserveVoice(at,duration/speed)) return false;
+    this.lastSob = phrase;
     const source = this.ctx.createBufferSource();
     const gain = this.ctx.createGain();
     source.buffer = buffer;
     source.playbackRate.value = speed;
-    gain.gain.value = attack ? .52 : .67;
+    shapeSob(gain.gain, at, attack ? .52 : .67, duration / speed);
     source.connect(gain).connect(this.sfx);
     const slot = { source, gain };
     this.sobVoices.add(slot);
@@ -174,7 +230,7 @@ export class Sound {
       source.disconnect();
       gain.disconnect();
     };
-    source.start(at,0,duration);
+    source.start(at,phrase.offset,duration);
     return true;
   }
   gain(bus,t,g,d,a=.008){const n=this.ctx.createGain();n.gain.setValueAtTime(.00001,t);n.gain.exponentialRampToValueAtTime(Math.max(.0001,g),t+a);n.gain.exponentialRampToValueAtTime(.00001,t+d);n.connect(bus);return n;}
@@ -194,7 +250,7 @@ export class Sound {
     this.micro=c.currentTime+3;
   }
   setPhase(n,immediate=false){if(n!==this.night)this.stopSobs();this.night=n;if(!this.ctx)return;const t=this.ctx.currentTime,d=immediate?0:.18;for(const [node,val] of [[this.day,n?0:.24],[this.nite,n?.29:0],[this.ambDay,n?.08:1],[this.ambNight,n?1:.06]]){node.gain.cancelScheduledValues(t);if(immediate){node.gain.setValueAtTime(val,t);}else{node.gain.setValueAtTime(node.gain.value,t);node.gain.linearRampToValueAtTime(val,t+d);}}}
-  setFloor(f){if(f!==this.floor){this.stopOfficeVoice();this.stopSobs();}this.floor=f;this.phoneRang=false;if(this.ctx){const t=this.ctx.currentTime;this.hum.gain.cancelScheduledValues(t);this.hum.gain.setValueAtTime(this.hum.gain.value,t);this.hum.gain.linearRampToValueAtTime([.035,.018,.009][f],t+.5);this.wind.frequency.setValueAtTime(this.wind.frequency.value,t);this.wind.frequency.linearRampToValueAtTime(f===2?900:260,t+.4);}}
+  setFloor(f){if(f!==this.floor){this.stopOfficeVoice();this.stopSobs();this.stopPhone();this.phoneRang=false;}this.floor=f;if(this.ctx){const t=this.ctx.currentTime;this.hum.gain.cancelScheduledValues(t);this.hum.gain.setValueAtTime(this.hum.gain.value,t);this.hum.gain.linearRampToValueAtTime([.035,.018,.009][f],t+.5);this.wind.frequency.setValueAtTime(this.wind.frequency.value,t);this.wind.frequency.linearRampToValueAtTime(f===2?900:260,t+.4);}}
   duck(d=.8){if(!this.ctx)return;const t=this.ctx.currentTime,b=this.music;b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(.70794578,t);b.gain.setValueAtTime(.70794578,t+d);b.gain.linearRampToValueAtTime(1,t+d+.18);}
   nearSilence(){if(!this.ctx)return;const t=this.ctx.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setValueAtTime(this.master.gain.value,t);this.master.gain.linearRampToValueAtTime(.018,t+.008);this.master.gain.setValueAtTime(.018,t+.295);this.master.gain.linearRampToValueAtTime(this.muted||!this.focus?0:.72*this.volumes.master,t+.305);}
   playFoley(file, at, gain, speed = 1, offset = 0, duration) {
@@ -213,15 +269,21 @@ export class Sound {
   effect(name,amount=1,surface='concrete'){
     if(!this.ctx)return;const t=this.ctx.currentTime;if(t-(this.lastEffect.get(name)??-10)<.05)return;this.lastEffect.set(name,t);this.audit.push(name);if(this.audit.length>80)this.audit.shift();
     if(name==='step'){
+      if (this.focus && !this.muted) this.samples?.footfall(surface, this.floor === 2, t, this.sfx, .76);
       const file=FIELD_STEPS[surface]??FIELD_STEPS.concrete, step=(this.lastStep+1+Math.floor(Math.random()*2))%3;
       this.lastStep=step;
       const variation=.92+Math.random()*.16,gain=.9+Math.random()*.2;
       const g=(SFX_GAIN[{concrete:'footstepConcrete',grate:'footstepGrate',carpet:'footstepCarpet'}[surface]]??SFX_GAIN.footstepConcrete)*gain;
       const priming=this.foley.get(file)?.duration>1.4?2112/32000:0;
-      if(this.playFoley(file,t,g*2.0,variation,step*.45+priming,.43))return;
+      const trim = this.foley.has('contact-strip') ? 1.48 : 2;
+      if(this.playFoley(file,t,g*trim,variation,step*.45+priming,.43))return;
       this.noise(t,surface==='carpet'?.07:.045,g,surface==='carpet'?450:surface==='grate'?2500:1000);
       this.tone((surface==='grate'?330:115)*variation,70*variation,t,.065,g*.6,'triangle');
       if(surface==='grate')this.tone(890*variation,850*variation,t,.12,g*.18);
+    }
+    if (this.focus && !this.muted && name !== 'step') {
+      this.samples?.gesture(name, t, this.sfx, name === 'land' ? .62 * Math.min(1.3, amount) : .71);
+      if (name === 'ghostPursuit') this.samples?.play('rasp', t, this.sfx, .13, { duration: .66, release: .21 });
     }
     if(name==='jump'){this.noise(t,.13,SFX_GAIN.jump*.6,1000);this.tone(190,360,t,.18,SFX_GAIN.jump*.45);}
     if(name==='land'){const g=SFX_GAIN.land*Math.min(1,Math.max(.2,amount));this.kick(t,g);this.noise(t,.13,g*.55,650);}
@@ -276,11 +338,37 @@ export class Sound {
     if(name==='knock'){this.clunk(t,.06);this.kick(t+.13,.035);}
     if(name==='warningBell'){[0,.65,1.3].forEach(delay=>{this.tone(622,620,t+delay,.48,.055,'sine');this.tone(934,930,t+delay,.35,.025,'sine');});this.duck(1.6);}
     if(name==='water'&&!this.playFoley('roof-rain',t,.21,1.02,.96,1.7)){for(let i=0;i<5;i++){this.tone(690+i*113,380+i*57,t+i*.18,.3,.022,'sine');this.noise(t+i*.18,.12,.014,1800);}}
-    if(name==='phone'&&!this.phoneNear){this.tone(740,738,t,.35,.035,'triangle');this.tone(940,945,t+.08,.35,.022);}
+    if(name==='phone'||name==='phone-scene'){
+      this.stopPhone();
+      this.phoneRang=true;
+      this.phoneBus=this.ctx.createGain();this.phoneBus.connect(this.sfx);
+      for(const delay of [0,.14,.28,.42]){
+        this.tone(740,738,t+delay,.245,.037,'triangle',this.phoneBus);
+        this.tone(940,945,t+delay+.029,.28,.024,'sine',this.phoneBus);
+        this.noise(t+delay,.046,.042,2043,this.phoneBus);
+      }
+    }
+    cutFoley(this,name,t);
   }
-  stopPhone(){// The one-off ring never repeats, approaching cuts its short tail.
-    if(this.ctx&&this.floor===1&&this.phoneRang){this.sfx.gain.cancelScheduledValues(this.ctx.currentTime);this.sfx.gain.setTargetAtTime(.1,this.ctx.currentTime,.02);this.sfx.gain.setTargetAtTime(1,this.ctx.currentTime+.25,.04);}}
+  stopPhone(){
+    if(!this.ctx||!this.phoneBus)return;
+    const old=this.phoneBus;this.phoneBus=null;
+    old.gain.setTargetAtTime(0,this.ctx.currentTime,.019);
+    setTimeout(()=>old.disconnect(),165);
+  }
+  followScene(scene,playing){
+    if(!this.ctx||(!this.score&&!scored(scene?.id)))return;
+    this.score??=classicScore(this);
+    this.score(scene,playing);
+  }
   setChase(state) {
+    this.transferTime = state?.elapsed;
+    const line = state && handoverAt(state.elapsed);
+    if (line !== this.transmission) {
+      this.transmission = line;
+      if (this.officeVoice?.line.at != null) this.stopOfficeVoice();
+      if (line && state.elapsed - line.at < .12) void this.playVoice(line.stem, line);
+    }
     if (!this.chaseScore) return;
     const wasActive = Boolean(this.chaseScore.live);
     this.chaseScore.update(this.focus && !this.muted ? state : null);
@@ -295,6 +383,11 @@ export class Sound {
     this.next = now + .07;
   }
   schedule(){if(!this.ctx||this.chaseScore?.live)return;const c=this.ctx;while(this.next<c.currentTime+.14){const bar=Math.floor((this.notes%512)/32),i=this.notes%32;const phrase=[0,0,5,2,7,5,2,0,0,-2,5,7,2,5,7,0][bar],variation=bar%3===1?MELODY[(31-i)]:MELODY[(i+(this.sector%3)*8)%32],raw=variation+phrase+(this.floor===1?-5:this.floor===2?7:0)+(this.resolution?0:this.sector===4?-2:0);const minor=v=>{const octave=Math.floor(v/12),pc=((v%12)+12)%12;return octave*12+({4:3,9:8,11:10}[pc]??pc);};
+      if (i % 4 === 0 && !this.sceneId) {
+        this.samples?.instrument('felt', 60 + raw, this.next, .83, .057, this.day);
+        this.samples?.instrument('felt', 60 + (this.resolution ? raw : minor(raw)), this.next + .013, 1.15, .046, this.nite);
+        if (i % 16 === 0) this.samples?.instrument('bow', 48 + phrase, this.next, 3.1, .036, this.nite);
+      }
       if(!(bar===3||bar===6)||i%4===0)this.tone(midi(60+raw),midi(60+raw),this.next,this.floor===1?.42:.26,.09,this.floor===2?'sine':'triangle',this.day);
       if(this.tension>.1&&i%4===0){this.tone(49,38,this.next,.18,.055*this.tension,'triangle',this.music);this.noise(this.next,.09,.015*this.tension,1700,this.music);}
       this.tone(midi(36+[0,0,5,7][Math.floor(i/8)]),midi(36+[0,0,5,7][Math.floor(i/8)]),this.next,.16,.085,'triangle',this.day);
@@ -302,14 +395,14 @@ export class Sound {
       if(this.sector%2===1&&i%8===4)this.tone(midi(55+raw%12),midi(55+raw%12),this.next,.7,.018,'sine',this.music);
       if(i%8===0)this.tone(midi(36+[0,0,5,7][Math.floor(i/8)]),midi(36+[0,0,5,7][Math.floor(i/8)]),this.next,1.4,.05,'sine',this.nite);
       this.next+=.235;this.notes++;}
-    if(c.currentTime>this.micro){if(this.floor===0)this.effect(this.notes%3?'drip':'knock');else if(this.floor===1&&!this.phoneRang&&!this.menu){this.effect('phone');this.phoneRang=true;}else if(this.floor===2){this.noise(c.currentTime,1.7,.03,600,this.ambNight);}this.micro=c.currentTime+6.8+(this.notes%4)*.3;}
+    if(!this.sceneId&&c.currentTime>this.micro){if(this.floor===0)this.effect(this.notes%3?'drip':'knock');else if(this.floor===1&&!this.phoneRang&&!this.menu){this.effect('phone');this.phoneRang=true;}else if(this.floor===2){this.noise(c.currentTime,1.7,.03,600,this.ambNight);}this.micro=c.currentTime+6.8+(this.notes%4)*.3;}
     if(this.night&&this.notes%16===0&&this.cricket!==this.notes){this.cricket=this.notes;for(let i=0;i<3;i++)this.tone(4100,4000,c.currentTime+i*.09,.045,.008,'sine',this.ambNight);}
   }
   effectAt(name,worldX,listenerX,amount=1,surface='concrete'){if(!this.ctx)return;const delta=worldX-listenerX,distance=Math.abs(delta);if(distance>650)return;const c=this.ctx,bus=c.createGain();bus.gain.value=1/(1+distance/240);const pan=c.createStereoPanner();pan.pan.value=Math.max(-.85,Math.min(.85,delta/320));const original=this.sfx;bus.connect(pan).connect(original);this.sfx=bus;try{this.effect(name,amount,surface);}finally{this.sfx=original;}const cleanup=c.createOscillator(),silent=c.createGain();silent.gain.value=0;cleanup.connect(silent).connect(this.master);cleanup.onended=()=>{cleanup.disconnect();silent.disconnect();bus.disconnect();pan.disconnect();};cleanup.start();cleanup.stop(c.currentTime+(name==='mourning-cry'?3.6:2.6));}
   setVolumes(v){this.volumes={...this.volumes,...v};if(this.ctx){this.applyVolume();const t=this.ctx.currentTime;for(const [node,value] of [[this.musicVolume,this.volumes.music],[this.sfxVolume,this.volumes.sfx]]){node.gain.cancelScheduledValues(t);node.gain.setValueAtTime(node.gain.value,t);node.gain.linearRampToValueAtTime(value,t+.04);}}}
-  setNarrative({sector=0,scene='',pursuit=false,resolution=false}){this.sector=sector;this.sceneId=scene;this.resolution=resolution;const key=`${sector}:${scene}:${pursuit}:${resolution}`;if(!this.ctx||key===this.narrativeKey)return;this.narrativeKey=key;const t=this.ctx.currentTime;this.storyVolume.gain.cancelScheduledValues(t);this.storyVolume.gain.setValueAtTime(this.storyVolume.gain.value,t);this.storyVolume.gain.linearRampToValueAtTime(scene?.62:pursuit?.83:1,t+.7);}
+  setNarrative({sector=0,scene='',pursuit=false,resolution=false}){this.sector=sector;this.sceneId=scene;this.resolution=resolution;const key=`${sector}:${scene}:${pursuit}:${resolution}`;if(!this.ctx||key===this.narrativeKey)return;this.narrativeKey=key;const t=this.ctx.currentTime;this.storyVolume.gain.cancelScheduledValues(t);this.storyVolume.gain.setValueAtTime(this.storyVolume.gain.value,t);this.storyVolume.gain.linearRampToValueAtTime(scored(scene)?.095:scene?.54:pursuit?.83:1,t+.7);}
   setTension(value){this.tension=value;}
   mute(value=!this.muted){this.muted=value;if(value){this.setChase(null);this.stopOfficeVoice();this.stopSobs();}this.applyVolume();return value;}
-  setFocus(v){this.focus=v;if(!v){this.setChase(null);this.stopOfficeVoice();this.stopSobs();}this.applyVolume();}
+  setFocus(v){this.focus=v;if(!v){this.setChase(null);this.pauseOfficeVoice();this.stopSobs();}this.applyVolume();}
   applyVolume(){if(this.ctx){const t=this.ctx.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setValueAtTime(this.master.gain.value,t);this.master.gain.linearRampToValueAtTime(this.muted||!this.focus?0:.72*this.volumes.master,t+.025);}}
 }

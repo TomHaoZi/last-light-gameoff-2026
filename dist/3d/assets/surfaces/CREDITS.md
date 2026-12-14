@@ -1,5 +1,7 @@
 # Photographed surfaces
 
+The four `*-occlusion.webp` light fields were ray traced from the game's permanent geometry by `scripts/trace-static-light.mjs`. The moving shadow and light sources remain live. Switchable platforms are excluded from the bake.
+
 LAST LIGHT uses WebP copies of the original color, OpenGL normal and packed ambient occlusion, roughness and metallic maps. The runtime grades these for the lighting in each room. The photographed sources are [Poly Haven CC0 assets](https://polyhaven.com/license).
 
 - Boiler room floor by Jenelle van Heerden. [Garage Floor](https://polyhaven.com/a/garage_floor).

@@ -1,0 +1,51 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "An anonymous Chrome session against the locally extracted ZIP, starting on the default menu.",
+  "events": [
+    "menu3d",
+    "menu2d",
+    "classicDay",
+    "classicNight",
+    "return3d",
+    "reel",
+    "boiler",
+    "night",
+    "office",
+    "crimson"
+  ],
+  "classic": {
+    "initial": "day",
+    "switchedTo": "night",
+    "pause": true
+  },
+  "office": {
+    "scene": "office",
+    "phase": "day",
+    "webGL": true,
+    "life": "alive",
+    "actors": 30,
+    "active": 20,
+    "modelStatus": "ready",
+    "modelFetched": true
+  },
+  "archive": {
+    "scene": "crimson-archive",
+    "phase": "night",
+    "webGL": true,
+    "life": "alive",
+    "actors": 1,
+    "active": 1,
+    "modelStatus": "ready",
+    "modelFetched": true
+  },
+  "from": "day",
+  "result": {
+    "scene": "boiler",
+    "phase": "night",
+    "life": "alive",
+    "models": "ready"
+  },
+  "exceptions": 0,
+  "failedAssets": 0,
+  "warnings": 0
+}

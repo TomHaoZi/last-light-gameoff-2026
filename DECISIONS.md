@@ -1,5 +1,81 @@
 # Engineering / design decisions
 
+## 2026-12-14 · Let the building tell the player what to do
+
+The time office uses the same 17:59 stamp on the title, the paper card and the final record. The active item is the part torn from the ticket. Keep visible names for 3D, Classic, mobile and settings in both languages. The background shows the running set, with the title blocking the left side only. The score and HUD belong to play. Hide their preview counterparts, then keep the dialogue and the control reminder legible together after starting.
+
+Stamp, paper, linen and title are shared by both versions. Generate them with `node scripts/time-office-print.mjs` and ship the plates. Sample the uniform weave in bind space, filter it at a distance and use one camera projection for the sleeve, watch and fingers. The dome on Gary’s pail can share a tangent across panels even where the rolled edge has to stay sharp.
+
+## 2026-12-14 · Time the voice to the action
+
+Separate the archive's moving voice from the gramophone. Warnings need a short, recognisable verb. Give the person at the door time to breathe between calls. Schedule both radio messages between the creature cues on the same pursuit clock, and drop late starts after a pause or seek. Keep one caption for the three performances of the warning.
+
+The human recordings and synthetic English lines have separate [credits](dist/3d/assets/dialogue/CREDITS.md). Use the edited takes at runtime. Keep speech generation offline and store no voice model in the game. One shared player trims the attack marker and decoder delay from the two sample banks, avoids consecutive repeats, and passes each source through its parent mix. This keeps the footsteps, the metal latch and the strings in time with the existing Web Audio score.
+
+## 2026-12-14 · Give chapter entry priority
+
+Opening a practice chapter while the street is loading used to compete with a second set of textures and shaders. Park the unfinished preview at its next frame boundary. Reuse the same promise across chapter choices and release it on campaign return, ending or replay. The title and the lift retain their existing budgets.
+
+For direct office entry, prepare the independent props before a turn can expose them. Use one fitted clerk to link the common programs for both levels of detail. Each figure keeps her own skeleton, materials and animation. While the room clock is held, advance each floor and wall upload one strip per frame. After that, share the existing idle queue. A slow connection cannot extend the input hold.
+
+## 2026-12-14 · Resolve the scene once
+
+Both the film and the game draw geometry into a multisampled HDR buffer. The canvas receives a full-screen colour pass. Asking the browser for a second multisampled buffer there added a resolve with no new silhouette information. Keep the original HDR and depth sample counts. Compare both finishing shaders against the previous output with `node scripts/browser-film-lab.mjs resolve` on the same hardware.
+
+## 2026-12-14 · Prepare the uniform once
+
+The office lift can leave while the archive model is still loading. Preparing its template mesh and shaders in a second scene forced the driver to return program logs in the middle of boarding. The fitted actors already pass through the destination’s preparation queue. Let that queue handle their real geometry, skinning and lights. Remove the loader callback, temporary scene, render target and timeout. Keep shader diagnostics enabled.
+
+When a player turns into the lift, the headlamp can catch the distant worker before the camera sees him. Prepare the worker’s depth program together with his colour program in the prologue. Compare boarding, the closed car and the first sight of the office separately so that a delay moved to a later stage stays visible in the [ride measurements](docs/evidence/rc53/boarding.json).
+
+## 2026-12-14 · Bind geometry behind the lift doors
+
+Linking the program still leaves the driver to upload vertex data and bind vertex arrays. Keep a private 1 × 1 render target with the game’s colour format and multisampling on desktop. During the last part of a sealed trip, visit at most 96 mesh leaves per frame using the passenger camera. Restore shadows and the render target even on failure. Drop the list at the door. A late arrival falls back to the ordinary draw. This avoids a second full-resolution buffer and leaves the resolution and lighting of the visible car intact.
+
+## 2026-12-14 · Preserve the contact, interpolate the performance
+
+Keep the 120 Hz simulation in charge of each hit, sound cue and reset. On the contact tick lock the actor and player to their resolved positions. Within one life phase, sample the action clock between ticks for the head, wrists, veil and camera. Discard history across a phase change, teleport, room change or rewind. Anchor the turn to the attacker’s bearing and follow only the small offset to the head. This keeps recoil continuous when the face crosses the back of the view.
+
+Use the same uniform on the office and archive casts. The sculpt drives several gauze layers and the jaw moves their lower edge. The watch gets one extra joint and shares existing materials. Strands advance in fixed steps with a projected fractional pose. The skirt follows posed thighs and resolves against the supporting surface. These inexpensive constraints cover specific contact problems. They do not simulate arbitrary cloth folds or hair-to-hair collisions. See [the sampled clearances and camera traces](docs/evidence/rc53/wardrobe.json).
+
+## 2026-12-14 · Share material layouts from the first frame
+
+Keep both office plaster sets on the same panel UVs. The normal, colour and packed channels move together, and changing the texture no longer needs a second shader for the first turn. A direct chapter selection already submits the real cast. Only stage a spare figure when approaching the office from another room.
+
+Link the unique shadow layouts for a character together. Reading compiler diagnostics can wait for the preceding frame, so reflect the linked group in a single scheduled pass. Keep error checking enabled, skip disposed programs and leave unfinished variants eligible for later work. Prime the rooftop halo along with the rain while both remain invisible. The archive has a fixed night sky, so its turn test reports no day/night change.
+
+## 2026-12-14 · One performance across the two editions
+
+Let travelled distance advance the pursuit stride. The toe leaves the ground at the end of a support interval. The next contact has one index, even when a slow frame spans two steps. Both editions use that index for sound. The Classic painter uses the top edge of the next obstacle and the projected sole position to time a vault. The 3D actor takes its height from the existing chase simulation. A single sequence of twelve calls drives the creature's breath and its visible reaction in both editions. Muting, pausing and a late audio decode cannot move the character.
+
+The two wards share one immutable mesh source and one preparation per renderer. Each actor owns its own bones, facial controls, material state and lock motion. Apply the chosen texture filtering before uploading the first strip. The lift skips source maps already being prepared. The original remains available for immediate drawing if preparation fails. Test this by making the copy fail and by changing one costume's material after both figures have loaded.
+
+Keep the light count for the approaching roof in a separate scene during linking. Borrow the real lamp rig for that operation and restore it before drawing the cab. A 30 Hz capture exposed the cost of issuing only twelve links per frame. Divide outstanding work by the frames left before the last half second of the ride, within the CPU budget. Stage the filtered maps and reflect the linked programs in later frames. Keep any unfinished work visible in the timing report.
+
+## 2026-12-14 · The transition belongs to the player
+
+Movement resumes before the chapter title disappears. Keep touch input above the title for that whole overlap. The transparent space between controls passes events through to Skip and to mouse look. Leave the loading screen above both until the models are ready. Place Skip next to the chapter name, clear of the usual jump position. Keep the short-screen status, captions and controls in separate areas.
+
+Exercise the overlap using an actual jump, then reload a custom layout, rotate and skip by touch. Waiting for the animation to finish would miss the failure. The 3D presentation change lives in the shared mobile stylesheet. Model files, game logic and the two save formats are unchanged by this fix.
+
+## 2026-12-13 · Timing and delivery
+
+Prepare the live shadow material for swinging fabric and hair before the office doors part. Its owner is the actor. The warm-up owns only the generic shadow materials it creates. The day and night roots can each be invisible, so link the current assemblies beneath each root and omit an obsolete deck as soon as its replacement is fitted. No render hint or additional shadow appears for a hidden phase.
+
+Keep the two credited sob recordings in both editions. Cut five phrases on breath gaps and fade their edges, alternating the recordings when both have decoded. Moving voices expire when another line has the floor. A crawl and a descent share the same take, with one playback identity separate from the player's own archive tape.
+
+Use the physical lift as a deadline for construction. Only yield between batches while the doors are sealed. Reserve 900 ms for GPU work before the doors reopen. Keep drawing the cab with the same passenger clock and lens. On a long frame or a direct room selection, finish synchronously. Reflect the perforated condenser's shadow program before the player steps into its light. Stand-in characters are built only if their authored model fails to load. Loading a replacement must never leave gameplay active against an invisible pursuer.
+
+Play interrupted instructions from the audio clock offset, skip the initial contact on resume and time the second caption and music duck to the remaining audio. A temporary threat expires when paused. Clear the cursor on a new save, chapter or reset.
+
+Keep the meshes editable in the source tree. Build reversible, release-only buffer encodings and compare the decoded bytes and pixels with those source meshes. Include the reference decoder for hosts that disallow WebAssembly. Keep the Blender files and review movies outside the playable archive.
+
+## 2026-12-13 · The last minute
+
+Build the booth and district as editable sets. Keep the prologue and endings on their own story clock and pose the actors from elapsed time. Save the outcome before the closing cut, stop the gameplay clock during playback, and allow normal gameplay when the optional set fails to load. Keep live mouse aim authoritative and apply spring motion to the body. Classic shares the instrument voices and render sources, then stages its own shots at 480 × 270. Marker crossings emit sound so frame jitter cannot repeat a gesture or cue.
+
+Only permanent opaque surfaces contribute to baked light. Visible geometry and collision both change on the authoritative phase tick. No silhouettes or indirect lighting from inactive decks may survive. Measure cold entry separately from movement and switching, using the same native resolution, quality and hardware. Confirm both endings from the release package before relying on a proof from an earlier stage.
+
 ## 2026-12-13 · Local model workshop
 
 Use Blender shop assemblies as editable sources for close-up fittings, portal leaves, floors, actors and instruments. Swap only the owned render proxy once a complete model has loaded for the current stage. Portal frames, support, phase changes, interaction positions and saved progress stay authoritative; never hide an entire shared batch to replace one prop. Kit-level thumbnail review and gameplay-camera evidence mean different things. Queue short local Blender jobs, keep them out of the runtime package, and stop verification previews. [Results and limits](docs/model-workshop-local.md).

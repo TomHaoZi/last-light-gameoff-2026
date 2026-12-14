@@ -1,0 +1,68 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "Development diagnostics in headless Chrome at 2560 × 1440 High. Each measured run starts at the menu, walks the boiler chapter and takes the lift. Samples cover only the office side of that first trip. Each step adds a change. The GL probes cost time, and are excluded from the three release journeys. Intervals are in milliseconds. Render cost includes driver waits. The reveal starts at ride time 3.06 s and the cab door starts reopening at 3.08 s. Negative lead means the shadow was first used after the reveal. Per-task probes retain only idle tasks lasting over 4 ms.",
+  "cause": {
+    "material": "MeshDepthMaterial",
+    "model": "Architecture fallback: PhaseDeckNight",
+    "queryMS": 49.8
+  },
+  "changes": {
+    "noObsoleteDeck": "Borrow only the current child assemblies of the phase being linked.",
+    "linkCustomA": "Reuse the four custom depth shaders belonging to the animated costume and hair.",
+    "linkCustomB": "Repeat with explicit layout and material ownership.",
+    "linkCustomFirst": "Link animated depth before colour reflection in the idle queue."
+  },
+  "diagnostic": {
+    "base": {
+      "intervalMS": 49.9,
+      "revealRenderMS": 38.9,
+      "idleOver4ms": [
+        63.3
+      ]
+    },
+    "noObsoleteDeck": {
+      "intervalMS": 33.4,
+      "revealRenderMS": 34.8,
+      "idleOver4ms": []
+    },
+    "linkCustomA": {
+      "intervalMS": 33.4,
+      "revealRenderMS": 17.1,
+      "idleOver4ms": [
+        7.5,
+        6.4
+      ],
+      "secondaryBeforeRevealMS": [
+        346,
+        314,
+        263,
+        230
+      ],
+      "warmedWhileSealed": 4
+    },
+    "linkCustomB": {
+      "intervalMS": 33.4,
+      "revealRenderMS": 15.1,
+      "idleOver4ms": [],
+      "secondaryBeforeRevealMS": [
+        164,
+        131,
+        64,
+        31
+      ],
+      "warmedWhileSealed": 4
+    },
+    "linkCustomFirst": {
+      "intervalMS": 33.4,
+      "revealRenderMS": 18.7,
+      "idleOver4ms": [],
+      "secondaryBeforeRevealMS": [
+        913,
+        813,
+        664,
+        563
+      ],
+      "warmedWhileSealed": 4
+    }
+  }
+}

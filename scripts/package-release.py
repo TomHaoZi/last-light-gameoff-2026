@@ -13,15 +13,23 @@ def standalone_runtime(name, data):
 runtime_files={p.name:standalone_runtime(p.name,p.read_bytes()) for p in runtime}
 dist=ROOT/'dist'
 classic_audio_paths=[
+ dist/'3d/time-office.css',
+ *sorted((dist/'3d/print').glob('*.webp')),
  dist/'3d/chase-score.js',
  dist/'3d/mourning-audio.js',
  dist/'3d/field-foley.js',
+ *(dist/f'3d/{name}.js' for name in (
+  'performances','strip-index','annex-calls','stride','film-sound','last-minute'
+ )),
  dist/'3d/assets/dialogue/CREDITS.md',
  dist/'3d/audio/CREDITS.md',
  *sorted((dist/'3d/assets/dialogue').glob('mourning-*.m4a')),
+ *sorted((dist/'3d/assets/dialogue').glob('relay-*-en.m4a')),
  *sorted((dist/'3d/audio').glob('mourning-sob-*.m4a')),
  *(dist/f'3d/audio/{name}.m4a' for name in (
   'eli-catch','eli-breath','eli-recover','boiler-release','office-ballast',
+  'creature-howl','creature-alert','creature-growl','creature-grab','creature-exhale',
+  'contact-strip','west-strings',
   'archive-mechanism','roof-rain','step-stone','step-grate','step-carpet','door-steel'
  )),
 ]

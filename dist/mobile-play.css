@@ -254,7 +254,75 @@ html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .feedback,
 html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction { position:absolute; left:50%; transform:translateX(-50%); }
 html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .feedback { bottom: 59px; max-width: min(56vw,410px); }
 html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction { bottom: 156px; top:auto; max-width: min(54vw,400px); }
-html[data-mobile-play=true] .first-person-mobile #stage .touch { z-index:2; }
+/* Entry and the HUD overlap for two seconds after control returns. Keep
+   the entire editable control plane above the title, including moved pads.
+   The gaps in the plane pass through to Skip and to the look surface. */
+html[data-mobile-play=true] .first-person-mobile #stage .touch { z-index: 3; }
+html[data-mobile-play=true] #shift-cinematic[data-shot=threshold]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: var(--hud-inset);
+  padding-bottom: 46vh;
+}
+html[data-mobile-play=true] #shift-cinematic[data-shot=threshold] #shift-cinematic-copy {
+  max-width: 48vw;
+  font-size: .95rem;
+}
+html[data-mobile-play=true] #shift-cinematic[data-shot=threshold] #shift-cinematic-skip {
+  position: static;
+  padding: .5rem .7rem;
+}
+html[data-mobile-play=true] .first-person-mobile .room-title {
+  font-size: .88rem;
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (orientation: landscape) {
+  html[data-mobile-play=true] .first-person-mobile .status-card { max-width: min(26vw, 202px); }
+  html[data-mobile-play=true] #shift-cinematic[data-shot=threshold] #shift-cinematic-copy {
+    max-width: min(26vw, 202px);
+  }
+}
+@media (orientation: landscape) and (max-width: 630px) {
+  /* The same chapter name is already in the left status card. */
+  html[data-mobile-play=true] #shift-cinematic[data-shot=threshold] #shift-cinematic-copy {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (orientation: landscape) and (max-width: 720px) {
+  /* The stick uses the left 116px. Strike moves left of the journal on short screens. */
+  html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom :is(.feedback, .interaction) {
+    left: calc(50% - 38px);
+    max-width: calc(100% - 320px);
+  }
+}
+@media (orientation: landscape) and (max-height: 354px) {
+  html[data-mobile-play=true] .first-person-mobile .status-card { padding: 2px 5px; }
+  html[data-mobile-play=true] .first-person-mobile .status-card .label { display: none; }
+  html[data-mobile-play=true] .first-person-mobile .room-title {
+    margin: 0;
+    font-size: .76rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 380px) {
+  html[data-mobile-play=true] .first-person-mobile .topbar .brand {
+    font-size: .71rem;
+    white-space: normal;
+    max-width: 3.1rem;
+  }
+}
+@media (orientation: portrait) {
+  html[data-mobile-play=true] #shift-cinematic[data-shot=threshold]:not([hidden]) {
+    padding-bottom: 32vh;
+  }
+}
 html[data-mobile-play=true] .first-person-mobile #stage .roof-tool {
   top:auto; bottom:clamp(255px,47vh,390px); height:auto;
   right:max(12px,env(safe-area-inset-right)); max-width:min(180px,46vw);
@@ -265,9 +333,21 @@ html[data-mobile-play=true] .first-person-mobile #stage .roof-tool {
   html[data-mobile-play=true] .first-person-mobile #stage .roof-tool { display:none; }
 }
 @media (orientation: portrait) {
-  html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .feedback { bottom:213px; max-width:90vw; }
-  html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction { bottom:315px; max-width:88vw; }
+  /* Leave room above the right thumb when Strike moves up beside Use. */
+  html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .feedback { bottom:265px; max-width:90vw; }
+  html[data-mobile-play=true] .first-person-mobile #stage .hud-bottom .interaction { bottom:352px; max-width:88vw; }
+  html[data-mobile-play=true] .first-person-mobile #stage .roof-tool {
+    top: calc(180px + env(safe-area-inset-top));
+    bottom: auto;
+  }
   html[data-mobile-play=true] .first-person-mobile #stage .top-actions button { padding-inline: .42rem; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  html[data-mobile-play=true] .first-person-mobile #stage .roof-tool { display: none; }
+  html[data-mobile-play=true] .first-person-mobile #stage:has(#shift-cinematic[data-shot=threshold]:not([hidden])) #objective {
+    position: absolute;
+    clip-path: inset(50%);
+  }
 }
 .first-person-mobile #touch-layout-editor { inset:0; margin:0; padding:0; width:100%; height:100%; max-width:none; max-height:none; border:0; overflow:hidden; background:transparent; }
 .first-person-mobile #touch-layout-editor::backdrop { background:#09151969; }

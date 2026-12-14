@@ -1,4 +1,4 @@
-// Fictional story. Text only: no impersonated or synthetic recorded voices.
+// Fictional story. The spoken guidance has separate English credits and bilingual captions.
 export const STORY={
  en:{
   title:'LAST LIGHT · One More Shift',floors:['THE BOILER ROOM','GARY’S OFFICE','THE ROOFTOP'],short:['CLOSE THREE VALVES','DELIVER THE HANDOVER','WATER THREE PLANTS'],
@@ -11,7 +11,7 @@ export const STORY={
   upperRoute:'The fire corridor is watched. The old inspection stairs offer another way. Observe both memories from the lamp.',
   need:'Finish three tasks before the lift can leave.',tutorial:'Gold belongs to day. Blue belongs to night. Switch with {shift}, even in a jump.',
   relayHelp:'Upper maintenance route<br><b>Hold {jump}, use {shift} in the air, then land before the next jump.</b> The lower walkway is also open.',
-  mourningGuide:'Mourning Clerk. “If you hear her crying, keep your eyes down. Whatever you do, don’t meet her eyes.”',
+  mourningGuide:'“I thought she needed help. If you hear her crying, look down. Don’t meet her eyes.”',
   mourningLower:'Hold {walk} to lower your eyes while moving.',
   mourningTouch:'Hold ↓ to lower your eyes while moving.',
   mourningNote:'Second-floor recording · {interact} to listen',
@@ -36,7 +36,7 @@ export const STORY={
   upperRoute:'消防回廊有东西在巡逻。旧检修梯通向另一条路。先在应急灯下观察两段记忆。',
   need:'先完成三件小事，电梯才能离开。',tutorial:'金色属于白天，蓝色属于夜晚。用 {shift} 切换，在空中也可以。',
   relayHelp:'上层检修道<br><b>按住 {jump}，在空中用 {shift} 切换，落稳后再跳下一段。</b> 也可以走下层通道。',
-  mourningGuide:'默哀档案员。“听见她哭，就低下眼睛。千万别和她对视。”',
+  mourningGuide:'“我以为她需要帮忙。听见她哭就低头。别跟她对视。”',
   mourningLower:'移动时按住 {walk} 低头。',
   mourningTouch:'移动时按住 ↓ 低头。',
   mourningNote:'二楼录音 · 按 {interact} 播放',

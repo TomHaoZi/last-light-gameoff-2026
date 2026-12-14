@@ -1,7 +1,7 @@
-import { SOB_FILES } from './mourning-audio.js';
+import { SOB_FILES, nextSob, shapeSob } from './mourning-audio.js';
 import { ChaseScore, softPeakCeiling } from './chase-score.js';
 import { CREATURE_SAMPLE_RATE, renderCreatureVoice } from './creature-voice.js';
-import { FIELD_FOLEY, fieldFoleyURL } from './field-foley.js';
+import { FIELD_FOLEY, fieldFoleyURL, Performances } from './field-foley.js';
 import { creaturePressure } from './creature-pressure.js';
 
 const SILENCE = 0.0001;
@@ -9,7 +9,9 @@ const MAX_VOICES = 70;
 const DIALOGUE_DUCK = [
   { bus: 'dialogueMusic', gain: .25, attack: .045, release: .32 },
   { bus: 'dialogueRoom', gain: .33, attack: .048, release: .30 },
-  { bus: 'dialogueThreat', gain: .70, attack: .09, release: .21 }
+  // Her distant plea and the nearby sob share the same vocal register.
+  // Keep physical impacts on the unducked world bus.
+  { bus: 'dialogueThreat', gain: .70, clerkGain: .18, attack: .055, release: .21 }
 ];
 const CUE_COOLDOWN = {
   step: .105, warning: 1.38, howl: 7.8, snarl: 2.65, breath: 2.25,
@@ -54,7 +56,7 @@ const RECORDED_STEPS = {
 const ROOM_RECORDINGS = [
   { file: 'room-boiler', gain: .60, duration: 12.6 },
   { file: 'room-office', gain: .45, duration: 13.1 },
-  { file: 'room-roof', gain: .63, duration: 15 }
+  { file: 'room-roof', gain: .42, duration: 15 }
 ];
 const RECORDING_FILES = [
   ...Object.values(RECORDED_VOCALS).map(clip => clip.file),
@@ -203,12 +205,13 @@ export class HorrorAudio {
     this.closeBus.connect(this.master);
     this.worldBus.connect(this.master);
     this.scoreBus.connect(this.dialogueMusic).connect(this.master);
-    this.roomBus.connect(this.dialogueRoom).connect(this.master);
+    this.roomPerspective = context.createGain();
+    this.roomBus.connect(this.roomPerspective).connect(this.dialogueRoom).connect(this.master);
     // Scheduled gust/siren tails must not leak into day or the next floor.
     this.bloodBus = context.createGain();
     this.bloodBus.gain.value = 0;
     this.bloodBus.connect(this.roomBus);
-    this.roomRecordingFilter.connect(this.dialogueRoom);
+    this.roomRecordingFilter.connect(this.roomPerspective);
     this.roomMusicGate = context.createGain();
     this.dayBus.connect(this.roomMusicGate);
     this.nightBus.connect(this.roomMusicGate);
@@ -250,7 +253,9 @@ export class HorrorAudio {
     const data = this.noiseBuffer.getChannelData(0);
     for (let i = 0; i < samples; i++) data[i] = this.random() * 2 - 1;
 
+    this.samples = new Performances(context, this.recordings, rng(0x1759));
     this.chaseScore = new ChaseScore(context, {
+      samples: this.samples,
       music: this.scoreBus, effects: this.dialogueThreat, noise: this.noiseBuffer,
       spatial: true, recording: name => this.recordings.get(name),
     });
@@ -325,7 +330,7 @@ export class HorrorAudio {
     }
   }
 
-  playBuffer(buffer, at, bus, volume, speed = 1, offset = 0, length = buffer.duration - offset) {
+  startVoice(buffer, at, bus, volume, speed = 1, offset = 0, length = buffer.duration - offset) {
     if (this.liveVoices >= MAX_VOICES) return null;
     const source = this.context.createBufferSource();
     const gain = this.context.createGain();
@@ -335,53 +340,70 @@ export class HorrorAudio {
     source.connect(gain).connect(bus);
     this.trackVoice(source, [gain]);
     source.start(at, offset, length);
-    return source;
+    return { source, at, level: gain.gain };
   }
 
   playRecording(file, at, bus, gain, speed, offset, length) {
     const buffer = this.recordings.get(file);
     if (!buffer) return null;
     const delay = file.startsWith('step-') ? recordingOffset(buffer, 3 * STEP_CLIP) : 0;
-    return this.playBuffer(buffer, at, bus, gain, speed, (offset ?? 0) + delay, length);
+    return this.startVoice(buffer, at, bus, gain, speed, (offset ?? 0) + delay, length)?.source ?? null;
   }
 
-  playDialogue(buffer, channel, position) {
-    if (!this.context || this.paused || this.muted || !buffer) return null;
+  get dialogueStartedAt() {
+    return this.currentDialogue?.at;
+  }
+
+  playDialogue(buffer, channel, position, offset = 0) {
+    if (!this.context || this.paused || this.muted || !buffer || offset >= buffer.duration) return null;
     const at = this.context.currentTime + .008;
     const channelBus = this.voiceChannels.get(channel) ?? this.master;
-    const duration=buffer.duration+.15;
+    const remaining = buffer.duration - offset;
+    const duration = remaining + .15;
     const bus = channel === 'clerk' && position ? this.clerkVoicePosition(position,at,duration,channelBus) : channel === 'gramophone' && position ?
       this.positionBus(position, at, duration, false, channelBus) : channelBus;
-    const source = this.playBuffer(buffer, at, bus, channel === 'warning' ? .83 : channel==='clerk' ? .77 : .90);
-    if (source) {
-      this.currentDialogue = source;
-      if (channel === 'intercom') {
+    const gain = channel === 'warning' ? .83 : channel === 'clerk' ? .77 : .90;
+    const voice = this.startVoice(buffer, at, bus, gain, 1, offset);
+    if (voice) {
+      this.currentDialogue = voice;
+      // The middle of a vowel rarely lands at zero. Ease in over a few
+      // milliseconds on resume, keeping the original first consonant intact.
+      if (offset) {
+        voice.level.setValueAtTime(0, at);
+        voice.level.linearRampToValueAtTime(gain, at + .005);
+      }
+      if (!offset && channel === 'intercom') {
         // Contact bounce precedes the first consonant. Switching off or pausing
         // cuts the transmission without leaving a scheduled tail under the menu.
         this.noise(at, .032, .030, 2750, .83, bus, .002, 930);
         this.tone(at + .017, 176, 82, .048, .034, bus, 'triangle');
       }
-      if (channel === 'gramophone') {
+      if (!offset && channel === 'gramophone') {
         this.noise(at, .043, .027, 1680, 1.55, bus, .002, 500);
       }
-      for (const { bus, gain, attack, release } of DIALOGUE_DUCK) {
+      for (const { bus, gain, clerkGain = gain, attack, release } of DIALOGUE_DUCK) {
         const bed = this[bus].gain;
-        const end = at + Math.max(attack, buffer.duration);
-        ramp(bed, at, gain, attack);
-        bed.setValueAtTime(gain, end);
+        const target = channel === 'clerk' ? clerkGain : gain;
+        const end = at + Math.max(attack, remaining);
+        ramp(bed, at, target, attack);
+        bed.setValueAtTime(target, end);
         bed.linearRampToValueAtTime(1, end + release);
       }
-      source.addEventListener('ended', () => {
-        if (this.currentDialogue === source) this.currentDialogue = null;
+      voice.source.addEventListener('ended', () => {
+        if (this.currentDialogue === voice) this.currentDialogue = null;
       }, { once: true });
     }
-    return source;
+    return voice?.source ?? null;
   }
 
   clerkVoicePosition(position,at,length,destination){
     const context=this.context;
     if(!context.createPanner)return this.positionBus(position,at,length,false,destination);
-    const p=context.createPanner(); p.panningModel='HRTF'; p.distanceModel='inverse'; p.refDistance=1.9; p.rolloffFactor=.77;
+    const p = context.createPanner();
+    p.panningModel = 'HRTF';
+    p.distanceModel = 'inverse';
+    p.refDistance = 2.35;
+    p.rolloffFactor = .77;
     const set=()=>{
       const dx=position.x-this.player.x,dz=position.z-this.player.z,yaw=this.player.yaw;
       p.positionX.value=dx*Math.cos(yaw)+dz*Math.sin(yaw);
@@ -397,9 +419,11 @@ export class HorrorAudio {
   }
 
   stopDialogue(source) {
-    if (!source || this.currentDialogue !== source) return;
+    if (!source || this.currentDialogue?.source !== source) return;
+    const now = this.context.currentTime;
+    ramp(this.currentDialogue.level, now, 0, .005);
     this.currentDialogue = null;
-    source.stop();
+    source.stop(now + .005);
     for (const { bus, release } of DIALOGUE_DUCK) {
       ramp(this[bus].gain, this.context.currentTime, 1, release);
     }
@@ -451,7 +475,7 @@ export class HorrorAudio {
     this.muted = Boolean(value);
     if (this.muted) {
       this.setChase(null);
-      this.stopDialogue(this.currentDialogue);
+      this.stopDialogue(this.currentDialogue?.source);
     }
     this.syncMaster();
   }
@@ -498,7 +522,7 @@ export class HorrorAudio {
     this.nextRoomEvent = now + 3.5;
   }
 
-  update({ x = 0, y = 0, z = 0, yaw = 0, night = false, level = 0, tension = 0, ghosts = [], paused = false, chase = null, crimson = false, hp = 3, stamina = 1, lift = null, bloodMoon = false } = {}) {
+  update({ x = 0, y = 0, z = 0, yaw = 0, night = false, level = 0, tension = 0, ghosts = [], paused = false, chase = null, crimson = false, hp = 3, stamina = 1, lift = null, bloodMoon = false, memory = false } = {}) {
     this.player = { x: finite(x), y: finite(y), z: finite(z), yaw: finite(yaw) };
     this.clerkPosition?.();
     this.tension = clamp(finite(tension), 0, 1);
@@ -513,6 +537,11 @@ export class HorrorAudio {
     if (!this.context) return;
     const now = this.context.currentTime;
     const activeLevel = clamp(Math.trunc(finite(level)), 0, ROOMS.length - 1);
+    if (this.memory !== memory) {
+      const initial=this.memory===undefined;
+      this.memory=memory;
+      ramp(this.roomPerspective.gain,now,memory?.116:1,initial?.003:memory?.11:.68);
+    }
     this.setRoom(activeLevel, now);
     if (this.night !== night) {
       this.night = night;
@@ -543,7 +572,8 @@ export class HorrorAudio {
         this.random() * .74, 2.8);
       this.nextEliBreath = now + 7 + this.random() * 1.6;
     }
-    this.updateCreatureSounds(now, this.chaseScore.live || insideCab ? [] : ghosts);
+    this.updateCreatureSounds(now, memory || this.chaseScore.live || insideCab ? [] : ghosts);
+    if (memory) return;
     const lowHealth = (3 - this.hp) / 3;
     if (!this.muted && lowHealth > .02 && now >= this.nextLowBeat &&
       !(this.chaseScore.live && this.tension > .17)) {
@@ -654,7 +684,7 @@ export class HorrorAudio {
       const inhale = name === 'scream' ? .093 : name === 'howl' ? .16 : 0;
       const held = name === 'grab' ? 1.75 : 1;
       const bus = this.positionBus(position, at, Math.max(held, inhale + recording.duration / speed) + .19, true);
-      this.playBuffer(recording, at + inhale, bus, clip.gain, speed);
+      this.startVoice(recording, at + inhale, bus, clip.gain, speed);
       if (inhale) {
         this.playRecording('creature-exhale', at, bus, actor.breath, 1.16 * speed, .01, inhale + .095);
       }
@@ -686,7 +716,7 @@ export class HorrorAudio {
       this.vocalBuffers.set(key, buffer);
     }
     const bus = this.positionBus(position, at, buffer.duration + .11, true);
-    this.playBuffer(buffer, at, bus, VOCAL_GAIN[name]);
+    this.startVoice(buffer, at, bus, VOCAL_GAIN[name]);
   }
 
   finishCreatureCall(emitter, at) {
@@ -748,6 +778,7 @@ export class HorrorAudio {
     const harmony = [0, -4, -2, -5][Math.floor(beat / 8) % 4];
     if (frame === 0) {
       const root = freq(base + harmony);
+      this.samples?.instrument('bow', base + harmony, at + .09, 3.35, .037, this.nightBus);
       this.tone(at, root / 2, root / 2, 3.5, 0.047, this.dayBus, 'sine', 0.55);
       this.tone(at, root, root * 1.003, 3.5, 0.028, this.dayBus, 'triangle', 0.35);
       this.tone(at, root / 2 * 0.998, root / 2, 3.5, 0.052, this.nightBus, 'sine', 0.60);
@@ -758,10 +789,12 @@ export class HorrorAudio {
     const dayDegree = degree === 3 ? 4 : degree;
     if ([0, 1, 2, 3, 5, 7].includes(frame)) {
       const pitch = freq(base + 24 + harmony + dayDegree);
-      this.bell(at, pitch, 0.033, this.dayBus, 0.88);
+      const key = this.samples?.instrument('felt', base + 24 + harmony + dayDegree, at, 1.11, .036, this.dayBus);
+      this.bell(at, pitch, key ? .019 : .033, this.dayBus, .88);
     }
     if ([0, 2, 5].includes(frame)) {
       const pitch = freq(base + 24 + harmony + degree);
+      this.samples?.play('glint', at + .031, this.nightBus, .046, { rate: pitch / freq(72.12), duration: 1.25, release: .56 });
       this.bell(at + 0.035, pitch * 0.993, 0.028, this.nightBus, 1.37);
       this.tone(at, pitch / 2 * 1.002, pitch / 2, 1.4, 0.016, this.nightBus, 'triangle', 0.40);
     }
@@ -826,12 +859,25 @@ export class HorrorAudio {
     gain.linearRampToValueAtTime(1, at + release);
   }
 
+  playSob(at, bus) {
+    if (this.samples?.cryAt(at, bus)) return true;
+    const phrase = nextSob(this.recordings, this.lastSob, this.random);
+    if (!phrase) return false;
+    const rate = .94 + this.random() * .13;
+    const buffer = this.recordings.get(phrase.file);
+    const voice = this.startVoice(buffer, at, bus, .91, rate, phrase.offset, phrase.length);
+    if (!voice) return false;
+    this.lastSob = phrase;
+    shapeSob(voice.level, at, .91, phrase.length / rate);
+    return true;
+  }
+
   cueMourning(name, at, position) {
     if (this.muted) return;
     const bus = this.positionBus(position, at, 3.65, name === 'mourning-cry');
+    this.samples?.gesture(name, at, bus);
     if (name === 'mourning-cry') {
-      const file = SOB_FILES[Math.floor(this.random() * SOB_FILES.length)];
-      if (this.playRecording(file, at, bus, .91, .98 + this.random() * .08)) return;
+      if (this.playSob(at, bus)) return;
       for (const delay of [0, .25, .68]) {
         this.noise(at + delay, .37, .12, 710, 2.15, bus, .067, 390);
         this.tone(at + delay + .035, 324, 178, .27, .026, bus, 'triangle', .055);
@@ -862,6 +908,7 @@ export class HorrorAudio {
       this.noise(at, .35, .22, 1750, 1.35, bus, .009, 690);
       this.duck(at, .35, 1.1);
     } else if (name === 'mourning-bind') {
+      this.samples?.play('rasp', at + .135, bus, .26, { rate: .82, duration: 1.01, release: .27 });
       this.playRecording('eli-catch', at, this.closeBus, .45, 1.01);
       this.noise(at, .33, .152, 2700, 1.1, bus, .007, 880);
       this.noise(at+.032,.105,.092,1190,2.5,bus,.005,390);
@@ -906,15 +953,18 @@ export class HorrorAudio {
     const noise = (delay, length, gain, start, q, attack, end) =>
       this.noise(at + delay, length, gain, start, q, bus, attack, end);
 
+    if (!this.muted && name !== 'step') this.samples?.gesture(name, at, bus);
     switch (name) {
       case 'step': {
         const surfaceName = position?.surface ?? 'concrete';
         const clip = RECORDED_STEPS[surfaceName] ?? RECORDED_STEPS.concrete;
         const pace = position?.pace === 'quiet' ? .72 : position?.pace === 'run' ? 1.12 : 1;
+        if (!this.muted) this.samples?.footfall(surfaceName, this.level === 2, at, bus, pace);
         if (this.recordings.has(clip.file)) {
-          const step = Math.floor(this.random() * 3);
+          const step = this.lastStep = ((this.lastStep ?? -1) + 1 + Math.floor(this.random() * 2)) % 3;
           const speed = (.92 + this.random() * .18) * (position?.pace === 'run' ? 1.08 : position?.pace === 'quiet' ? .92 : 1);
-          if (this.playRecording(clip.file, at, bus, clip.gain * pace, speed, step * STEP_CLIP, STEP_CLIP)) break;
+          const trim = this.recordings.has('contact-strip') ? .77 : 1;
+          if (this.playRecording(clip.file, at, bus, clip.gain * pace * trim, speed, step * STEP_CLIP, STEP_CLIP)) break;
         }
         const surface = SURFACES[surfaceName] ?? SURFACES.concrete;
         const variation = 0.89 + this.random() * 0.22;
@@ -939,10 +989,13 @@ export class HorrorAudio {
         break;
       case 'interact':
         if (this.level === 0 && position?.kind === 'A') {
+          this.samples?.gesture('valve', at, bus);
           this.playRecording('boiler-release', at + .17, bus, .45, .98);
         } else if (this.level === 1 && ['A', 'B'].includes(position?.kind)) {
+          this.samples?.gesture('page', at, bus);
           this.playRecording('archive-mechanism', at, bus, .38, position.kind === 'A' ? 1.03 : .83);
         } else if (this.level === 2 && /^[ABCP]$/.test(position?.kind ?? '')) {
+          this.samples?.play('wet', at + .053, bus, .22, { rate: .84 });
           this.playRecording('roof-rain', at + .12, bus, .26, 1.02, .53, 1.7);
         }
         noise(0, 0.13, 0.14, 1870, 1.2, 0.009, 670);
@@ -1091,6 +1144,7 @@ export class HorrorAudio {
         break;
       case 'land': {
         const weight = Math.max(.7, Math.min(1.8, (position?.impact ?? 6) / 7));
+        this.samples?.play(this.level === 2 ? 'wet' : 'boot', at + .016, bus, .135 * weight, { rate: .88 });
         this.playRecording('step-stone', at, bus, .28 * weight, .78, STEP_CLIP, STEP_CLIP);
         tone(0, 86, 32, 0.16 + weight * .06, 0.09 * weight);
         noise(0.006, 0.16, 0.12 * weight, 720, 0.7, 0.01, 360);

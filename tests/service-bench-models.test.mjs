@@ -98,3 +98,36 @@ test('exported hand assemblies keep independent morphs, wound materials, minute 
   assert.ok(rig.counterHand.visible);assert.ok([rig.group,rig.counterHand].every(g=>g.matrixWorld.elements.every(Number.isFinite)),'ordinary fall must not inject a NaN lateral side');
   assert.ok(rig.counterFingers.every(o=>o.morphTargetInfluences[o.morphTargetDictionary.Brace]>0));
 });
+
+test('hand pads, nails, pose normals and lighting stay attached on the exported rig', async t => {
+  t.mock.method(GLTFLoader.prototype, 'loadAsync', load);
+  const rig = new JanitorHands(new PerspectiveCamera());
+  assert.ok(await rig.ready);
+  const a = new Vector3(), b = new Vector3();
+  for (const mesh of rig.fingers) {
+    const { attributes, index, morphAttributes } = mesh.geometry;
+    const base = attributes.position;
+    assert.deepEqual(mesh.morphTargetDictionary, { Operate:0, Brace:1, ToolGrip:2 });
+    for (const name of ['_relaxed', '_curled', '_holding']) {
+      const field = attributes[name];
+      assert.equal(field.count, base.count);
+      assert.ok(field.array.every(n => n >= 0 && n <= 1));
+      assert.ok(field.array.some(n => n > .1));
+    }
+    for (let key=0; key<3; key++) {
+      const normal = morphAttributes.normal[key];
+      assert.equal(normal.count, base.count);
+      assert.ok(normal.array.every(Number.isFinite));
+      mesh.morphTargetInfluences.fill(0);
+      mesh.morphTargetInfluences[key] = 1;
+      const vertices = Array.from({length:base.count}, (_,i) => mesh.getVertexPosition(i,new Vector3()));
+      let longest = 0;
+      for (let i=0; i<index.count; i++) {
+        const j = index.getX(i), k = index.getX(i%3===2 ? i-2 : i+1);
+        const bind = a.fromBufferAttribute(base,j).distanceTo(b.fromBufferAttribute(base,k));
+        longest = Math.max(longest, vertices[j].distanceTo(vertices[k]) - bind);
+      }
+      assert.ok(longest < .008, mesh.name+' web stretched by '+longest+' m');
+    }
+  }
+});

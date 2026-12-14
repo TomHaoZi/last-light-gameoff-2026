@@ -1,0 +1,254 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "method": "Independent component checks. The elevator uses assisted entry and a completed-save fixture. Death and pursuit retry are deliberate practice tests. Mobile checks use touch events and rotation in Chrome emulation. They do not certify physical devices. Diagnostics with stills and GL hooks run separately from the release campaign timings.",
+  "build": {
+    "archiveRebuiltInSourceCheckout": true,
+    "tests": 390,
+    "failures": 0,
+    "skips": 0,
+    "syntax": 258,
+    "jumpChecks": 106,
+    "node": "22.23.3",
+    "python": "3.9.6",
+    "blender": "4.5.17 LTS",
+    "chrome": "158.0.8127.108",
+    "system": "macOS 15.1",
+    "gpu": "M4, ANGLE Metal"
+  },
+  "controls": {
+    "classicSmoke": [
+      "start",
+      "night",
+      "pause",
+      "movement",
+      "entrance-frame-sampling",
+      "mobile-layout"
+    ],
+    "pressAndRebind": [
+      "2D",
+      "3D"
+    ],
+    "camera": {
+      "liveMenu": true,
+      "liveChapterPicker": true,
+      "pausedGameplayClock": true,
+      "exactPauseCamera": true,
+      "pointerLockWarpTested": true,
+      "resumedRightClick": true,
+      "fullResolution": [
+        2560,
+        1440
+      ],
+      "browserExceptions": 0
+    },
+    "emulatedTouch": {
+      "round": true,
+      "dragAndScale": true,
+      "realMultiTouch": true,
+      "persisted": true,
+      "portraitSeparate": true,
+      "reset": true,
+      "yawAfterEditing": 0.39
+    }
+  },
+  "lift": {
+    "rides": [
+      {
+        "to": "office",
+        "frames": 253,
+        "p95MS": 16.8,
+        "maxMS": 33.3
+      },
+      {
+        "to": "crimson-archive",
+        "frames": 255,
+        "p95MS": 16.7,
+        "maxMS": 33.4
+      },
+      {
+        "to": "backrooms",
+        "frames": 254,
+        "p95MS": 16.7,
+        "maxMS": 16.8
+      },
+      {
+        "to": "boiler",
+        "frames": 255,
+        "p95MS": 16.8,
+        "maxMS": 16.8
+      },
+      {
+        "to": "roof",
+        "frames": 255,
+        "p95MS": 16.8,
+        "maxMS": 16.8
+      }
+    ],
+    "visualSamples": 8,
+    "completedSaveFixture": true
+  },
+  "hazards": {
+    "office": {
+      "ghosts": 30,
+      "samples": [
+        {
+          "name": "day-turn",
+          "frames": 252,
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8,
+          "over33": 0,
+          "over50": 0,
+          "cpuP95": 6.4,
+          "maxVisible": 15,
+          "maxActive": 20,
+          "width": 2560,
+          "height": 1440,
+          "quality": "high",
+          "scale": 1
+        },
+        {
+          "name": "first-night-turn",
+          "frames": 256,
+          "p50": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8,
+          "over33": 0,
+          "over50": 0,
+          "cpuP95": 5.6,
+          "maxVisible": 13,
+          "maxActive": 20,
+          "width": 2560,
+          "height": 1440,
+          "quality": "high",
+          "scale": 1
+        },
+        {
+          "name": "return-day-turn",
+          "frames": 255,
+          "p50": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8,
+          "over33": 0,
+          "over50": 0,
+          "cpuP95": 5.9,
+          "maxVisible": 15,
+          "maxActive": 20,
+          "width": 2560,
+          "height": 1440,
+          "quality": "high",
+          "scale": 1
+        }
+      ],
+      "exceptions": [],
+      "recovery": {
+        "passed": true,
+        "deaths": 1,
+        "checkpoint": [
+          10,
+          13
+        ]
+      }
+    },
+    "clerk": {
+      "rig": {
+        "skins": 35,
+        "wraps": true,
+        "twill": true,
+        "wings": false
+      },
+      "mouseLook": 0.989,
+      "warning": 0.5,
+      "charge": {
+        "from": 32.4,
+        "averted": 31.9607
+      },
+      "phaseRecovery": "night",
+      "death": "gaze",
+      "execution": [
+        {
+          "beat": "hold",
+          "time": 0.3417
+        },
+        {
+          "beat": "shroud",
+          "time": 0.5417
+        },
+        {
+          "beat": "fall",
+          "time": 0.8583
+        },
+        {
+          "beat": "blackout",
+          "time": 1.375
+        },
+        {
+          "beat": "revival",
+          "time": 0.25
+        }
+      ],
+      "checkpoint": [
+        10,
+        13
+      ],
+      "note": true
+    },
+    "cues": [
+      "mourning-lock",
+      "mourning-cry",
+      "mourning-lock",
+      "mourning-cry",
+      "mourning-cry",
+      "mourning-cry",
+      "mourning-creak",
+      "mourning-cry",
+      "mourning-lock",
+      "mourning-rush",
+      "mourning-release"
+    ],
+    "wound": {
+      "kinds": [
+        "fabric",
+        "teeth",
+        "worker",
+        "wraps"
+      ],
+      "compiled": 8,
+      "failed": 0,
+      "drops": 10,
+      "handInk": [
+        0.9783,
+        0.9783
+      ]
+    },
+    "pursuit": {
+      "retry": 1,
+      "captureDistance": 0.8274,
+      "falls": [],
+      "frames": {
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "size": [
+          2560,
+          1440
+        ],
+        "slow": [],
+        "frames": 2751,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8,
+        "over50ms": 0
+      },
+      "progress": {
+        "metres": 333.6,
+        "elapsed": 45.85,
+        "minimumLead": 2.3756,
+        "sideWallVerified": false
+      },
+      "passed": 28
+    }
+  }
+}

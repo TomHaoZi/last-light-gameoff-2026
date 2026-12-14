@@ -1,0 +1,917 @@
+{
+  "package": "944f869cf7f91ed632f19aefe4fba37c5a5bd2b75fea5f7999367d1b08853282",
+  "input": "Separate fresh Google Chrome profiles. Chrome DevTools Protocol keyboard, pointer and button input. No preselected chapters or saves. Opened the result again and changed editions.",
+  "resolution": "2560 x 1440 High. Adaptive resolution disabled.",
+  "method": "Intervals in ms from the play loop before simulation clamping. No movie recording in any timed journey. In-game render samples include initial draws while assets are still becoming available. Each opening handoff lists those early CPU costs separately. Film, pause and replay frames are measured outside the play loop. instrumentedLoadMS is from first loading frame to first reel frame, excluding page startup. Flip windows cover the first 15 consecutive samples for a phase change in the same location. Turn windows use a yaw delta over 0.02 rad. over33 counts observations over 33.5 ms. over50 counts observations over 50.1 ms. cpu95 and maxCPU are elapsed time in render() including driver waits. A frame interval and a CPU time are different measurements. roofNear49_17 covers a 0.4 m tolerance in x and z around one observed long roof interval at x=49.31, z=17.83. An observed outlier is retained even if it did not recur.",
+  "journeys": {
+    "normal": {
+      "ending": "normal",
+      "deaths": 0,
+      "records": [],
+      "saved": true,
+      "reopenedEnding": "normal",
+      "journalCount": 0,
+      "handoverNotes": 5,
+      "returnedFromClassic": true,
+      "recoveries": 0,
+      "chapters": [
+        {
+          "chapter": 0,
+          "tilesWalked": 67,
+          "durationMs": 51847,
+          "phaseChanges": 3,
+          "work": [
+            "A",
+            "B",
+            "C",
+            "E"
+          ]
+        },
+        {
+          "chapter": 1,
+          "tilesWalked": 64,
+          "durationMs": 131450,
+          "phaseChanges": 6,
+          "work": [
+            "A",
+            "C",
+            "B",
+            "E"
+          ]
+        },
+        {
+          "chapter": 2,
+          "tilesWalked": 52,
+          "durationMs": 32623,
+          "phaseChanges": 3,
+          "work": [
+            "B",
+            "A",
+            "C",
+            "E"
+          ]
+        }
+      ],
+      "archive": {
+        "latches": 3,
+        "tilesWalked": 54,
+        "serviceShutter": true,
+        "nightOnly": true
+      },
+      "chase": {
+        "metres": 333.6,
+        "seconds": 45.808,
+        "minimumLead": 2.44,
+        "obstacles": 28
+      },
+      "guards": [
+        {
+          "key": "14/6",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        },
+        {
+          "key": "25/1",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        }
+      ],
+      "reels": [
+        {
+          "edit": "opening",
+          "shots": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "seconds": 15.433
+        },
+        {
+          "edit": "normal",
+          "shots": [
+            "shut",
+            "left",
+            "time",
+            "street"
+          ],
+          "seconds": 13.633
+        }
+      ],
+      "frameMs": {
+        "resolution": [
+          "2560x1440"
+        ],
+        "scene": {
+          "boiler": {
+            "frames": 2880,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.4,
+            "maxCPU": 7
+          },
+          "office": {
+            "frames": 2698,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.4,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.8,
+            "maxCPU": 7.1
+          },
+          "crimson-archive": {
+            "frames": 1787,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.4,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.9,
+            "maxCPU": 4.9
+          },
+          "backrooms": {
+            "frames": 2771,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 2.3,
+            "maxCPU": 5.3
+          },
+          "roof": {
+            "frames": 2001,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.6,
+            "maxCPU": 8.8
+          }
+        },
+        "lifts": {
+          "boiler": {
+            "frames": 91,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.4,
+            "maxCPU": 12.1
+          },
+          "office": {
+            "frames": 231,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 33.3,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 7.6,
+            "maxCPU": 14.2
+          },
+          "crimson-archive": {
+            "frames": 232,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.3,
+            "maxCPU": 17
+          },
+          "backrooms": {
+            "frames": 232,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.5,
+            "maxCPU": 13.3
+          },
+          "roof": {
+            "frames": 136,
+            "ms95": 16.7,
+            "ms99": 33.3,
+            "max": 200,
+            "over33": 1,
+            "over50": 1,
+            "cpu95": 6.1,
+            "maxCPU": 12.9
+          }
+        },
+        "flip": {
+          "frames": 270,
+          "ms95": 16.7,
+          "ms99": 16.8,
+          "max": 16.8,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 4.7,
+          "maxCPU": 5.5
+        },
+        "turn": {
+          "frames": 384,
+          "ms95": 16.8,
+          "ms99": 16.8,
+          "max": 33.3,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 3.9,
+          "maxCPU": 4.9
+        },
+        "all": {
+          "frames": 13059,
+          "ms95": 16.7,
+          "ms99": 16.8,
+          "max": 200,
+          "over33": 1,
+          "over50": 1,
+          "cpu95": 4.3,
+          "maxCPU": 17
+        }
+      },
+      "cadence": {
+        "all": {
+          "samples": 13059,
+          "elapsedMS": 218107.9,
+          "observedFPS": 59.874,
+          "over25": 18,
+          "peak": 200,
+          "over25ByScene": {
+            "crimson-archive": 12,
+            "office": 4,
+            "roof": 2
+          }
+        },
+        "turn": {
+          "samples": 384,
+          "elapsedMS": 6433.6,
+          "observedFPS": 59.687,
+          "over25": 2,
+          "peak": 33.3,
+          "over25ByScene": {
+            "crimson-archive": 2
+          }
+        }
+      },
+      "flipCount": 18,
+      "slowFrames": [
+        {
+          "scene": "roof",
+          "intervalMS": 200,
+          "inLift": true,
+          "phase": "day",
+          "x": 27.6,
+          "z": 42
+        }
+      ],
+      "reelClock": {
+        "opening": {
+          "samples": 927,
+          "p99MS": 16.8,
+          "maxMS": 16.8,
+          "loadingFrames": 21,
+          "over25": [],
+          "handoff": {
+            "instrumentedLoadMS": 350,
+            "earliestPlayingDrawsDuringLoadingMS": [],
+            "firstAfterReelMS": 18,
+            "firstRenderCPU": 7
+          }
+        },
+        "normal": {
+          "samples": 819,
+          "p99MS": 16.8,
+          "maxMS": 16.8,
+          "loadingFrames": 0,
+          "over25": []
+        }
+      },
+      "roofNear49_17": {
+        "samples": 8,
+        "maxMS": 16.7,
+        "maxCPU": 3.1
+      },
+      "officeRevealRenderMS": 13.2
+    },
+    "complete": {
+      "ending": "complete",
+      "deaths": 0,
+      "records": [
+        "0/1",
+        "0/2",
+        "1/1",
+        "1/2",
+        "2/1",
+        "2/2"
+      ],
+      "saved": true,
+      "reopenedEnding": "complete",
+      "journalCount": 6,
+      "handoverNotes": 5,
+      "returnedFromClassic": true,
+      "recoveries": 0,
+      "chapters": [
+        {
+          "chapter": 0,
+          "tilesWalked": 67,
+          "durationMs": 51894,
+          "phaseChanges": 3,
+          "work": [
+            "A",
+            "1",
+            "B",
+            "2",
+            "C",
+            "E"
+          ]
+        },
+        {
+          "chapter": 1,
+          "tilesWalked": 64,
+          "durationMs": 131281,
+          "phaseChanges": 6,
+          "work": [
+            "A",
+            "1",
+            "C",
+            "B",
+            "2",
+            "E"
+          ]
+        },
+        {
+          "chapter": 2,
+          "tilesWalked": 66,
+          "durationMs": 46446,
+          "phaseChanges": 5,
+          "work": [
+            "1",
+            "B",
+            "A",
+            "C",
+            "P",
+            "2",
+            "E"
+          ]
+        }
+      ],
+      "archive": {
+        "latches": 3,
+        "tilesWalked": 54,
+        "serviceShutter": true,
+        "nightOnly": true
+      },
+      "chase": {
+        "metres": 333.6,
+        "seconds": 45.808,
+        "minimumLead": 2.38,
+        "obstacles": 28
+      },
+      "guards": [
+        {
+          "key": "14/6",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        },
+        {
+          "key": "25/1",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        },
+        {
+          "key": "8/1",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        }
+      ],
+      "reels": [
+        {
+          "edit": "opening",
+          "shots": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "seconds": 15.449
+        },
+        {
+          "edit": "complete",
+          "shots": [
+            "unlatch",
+            "evacuate",
+            "take",
+            "relief",
+            "home",
+            "time",
+            "corrected",
+            "street"
+          ],
+          "seconds": 20.816
+        }
+      ],
+      "frameMs": {
+        "resolution": [
+          "2560x1440"
+        ],
+        "scene": {
+          "boiler": {
+            "frames": 2882,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.3,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.1,
+            "maxCPU": 11.2
+          },
+          "office": {
+            "frames": 2702,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 33.4,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.1,
+            "maxCPU": 10.9
+          },
+          "crimson-archive": {
+            "frames": 1790,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 33.4,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.3,
+            "maxCPU": 5.1
+          },
+          "backrooms": {
+            "frames": 2771,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 2.3,
+            "maxCPU": 7.7
+          },
+          "roof": {
+            "frames": 2830,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.6,
+            "maxCPU": 5.3
+          }
+        },
+        "lifts": {
+          "boiler": {
+            "frames": 91,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.3,
+            "maxCPU": 3.8
+          },
+          "office": {
+            "frames": 229,
+            "ms95": 16.8,
+            "ms99": 33.2,
+            "max": 33.4,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 8.4,
+            "maxCPU": 20.8
+          },
+          "crimson-archive": {
+            "frames": 230,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.3,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.3,
+            "maxCPU": 14.5
+          },
+          "backrooms": {
+            "frames": 232,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.1,
+            "maxCPU": 13.1
+          },
+          "roof": {
+            "frames": 141,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 6.7,
+            "maxCPU": 14.6
+          }
+        },
+        "flip": {
+          "frames": 300,
+          "ms95": 16.7,
+          "ms99": 16.8,
+          "max": 16.8,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 4,
+          "maxCPU": 5.2
+        },
+        "turn": {
+          "frames": 403,
+          "ms95": 16.8,
+          "ms99": 16.8,
+          "max": 33.4,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 3.6,
+          "maxCPU": 5.1
+        },
+        "all": {
+          "frames": 13898,
+          "ms95": 16.7,
+          "ms99": 16.8,
+          "max": 33.4,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 3.8,
+          "maxCPU": 20.8
+        }
+      },
+      "cadence": {
+        "all": {
+          "samples": 13898,
+          "elapsedMS": 231823.9,
+          "observedFPS": 59.951,
+          "over25": 12,
+          "peak": 33.4,
+          "over25ByScene": {
+            "boiler": 1,
+            "crimson-archive": 5,
+            "office": 6
+          }
+        },
+        "turn": {
+          "samples": 403,
+          "elapsedMS": 6767.3,
+          "observedFPS": 59.551,
+          "over25": 3,
+          "peak": 33.4,
+          "over25ByScene": {
+            "crimson-archive": 3
+          }
+        }
+      },
+      "flipCount": 20,
+      "slowFrames": [],
+      "reelClock": {
+        "opening": {
+          "samples": 927,
+          "p99MS": 16.8,
+          "maxMS": 16.8,
+          "loadingFrames": 21,
+          "over25": [],
+          "handoff": {
+            "instrumentedLoadMS": 350,
+            "earliestPlayingDrawsDuringLoadingMS": [],
+            "firstAfterReelMS": 18,
+            "firstRenderCPU": 11.2
+          }
+        },
+        "complete": {
+          "samples": 1251,
+          "p99MS": 16.8,
+          "maxMS": 16.8,
+          "loadingFrames": 0,
+          "over25": []
+        }
+      },
+      "roofNear49_17": {
+        "samples": 8,
+        "maxMS": 16.7,
+        "maxCPU": 3
+      },
+      "officeRevealRenderMS": 8.6
+    },
+    "normalRepeat": {
+      "ending": "normal",
+      "deaths": 0,
+      "records": [],
+      "saved": true,
+      "reopenedEnding": "normal",
+      "journalCount": 0,
+      "handoverNotes": 5,
+      "returnedFromClassic": true,
+      "recoveries": 0,
+      "chapters": [
+        {
+          "chapter": 0,
+          "tilesWalked": 67,
+          "durationMs": 51822,
+          "phaseChanges": 3,
+          "work": [
+            "A",
+            "B",
+            "C",
+            "E"
+          ]
+        },
+        {
+          "chapter": 1,
+          "tilesWalked": 64,
+          "durationMs": 131233,
+          "phaseChanges": 6,
+          "work": [
+            "A",
+            "C",
+            "B",
+            "E"
+          ]
+        },
+        {
+          "chapter": 2,
+          "tilesWalked": 52,
+          "durationMs": 32621,
+          "phaseChanges": 3,
+          "work": [
+            "B",
+            "A",
+            "C",
+            "E"
+          ]
+        }
+      ],
+      "archive": {
+        "latches": 3,
+        "tilesWalked": 54,
+        "serviceShutter": true,
+        "nightOnly": true
+      },
+      "chase": {
+        "metres": 333.6,
+        "seconds": 45.808,
+        "minimumLead": 2.38,
+        "obstacles": 28
+      },
+      "guards": [
+        {
+          "key": "14/6",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        },
+        {
+          "key": "25/1",
+          "strikes": 2,
+          "banished": true,
+          "hp": 3
+        }
+      ],
+      "reels": [
+        {
+          "edit": "opening",
+          "shots": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "seconds": 15.449
+        },
+        {
+          "edit": "normal",
+          "shots": [
+            "shut",
+            "left",
+            "time",
+            "street"
+          ],
+          "seconds": 13.616
+        }
+      ],
+      "frameMs": {
+        "resolution": [
+          "2560x1440"
+        ],
+        "scene": {
+          "boiler": {
+            "frames": 2878,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.1,
+            "maxCPU": 8.3
+          },
+          "office": {
+            "frames": 2692,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.5,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.3,
+            "maxCPU": 14.5
+          },
+          "crimson-archive": {
+            "frames": 1796,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.4,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.4,
+            "maxCPU": 8.4
+          },
+          "backrooms": {
+            "frames": 2771,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 2.8,
+            "maxCPU": 5.5
+          },
+          "roof": {
+            "frames": 1997,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 33.3,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.4,
+            "maxCPU": 7.9
+          }
+        },
+        "lifts": {
+          "boiler": {
+            "frames": 91,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 3.5,
+            "maxCPU": 4.5
+          },
+          "office": {
+            "frames": 231,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 33.3,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 6.8,
+            "maxCPU": 23.8
+          },
+          "crimson-archive": {
+            "frames": 232,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4.4,
+            "maxCPU": 15
+          },
+          "backrooms": {
+            "frames": 232,
+            "ms95": 16.7,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 4,
+            "maxCPU": 19.7
+          },
+          "roof": {
+            "frames": 141,
+            "ms95": 16.8,
+            "ms99": 16.8,
+            "max": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "cpu95": 6.4,
+            "maxCPU": 13.1
+          }
+        },
+        "flip": {
+          "frames": 270,
+          "ms95": 16.8,
+          "ms99": 16.8,
+          "max": 16.8,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 4,
+          "maxCPU": 5.4
+        },
+        "turn": {
+          "frames": 386,
+          "ms95": 16.8,
+          "ms99": 16.8,
+          "max": 33.4,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 3.7,
+          "maxCPU": 8.4
+        },
+        "all": {
+          "frames": 13061,
+          "ms95": 16.7,
+          "ms99": 16.8,
+          "max": 33.5,
+          "over33": 0,
+          "over50": 0,
+          "cpu95": 4.1,
+          "maxCPU": 23.8
+        }
+      },
+      "cadence": {
+        "all": {
+          "samples": 13061,
+          "elapsedMS": 217824.6,
+          "observedFPS": 59.961,
+          "over25": 9,
+          "peak": 33.5,
+          "over25ByScene": {
+            "crimson-archive": 1,
+            "office": 5,
+            "roof": 3
+          }
+        },
+        "turn": {
+          "samples": 386,
+          "elapsedMS": 6450.6,
+          "observedFPS": 59.839,
+          "over25": 1,
+          "peak": 33.4,
+          "over25ByScene": {
+            "crimson-archive": 1
+          }
+        }
+      },
+      "flipCount": 18,
+      "slowFrames": [],
+      "reelClock": {
+        "opening": {
+          "samples": 927,
+          "p99MS": 16.8,
+          "maxMS": 16.8,
+          "loadingFrames": 21,
+          "over25": [],
+          "handoff": {
+            "instrumentedLoadMS": 350,
+            "earliestPlayingDrawsDuringLoadingMS": [],
+            "firstAfterReelMS": 18,
+            "firstRenderCPU": 8.3
+          }
+        },
+        "normal": {
+          "samples": 819,
+          "p99MS": 16.8,
+          "maxMS": 16.8,
+          "loadingFrames": 0,
+          "over25": []
+        }
+      },
+      "roofNear49_17": {
+        "samples": 8,
+        "maxMS": 16.8,
+        "maxCPU": 3.1
+      },
+      "officeRevealRenderMS": 10.7
+    }
+  }
+}
