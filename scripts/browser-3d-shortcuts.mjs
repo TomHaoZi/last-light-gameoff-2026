@@ -44,8 +44,9 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-await new Promise(ready => server.listen(0, '127.0.0.1', ready));
-const origin = 'http://127.0.0.1:' + server.address().port;
+const preview = process.env.QA_PREVIEW === '1';
+if (!preview) await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+const origin = 'http://127.0.0.1:' + (preview ? 8786 : server.address().port);
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   ...(watch ? ['--window-size=1320,860', '--window-position=16,44'] : ['--headless=new', '--mute-audio']),
   '--no-first-run', '--no-default-browser-check', '--enable-webgl', '--ignore-gpu-blocklist',
@@ -311,7 +312,9 @@ async function saveJourneyTiming(dir) {
 }
 
 async function watchStory(kind) {
-  const observed = new Set();
+  const observed = new Set(), captured = new Set();
+  const stills = process.env.ENDING_STILLS;
+  if (stills) await mkdir(stills,{recursive:true});
   const seen = await until(async()=> (await snapshot()).film, 'opening frame of '+kind, 6000);
   assert.equal(seen.kind,kind);
   let time=0;
@@ -323,9 +326,21 @@ async function watchStory(kind) {
     assert.ok(frame.time>=time);
     time=frame.time;
     if(frame.shot)observed.add(frame.shot);
+    const offset = kind === 'complete' ? 20.85 : 13.65;
+    const at = {calls:2.42,busy:7.18,clear:7.18,waiting:10.83,dawn:10.83}[frame.shot];
+    if (stills && at && time-offset >= at && !captured.has(frame.shot)) {
+      const shot = await send('Page.captureScreenshot',{format:'jpeg',quality:93});
+      await writeFile(join(stills, frame.shot+'.jpg'),Buffer.from(shot.data,'base64'));
+      captured.add(frame.shot);
+    }
     await delay(40);
   },kind+' plays in full',45000);
-  assert.equal(observed.size,{opening:6,normal:4,complete:8}[kind]);
+  assert.deepEqual([...observed],{
+    opening:['second','receipt','return','decision','hold','kept'],
+    normal:['shut', 'left', 'time', 'street', 'calls', 'busy', 'waiting'],
+    complete:['unlatch', 'evacuate', 'take', 'relief', 'home', 'time', 'corrected', 'street', 'calls', 'clear', 'dawn']
+  }[kind]);
+  if (stills && kind !== 'opening') assert.equal(captured.size,3);
   assert.ok(time>=REEL[kind]-.31);
   console.log(JSON.stringify({stage:'watched-reel',kind,shots:[...observed],elapsed:time}));
 }
@@ -2077,6 +2092,9 @@ async function verifyMobileLook() {
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   if(process.env.MOBILE_ROTATED_LOOK) await send('Emulation.setDeviceMetricsOverride',{width:height,height:width,deviceScaleFactor:1,mobile:true});
   await startChapter(2);
+  await whenPlaying(s => s.chapter === 2 && s.mode === 'playing' &&
+    s.creatureAssets?.status === 'ready', 'roof models ready before touch look', 20000);
+  await until(() => read("document.getElementById('model-loading').hidden"), 'loading overlay clears before touch look');
   if(process.env.MOBILE_ROTATED_LOOK){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
     await until(()=>read(`innerWidth===${width}&&innerHeight===${height}`),'rotated into the target viewport');
@@ -3320,6 +3338,23 @@ try {
     await clickVisible('#play-3d');
     await until(async () => (await snapshot())?.ending === proof.ending, 'returned from classic to the same 3D ending');
     assert.deepEqual(await read("JSON.parse(localStorage.getItem('last-light-3d-v1'))"), saved);
+    if (process.env.ENDING_STILLS) {
+      await clickVisible('#replay-ending');
+      await until(async()=> (await snapshot())?.film?.time > .3, 'ending replay', 18000);
+      await read("window.dispatchEvent(new Event('blur'))");
+      const parked = (await snapshot()).film.time;
+      await delay(410);
+      assert.equal((await snapshot()).film.time, parked);
+      await read("window.dispatchEvent(new Event('focus'))");
+      await until(async()=> (await snapshot()).film.time > parked + .12, 'ending resumes');
+      await clickVisible('#memory-skip');
+      await until(async()=> !(await snapshot()).film && (await snapshot()).mode==='won','skip returns to saved card');
+      assert.deepEqual(await read("JSON.parse(localStorage.getItem('last-light-3d-v1'))"), saved);
+      await clickVisible('#reenter-building');
+      await until(async()=> {const s=await snapshot();return s.chapter===2 && s.mode==='playing' && s.life==='alive' && s.creatureAssets?.status==='ready';},'return to roof',20000);
+      await until(()=>read("JSON.parse(localStorage.getItem('last-light-3d-v1'))?.exploring"),'exploring save');
+      console.log(JSON.stringify({stage:'replay-focus-skip-reenter',ending:proof.ending,parked,roof:true}));
+    }
     console.log(JSON.stringify({ ...proof, saved: true, reopenedEnding: reopened.ending, journalCount, handoverNotes:journal.length-journalCount, returnedFromClassic: true }));
   } else if (process.env.TRANSFER_RECOVERY) {
     await startChapter(1,true);
@@ -3499,6 +3534,6 @@ try {
   if (chrome.exitCode == null && !chrome.killed) chrome.kill();
   await browserExit;
   socket?.close();
-  server.close();
+  if (!preview) server.close();
   await rm(profiles, { recursive: true, force: true });
 }

@@ -31,15 +31,16 @@ function path(i, f) {
   if (f.street) {
     if (i !== 0 || f.complete) return null;
     const approach = stride(8.81, 10.25, t);
+    const withdraw = ease(22.49, 24.12, t);
     return {
       x: windowBay.x - 0.42 + 0.094 * approach,
       y: windowBay.y - 1.492,
-      z: windowBay.z - 0.974 + 0.644 * approach,
-      yaw: 0.076 - 0.25 * ease(9.91, 11.37, t),
+      z: windowBay.z - 0.974 + 0.644 * approach - .09 * withdraw,
+      yaw: 0.076 - 0.25 * ease(9.91, 11.37, t) + .39 * ease(23.86, 25.97, t),
       distance: 0.651 * approach,
       walk: 1 - ease(9.87, 10.36, t),
-      pane: ease(9.54, 10.61, t),
-      glance: -0.24 * gate(t, 9.61, 10.51, 11.34, 13.59)
+      pane: ease(9.54, 10.61, t) * (1 - withdraw),
+      glance: -0.24 * gate(t, 9.61, 10.51, 11.34, 13.59) + .56 * gate(t, 23.11, 24.77, 25.3, 26.25)
     };
   }
   if (f.intro) {

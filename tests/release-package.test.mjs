@@ -42,7 +42,7 @@ test('npm builds the same dual-edition candidate labelled in the lockfile and re
 
 test('release collector requires the active detailed nurse, real-door and physical-lift modules',()=>{
  for(const path of ['door-topology.js','annex-doorways.js','building-lift.js','lift-ride.js','lift-passenger.js','lift-cab.js','blood-moon.js','moon-state.js','assets/creature/archive-nurse-rounds.glb','BUILD.json','RELEASE_NOTES.md'])assert.ok(files.has(path),path);
- assert.equal(result.build.version,'3.0.0-rc.53');
+ assert.equal(result.build.version,'3.0.0-rc.55');
  assert.match(result.build.status,/Release candidate/);
  assert.match(result.notes,/Device emulation cannot establish physical handset performance/);
  for(const path of ['film-player.js','film-sound.js','film-portrait.js','film-drape.js','arrival-pass.js','assets/env/portrait-kit.glb',

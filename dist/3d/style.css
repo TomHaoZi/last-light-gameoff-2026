@@ -958,6 +958,7 @@ dialog, #chapter-picker, #lift-panel { background: #101417f0; border-color: #6c7
   font:500 clamp(1.04rem,1.7vw,1.85rem)/1.4 var(--serif);
   font-variant-numeric:tabular-nums; text-align:center; text-shadow:0 1px 2px #040a0f,0 1px 11px #030609;
 }
+#memory-copy {text-wrap:balance}
 #memory:has(.dialogue:not([hidden])) #memory-copy {visibility:hidden}
 #memory .dialogue strong {display:block;font:500 clamp(.75rem,1vw,1rem)/1.8 var(--mono);letter-spacing:.089em;color:#dab781}
 #memory .dialogue span {font:inherit;color:inherit;}

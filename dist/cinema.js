@@ -20,8 +20,8 @@ const SOUND_BEATS={
  evacuation:[[[.35,'ending-page']],[[.38,'nib'],[1.18,'nib'],[2.14,'hook']]],
  circuit:[[[1.19,'aux-relay']],[[.17,'ending-air']]],
  'last-door':[[[.17,'warningBell'],[1.87,'latch-slide']],[[.59,'hook'],[.84,'doorOpen']],[[.22,'ending-air']]],
- 'ending-normal':[[[.56,'ending-latch']],[[.18,'ending-air']],[[.57,'clock-step']]],
- 'ending-complete':[[[.56,'ending-latch']],[[.18,'ending-air']],[[.84,'ending-lunch']],[[.49,'ending-page']]]
+ 'ending-normal':[[[.56,'ending-latch']],[[.18,'ending-air']],[[.48,'line-open'],[1.61,'line-open']],[[.81,'aux-relay'],[2.89,'line-open']],[[.57,'clock-step']]],
+ 'ending-complete':[[[.56,'ending-latch']],[[.18,'ending-air']],[[.84,'ending-lunch']],[[.48,'line-open'],[1.61,'line-open']],[[.81,'aux-relay'],[1.08,'receiver'],[1.67,'receiver']],[[.49,'ending-page']]]
 };
 
 export function beginScene(world,id,purpose='work'){
@@ -38,8 +38,9 @@ export function updateScene(world,input,dt){
  }
  const ending=s.id.startsWith('ending-'),duration=ending?4.2:3.6;
  const minimum=ending?3.9:s.id==='lunchbox'&&s.beat===1?2.1:.9;
- if(s.time>=duration||(input.interact&&s.time>minimum)){
-  s.beat++;s.time=0;if(s.beat>=s.beats){world.scene=null;world.player.lifeState='alive';world.player.anim='idle';world.emit('scene-finished',{id:s.id,purpose:s.purpose});return true;}
+ // Carry fractional ticks, but never carry a negative offset from a skip.
+ if(s.time+1e-9>=duration||(input.interact&&s.time>minimum)){
+  s.beat++;s.time=Math.max(0,s.time-duration);if(s.beat>=s.beats){world.scene=null;world.player.lifeState='alive';world.player.anim='idle';world.emit('scene-finished',{id:s.id,purpose:s.purpose});return true;}
   world.emit('scene-beat',{id:s.id,beat:s.beat});
  }
  s.actorTime??=0;s.garyTime??=0;if(s.beat>=1)s.actorTime+=dt;if(s.beat>=2)s.garyTime+=dt;
@@ -55,4 +56,12 @@ export function updateScene(world,input,dt){
  }
  return false;
 }
-export function sceneText(world){const s=world.scene;return s?SCENES[s.id][s.beat][world.lang==='zh'?1:0]:'';}
+export function sceneText(world){
+ const s=world.scene, zh=world.lang==='zh';
+ if(s?.id==='ending-normal' && s.beat===1){
+  const records=world.progress.evidence.length, light=world.events.includes('emergency-light');
+  return zh ? `交班簿里有 ${records}/6 份证据。${light?'出口灯还亮着，名单却没补齐。':'总闸一断，出口灯就灭了。'}`
+    : `${records}/6 records. ${light?'The exit stayed lit, but the list was incomplete.':'The exit went dark with the mains.'}`;
+ }
+ return s?SCENES[s.id][s.beat][zh?1:0]:'';
+}

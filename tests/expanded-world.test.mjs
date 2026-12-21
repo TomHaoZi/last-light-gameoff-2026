@@ -95,7 +95,9 @@ test('expanded simulation produces identical outcomes with 30/60/120 render grou
 
 test('expanded animated complete ending keeps crowd motion continuous across its beats and saves finished state',()=>{
  const data=freshSave();data.floor=2;data.sector=5;data.mechanisms=CHAPTERS.flatMap((c,f)=>c.map(s=>`${f}/${s.id}`));data.evidence=['fire-order','gary-lamp','public-list','handover','evacuation','emergency-circuit'];data.events=['record-corrected','emergency-light'];data.chapterProgress=Array.from({length:3},()=>[true,true,true]);
- const s=new Simulation(data);s.mode='playing';s.player.x=s.exitX;s.player.y=s.exitY;s.interact();ticks(s,800);assert.equal(s.scene.id,'ending-complete');assert.ok(s.scene.actors.length>=4);const first=s.scene.actors[0].x;ticks(s,200);assert.ok(s.scene.actors[0].x>=first);ticks(s,1500);assert.equal(s.mode,'won');assert.equal(s.ending,'complete');assert.equal(s.persist().finished,true);
+ const s=new Simulation(data);s.mode='playing';s.player.x=s.exitX;s.player.y=s.exitY;s.interact();ticks(s,800);assert.equal(s.scene.id,'ending-complete');assert.ok(s.scene.actors.length>=4);const first=s.scene.actors[0].x;ticks(s,200);assert.ok(s.scene.actors[0].x>=first);ticks(s,2000);assert.equal(s.mode,'playing');assert.equal(s.scene.beat,5);
+ for(let i=0;i<480 && s.scene;i++)s.step({});
+ assert.equal(s.mode,'won');assert.equal(s.ending,'complete');assert.equal(s.persist().finished,true);
  const back=new Simulation(structuredClone(s.persist()));assert.equal(back.mode,'won');assert.equal(back.ending,'complete');
 });
 

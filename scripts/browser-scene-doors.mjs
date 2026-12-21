@@ -147,6 +147,11 @@ try {
       }
       const state=new Simulation3D({progress:{schema:1,chapter,work:{}}});
       state.quality='high';view.render(state,.016,.016);
+      // Material.dispose is intentionally deferred briefly so the incoming
+      // stage can reuse shader programs before the old owners are retired.
+      // Wait (bounded) for that handoff before asserting the release counts.
+      const retireBy=performance.now()+3500;
+      while(disposed.materials-before.materials<expectedMaterials&&performance.now()<retireBy)await new Promise(r=>setTimeout(r,40));
       const doors=state.sceneDoors.map((door,i)=>{
         const h=view.sceneDoorHolders[i],frame=sceneDoorFrame(door),leaf=h.getObjectByName('leaf');
         const veneer=leaf.getObjectByName('Field_Registry_Veneer');

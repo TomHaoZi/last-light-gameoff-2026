@@ -283,7 +283,10 @@ export class LiftCab {
       const button = this.floorButtons[i];
       const active = i === targetIdx;
       button.mesh.material.emissiveIntensity = active ? 2.1 : 0.18;
-      button.press += ((active && pose.moving ? 1 : 0) - button.press) * 0.12;
+      // Follow the same ride clock as the LED, even on a paused or slow frame.
+      const t = ride.elapsed;
+      button.press = active && !reduced ? THREE.MathUtils.smoothstep(t, 1.48, 1.68) *
+        (1 - THREE.MathUtils.smoothstep(t, 3.04, 3.23)) : 0;
       button.mesh.position.x = button.restX - button.press * 0.010;
     }
 

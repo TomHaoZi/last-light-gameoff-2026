@@ -1,3 +1,4 @@
+import { createBriefing, installTimeOffice } from './time-office.js';
 import { Visual } from './visual.js';
 import { cameraSnapshot, cameraPosition, mouseLookDelta } from './camera-motion.js';
 import { BACKROOMS_TRACK, nextChaseObstacle } from './backrooms-track.js';
@@ -207,6 +208,7 @@ const controls = mountPlayerSettings($('gameplay-settings'), preferences, { onCh
 } });
 
 function savePrefs() {
+  document.documentElement.toggleAttribute('data-quiet-print',state.reduceMotion);
   write(settingsKey, { lang, muted, volume, mouseSensitivity, quality: state.quality, adaptive: state.autoResolution, showFps, reduced: state.reduceMotion });
 }
 
@@ -317,7 +319,7 @@ function updateScreen(force = false) {
   if (mode === 'menu' && lang === 'en') $('screen-title').replaceChildren('LAST ', document.createElement('br'), 'LIGHT');
   else screenText('screen-title', mode === 'paused' ? copy.paused : mode === 'won' ? (state.ending === 'complete' ? copy.fullTitle : copy.normalTitle) : copy.title);
   screenText('screen-subtitle', copy.subtitle);
-  screenText('screen-story', mode === 'error' ? startupErrorText(error) : mode === 'paused' ? copy.pausedStory : mode === 'won' ? storyEndingCopy(state.ending, lang) : copy.intro);
+  screenText('screen-story', mode === 'error' ? startupErrorText(error) : mode === 'paused' ? copy.pausedStory : mode === 'won' ? storyEndingCopy(state.ending, lang, state.progress) : copy.intro);
   screenText('start', mode === 'won' ? copy.journal : mode === 'paused' ? copy.resume : storedRun.progress ? copy.resumeSave : copy.start);
   screenText('screen-tip', storedRun.issue ? copy[storedRun.issue] : copy.tip);
 }
@@ -461,8 +463,8 @@ function labels() {
   screenText('phase-key', binding('shift'));
   $('gaze-meter').setAttribute('aria-label', copy.mourningAggression);
   document.querySelectorAll('.pad button').forEach((button, index) => button.setAttribute('aria-label', copy.directions[index]));
-  $('journal').replaceChildren(copy.journal, keyCap(binding('journal')));
-  $('journal').title = `${copy.journal} (${binding('journal')})`;
+  $('journal').replaceChildren(copy.journal, ...(touch ? [] : [keyCap(binding('journal'))]));
+  $('journal').title = touch ? copy.journal : `${copy.journal} (${binding('journal')})`;
   $('quality').options[0].text = copy.high;
   $('quality').options[1].text = copy.medium;
   $('quality').options[2].text = copy.low;
@@ -484,6 +486,12 @@ function loadChapter() {
   const bridge = state.level.crimson ? 'archive' : state.chase ? 'transfer' : state.level.id === 'roof' ? 'roof' : null;
   if (bridge) notice(STORY_TRANSITIONS[bridge][Number(lang === 'zh')], 9);
   updateScreen(true);
+}
+
+// A remapped action owns its key even beside a lift. The normal Use key
+// still operates the entry panel even if every shortcut has been bound.
+function directoryKey() {
+  return ['KeyG','KeyL','KeyV','KeyB','KeyH'].find(code => !preferences.actionFor(code));
 }
 
 function interactionPrompt({ type, id, tile }) {
@@ -511,7 +519,12 @@ function interactionPrompt({ type, id, tile }) {
   if (type === 'lamp') return use + copy.lampAction;
 
   const stationsLeft = state.map.stations.length - state.completed.size;
-  const liftHint = state.level.id === 'roof' ? '' : lang === 'zh' ? ' · G 选层直达' : ' · G Select floor';
+  const shortcut = directoryKey();
+  const liftHint = state.level.id === 'roof' || !shortcut || isMobilePlay() ? '' :
+    ` · ${shortcut.slice(3)} ${lang === 'zh' ? '选层直达' : 'Select floor'}`;
+  if (isMobilePlay() && state.floorId() && state.level.id !== 'roof') {
+    return (stationsLeft ? copy.remainingStations(stationsLeft) + ' · ' : '') + copy.liftCall;
+  }
   if (stationsLeft) return copy.remainingStations(stationsLeft) + (state.floorId?.() ? liftHint : '');
   let text = use + copy.lift;
   const unread = state.map.clues.reduce((count, tile) => count + Number(!state.hasRecord(tile.key)), 0);
@@ -543,12 +556,16 @@ function pursuitPrompt() {
   return promptKey('jump') + (part.kind === 'gap' ? (zh ? '跳过断口' : 'Jump the gap') : (zh ? '跨过矮栏' : 'Jump the barrier'));
 }
 
+const briefing = createBriefing($('hud'));
 function updateHUD(lifeTime = state.lifeTimer) {
   const objective = state.chase && !state.chase.started
     ? (lang === 'zh' ? '电梯停在夹层。你出来时，身后又响起了脚步声。' : 'The lift stopped between floors. A second pair of footsteps followed you out.')
     : currentObjective();
-  const status = [state.level.id, state.chase?.started, state.departing, state.liftRide ? Math.floor(state.liftRide.elapsed / .25) : '',
-    state.chase ? Math.floor(state.chase.distance / 2) : '', state.night, state.hp, state.completed.size, objective].join('/');
+  briefing(state, objective);
+  const ridePhase = state.liftRide ? liftRidePose(state.liftRide, true).phase : '';
+  const remaining = state.chase ? Math.max(0, Math.ceil(BACKROOMS_TRACK.length - state.chase.distance)) : 0;
+  const status = [state.level.id, state.chase?.started, state.departing, ridePhase,
+    remaining, state.night, state.hp, state.completed.size, objective].join('/');
   if (status !== previousHUD) {
     const copy = t();
     previousHUD = status;
@@ -560,19 +577,18 @@ function updateHUD(lifeTime = state.lifeTimer) {
       const arrow = state.liftRide.direction === 'down' ? '▼' : '▲';
       screenText('floor-label', `${arrow} ${from?.code ?? ''} → ${to?.code ?? ''}`);
       screenText('room-title', lang === 'zh' ? '大楼服务电梯' : 'BUILDING SERVICE LIFT');
-      const phase = liftRidePose(state.liftRide, true).phase;
-      screenText('station-progress', phase === 'exit' ? copy.liftArrive : phase === 'move' ? copy.liftMoving : copy.liftBoard);
+      screenText('station-progress', ridePhase === 'exit' ? copy.liftArrive : ridePhase === 'move' ? copy.liftMoving : copy.liftBoard);
       screenText('objective', ' · ' + (lang === 'zh' ? '站稳，扶住扶手。' : 'Hold the handrail.'));
     } else {
       screenText('floor-label', state.chase ? 'B½' : copy.chapter + ' ' + (state.level.crimson ? 3 : levelIndex === 2 ? 4 : levelIndex + 1) + ' / 4');
       screenText('room-title', lang === 'zh' ? level.zh : level.title);
-      screenText('station-progress', state.chase ? Math.max(0, Math.ceil(BACKROOMS_TRACK.length - state.chase.distance)) + ' m' : completed.size + ' / ' + map.stations.length + ' ' + copy.workCount);
+      screenText('station-progress', state.chase ? remaining + ' m' : completed.size + ' / ' + map.stations.length + ' ' + copy.workCount);
       screenText('objective', ' · ' + objective);
     }
     screenText('phase-time', night ? '18:00' : '17:59');
     screenText('phase-label', night && level.id === 'roof'
       ? (lang === 'zh' ? '黑夜 · 血月' : 'NIGHT · BLOOD MOON') : night ? copy.after : copy.before);
-    $('phase-key').hidden = Boolean(state.level.fixedNight);
+    $('phase-key').hidden = isMobilePlay() || Boolean(state.level.fixedNight);
     $('phase-badge').setAttribute('aria-disabled', String(Boolean(state.level.fixedNight)));
     screenText('phase-action', state.level.fixedNight ? (lang === 'zh' ? '时钟停摆' : 'Clock stopped') : night ? copy.toDay : copy.toNight);
     $('phase-badge').dataset.night = String(night);
@@ -707,6 +723,7 @@ function focusScene() { canvas.focus({ preventScroll: true }); }
 
 function updateMouseLook() {
   const locked = document.pointerLockElement === canvas;
+  $('stage').toggleAttribute('data-look', locked);
   $('mouse-sensitivity-row').hidden = !finePointer.matches || isMobilePlay();
   $('mouse-look').hidden = Boolean(error) || state.mode !== 'playing' || isMobilePlay() || !finePointer.matches || !canvas.requestPointerLock || locked;
   const showPause = locked ? ` · ${t().pauseLegend(binding('pause'))}` : '';
@@ -746,9 +763,10 @@ async function reconcileRun() {
   return true;
 }
 
-let starting = false;
+let starting = false, focusGeneration = 0;
 async function start() {
-  if (error || starting || chapterDialog.open) return;
+  if (error || starting || chapterDialog.open || liftDialog.open) return;
+  const focusAtStart = focusGeneration;
   starting = true;
   const entering = state.mode !== 'won';
   if (entering) {
@@ -761,7 +779,7 @@ async function start() {
   let updated;
   try { updated = await reconcileRun(); }
   finally { starting = false; }
-  if (error || document.hidden || $('panel').open) {
+  if (error || focusGeneration !== focusAtStart || document.hidden || $('panel').open) {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     return;
   }
@@ -872,7 +890,7 @@ $('reenter-building').onclick = () => {
 };
 
 function selectLiftFloor(targetId) {
-  if (!liftDialog.open) return;
+  if (!liftDialog.open || state.mode !== 'playing' || state.life !== 'alive') return;
   liftDialog.close();
   focusScene();
   requestMouseLook(true);
@@ -886,7 +904,7 @@ function selectLiftFloor(targetId) {
 }
 
 function openLiftPanel(source = 'arrival') {
-  if (starting || error || liftDialog.open || state.mode !== 'playing' || state.departing) return;
+  if (starting || error || liftDialog.open || state.mode !== 'playing' || state.departing || state.life !== 'alive' || film.reel) return;
   const currentId = state.floorId?.();
   if (!currentId) return;
   liftDialogSource = source;
@@ -899,9 +917,11 @@ function openLiftPanel(source = 'arrival') {
   screenText('lift-panel-status', currentFloor
     ? `${currentFloor.code} · ${currentFloor.title[Number(zh)]} · ${zh ? '载重 630 kg · 服务电梯' : '630 kg · SERVICE LIFT'}`
     : '');
-  screenText('lift-panel-note', zh
-    ? '各层由同一部电梯贯通。按钮亮起后进轿厢，关门、运行、到站开门；所有交接与线索进度都会保留（按 1–5 快捷选层）。'
-    : 'Every floor opens onto the same cab. Press a floor, board, and ride with the doors closed; all tasks and records stay (keys 1–5).');
+  const choose = isMobilePlay() ? (zh ? '轻触目标楼层' : 'Tap a floor') :
+    (zh ? '按 1–5 或点击楼层' : 'Press 1–5 or click a floor');
+  screenText('lift-panel-note', choose + (zh
+    ? '，自动进入轿厢。已完成的任务和线索会保留。'
+    : ' to board automatically. Your tasks and records travel with you.'));
   $('lift-close').setAttribute('aria-label', zh ? '关闭' : 'Close');
   const buttons = LIFT_DIRECTORY_ORDER.map((id, index) => {
     const floor = floorById(id);
@@ -915,7 +935,12 @@ function openLiftPanel(source = 'arrival') {
     button.disabled = current;
     const code = document.createElement('span');
     code.className = 'lift-code';
-    code.textContent = `${index + 1} · ${floor.code}`;
+    code.textContent = floor.code;
+    if (!isMobilePlay()) {
+      const shortcut = document.createElement('kbd');
+      shortcut.textContent = String(index + 1);
+      code.prepend(shortcut);
+    }
     const meta = document.createElement('span');
     meta.className = 'lift-meta';
     const title = document.createElement('strong');
@@ -978,6 +1003,8 @@ function pause() {
 }
 
 function transitionToMenuWhenUnfocused() {
+  focusGeneration++;
+  if (liftDialog.open) liftDialog.close();
   if (state.mode === 'playing') pause();
   if(film.reel && state.mode==='won') {
     filmUnfocused=true;
@@ -1107,6 +1134,7 @@ $('adaptive').onchange = () => { state.autoResolution = $('adaptive').checked; s
 $('fps-visible').checked = showFps;
 $('fps-visible').onchange = () => { showFps = $('fps-visible').checked; savePrefs(); };
 $('reduced').checked = state.reduceMotion;
+document.documentElement.toggleAttribute('data-quiet-print',state.reduceMotion);
 $('reduced').onchange = () => { state.reduceMotion = $('reduced').checked; savePrefs(); };
 $('restart').onclick = () => { $('confirm-restart').hidden = false; $('confirm-restart').focus(); };
 $('confirm-restart').onclick = async () => {
@@ -1169,8 +1197,12 @@ function held(action) {
 function releaseJump(action) {
   if (action === 'jump' && !held(action)) edges.release = true;
 }
+function pressEdge(action) {
+  if (action === 'jump') edges.release = false;
+  edges[action] = true;
+}
 function pressBinding(code, repeat = false) {
-  if ($('panel').open) return false;
+  if ($('panel').open || chapterDialog.open || liftDialog.open || $('touch-layout-editor').open) return false;
   const action = preferences.actionFor(code);
   if (action === 'mute' || action === 'journal') {
     if (!repeat) {
@@ -1187,7 +1219,7 @@ function pressBinding(code, repeat = false) {
   if (state.mode !== 'playing' || !action) return false;
   if(film.reel && !repeat)endFilm('skip');
   if (!repeat && !keys.has(code)) {
-    if (!held(action) && edgeActions.has(action)) edges[action] = true;
+    if (!held(action) && edgeActions.has(action)) pressEdge(action);
     keys.set(code, action);
   }
   return true;
@@ -1198,7 +1230,9 @@ function releaseBinding(code) {
 }
 window.addEventListener('keydown', event => {
   if (liftDialog.open) {
-    const digit = /^Digit([1-5])$/.exec(event.code)?.[1];
+    if (state.mode !== 'playing' || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const digit = /^(?:Digit|Numpad)([1-5])$/.exec(event.code)?.[1];
     if (digit) {
       const floorId = LIFT_DIRECTORY_ORDER[Number(digit) - 1];
       if (floorId && floorId !== state.floorId?.()) {
@@ -1215,7 +1249,10 @@ window.addEventListener('keydown', event => {
     event.preventDefault();
     return;
   }
-  if (!event.defaultPrevented && event.code === 'Enter' && ['arrival','threshold'].includes(cinematic?.kind) && !$('panel').open) {
+  if (state.mode === 'playing' && !event.defaultPrevented && !event.isComposing && !event.repeat &&
+      !event.ctrlKey && !event.metaKey && !event.altKey && event.code === 'Enter' &&
+      ['arrival','threshold'].includes(cinematic?.kind) && !cinematicLayer.hidden &&
+      !document.querySelector('dialog[open]') && !event.target.closest?.('button,a,input,select,textarea')) {
     cinematicSkip.click();
     event.preventDefault();
     return;
@@ -1224,7 +1261,7 @@ window.addEventListener('keydown', event => {
   if (event.defaultPrevented || chapterDialog.open || $('panel').open || $('touch-layout-editor').open || event.isComposing || event.metaKey || event.altKey ||
     (event.ctrlKey && code !== 'ControlLeft' && code !== 'ControlRight') ||
     target.closest?.('input,select,textarea,[contenteditable]')) return;
-  if (code === 'KeyG' && !repeat && state.mode === 'playing' && !modelBlocked) {
+  if (code === directoryKey() && !repeat && state.mode === 'playing' && !modelBlocked && !film.reel) {
     const near = state.getInteraction();
     if (near && ((near.type === 'door' && state.level.id !== 'roof') || near.type === 'arrival-lift')) {
       event.preventDefault();
@@ -1258,7 +1295,7 @@ for (const button of document.querySelectorAll('[data-touch]')) {
     if (modelBlocked || state.mode !== 'playing' || state.life !== 'alive' || event.button !== 0) return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
-    if (!held(action) && edgeActions.has(action)) edges[action] = true;
+    if (!held(action) && edgeActions.has(action)) pressEdge(action);
     if (!touchKeys.has(action)) touchKeys.set(action, { button, pointers: new Set() });
     touchKeys.get(action).pointers.add(event.pointerId);
     button.setAttribute('data-held', '');
@@ -1324,7 +1361,7 @@ function keyboardInput() {
   const input = {
     forward: Math.max(-1, Math.min(1, Number(held('forward')) - Number(held('back')) + z)),
     side: Math.max(-1, Math.min(1, Number(held('right')) - Number(held('left')) + x)),
-    sprint: held('sprint'), quiet: held('walk'), ...edges
+    sprint: held('sprint'), quiet: held('walk'), directory: isMobilePlay(), ...edges
   };
   edges = {};
   return input;
@@ -1379,7 +1416,7 @@ function frame(time) {
       const departing = state.departing;
       if (!(cinematic?.kind === 'threshold' && cinematic.time < .40)) {
         if (accumulator < STEP * 2) previousCamera = cameraSnapshot(state, actorTrail);
-        state.step(keyboardInput());
+        if (state.step(keyboardInput()) === 'lift-panel') { accumulator = 0; break; }
         // Chapter assets must be checked before any step in the new room.
         if (lastChapter !== state.level.id) { accumulator = 0; break; }
       }
@@ -1465,3 +1502,5 @@ window.lastLight3D = Object.freeze({
     webgl: Boolean(visual && !error), ending: state.mode === 'won' ? state.ending : null
   })
 });
+
+installTimeOffice(document.querySelector('.menu-actions'), $('chapter-list'));

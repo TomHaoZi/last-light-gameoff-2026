@@ -1,0 +1,135 @@
+{
+  "normal": {
+    "classic": {
+      "passed": true,
+      "fresh": true,
+      "errors": 0,
+      "rooms": 18,
+      "deaths": 0,
+      "ending": "normal",
+      "records": 0,
+      "finished": true,
+      "beats": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "three": {
+      "ending": "normal",
+      "chapters": 3,
+      "deaths": 0,
+      "records": 0,
+      "saved": true,
+      "reloaded": "normal",
+      "notes": 5,
+      "returned": true,
+      "reels": [
+        {
+          "stage": "watched-reel",
+          "kind": "opening",
+          "shots": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "elapsed": 15.432799999999917
+        },
+        {
+          "stage": "watched-reel",
+          "kind": "normal",
+          "shots": [
+            "shut",
+            "left",
+            "time",
+            "street",
+            "calls",
+            "busy",
+            "waiting"
+          ],
+          "elapsed": 26.248999999999654
+        }
+      ],
+      "reentry": {
+        "stage": "replay-focus-skip-reenter",
+        "ending": "normal",
+        "parked": 0.31670000000000026,
+        "roof": true
+      }
+    }
+  },
+  "complete": {
+    "classic": {
+      "passed": true,
+      "fresh": true,
+      "errors": 0,
+      "rooms": 18,
+      "deaths": 0,
+      "ending": "complete",
+      "records": 6,
+      "finished": true,
+      "beats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "three": {
+      "ending": "complete",
+      "chapters": 3,
+      "deaths": 0,
+      "records": 6,
+      "saved": true,
+      "reloaded": "complete",
+      "notes": 5,
+      "returned": true,
+      "reels": [
+        {
+          "stage": "watched-reel",
+          "kind": "opening",
+          "shots": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "elapsed": 15.432699999999944
+        },
+        {
+          "stage": "watched-reel",
+          "kind": "complete",
+          "shots": [
+            "unlatch",
+            "evacuate",
+            "take",
+            "relief",
+            "home",
+            "time",
+            "corrected",
+            "street",
+            "calls",
+            "clear",
+            "dawn"
+          ],
+          "elapsed": 33.44869999999938
+        }
+      ],
+      "reentry": {
+        "stage": "replay-focus-skip-reenter",
+        "ending": "complete",
+        "parked": 0.31659999999999994,
+        "roof": true
+      }
+    }
+  }
+}

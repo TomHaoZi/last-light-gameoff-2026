@@ -1,3 +1,4 @@
+import { WestLine } from './west-line.js';
 import { SOB_FILES, nextSob, shapeSob } from './mourning-audio.js';
 import { ChaseScore, softPeakCeiling } from './chase-score.js';
 import { CREATURE_SAMPLE_RATE, renderCreatureVoice } from './creature-voice.js';
@@ -78,7 +79,6 @@ const SURFACES = {
   grate: { grit: 3100, tread: 172, ring: 910 },
   carpet: { grit: 470, tread: 78, ring: 0 },
 };
-const MOTIF = [0, 7, 3, 2, 0, -5, -2, 2];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const freq = note => 440 * 2 ** ((note - 69) / 12);
 const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
@@ -151,7 +151,6 @@ export class HorrorAudio {
     this.currentDialogue = null;
     this.random = rng(0xfad24);
     this.liveVoices = 0;
-    this.scoreIndex = 0;
   }
 
   async start() {
@@ -196,11 +195,7 @@ export class HorrorAudio {
     this.roomRecordingFilter = context.createBiquadFilter();
     this.roomRecordingFilter.type = 'lowpass';
     this.roomRecordingFilter.frequency.value = 6800;
-    this.dayBus = context.createGain();
-    this.nightBus = context.createGain();
     this.wet = context.createGain();
-    this.dayBus.gain.value = 1;
-    this.nightBus.gain.value = 0;
     this.wet.gain.value = ROOMS[0].room;
     this.closeBus.connect(this.master);
     this.worldBus.connect(this.master);
@@ -213,9 +208,8 @@ export class HorrorAudio {
     this.bloodBus.connect(this.roomBus);
     this.roomRecordingFilter.connect(this.roomPerspective);
     this.roomMusicGate = context.createGain();
-    this.dayBus.connect(this.roomMusicGate);
-    this.nightBus.connect(this.roomMusicGate);
     this.roomMusicGate.connect(this.scoreBus);
+    this.westLine = new WestLine(context, this.roomMusicGate);
 
     this.convolver = context.createConvolver();
     this.convolver.normalize = false;
@@ -275,12 +269,11 @@ export class HorrorAudio {
     };
     this.cabinDoor = this.texture(context.createGain(), 'lowpass', 640, .9, 0, this.closeBus);
     this.setRoom(0, context.currentTime);
-    this.nextScore = context.currentTime + 0.15;
-    this.nextHeartbeat = this.nextScore;
+    this.nextHeartbeat = context.currentTime + .15;
     this.nextHealthBreath = context.currentTime + 3.4;
     this.nextLowBeat = context.currentTime + .6;
     this.nextBloodGust = context.currentTime + 6.5;
-    this.nextRoomEvent = this.nextScore + 3.5;
+    this.nextRoomEvent = context.currentTime + 3.65;
     this.nextHowl = context.currentTime + 3.4;
     this.nextSnarl = context.currentTime + 1.0;
     this.nextEliBreath = context.currentTime;
@@ -518,7 +511,6 @@ export class HorrorAudio {
     if (wasActive === active) return;
     const now = this.context.currentTime;
     this.roomMusicGate.gain.setTargetAtTime(active ? 0 : 1, now, .04);
-    this.nextScore = now + .08;
     this.nextRoomEvent = now + 3.5;
   }
 
@@ -545,8 +537,6 @@ export class HorrorAudio {
     this.setRoom(activeLevel, now);
     if (this.night !== night) {
       this.night = night;
-      ramp(this.dayBus.gain, now, night ? 0 : 1, 0.18);
-      ramp(this.nightBus.gain, now, night ? 1 : 0, 0.18);
       ramp(this.vent.gain.gain, now, night ? 0.075 : 0.20, 0.18);
       ramp(this.wind.gain.gain, now, night ? 0.27 : 0.03, 0.18);
       ramp(this.engine.gain.gain, now, night ? 0.013 : 0.041, 0.18);
@@ -557,6 +547,8 @@ export class HorrorAudio {
     this.setChase(!paused && !this.muted ? chase : null);
     ramp(this.bloodBus.gain, now, this.bloodMoon && !this.lift ? 1 : 0, .18);
     const insideCab = Boolean(this.lift);
+    this.westLine.update({level: activeLevel, night, archive: crimson, tension: this.tension, cab: insideCab,
+      active: !paused && !this.muted && !memory && !this.chaseScore.live});
     const cabMoving = Boolean(this.lift?.moved);
     ramp(this.cabin.motor.gain.gain, now, cabMoving ? .013 : 0, .16);
     ramp(this.cabin.rumble.gain.gain, now, insideCab ? (cabMoving ? .055 : .012) : 0, .16);
@@ -598,10 +590,6 @@ export class HorrorAudio {
       this.nextBloodGust = now + 16 + this.random() * 12;
     }
     if (this.chaseScore.live) return;
-    if (now + 0.09 >= this.nextScore) {
-      if (!crimson) this.score(Math.max(now + 0.02, this.nextScore));
-      this.nextScore = Math.max(now, this.nextScore) + 0.48;
-    }
     if (this.tension > 0.17 && now >= this.nextHeartbeat) {
       const power = 0.060 + 0.068 * this.tension;
       this.tone(now, 58, 31, 0.21, power, this.closeBus);
@@ -769,35 +757,6 @@ export class HorrorAudio {
     this.tone(at, pitch, pitch * 0.996, length, strength, bus);
     this.tone(at, pitch * 2.01, pitch * 2.008, length * 0.42, strength * 0.25, bus);
     this.tone(at, pitch * 3.96, pitch * 3.95, length * 0.22, strength * 0.12, bus);
-  }
-
-  score(at) {
-    const beat = this.scoreIndex++;
-    const frame = beat % 8;
-    const base = [45, 43, 48][this.level];
-    const harmony = [0, -4, -2, -5][Math.floor(beat / 8) % 4];
-    if (frame === 0) {
-      const root = freq(base + harmony);
-      this.samples?.instrument('bow', base + harmony, at + .09, 3.35, .037, this.nightBus);
-      this.tone(at, root / 2, root / 2, 3.5, 0.047, this.dayBus, 'sine', 0.55);
-      this.tone(at, root, root * 1.003, 3.5, 0.028, this.dayBus, 'triangle', 0.35);
-      this.tone(at, root / 2 * 0.998, root / 2, 3.5, 0.052, this.nightBus, 'sine', 0.60);
-      this.tone(at, root * 1.416, root * 1.408, 3.25, 0.021, this.nightBus, 'triangle', 0.75);
-      this.tone(at, root * 1.5, root * 1.49, 2.85, 0.013, this.nightBus, 'sine', 0.68);
-    }
-    const degree = MOTIF[frame];
-    const dayDegree = degree === 3 ? 4 : degree;
-    if ([0, 1, 2, 3, 5, 7].includes(frame)) {
-      const pitch = freq(base + 24 + harmony + dayDegree);
-      const key = this.samples?.instrument('felt', base + 24 + harmony + dayDegree, at, 1.11, .036, this.dayBus);
-      this.bell(at, pitch, key ? .019 : .033, this.dayBus, .88);
-    }
-    if ([0, 2, 5].includes(frame)) {
-      const pitch = freq(base + 24 + harmony + degree);
-      this.samples?.play('glint', at + .031, this.nightBus, .046, { rate: pitch / freq(72.12), duration: 1.25, release: .56 });
-      this.bell(at + 0.035, pitch * 0.993, 0.028, this.nightBus, 1.37);
-      this.tone(at, pitch / 2 * 1.002, pitch / 2, 1.4, 0.016, this.nightBus, 'triangle', 0.40);
-    }
   }
 
   roomEvent(at) {

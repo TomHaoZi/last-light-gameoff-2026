@@ -1,3 +1,4 @@
+import { WestLine } from './3d/west-line.js';
 import { FIRE_DOOR, GAZE_TAKES, GUIDANCE_LINES, MOURNING_LINES, SOB_FILES, handoverAt, nextSob, shapeSob, decodeOfficeRecording, fileForVoice, mourningCryURL,
   mourningVoiceURL } from './3d/mourning-audio.js';
 import { ChaseScore, softPeakCeiling } from './3d/chase-score.js';
@@ -12,7 +13,6 @@ export const SFX_GAIN = Object.freeze({
   footstepCarpet:.075, // intentionally muffled
   jump:.16, land:.23, hurt:.24, death:.22, ghost:.28, revive:.18, shift:.30, collect:.18, door:.32, drip:.08, knock:.11, phone:.075
 });
-const MELODY=[0,4,7,11,7,4,2,4,7,9,7,4,0,2,4,7,5,9,12,9,7,5,4,2,0,4,7,4,2,0,-1,2];
 const midi=n=>440*2**((n-69)/12);
 export class Sound {
   constructor(){this.ctx=null;this.muted=false;this.focus=true;this.night=false;this.floor=0;this.menu=true;this.notes=0;this.next=0;this.phoneRang=false;this.micro=0;this.audit=[];this.volumes={master:.8,music:.7,sfx:.85};this.voices=0;this.voiceEnds=[];this.maxVoices=48;this.tension=0;this.sector=0;this.sceneId='';this.resolution=false;this.narrativeKey='';this.lastEffect=new Map();
@@ -40,7 +40,8 @@ export class Sound {
     this.master.connect(compressor).connect(limiter).connect(output).connect(softPeakCeiling(c)).connect(c.destination);
     this.sfxVolume=c.createGain();this.sfxVolume.connect(this.master);this.sfx=c.createGain();this.sfx.connect(this.sfxVolume);
     this.musicVolume=c.createGain();this.storyVolume=c.createGain();this.guidanceMusic=c.createGain();
-    this.musicVolume.connect(this.storyVolume).connect(this.guidanceMusic).connect(this.master);this.music=c.createGain();this.roomMusicGate=c.createGain();this.music.connect(this.roomMusicGate).connect(this.musicVolume);this.day=c.createGain();this.nite=c.createGain();this.day.connect(this.music);this.nite.connect(this.music);
+    this.musicVolume.connect(this.storyVolume).connect(this.guidanceMusic).connect(this.master);this.music=c.createGain();this.roomMusicGate=c.createGain();this.music.connect(this.roomMusicGate).connect(this.musicVolume);
+    this.westLine = new WestLine(c, this.music);
     this.ambDay=c.createGain();this.ambNight=c.createGain();this.guidanceRoom=c.createGain();
     this.ambDay.connect(this.guidanceRoom);this.ambNight.connect(this.guidanceRoom);this.guidanceRoom.connect(this.master);
     this.noiseBuffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const data=this.noiseBuffer.getChannelData(0);let seed=8137;for(let i=0;i<data.length;i++){seed=(seed*16807)%2147483647;data[i]=(seed/2147483647)*2-1;}
@@ -249,7 +250,7 @@ export class Sound {
     const n=c.createBufferSource();n.buffer=this.noiseBuffer;n.loop=true;this.wind=c.createBiquadFilter();this.wind.type='lowpass';this.wind.frequency.value=260;const v=c.createGain();v.gain.value=.06;n.connect(this.wind).connect(v).connect(this.ambNight);n.start();this.roomNodes.push(n);
     this.micro=c.currentTime+3;
   }
-  setPhase(n,immediate=false){if(n!==this.night)this.stopSobs();this.night=n;if(!this.ctx)return;const t=this.ctx.currentTime,d=immediate?0:.18;for(const [node,val] of [[this.day,n?0:.24],[this.nite,n?.29:0],[this.ambDay,n?.08:1],[this.ambNight,n?1:.06]]){node.gain.cancelScheduledValues(t);if(immediate){node.gain.setValueAtTime(val,t);}else{node.gain.setValueAtTime(node.gain.value,t);node.gain.linearRampToValueAtTime(val,t+d);}}}
+  setPhase(n,immediate=false){if(n!==this.night)this.stopSobs();this.night=n;if(!this.ctx)return;const t=this.ctx.currentTime,d=immediate?0:.18;for(const [node,val] of [[this.ambDay,n?.08:1],[this.ambNight,n?1:.06]]){node.gain.cancelScheduledValues(t);if(immediate){node.gain.setValueAtTime(val,t);}else{node.gain.setValueAtTime(node.gain.value,t);node.gain.linearRampToValueAtTime(val,t+d);}}}
   setFloor(f){if(f!==this.floor){this.stopOfficeVoice();this.stopSobs();this.stopPhone();this.phoneRang=false;}this.floor=f;if(this.ctx){const t=this.ctx.currentTime;this.hum.gain.cancelScheduledValues(t);this.hum.gain.setValueAtTime(this.hum.gain.value,t);this.hum.gain.linearRampToValueAtTime([.035,.018,.009][f],t+.5);this.wind.frequency.setValueAtTime(this.wind.frequency.value,t);this.wind.frequency.linearRampToValueAtTime(f===2?900:260,t+.4);}}
   duck(d=.8){if(!this.ctx)return;const t=this.ctx.currentTime,b=this.music;b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(.70794578,t);b.gain.setValueAtTime(.70794578,t+d);b.gain.linearRampToValueAtTime(1,t+d+.18);}
   nearSilence(){if(!this.ctx)return;const t=this.ctx.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setValueAtTime(this.master.gain.value,t);this.master.gain.linearRampToValueAtTime(.018,t+.008);this.master.gain.setValueAtTime(.018,t+.295);this.master.gain.linearRampToValueAtTime(this.muted||!this.focus?0:.72*this.volumes.master,t+.305);}
@@ -382,19 +383,14 @@ export class Sound {
     this.roomMusicGate.gain.setTargetAtTime(active ? 0 : 1, now, .04);
     this.next = now + .07;
   }
-  schedule(){if(!this.ctx||this.chaseScore?.live)return;const c=this.ctx;while(this.next<c.currentTime+.14){const bar=Math.floor((this.notes%512)/32),i=this.notes%32;const phrase=[0,0,5,2,7,5,2,0,0,-2,5,7,2,5,7,0][bar],variation=bar%3===1?MELODY[(31-i)]:MELODY[(i+(this.sector%3)*8)%32],raw=variation+phrase+(this.floor===1?-5:this.floor===2?7:0)+(this.resolution?0:this.sector===4?-2:0);const minor=v=>{const octave=Math.floor(v/12),pc=((v%12)+12)%12;return octave*12+({4:3,9:8,11:10}[pc]??pc);};
-      if (i % 4 === 0 && !this.sceneId) {
-        this.samples?.instrument('felt', 60 + raw, this.next, .83, .057, this.day);
-        this.samples?.instrument('felt', 60 + (this.resolution ? raw : minor(raw)), this.next + .013, 1.15, .046, this.nite);
-        if (i % 16 === 0) this.samples?.instrument('bow', 48 + phrase, this.next, 3.1, .036, this.nite);
-      }
-      if(!(bar===3||bar===6)||i%4===0)this.tone(midi(60+raw),midi(60+raw),this.next,this.floor===1?.42:.26,.09,this.floor===2?'sine':'triangle',this.day);
-      if(this.tension>.1&&i%4===0){this.tone(49,38,this.next,.18,.055*this.tension,'triangle',this.music);this.noise(this.next,.09,.015*this.tension,1700,this.music);}
-      this.tone(midi(36+[0,0,5,7][Math.floor(i/8)]),midi(36+[0,0,5,7][Math.floor(i/8)]),this.next,.16,.085,'triangle',this.day);
-      if(i%2===0){let hz=midi(72+(this.resolution?raw:minor(raw)));this.tone(hz,hz*.997,this.next,.65,.085,'sine',this.nite);this.tone(hz*2.003,hz*2,this.next,.22,.02,'sine',this.nite);}
-      if(this.sector%2===1&&i%8===4)this.tone(midi(55+raw%12),midi(55+raw%12),this.next,.7,.018,'sine',this.music);
-      if(i%8===0)this.tone(midi(36+[0,0,5,7][Math.floor(i/8)]),midi(36+[0,0,5,7][Math.floor(i/8)]),this.next,1.4,.05,'sine',this.nite);
-      this.next+=.235;this.notes++;}
+  schedule(){
+    if(!this.ctx)return;
+    const c=this.ctx;
+    const active = !this.menu && this.focus && !this.muted && !this.chaseScore?.live && !scored(this.sceneId);
+    this.westLine.update({level:this.floor,night:this.night,tension:this.tension,active});
+    if(!active)return;
+    // Keep room Foley on its own clock, independent of the slower score.
+    if(c.currentTime>=this.next){this.next=c.currentTime+.235;this.notes++;}
     if(!this.sceneId&&c.currentTime>this.micro){if(this.floor===0)this.effect(this.notes%3?'drip':'knock');else if(this.floor===1&&!this.phoneRang&&!this.menu){this.effect('phone');this.phoneRang=true;}else if(this.floor===2){this.noise(c.currentTime,1.7,.03,600,this.ambNight);}this.micro=c.currentTime+6.8+(this.notes%4)*.3;}
     if(this.night&&this.notes%16===0&&this.cricket!==this.notes){this.cricket=this.notes;for(let i=0;i<3;i++)this.tone(4100,4000,c.currentTime+i*.09,.045,.008,'sine',this.ambNight);}
   }

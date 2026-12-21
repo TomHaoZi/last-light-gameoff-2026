@@ -47,7 +47,7 @@ export function liftRidePose(ride, reduced = false) {
   // Phase 3 (1.52 - 3.05): Cab accelerates, passes intermediate floors, brakes to a halt.
   // Phase 4 (3.05 - 3.85): Arrival bell chimes, doors open onto new floor, passenger walks out.
   let doorOpen = 0;
-  if (t < 0.34) doorOpen = smooth(0.0, 0.32, t);
+  if (t < 0.34) doorOpen = 1 - (1 - (ride.initialOpening ?? 0)) * (1 - smooth(0, .32, t));
   else if (t < 0.96) doorOpen = 1;
   else if (t < 1.50) doorOpen = 1 - smooth(0.96, 1.48, t);
   else doorOpen = smooth(LIFT_REOPEN_TIME, 3.48, t);
@@ -81,7 +81,8 @@ export function liftRidePose(ride, reduced = false) {
 
   // Physical cab acceleration, shaft vibration and braking impulse
   let cabBounceY = 0;
-  let cabPitch = 0;
+  // The glance spans the door and motor cues. A motor flag is not a camera pose.
+  let cabPitch = reduced ? 0 : .055 * smooth(.96, 1.58, t) * (1 - smooth(2.84, 3.20, t));
   let cabRoll = 0;
   if (!reduced && t >= 1.50 && t < 3.16) {
     const startKick = Math.sin(smooth(1.52, 1.84, t) * Math.PI) * (up ? -0.028 : 0.026);
@@ -90,10 +91,8 @@ export function liftRidePose(ride, reduced = false) {
     const rumble = (Math.sin(t * 47) * 0.0045 + Math.sin(t * 79) * 0.0025) * runEnvelope;
     const seamPulse = Math.pow(Math.max(0, Math.cos(stopFloat * Math.PI * 2)), 8) * 0.006 * runEnvelope;
     cabBounceY = startKick + stopKick + rumble + (up ? -seamPulse : seamPulse);
-    cabPitch = (startKick + stopKick) * 0.65 + (moving ? 0.055 : 0); // Slight glance toward floor indicator
+    cabPitch += (startKick + stopKick) * 0.65;
     cabRoll = Math.sin(t * 23) * 0.0032 * runEnvelope;
-  } else if (t >= 0.96 && t < 1.50 && !reduced) {
-    cabPitch = 0.04 * smooth(0.96, 1.40, t);
   }
 
   const shaftScroll = (up ? 1 : -1) * moveProgress * Math.max(4, stops.length * 1.6);

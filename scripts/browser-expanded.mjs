@@ -20,7 +20,7 @@ const checkRelays=process.env.CHECK_RELAYS==='1';
 const checkRecovery=process.env.CHECK_RELAY_RECOVERY==='1';
 const sceneStills=process.env.SCENE_STILLS==='1';
 const fullStory=process.env.ALL_STORY==='1';
-const storyFrameTimes={clock:[.68,.36,1.62],'ending-normal':[.9,2.25,2.28],'ending-complete':[.9,2.25,1.45,1.68]};
+const storyFrameTimes={clock:[.68,.36,1.62],'ending-normal':[.9,2.25,2.3,3,2.95],'ending-complete':[.9,2.25,1.45,2.3,3,1.68]};
 if(!Number.isInteger(limit)||limit<1||limit>18)throw Error('MAX_SECTORS must be between 1 and 18');
 await mkdir(out,{recursive:true});
 const servedRoot=resolve(process.env.SERVE_DIR||'dist'),pagePath=process.env.PLAYTEST_URL_PATH||'/';
@@ -38,7 +38,7 @@ for(let index=0;index<(checkAnnex||checkOfficeGaze?0:process.env.CHROME_PROFILE?
  graphs.set(world.id,{...before,id:world.id,afterWork:after});
 }
 const port=Number(process.env.PORT||8793),debug=Number(process.env.DEBUG_PORT||9233),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const server=spawn('python3',['-m','http.server',String(port),'-d',servedRoot],{stdio:'ignore'});
+const server=process.env.QA_PREVIEW==='1'?null:spawn('python3',['-m','http.server',String(port),'-d',servedRoot],{stdio:'ignore'});
 const profile=process.env.CHROME_PROFILE||await mkdtemp(join(tmpdir(),'last-light-expanded-'));
 const continuation=!!process.env.CHROME_PROFILE&&await access(profile).then(()=>true,error=>{if(error.code!=='ENOENT')throw error;return false;});
 const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--disable-gpu','--mute-audio','--autoplay-policy=no-user-gesture-required',`--remote-debugging-port=${debug}`,`--user-data-dir=${profile}`,'--window-size=1280,1100',`http://127.0.0.1:${port}`],{stdio:'ignore'});
@@ -266,4 +266,4 @@ try{
  if(!passed)throw Error('Bounded timeout before requested ending/section goal');if(errors.length)throw Error('Runtime exceptions recorded');
 }catch(e){error=String(e);passed=false;console.error(error);if(ws?.readyState===1){try{log.push({event:'stopped',snapshot:await evaluate('window.lastLight.snapshot()')});await screenshot('stopped');}catch{}}}
 finally{if(ws?.readyState===1){try{const stored=await readSave();log.push({event:'stored-save-readback',data:stored});if(passed&&checkAnnex&&(!stored?.events.includes('backrooms-escaped')||stored.sector!==3)){passed=false;error='Chase exit was not committed to localStorage';}if(passed&&!checkAnnex&&!checkOfficeGaze&&limit===18&&(!stored?.finished||(!continuation&&!expectedRooms.every(id=>stored?.mechanisms.includes(id))))){passed=false;error='The completed route was not committed to localStorage';}await send('Browser.close');for(let n=0;n<100&&chrome.exitCode==null&&chrome.signalCode==null;n++)await sleep(100);log.push({event:'browser-exit',exitCode:chrome.exitCode,signal:chrome.signalCode});}catch(e){log.push({event:'browser-close',detail:String(e)});}}
- await writeFile(`${out}/attempt.json`,JSON.stringify({kind:checkOfficeGaze?'office gaze real keyboard test':replayAnnex?'old ending chapter selection and chase keyboard test':checkAnnex?'saved entrance chase keyboard test':limit<18?'bounded partial expanded-section keyboard test':'whole expanded-game keyboard test',limit,complete,checkRelays,checkRecovery,profile,port,continuation,passed,error,hashes,errors,rooms:routeEvidence.rooms,log,actions},null,2));ws?.close();if(chrome.exitCode==null&&chrome.signalCode==null)chrome.kill();server.kill();if(!process.env.CHROME_PROFILE)await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});if(!passed)process.exitCode=1;}
+ await writeFile(`${out}/attempt.json`,JSON.stringify({kind:checkOfficeGaze?'office gaze real keyboard test':replayAnnex?'old ending chapter selection and chase keyboard test':checkAnnex?'saved entrance chase keyboard test':limit<18?'bounded partial expanded-section keyboard test':'whole expanded-game keyboard test',limit,complete,checkRelays,checkRecovery,profile,port,continuation,passed,error,hashes,errors,rooms:routeEvidence.rooms,log,actions},null,2));ws?.close();if(chrome.exitCode==null&&chrome.signalCode==null)chrome.kill();server?.kill();if(!process.env.CHROME_PROFILE)await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});if(!passed)process.exitCode=1;}

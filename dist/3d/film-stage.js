@@ -2,6 +2,7 @@
 // and quality selection. No video decoder, second WebGL context or save data.
 import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { makeSwitchboard } from './film-switchboard.js';
 import { finishSet } from './film-props.js';
 import { randomStream } from './cast-finish.js';
 import { makeStreet } from './film-street.js';
@@ -137,6 +138,7 @@ export async function stageLastMinute(view, whenActive) {
   const props = await finishSet(interior, next);
   scene.add(interior);
   await next();
+  const board = makeSwitchboard(scene);
   const street = makeStreet(scene);
   const print = makePrint(view.frameTarget);
   const sky = new T.Color(0x6f94a4),
@@ -168,7 +170,8 @@ export async function stageLastMinute(view, whenActive) {
     cast.update(frame, props);
     const { blackout, alarm, sign, time } = frame;
     const outside = frame.street;
-    interior.visible = !outside;
+    interior.visible = !outside && !frame.board;
+    board.update(frame.board);
     street.update(frame);
     const focus = setLens(camera, frame, aspect, cast.players[0].head);
     print.update(frame, focus);
@@ -182,6 +185,10 @@ export async function stageLastMinute(view, whenActive) {
     practical.intensity = 0.685 * (1 - 0.7 * blackout);
     bounce.intensity = outside ? 0 : reaction ? 2.24 : 0.95 - 0.27 * blackout;
     bounce.position.set(-1.051, 1.556, 1.012);
+    if (frame.board) {
+      bounce.position.set(-.09,1.547,1.24);
+      bounce.intensity = .33;
+    }
     if (frame.shot === 'decision') bounce.position.set(-0.51, 1.92, -0.45);
     if (frame.shot === 'relief') {
       const u = frame.progress;
@@ -202,7 +209,7 @@ export async function stageLastMinute(view, whenActive) {
     green.intensity = sign * 2.62;
     rim.intensity = frame.people ? 2.08 : 0.91 + 0.16 * blackout;
     warning.intensity = alarm * (reaction ? 2.57 : 6.31);
-    dust.visible = !frame.reduced && !outside;
+    dust.visible = !frame.reduced && !outside && !frame.board;
     dust.position.set(
       0.082 * Math.sin(time * 0.69),
       0.188 * Math.cos(time * 0.23),

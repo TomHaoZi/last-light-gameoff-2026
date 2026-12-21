@@ -113,7 +113,7 @@ export class FilmPlayer {
     this.layer.removeAttribute('data-loading');
     const from = session.time;
     session.time = Math.min(REEL[kind], from + dt);
-    const f = lastMinute(kind, session.time, state.reduceMotion, lang, state.progress.powered);
+    const f = lastMinute(kind, session.time, state.reduceMotion, lang, state.progress.powered, state.progress.evidence?.length);
     session.shot = f.shot;
     this.layer.style.setProperty('--exposure', f.black.toFixed(3));
     if (this.copy.textContent !== f.caption) this.copy.textContent = f.caption;

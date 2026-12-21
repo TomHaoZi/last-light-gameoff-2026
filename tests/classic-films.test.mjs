@@ -112,8 +112,8 @@ test('the two Classic endings stage different exits and return control only afte
   const { s, art } = studio();
   const frames = [];
   for (const [id, beats] of [
-    ['ending-normal', 3],
-    ['ending-complete', 4]
+    ['ending-normal', 5],
+    ['ending-complete', 6]
   ]) {
     s.loadSector(2, 5);
     beginScene(s, id, 'ending');
@@ -121,7 +121,7 @@ test('the two Classic endings stage different exits and return control only afte
     for (let n = 0; n < beats; n++) {
       assert.equal(s.scene.beat, n);
       assert.equal(s.player.lifeState, 'cinematic');
-      while (s.scene?.beat === n && elapsed < 19) {
+      while (s.scene?.beat === n && elapsed < beats * 4.2 + 1) {
         updateScene(s, {}, 1 / 60);
         elapsed += 1 / 60;
         if (s.scene?.beat === 1 && s.scene.time >= 2 && s.scene.time < 2 + 1 / 60) {

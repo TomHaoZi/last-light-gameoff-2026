@@ -147,8 +147,8 @@ test('split wrist roll preserves hand contact and orientation after turns, reach
 
 const shotNames = {
   opening: ['second', 'receipt', 'return', 'decision', 'hold', 'kept'],
-  normal: ['shut', 'left', 'time', 'street'],
-  complete: ['unlatch', 'evacuate', 'take', 'relief', 'home', 'time', 'corrected', 'street']
+  normal: ['shut', 'left', 'time', 'street', 'calls', 'busy', 'waiting'],
+  complete: ['unlatch', 'evacuate', 'take', 'relief', 'home', 'time', 'corrected', 'street', 'calls', 'clear', 'dawn']
 };
 
 test('reduced motion fixes the lens and camera between cuts, including portrait and ultrawide', () => {

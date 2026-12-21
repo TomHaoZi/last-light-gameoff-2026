@@ -13,9 +13,9 @@ def standalone_runtime(name, data):
 runtime_files={p.name:standalone_runtime(p.name,p.read_bytes()) for p in runtime}
 dist=ROOT/'dist'
 classic_audio_paths=[
- dist/'3d/time-office.css',
- *sorted((dist/'3d/print').glob('*.webp')),
- dist/'3d/chase-score.js',
+ dist/'3d/time-office.css', dist/'3d/time-office.js',
+ *sorted(p for p in (dist/'3d/print').glob('*.webp') if p.name!='ticket.webp'),
+ dist/'3d/chase-score.js', dist/'3d/west-line.js',
  dist/'3d/mourning-audio.js',
  dist/'3d/field-foley.js',
  *(dist/f'3d/{name}.js' for name in (

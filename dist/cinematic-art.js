@@ -1,7 +1,9 @@
 import { drawJanitor } from './actor-art.js';
 import { sceneText } from './cinema.js';
 import {counter,keyRoom} from './classic-counter.js';
-import {finalShift} from './classic-exit.js';
+import { SCENES } from './chapters.js';
+import {switchboardAt} from './switchboard.js';
+import {finalShift, callInsert} from './classic-exit.js';
 import {workInsert} from './classic-inserts.js';
 
 const PAINT = ['#819185', '#546d68', '#3b5354', '#263c44'];
@@ -212,6 +214,11 @@ function handoverPage(a, time, zh) {
 }
 
 function ending(a, world, scene, settled) {
+  const insert = scene.beat - (scene.beats - 3);
+  if (!settled && (insert === 0 || insert === 1)) {
+    callInsert(a, switchboardAt(insert * 4.2 + scene.time, scene.id === 'ending-complete', world.reducedEffects), world.lang === 'zh');
+    return;
+  }
   if(finalShift(a,world,scene,settled,silhouette))return;
   const { beat, time } = scene;
   const full = scene.id === 'ending-complete';
@@ -255,7 +262,7 @@ function ending(a, world, scene, settled) {
       a.rect(boxX + 3, 179 - Math.sin(take * Math.PI) * 4, 3, 2, STEEL[0]);
     }
   }
-  if (full && beat === 3) handoverPage(a, time, world.lang === 'zh');
+  if (full && beat === scene.beats - 1) handoverPage(a, time, world.lang === 'zh');
   if (settled) a.rect(0, 0, 480, 246, '#182c3a55');
 }
 
@@ -265,7 +272,8 @@ export function drawStoryScene(a, world) {
   if (!settled && !scene) return false;
   if (settled) {
     const complete = world.ending === 'complete';
-    ending(a, world, { id: complete ? 'ending-complete' : 'ending-normal', beats: complete ? 4 : 3, beat: complete ? 3 : 2, time: 4.2 }, true);
+    const id = complete ? 'ending-complete' : 'ending-normal', beats = SCENES[id].length;
+    ending(a, world, { id, beats, beat: beats - 1, time: 4.2 }, true);
     a.rect(0, 246, 480, 24, '#20343c');
     return true;
   }

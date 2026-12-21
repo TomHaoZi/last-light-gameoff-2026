@@ -1,5 +1,9 @@
 # LAST LIGHT · Progress
 
+## 2026-12-21 · RC55 / West Line
+
+Both editions use a new original exploration score. Includes the watch interface, lift and movement repairs and expanded switchboard endings. [Release scope](docs/releases-rc55.md): 415 tests, 269 syntax checks and 106 jumps. Fresh ending runs predate the music change. Offline signal checks are not a listening or handset sign-off.
+
 ## 3.0.0-rc.53 · Published · 2026-12-14
 
 Added the time office opening and two endings, motion for Gary and the Clerk, contact animation, first-person hands, rain, baked lighting and Classic’s 18 work scenes. The stamped timecard now connects the animated menus. Both editions use new sound banks and a mix of human recordings and disclosed synthetic speech.

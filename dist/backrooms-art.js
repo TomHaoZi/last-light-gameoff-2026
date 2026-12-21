@@ -335,12 +335,12 @@ export function drawBackrooms(a,s,preview=false){
   for(let k=0;k<p.maxHp;k++){const x=256+k*10,col=k<p.hp?'#dca184':'#5c625a';
     a.rect(x,4,2,2,col);a.rect(x+4,4,2,2,col);a.rect(x,6,6,2,col);a.rect(x+2,8,2,1,col);}
   a.rect(343,5,124,3,'#5b685c');a.rect(343,5,124*progress,3,'#dcbb79');
-  a.rect(0,246,480,24,'#203236');a.line(0,246,480,'#aa9866');
+  a.rect(0,246,480,24,'#0b1516');
   const radio = chase.active && p.lifeState === 'alive' && handoverAt(chase.elapsed);
   a.label(radio ? radio.words[zh ? 1 : 0] : zh?'后室 · 一直向右跑':'THE BACKROOMS / KEEP RUNNING',9,260,'#f1d18e',8);
   const jump=s.controlKeys?.jump??'Space',shift=s.controlKeys?.shift??'RMB',right=s.controlKeys?.right??'→';
   a.label(zh?`${jump} 跳  ·  ${shift} 换相`:`${jump} jump   ${shift} shift`,214,260,'#d6dbc1',8);
-  a.label(zh?'出口 →':'EXIT →',433,260,'#e1c787',8);
+  a.label(zh?'出口 →':'EXIT →',431,22,'#f2cc8b',7);
   if(!chase.active&&p.lifeState==='alive'){
     a.rect(21,36,288,46,'#253735f4');a.rect(21,36,3,46,'#ddbc73');
     a.label(zh?'档案附楼 / 失踪楼层':'RECORDS ANNEX / THE MISSING FLOOR',29,50,'#f2dba3',9);

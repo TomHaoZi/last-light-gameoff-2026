@@ -29,8 +29,8 @@ const RECORDS = [
     unlock: progress => found(progress, '1/1') || progress.crimson === true || progress.crimsonWork?.length > 0 || chapterPassed(progress, 1),
     title: ['An unfiled roster — two sisters', '未归档的值班页——两姐妹'],
     body: [
-      'One sister helped the injured and counted evacuees in the upstairs office. The younger kept the original handovers in the red archive below. The switchboard calls asking for a sister never connected. Neither woman was entered as still inside. Upstairs, the same white figure repeats along the evacuation route: thirty traces of the clerk trying to count everybody, not thirty different sisters. If the centre of your view meets any trace’s body, however far away, she rushes you: look away and keep clear. In the red archive, the keeper moves when she is out of sight: keep her on screen. Their cries belong to the same night; their rules are different.',
-      '姐姐在楼上的办公室照料伤者、登记撤离人数；妹妹在下层红色档案室保管原始交班簿。总机里寻找姐姐的呼叫始终没有接通。两人都没有被登记为仍在楼内。楼上，白色身影沿疏散通道反复出现：三十道残影，是档案员一次次清点人数留下的记忆，不是三十位姐妹。准星中心对上任何一道残影的身体，无论多远，她都会冲来；要移开视线，并保持距离。下层的守档者会在离开画面后移动，要让她留在视野里。同一夜留下的哭声，却有相反的规则。'
+      'One sister helped the injured and counted evacuees in the upstairs office. The younger kept the original handovers in the red archive below. The switchboard calls asking for a sister never connected. On the back of the ticket, two numbers in different hands: 04 → 03, 03 → 04. Both operators marked the same minute. Neither woman was entered as still inside. Upstairs, the same white figure repeats along the evacuation route: thirty traces of the clerk trying to count everybody, not thirty different sisters. If the centre of your view meets any trace’s body, however far away, she rushes you: look away and keep clear. In the red archive, the keeper moves when she is out of sight: keep her on screen. Their cries belong to the same night; their rules are different.',
+      '姐姐在楼上的办公室照料伤者、登记撤离人数；妹妹在下层红色档案室保管原始交班簿。总机里寻找姐姐的呼叫始终没有接通。话单背面有两种笔迹：04 拨 03，03 拨 04。两笔记的都是 17:59。两人都没有被登记为仍在楼内。楼上，白色身影沿疏散通道反复出现：三十道残影，是档案员一次次清点人数留下的记忆，不是三十位姐妹。准星中心对上任何一道残影的身体，无论多远，她都会冲来；要移开视线，并保持距离。下层的守档者会在离开画面后移动，要让她留在视野里。同一夜留下的哭声，却有相反的规则。'
     ]
   },
   {
@@ -72,7 +72,17 @@ const ENDINGS = {
   ]
 };
 
-export function storyEndingCopy(ending, language = 'en') {
+export function storyEndingCopy(ending, language = 'en', progress) {
+  if (ending === 'normal' && progress) {
+    const n = progress.evidence.length;
+    const zh = language === 'zh';
+    const record = n < 6 ? (zh ? `我只带出了 ${n}/6 份记录。` : `I brought out ${n} of the six records. `)
+      : (zh ? '六份记录都在。' : 'I have all six records. ');
+    const light = progress.powered ? (zh ? '出口灯一直亮着。' : 'The exit stayed lit. ')
+      : (zh ? '没接独立电源，出口灯随总闸熄灭了。' : 'Without independent power the exit went dark. ');
+    return zh ? `18:01。饭盒送到了，花也浇了。${record}${light}高处仍有一扇窗亮着。Gary 问，都出去了吗？我把钥匙攥在手里，没敢说“是”。`
+      : `18:01. Lunch delivered, plants watered. ${record}${light}One high window stays lit. Gary asks if everyone got out. I close my hand around the key. I can’t say yes.`;
+  }
   return ENDINGS[ending === 'complete' ? 'complete' : 'normal'][language === 'zh' ? 1 : 0];
 }
 

@@ -124,47 +124,83 @@ const digit = {
   wear(card, .21, .86);
   await card.save('time', 94);
 }
+// Re-set the two lines by hand. The missing I is an open door. A shadow is
+// cast through the baseline onto the service stairs.
 {
-  const card = paper(401, 66);
-  const { g } = card;
-  const stock = g.createLinearGradient(42, 0, 309, 90);
-  stock.addColorStop(0, '#ecd9ac');
-  stock.addColorStop(.26, '#f4e4bd');
-  stock.addColorStop(.67, '#e5c792');
-  stock.addColorStop(1, '#d6af77');
-  g.fillStyle = stock;
-  const edge = new Path2D('M3 8L14 6L15 4L67 4L76 5L137 4L168 5L235 3L279 4L352 2L388 3L398 5L398 21C386 24 387 39 398 41L397 59L377 61L363 59L342 60L270 60L251 59L225 61L141 61L115 62L99 61L42 63L34 62L5 63L5 46C15 44 17 27 4 25Z');
-  g.fill(edge);
-  g.save();
-  g.clip(edge);
-  for (let i = 0; i < 2300; i++) {
-    const x = rand() * 400, y = rand() * 65;
-    rule(g, rand() > .3 ? '#71442122' : '#fff5d43b', rand() * .85, x, y, x + rand() * 5, y + rand() * 1.3);
+  const card=paper(382,260,3), {g}=card;
+  for(const [text,x,y,advance] of [['LAST',14,9,[63,79,66,72]], ['LIGHT',42,130,[66,46,78,81,71]]]) {
+    let left=x;
+    const chalk=g.createLinearGradient(left,y,left+11,y+115);
+    chalk.addColorStop(0,'#e8dbc6');chalk.addColorStop(.21,'#fff8de');
+    chalk.addColorStop(.64,'#eadfc3');chalk.addColorStop(.91,'#d0b998');chalk.addColorStop(1,'#a68769');
+    for(const [i,c] of [...text].entries()) {
+      g.save();g.translate(left,y+rand()-.5);g.rotate(.008*(rand()-.5));
+      const [width,path]=cuts[c];
+      const glyph=new Path2D(path);g.fillStyle=chalk;
+      g.fill(glyph,'evenodd');g.clip(glyph,'evenodd');
+      for(let k=0;k<195;k++){
+        const u=rand()*width,top=rand()*105;
+        rule(g,k%5?'#6d44231b':'#fffbe74c',.1+rand()*1.2,u,top,u-.9,top+rand()*73);
+      }
+      if(c==='I'){
+        g.fillStyle='#191618';g.fill(new Path2D('M6 48L21 58V111L6 117Z'));
+        g.fillStyle='#ffc76b';g.fillRect(21,58,7,57);
+        g.fillStyle='#e7c68c';circle(g,18,86,1.2);
+        for(let n=0;n<6;n++)rule(g,'#151115',1.8,0,112+2*n,34,112+2*n);
+      }
+      g.restore();left+=advance[i];
+    }
   }
-  for (let i = 0; i < 54; i++) {
-    const x = rand() * 404;
-    circle(g, x, rand() > .5 ? 0 : 65, 1.4 + rand() ** 3 * 9);
-    g.fillStyle = '#71401b16';
+  g.fillStyle='#ecd4a5';g.fill(new Path2D('M128 242L136 241L145 257L119 257Z'));
+  for(let n=0;n<4;n++)rule(g,'#181414',1.6,117,245+3*n,146,245+3*n);
+  const a=313,b=72;
+  g.save();g.translate(a,b);g.rotate(-.16);
+  for(let n=0;n<60;n++){
+    rule(g,n%5?'#de9b6580':'#d4a879',n%5?.8:2.4,0,-43,0,n%5?-41:-36);
+    g.rotate(Math.PI/30);
   }
-  rule(g, '#79452588', .9, 13, 10, 390, 6);
-  rule(g, '#65361f74', 1, 13, 59, 391, 55);
-  rule(g, '#65361f44', 1, 63, 11, 63, 58);
-  rule(g, '#6336192e', .87, 65, 11, 65, 58);
-  // A folded corner, counterfoil and a hand-inked arrow.
-  rule(g, '#fff3db63', 1.7, 208, 3, 200, 63);
-  rule(g, '#6e3f2135', 1.4, 211, 3, 201, 63);
-  rule(g, '#893e2a', 3.2, 358, 22, 370, 31, 358, 41);
-  g.restore();
-  g.globalCompositeOperation = 'destination-out';
-  for (let i = 3; i <= 61; i += 6.36) circle(g, 333, i, 1.5);
-  for (let i = 0; i < 70; i++) {
-    const x = rand() * 401;
-    circle(g, x, rand() > .5 ? 2.8 : 62, rand() * 2.17);
+  g.fillStyle='#d84228';circle(g,0,0,33.4);
+  g.globalCompositeOperation='destination-out';circle(g,7,-6,30.8);
+  g.globalCompositeOperation='source-over';
+  rule(g,'#c33b21',1.6,4,22,-1,-39);
+  rule(g,'#f3d190',1.15,0,2,0,-25);
+  circle(g,0,0,2.9);g.restore();
+  wear(card,.147,.94);
+  g.globalCompositeOperation='destination-out';
+  for(let j=0;j<240;j++) {
+    const x=rand()*366,y=j%2?126:248;
+    rule(g,'#834313bd',rand()*1.6,x,y,x+.4,y-rand()**5*18);
   }
-  wear(card, .017, .45);
-  await card.save('ticket', 90);
+  for(const [x,y,dx,dy] of [[0,118,162,-47],[245,195,123,-44],[156,137,236,-33],[235,53,146,-56],[11,74,172,3],[41,220,173,-46]]){
+    rule(g,'#942d18bd',1.17,x,y,x+.6*dx,y+dy*.6,x+.67*dx,y+dy*.69,x+dx,y+dy);
+  }
+  await card.save('title',90);
 }
-
+{
+  // A dry stroke from a grease pencil. Tint with the item colour in CSS.
+  const card=paper(397,54,1.7),{g}=card;
+  for(let j=0;j<397;j++){
+    const y=25+(rand()+rand()-1)*21,lean=rand()*3;
+    const x=rand()**2*96+Math.abs(y-26)*.8,end=394-(rand()**2*165+Math.abs(y-24)*3);
+    rule(g,j%3?'#eae3d42b':'#fff6e864',.2+rand()**2*3.5,x,y+lean,(x+end)*.4,y+1,end,y+rand()*7-6);
+  }
+  wear(card,.21,.8);
+  await card.save('drybrush',80);
+}
+{
+  // The minute hand points at the current action, red silk through the pivot.
+  const card=paper(110,30,3),{g}=card;
+  const edge=g.createLinearGradient(0,7,2,25);
+  edge.addColorStop(0,'#a76434');edge.addColorStop(.37,'#ffdf94');
+  edge.addColorStop(.54,'#ffe6ae');edge.addColorStop(.58,'#aa6840');edge.addColorStop(1,'#f5c37d');
+  g.fillStyle=edge;
+  g.fill(new Path2D('M0 15L24 13L33 10L51 12L89 11L109 15L89 19L51 18L33 20L24 17Z'));
+  circle(g,33,15,11);g.fillStyle='#2a1812';circle(g,33,15,8);
+  g.fillStyle='#fac77d';circle(g,33,15,4);
+  rule(g,'#e15332',1.9,0,27,14,21,21,22,31,16,35,16,47,20,52,24);
+  rule(g,'#f16042',1.3,13,11,26,13,35,14,55,5);
+  await card.save('hand',95);
+}
 {
   // Black book cloth. Fine cross-threads catch the upper left light, with
   // irregular groups of abraded fibres along the direction of the weave.
@@ -185,4 +221,97 @@ const digit = {
     }
   }
   await plate.save('linen', 85);
+}
+
+{
+  // Backlit flecks of ash across the gap between the cover and the world.
+  const sheet=paper(1152,756,1), {g}=sheet;
+  for(let i=0;i<235;i++){
+    const x=rand()*1152,y=rand()*756, radius=.2+rand()**6*3.6;
+    g.save();
+    g.globalAlpha=.13+rand()*.74;
+    g.translate(x,y);g.rotate(rand()*3.14);g.scale(1,.46+rand()*.7);
+    const glow = g.createRadialGradient(0,0,0,0,0,radius*4);
+    glow.addColorStop(0,'#fff2c8');
+    glow.addColorStop(.16,'#ffca7a8c');
+    glow.addColorStop(.34,'#ffa54038');
+    glow.addColorStop(1,'#e7933300');
+    g.fillStyle=glow;circle(g,0,0,radius*4);g.restore();
+  }
+  await sheet.save('cinders',85);
+}
+
+// Keep the HUD legible at a glance, with or without colour vision. The two
+// movements are deliberately different in silhouette. Brass covers the bezel.
+{
+  const card=paper(208,106,2),{g}=card;
+  for(const night of [false,true]){
+    const edge=night?'#c1dfee':'#ffd189',mid=night?'#779dbb':'#c79650';
+    g.save();g.translate(night?156:52,57);
+    for(const [r,c] of [[48,'#0d1113c9'],[46,mid],[44,'#1d1718'],[41,edge],[40,'#191816'],[37,'#0b1114']]){
+      g.fillStyle=c;circle(g,0,0,r);
+    }
+    g.strokeStyle=edge;g.lineWidth=2.6;g.beginPath();g.arc(-.5,-1,44.3,3.68,5.03);g.stroke();
+    for(let i=0;i<60;i++){
+      rule(g,i%5?mid:edge,i%5?.85:2,0,-39,0,i%5?-36:-32);
+      g.rotate(Math.PI/30);
+    }
+    g.fillStyle=edge;
+    if(night){
+      g.fill(new Path2D('M-5 -22A24 24 0 1 0 22 11A22 22 0 0 1-5 -22 M12 -21L14 -15L20 -13L14 -11L12 -5L10 -11L4 -13L10 -15Z'));
+    }else{
+      circle(g,0,0,12);
+      for(let i=0;i<12;i++){
+        g.fill(new Path2D(i%2?'M0 -25L2 -16L-2 -16Z':'M0 -29L3 -16L-3 -16Z'));
+        g.rotate(Math.PI/6);
+      }
+    }
+    g.fillStyle='#201817';g.fillRect(-8,-49,16,6);
+    g.fillStyle=mid;g.fillRect(-6,-51,12,5);
+    rule(g,edge,1,-6,-51,6,-51);
+    rule(g,'#b94325',3,9,38,5,46,-5,48,-15,44);
+    g.restore();
+  }
+  await card.save('hours',95);
+}
+{
+  const card=paper(56,64,2),{g}=card;
+  for(const [n,tint]of['#5c5146','#ffcd6b'].entries()){
+    g.save();g.translate(14+n*28,32);
+    const metal=g.createLinearGradient(-12,-26,12,15);
+    for(const [i,c]of['#462b19','#d59751','#ffe3a1','#674122','#dfac65','#291915'].entries())metal.addColorStop(i/5,c);
+    g.fillStyle='#121112';g.fill(new Path2D('M-11 -26L-7 -31H7L11 -26V27L7 30H-8L-11 26Z'));
+    g.fillStyle=tint;g.fillRect(-7,-18,14,36);
+    if(n){
+      g.fillStyle='#fff5c8';g.fillRect(-2,-14,4,28);
+      rule(g,'#fff6e2',1.8,-5,-15,-5,7);
+    }else{
+      rule(g,'#171310',3,6,-8,-2,-2,2,3,-7,10);
+    }
+    g.fillStyle=metal;
+    for(const y of[-27,17]){
+      g.fillRect(-10,y,20,10);
+      rule(g,'#231b17',1,-10,y+6,10,y+6);
+    }
+    g.restore();
+  }
+  await card.save('fuses',94);
+}
+
+// Knurled thumb wheels. Transparent centres keep sight lines through the pad.
+{
+  const wheel=paper(100,100,2), {g}=wheel;
+  g.save();g.translate(50,50);
+  const brass=g.createLinearGradient(-37,-44,32,45);
+  ['#6e3427','#fff6bc','#c3a675','#a88658','#efcb94','#754b39'].forEach((c,i)=>brass.addColorStop(i/5,c));
+  for(const [r,w,start,end] of [[48,1.6,0,6.28],[44,1,1.63,5.83],[42,2.2,-2.91,-1.42],[42,2,.34,1.51]]){
+    g.beginPath();g.arc(0,0,r,start,end);g.strokeStyle=brass;g.lineWidth=w;g.stroke();
+  }
+  for(let i=0;i<48;i++) {
+    rule(g,brass,i%4?1:2,0,-47,0,i%4?-44:-39);
+    g.rotate(Math.PI/24);
+  }
+  g.restore();
+  wear(wheel,.04,.69);
+  await wheel.save('thumbwheel',92);
 }

@@ -1,3 +1,4 @@
+import { installTimeOffice } from './3d/time-office.js';
 import {annexScore,replayAnnex,cancelAnnexReplay} from './backrooms.js';
 import {Art} from './art.js';
 import {Sound} from './audio.js';
@@ -76,10 +77,12 @@ function labels(){
  state.short=t.short[state.floor];
  state.shortZh=STORY.zh.short[state.floor];
  $('floor-label').textContent=state.backrooms?(zh?'档案附楼 / 后室':'RECORDS ANNEX / THE BACKROOMS'):`0${state.floor+1} / ${t.floors[state.floor]}${state.expanded?' · '+(state.sector+1)+'/6':''}`;
+ document.body.dataset.phase=state.night?'night':'day';
  $('phase-label').textContent=zh?(state.night?'夜 · 事故后 18:00':'日 · 事故前 17:59'):(state.night?'NIGHT · AFTER 18:00':'DAY · BEFORE 17:59');
  $('aside-copy').innerHTML=office?instruction(t.mourningHelp):state.expanded?instruction(t.relayHelp):(zh?'日：17:59 的记忆。夜：18:00 的废墟。':'Day: a memory. Night: what remained.');
  $('touch-lower-eyes').hidden=!office;
  $('office-gaze-control').hidden=!office;
+ $('pause-button').setAttribute('aria-label',zh?'暂停游戏':'Pause game');
  $('pause-button').disabled=state.mode!=='playing'&&state.mode!=='paused';
  $('sound').textContent=zh?(sound.muted?'声音关':'声音开'):(sound.muted?'SOUND OFF':'SOUND ON');
  $('sound').setAttribute('aria-pressed',String(sound.muted));
@@ -106,6 +109,8 @@ function controlLabels(){
  for(const button of document.querySelectorAll('.touch button'))button.setAttribute('aria-label',touchNames[button.dataset.action]);
  $('settings-open').textContent=zh?'设置':'Settings';
  $('settings-menu').textContent=zh?'设置':'Settings';
+ document.querySelector('.postcard .eyebrow').textContent=zh?'储物柜上的便签':'A NOTE ON YOUR LOCKER';
+ $('restart').textContent=zh?'重新开始本班次':'Restart shift';
  $('settings-title').textContent=zh?'设置':'Settings';
  $('settings-close').textContent=zh?'完成':'Done';
  $('settings-audio-title').textContent=zh?'声音与效果':'Sound & effects';
@@ -167,13 +172,15 @@ function focusPlayfield(){
   window.scrollBy(0,Math.round(frame.top+(frame.height-window.innerHeight)/2));
  }
 }
+let focusGeneration=0;
 async function activate(){
  if(starting)return;starting=true;
+ const focusAtStart=focusGeneration;
  const audioReady=sound.start().then(()=>true,()=>false);
  try{
   const updated=await reconcileSave();
   if(!await audioReady)notify(state.lang==='zh'?'音频暂不可用，仍可继续游戏。':'Audio unavailable; play can continue.',3);
-  if(document.hidden||document.querySelector('dialog[open]'))return;
+  if(focusGeneration!==focusAtStart||document.hidden||document.querySelector('dialog[open]'))return;
   if(state.mode==='won'){showVisits();return;}
   const from=state.mode;
   if(from==='paused')state.resume();else state.start();
@@ -279,6 +286,8 @@ async function showVisits(){
  const unlocked=Math.max(state.floor,state.events.includes('chapter-1-complete')?2:state.events.includes('chapter-0-complete')?1:0);
  function add(label,floor,sector,annex=false){
   const button=document.createElement('button');
+  button.dataset.chapterId=annex?'annex':['boiler','office','roof'][floor];
+  if(sector!=null&& !annex)button.classList.add('subchapter');
   button.textContent=label;
   button.onclick=()=>visitSection(floor,sector,annex);
   list.append(button);
@@ -293,16 +302,18 @@ async function showVisits(){
  const pastAnnex=state.floor===2||state.expanded&&(state.floor===1&&state.sector>2||state.progress.visitedSectors.includes('1/pantry'));
  if(pastAnnex||state.progress.finished||state.events.includes('backrooms-escaped')||state.events.includes('chapter-1-complete'))add(state.lang==='zh'?'↳ 后室 · 档案附楼':'↳ The Backrooms · Records Annex',1,state.expanded?2:undefined,true);
  $('visit-dialog').showModal();
+ list.querySelector('button')?.focus();
 }
 $('chapters').onclick=()=>{pause();showVisits();};$('visit-close').onclick=()=>{$('visit-dialog').close();};
 const volumeKeys=['master','music','sfx'];
 function syncAudioSettings(){
  for(const key of volumeKeys)$(`volume-${key}`).value=state.progress.settings[key];
+ document.documentElement.toggleAttribute('data-quiet-print',state.reducedEffects);
  $('reduced-effects').checked=state.reducedEffects;
  sound.setVolumes(state.progress.settings);
 }
 for(const key of volumeKeys){const slider=$(`volume-${key}`);slider.oninput=()=>{state.progress.settings[key]=Number(slider.value);sound.setVolumes(state.progress.settings);persist();};}
-$('reduced-effects').onchange=e=>{state.reducedEffects=e.target.checked;state.progress.settings.reducedEffects=state.reducedEffects;persist();};
+$('reduced-effects').onchange=e=>{state.reducedEffects=e.target.checked;document.documentElement.toggleAttribute('data-quiet-print',state.reducedEffects);state.progress.settings.reducedEffects=state.reducedEffects;persist();};
 function inputDown(source,action,repeat=false){
  if(action==='mute'){if(!repeat)toggleMute();return;}
  if(action==='journal'){if(!repeat)journal();return;}
@@ -320,6 +331,7 @@ function inputDown(source,action,repeat=false){
  if(heldInputs.has(source))return;
  const alreadyHeld=held(action);
  heldInputs.set(source,action);
+ if(action==='jump'&&!alreadyHeld)edges.release=false;
  if(!alreadyHeld&&(action==='jump'||action==='shift'||action==='interact'))edges[action]=true;
 }
 function inputUp(source){
@@ -368,9 +380,20 @@ for(const button of document.querySelectorAll('[data-action]')){
   inputUp(source);
  });
 }
-window.addEventListener('blur',()=>{pause();sound.setFocus(false);lastTime=null;accumulator=0;});window.addEventListener('focus',()=>sound.setFocus(!document.hidden));document.addEventListener('visibilitychange',()=>{sound.setFocus(!document.hidden);if(document.hidden)pause();lastTime=null;accumulator=0;});
+function loseFocus(){focusGeneration++;pause();sound.setFocus(false);lastTime=null;accumulator=0;}
+window.addEventListener('blur',loseFocus);
+window.addEventListener('focus',()=>sound.setFocus(!document.hidden));
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)loseFocus();
+ else {sound.setFocus(document.hasFocus());lastTime=null;accumulator=0;}
+});
+let storyPlaying=false;
 function frame(timestamp){const elapsed=lastTime==null?0:Math.min(.1,(timestamp-lastTime)/1000);lastTime=timestamp;
  if(state.mode==='playing'){accumulator+=elapsed;let ticks=0;while(accumulator>=FIXED_DT&&ticks++<12){const input={left:held('left'),right:held('right'),walk:held('walk'),...edges};edges={};state.step(input);drain();accumulator-=FIXED_DT;}}else accumulator=0;
+ if(storyPlaying!==Boolean(state.scene)){
+  storyPlaying=Boolean(state.scene);
+  document.body.toggleAttribute('data-story',storyPlaying);
+ }
  if(state.officeGuide)state.officeGuide.playing=state.mode==='playing'&&!state.backrooms&&Boolean(sound.isMourningPlaying?.('guide'));
  sound.setChase?.(annexScore(state));
  state.voiceCaption=state.mode==='playing' ? sound.voiceCaption?.(state.lang) : '';
@@ -381,3 +404,5 @@ touchMode.addEventListener('change',controlLabels);
 window.addEventListener('lastlightmobileplay',controlLabels);
 syncAudioSettings();controlLabels();showCard();requestAnimationFrame(frame);
 window.lastLight={snapshot:()=>({...state.snapshot(),difficulty:preferences.difficulty,warnings:loaded.warnings.slice(),audio:sound.ctx?{state:sound.ctx.state,muted:sound.muted,focus:sound.focus,phase:sound.night?'night':'day',voices:sound.voices,recentEffects:sound.audit.slice(-15)}:null})};
+
+installTimeOffice(document.querySelector('.title-actions'), $('visit-entries'));

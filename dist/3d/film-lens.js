@@ -20,6 +20,11 @@ const marks = {
   home:[[-.524,1.401,.783],[-.77,1.341,.773],[-.732,.885,.518],[-.735,.885,.517],28],
   time:[[-1.04,1.549,1.232],[-1.347,1.422,1.15],[-1.413,1.478,.274],[-1.449,1.523,.293],32],
   corrected:[[-1.678,1.139,.957],[-1.374,1.08,.933],[-1.415,1.096,.308],[-1.431,1.058,.311],24],
+  calls:[[-.112,.058,.484],[.055,.023,.46],[0,.018,.003],[0,.008,.008],37],
+  busy:[[.111,-.042,.456],[-.024,.005,.41],[.006,-.019,.016],[0,-.014,.018],44],
+  clear:[[-.087,-.051,.44],[.026,.011,.472],[-.006,-.019,.013],[0,-.011,.012],42],
+  waiting:[[1.9,14.85,-22.68],[2.62,16.71,-24.52],[2.537,17.625,-29],[2.537,17.625,-29],24],
+  dawn:[[2.62,16.71,-24.52],[.51,2.115,-7.56],[2.537,17.625,-29],[1.64,16.441,-29],38],
   street:[[-1.846,1.757,-5.4],[.51,2.115,-7.56],[1.135,13.11,-29],[1.64,16.441,-29],48]
 };
 const lastLight = [[1.9, 14.85, -22.68], [0.51, 2.115, -7.56], [2.537, 17.625, -29], [1.64, 16.441, -29], 24];
@@ -38,7 +43,7 @@ function portraitFocus(camera, head) {
 }
 export function setLens(camera, frame, aspect, head) {
   const { shot, travel, progress: p } = frame;
-  const missing = frame.street && !frame.complete;
+  const missing = shot === 'street' && !frame.complete;
   const u = missing ? (frame.reduced ? 0.13 : ease(0.28, 1.06, p)) : travel;
   const [from, to, a, b, angle] = missing ? lastLight : marks[shot];
   const fov = missing ? mix(angle, 48, u) : angle;
@@ -51,13 +56,19 @@ export function setLens(camera, frame, aspect, head) {
     target.lerp(pt.set(1.237 + 0.31 * p, 1.282, -2.591 + 5.96 * p), lead);
   }
   const wide = aspect >= 1;
-  if (!wide && frame.street) target.x += missing ? u : 1;
+  if (!wide && frame.street && shot !== 'waiting') target.x += missing ? u : 1;
+  if (frame.board) {
+    camera.position.y += 1.4;
+    target.y += 1.4;
+    camera.position.z += 1;
+    target.z += 1;
+  }
   camera.aspect = aspect;
   // Keep nameplate, title and clock within the centre-safe projection on a phone.
   // A narrow phone needs room for all four corners of the note and the
   // lunch pail handle. Don't widen the walking shots into a fisheye.
   const cap =
-    shot === 'home'
+    shot === 'home' || frame.board
       ? 3.12
       : ['take', 'kept', 'second', 'time', 'corrected', 'receipt'].includes(shot)
         ? 2.75

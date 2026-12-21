@@ -7,12 +7,12 @@ import {resolve, join, extname} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const root = resolve(process.env.TEST_DIST ?? 'dist');
-const out = resolve(process.env.EVIDENCE_DIR ?? 'docs/evidence/rc47/interface');
+const out = resolve(process.env.EVIDENCE_DIR ?? 'outputs/checks/interface');
 const editions = process.env.INTERFACE_EDITION ? [process.env.INTERFACE_EDITION] : ['3d', 'classic'];
 assert.ok(editions.every(edition => ['3d', 'classic'].includes(edition)), 'Unknown interface edition');
 await mkdir(out, {recursive:true});
 const profile = await mkdtemp(join(tmpdir(), 'last-light-interface-'));
-const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.m4a':'audio/mp4'};
+const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.m4a':'audio/mp4','.webp':'image/webp'};
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;
@@ -96,6 +96,94 @@ async function assertPointerTarget(selector) {
   return target;
 }
 
+async function press(code,vk) {
+  for (const type of ['keyDown','keyUp']) {
+    // Chrome activates a focused button on a carriage return keypress.
+    const text=code==='Enter' && type==='keyDown' ? '\r' : '';
+    await send('Input.dispatchKeyEvent',{type,code,key:code,windowsVirtualKeyCode:vk,text});
+  }
+}
+async function view(edition,language,width,height) {
+  const first=edition==='3d';
+  const menu=first?'.menu-actions':'.title-actions';
+  const id=[edition,language,width,height].join('-');
+  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await delay(160);
+  const home = await read(`(()=>{
+    const rect=e=>{
+      const {left,top,width,height}=e.getBoundingClientRect();
+      const hit=document.elementFromPoint(left+width/2,top+height/2);
+      return {id:e.id,left,top,width,height,clickable:e.contains(hit),extra:e.scrollWidth-e.clientWidth};
+    };
+    const surface=document.querySelector('${first?'#intro':'#overlay'}');
+    const selector='${menu} button,${menu} a,#language,#mute,#sound,.tools button';
+    return {
+      buttons:[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length).map(rect),
+      extraX:surface.scrollWidth-surface.clientWidth,
+      extraY:surface.scrollHeight-surface.clientHeight,
+      watch:getComputedStyle(document.querySelector('.relic')).backgroundImage.includes('watch.webp'),
+      artwork:[...document.querySelectorAll('.press,.cover-art')].every(e=>getComputedStyle(e).pointerEvents==='none')
+    };
+  })()`);
+  assert.ok(home.extraX<=1 && home.extraY<=1 && home.artwork && home.watch,id+JSON.stringify(home));
+  for (const b of home.buttons) {
+    assert.ok(b.left>=-1&&b.top>=-1&&b.left+b.width<=width+1&&b.top+b.height<=height+1&&
+      b.width>=40&&b.height>=40&&b.clickable&&b.extra<=1,id+JSON.stringify(b));
+  }
+  await press('Home',36);
+  assert.equal(await read('document.activeElement.id'),'start');
+  if(width===1440||width===390)await screenshot(id+'-home');
+  const checkPanels=[1440,390,844,320].includes(width);
+  const panels=[];
+  if (checkPanels) {
+    if (width===1440) {
+      const row=await read(`(()=>{const b=document.getElementById('play-mobile').getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2}})()`);
+      await send('Input.dispatchMouseEvent',{type:'mouseMoved',...row});
+      await until("document.getElementById('play-mobile').hasAttribute('data-hand')");
+      await press('ArrowUp',38);
+      assert.equal(await read('document.activeElement.id'),first?'classic-link':'play-3d');
+    }
+    await press('End',35);
+    assert.equal(await read('document.activeElement.id'),first?'settings-button':'settings-menu');
+    await press('Enter',13);
+    const dialog=first?'#panel':'#settings';
+    await until("document.querySelector('"+dialog+"').open");
+    for (const tab of ['difficulty','controls']) {
+      await click(dialog+' .player-settings-tab:'+(tab==='difficulty'?'first':'last')+'-child');
+      await delay(130);
+      const r=await read(`(()=>{
+        const e=document.querySelector('${dialog}'),box=e.getBoundingClientRect();
+        return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,extra:e.scrollWidth-e.clientWidth};
+      })()`);
+      panels.push({tab,...r});
+      assert.ok(r.left>=-1&&r.right<=width+1&&r.top>=-1&&r.bottom<=height+1&&r.extra<=1,id+JSON.stringify(r));
+      if(width===1440||width===390)await screenshot(id+'-'+tab);
+    }
+    await click(first?'#close-panel':'#settings-close');
+    await click(first?'#choose-chapter':'#chapters');
+    const book=first?'#chapter-picker':'#visit-dialog';
+    await until("document.querySelector('"+book+"').open");
+    const hand=()=>read("Array.from(document.querySelectorAll('dialog[open] [data-hand]'),el=>el.dataset.chapterId)");
+    await press('Home',36);
+    assert.deepEqual(await hand(),['boiler']);
+    if(first){
+      for(const chapter of ['office','crimson','annex','roof']){
+        await press('ArrowDown',40);
+        assert.deepEqual(await hand(),[chapter]);
+        if(width===1440&&language==='en')await screenshot(id+'-'+chapter);
+      }
+      await press('ArrowDown',40);
+      assert.deepEqual(await hand(),['boiler']);
+      await press('ArrowUp',38);
+      assert.deepEqual(await hand(),['roof']);
+    }
+    if(width===1440||width===390)await screenshot(id+'-chapter');
+    await click(first?'#chapter-close':'#visit-close');
+    await until("!document.querySelector('dialog[open]')");
+  }
+  checks.push({edition,language,width,height,home,panels});
+}
+
 async function verifyClassicLaunch(entry, launch, width, height) {
   // Unload first so an old page cannot save again after clearing the private
   // profile's authoritative IndexedDB slot and its localStorage mirror.
@@ -130,12 +218,20 @@ async function verifyClassicLaunch(entry, launch, width, height) {
   await until("window.lastLight.snapshot().mode==='paused'");
   const paused = await read(`(() => {
     const overlay = document.getElementById('overlay');
-    return {display: getComputedStyle(overlay).display,
+    const card = overlay.querySelector('.postcard');
+    const hasBar = node => ['auto','scroll'].includes(getComputedStyle(node).overflowX)
+        && node.scrollWidth > node.clientWidth;
+    return {display: getComputedStyle(overlay).display, horizontalBar:hasBar(card)||hasBar(overlay),
+      nestedScroll: getComputedStyle(card).overflowY !== 'visible',
       mode: overlay.dataset.mode, story: document.getElementById('card-copy').getClientRects().length};
   })()`);
   assert.notEqual(paused.display, 'none');
   assert.equal(paused.mode, 'paused');
+  assert.equal(paused.horizontalBar, false, 'The choice underline should not produce a scrollbar');
+  assert.equal(paused.nestedScroll, false, 'Short screens scroll as a single page');
   assert.ok(paused.story > 0, 'Pause narrative remains accessible');
+  for(const button of ['#start','#settings-menu','#journal','#chapters','#restart'])await assertPointerTarget(button);
+  await screenshot('classic-paused-' + launch + '-' + width);
   await click('#start');
   await until("window.lastLight.snapshot().mode==='playing'");
   await assertClassicOverlayHidden(launch + ' resumed ' + width);
@@ -182,22 +278,13 @@ try {
       assert.equal(after.time,before.time,'Menu preview must not advance gameplay');
       assert.notEqual(after.image,before.image,'Classic menu scenery must animate');
     }
-    for(const [width,height] of [[1440,900],[390,844],[844,390],[320,568]]) {
-      await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
-      await delay(180);
-      const menu=edition==='3d'?'.menu-actions':'.title-actions';
-      const layout=await read(`(()=>{const buttons=[...document.querySelectorAll('${menu} button,${menu} a')].filter(e=>e.getClientRects().length);return{viewport:innerWidth,width:document.documentElement.scrollWidth,buttons:buttons.map(e=>{const r=e.getBoundingClientRect();return{id:e.id,left:r.left,right:r.right,width:r.width,height:r.height}})}})()`);
-      assert.ok(layout.width<=width+1,JSON.stringify({edition,width,layout}));
-      for(const button of layout.buttons){assert.ok(button.left>=-1&&button.right<=width+1&&button.width>=44&&button.height>=40,JSON.stringify({edition,width,button}));}
-      await screenshot(edition+'-menu-'+width);
-      await click(edition==='3d'?'#settings-button':'#settings-menu');
-      const dialog=edition==='3d'?'#panel':'#settings';
-      await until(`document.querySelector('${dialog}').open`);
-      const panel=await read(`(()=>{const e=document.querySelector('${dialog}'),r=e.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,client:e.clientWidth,scroll:e.scrollWidth}})()`);
-      assert.ok(panel.left>=-1&&panel.right<=width+1&&panel.top>=-1&&panel.bottom<=height+1&&panel.scroll<=panel.client+1,JSON.stringify({edition,width,panel}));
-      await screenshot(edition+'-settings-'+width);
-      await click(edition==='3d'?'#close-panel':'#settings-close');
-      checks.push({edition,width,height,menu:layout.buttons,panel});
+    for(const language of ['en','zh']) {
+      if(!await read("document.documentElement.lang.startsWith('"+language+"')"))await click('#language');
+      await until("document.documentElement.lang.startsWith('"+language+"')");
+      for (const [width,height] of [[1440,900],[960,540],[320,568],[390,844],[844,390],
+          [568,320],[1280,640],[768,1024],[1024,768],[2560,1440]]) {
+        await view(edition,language,width,height);
+      }
     }
     if(edition==='classic') {
       for (const [width, height] of [[1440,900],[390,844],[844,390],[320,568]]) {

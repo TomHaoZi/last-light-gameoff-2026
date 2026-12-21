@@ -196,6 +196,16 @@ export function liftPortal(tile, face) {
   };
 }
 
+// Cover the sill AND the recess behind it. In the Annex the passenger can
+// back all the way past the leaves, not just stand on the door plane.
+export function occupiesLanding(lift, body, radius) {
+  if (!lift) return false;
+  const [dx, dz] = lift.face;
+  const x = body.x - lift.tileX, z = body.z - lift.tileZ;
+  return x*dx + z*dz >= LIFT_THRESHOLD_OFFSET - radius - .055 &&
+    Math.abs(x*dz - z*dx) <= .79 + radius;
+}
+
 export function arrivalLiftBlocks(lift, x, z, radius, opening = 0) {
   if (!lift) return false;
   const [dx, dz] = lift.face;

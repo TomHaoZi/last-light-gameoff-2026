@@ -332,6 +332,44 @@ export function lastWindow(a, t, full, power, quiet) {
   if (!quiet) shower(a, t, 0.97, 0, 241);
 }
 
+// Mechanical annunciator, drawn without the sprite sheet so the fallback
+// renderer can play the same insert while the sheet is unavailable.
+export function callInsert(a, pose, zh) {
+  a.rect(0, 0, 480, 270, BLACK);
+  plate(a, 49, 20, 382, 189, BRASS);
+  a.box(57, 27, 366, 174, OVERALL);
+  for (const side of [-1,1]) {
+    const x = 240 + side * 94, drop = side < 0 ? pose.left : pose.right;
+    for (const y of [40,186]) oval(a, 240 + side * 166, y, 4, 4, BRASS[1]);
+    a.box(x-61, 42, 122, 23, NOTE);
+    const name = side < 0 ? (zh ? '04  办公室' : '04  OFFICE') : (zh ? '03  档案室' : '03  FILES');
+    text(a, name, x, 58, 12, BLACK);
+    a.box(x-60, 71, 120, 37, IRON);
+    a.rect(x-55, 75, 110, 28, drop>.35 ? '#ffb64a' : BLACK);
+    for(let i=-3;i<=3;i++) a.rect(x+i*14,75,2,28,BRASS[3]);
+    if(drop) a.glow(x,89,79,39,'#ffbd50',.53*drop);
+    const h = Math.round(31 * Math.cos(drop*2.78));
+    a.box(x-57,105-Math.max(0,h),114,Math.max(3,Math.abs(h)),BRASS);
+    a.box(x-61,104,122,5,IRON);
+    for (const dx of [-20,20]) {
+      oval(a,x+dx,159,13,13,BRASS[1]);
+      oval(a,x+dx,159,9,9,BLACK);
+    }
+    line(a,x+side*20,159,x+side*45,224,BLACK,7);
+  }
+  oval(a,240,91,31,31,BRASS[2]);
+  oval(a,240,91,28,28,NOTE[1]);
+  for(let i=-4;i<=4;i++) oval(a,240+23*sin(i*.23),91-23*cos(i*.23),1,1,BLACK);
+  const angle=pose.needle*2-.92;
+  line(a,240,93,240+22*sin(angle),93-22*cos(angle),BLOOD[2],2);
+  oval(a,240,93,4,4,BLACK);
+  oval(a,240,158,13,13,BRASS[2]);
+  const y=178-41*pose.pull;
+  line(a,240,158,240,y,BRASS[0],6);
+  oval(a,240,y,10,9,BLACK);
+  oval(a,238,y-3,5,2,IRON[1]);
+}
+
 export function finalShift(a, world, scene, settled, silhouette) {
   if (!readySheet(a)) return false;
   const { time: t, beat } = scene,

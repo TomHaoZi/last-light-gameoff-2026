@@ -18,6 +18,7 @@ import { LIFT_RIDE_CUES, LIFT_WALK_STEPS, liftLandingPose } from './lift-ride.js
 import {
   arrivalLiftFor,
   arrivalLiftBlocks,
+  occupiesLanding,
   exitFacingYaw,
   floorById,
   floorForLevel,
@@ -170,6 +171,8 @@ export class Simulation3D {
     this.pendingTransit = transit;
     this.liftRide = {
       ...transit,
+      initialOpening: transit.source === 'arrival' && this.liftArrival
+        ? liftLandingPose(this.liftArrival, true).doorOpen : 0,
       elapsed: 0,
       swapped: false,
       stops: shaftFloorSequence(transit.from, transit.to),
@@ -206,7 +209,7 @@ export class Simulation3D {
       spawnYaw = this.arrivalLift.exitYaw ?? spawnYaw;
     }
     Object.assign(this, {
-      x: spawnX, z: spawnZ, y: 0, vy: 0, vx: 0, vz: 0,
+      x: spawnX, z: spawnZ, y: 0, vy: 0, vx: 0, vz: 0, airX: 0, airZ: 0,
       yaw: spawnYaw,
       pitch: 0, life: 'alive', lifeTimer: 0, hp: 3, shield: 0, hitTime: 0, grounded: true, coyote: .1,
       jumpBuffer: 0, moving: false, sprint: false, sprintExhausted: false, quiet: false, stamina: 1,
@@ -392,7 +395,7 @@ export class Simulation3D {
         : (this.progress.work[index] ?? []).includes(tile.key)));
   }
 
-  interact() {
+  interact(directory = false) {
     const target = this.getInteraction();
     if (!target) return;
     const { tile, id, type } = target;
@@ -412,14 +415,12 @@ export class Simulation3D {
       this.emit('sound',{name:'room-door',position:tile});
       return;
     }
-    if (type === 'arrival-lift') {
-      // Calling any floor from the landing opens the real cab directory. The
-      // ride only starts once a destination is pressed, so the lift never
-      // silently decides a floor for the player.
+    if (type === 'arrival-lift' || (directory && type === 'door' && nextStoryFloorId(this.floorId(), this.levels))) {
+      // On touch screens Use doubles as the exit lift's floor shortcut.
       this.activeLift = tile;
       this.emit('sound', { name: 'lift-call', position: tile });
-      this.emit('lift-panel', { source: 'arrival', floor: this.floorId(), tile });
-      return;
+      this.emit('lift-panel', { source: type === 'door' ? 'exit' : 'arrival', floor: this.floorId(), tile });
+      return true;
     }
     if (type === 'station') {
       if (this.completed.has(id)) return this.emit('notice', { id: 'workDone' });
@@ -658,10 +659,13 @@ export class Simulation3D {
     if (tile && tile.kind !== '#') this.visited.add(this.tileKey(tile));
     if (this.grounded && supported) this.coyote = .098;
     else this.coyote = Math.max(0, this.coyote - dt);
-    if (input.jump) this.jumpBuffer = .12;
-    else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    if (input.jump) {
+      this.jumpBuffer = .12;
+      this.bufferReleased = false;
+    } else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    if (input.release && this.jumpBuffer > 0) this.bufferReleased = true;
     if (this.jumpBuffer > 0 && this.coyote > 0) {
-      this.vy = JUMP_SPEED;
+      this.vy = this.bufferReleased ? 2.3 : JUMP_SPEED;
       this.jumpBuffer = 0;
       this.coyote = 0;
       this.grounded = false;
@@ -706,7 +710,12 @@ export class Simulation3D {
     if (this.roomDoors.length) advanceArchiveDoors(this.roomDoors,this,this.ghosts,dt);
     if (this.sceneDoors.length) advanceSceneDoors(this.sceneDoors,this,this.ghosts,dt);
     if (this.liftArrival) {
-      this.liftArrival.elapsed += dt;
+      // Hold an open landing, or smoothly reverse a closing one. Keep the
+      // rendered leaves and collision on the same clock until the sill clears.
+      const occupied = occupiesLanding(this.arrivalLift, this, PLAYER_RADIUS) ||
+        this.ghosts.some(g => g.active && occupiesLanding(this.arrivalLift, g, GHOST_RADIUS));
+      if (occupied) this.liftArrival.elapsed = Math.max(0, this.liftArrival.elapsed - dt);
+      else this.liftArrival.elapsed += dt;
       if (this.liftArrival.elapsed > 1.35) this.liftArrival = null;
     }
     if (this.liftRide) {
@@ -774,7 +783,7 @@ export class Simulation3D {
       this.emit('notice', { id: 'mourningArrival' });
     }
     if (input.shift) this.togglePhase();
-    if (input.interact) this.interact();
+    if (input.interact && this.interact(input.directory)) return 'lift-panel';
     if (this.departing) return;
     this.movement(input, dt);
     if (this.life !== 'alive') return;

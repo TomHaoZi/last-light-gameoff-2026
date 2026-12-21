@@ -1,5 +1,9 @@
 # Engineering / design decisions
 
+## 2026-12-21 · Give the switchboard its own musical voice
+
+Both editions share one original Web Audio patch. Bend only the musical resonators, never spoken words, footsteps or spatial danger cues. Use bounded ramps, no feedback loop, and reset the scheduler on return from a suspended tab. Keep pursuit and film cues independent. The 132-second example is an offline export, not an asset needed by the game.
+
 ## 2026-12-14 · Let the building tell the player what to do
 
 The time office uses the same 17:59 stamp on the title, the paper card and the final record. The active item is the part torn from the ticket. Keep visible names for 3D, Classic, mobile and settings in both languages. The background shows the running set, with the title blocking the left side only. The score and HUD belong to play. Hide their preview counterparts, then keep the dialogue and the control reminder legible together after starting.

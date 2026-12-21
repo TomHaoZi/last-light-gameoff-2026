@@ -10,16 +10,17 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
-SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js"}
+SHARED_RUNTIME = {"player-settings.js", "settings-panel.js", "player-settings.css", "mobile-play.js", "mobile-play.css", "save-slot.js", "switchboard.js"}
 HISTORIC_MODELS = {f"assets/creature/{name}.glb" for name in (
     "mourning-clerk", "mourning-clerk-human", "mourning-wings",
     "archive-nurse", "kuntilanak-merah", "archive-nurse-detailed", "late-worker", "hooded-horror-woman",
 )}
 HISTORIC_MODELS.update({"assets/janitor/janitor.glb", "assets/env/roof-strike-wrench.glb",
     "assets/env/station-pressure.glb", "assets/env/station-flow.glb", "assets/env/station-timeclock.glb"})
-DEVELOPMENT_FILES = {"nurse-review.html", "lift-review.html", "floor-art-review.html"}
+DEVELOPMENT_FILES = {"print/ticket.webp", "nurse-review.html", "lift-review.html", "floor-art-review.html"}
 REQUIRED_FILES = {
-    "time-office.css", "print/wordmark.webp", "print/ticket.webp", "print/time.webp", "print/linen.webp",
+    "time-office.css", "print/wordmark.webp", "print/hand.webp", "print/drybrush.webp",
+    "print/thumbwheel.webp", "print/hours.webp", "print/fuses.webp", "print/chapters.webp", "print/cinders.webp", "print/watch.webp", "print/title.webp", "time-office.js", "print/time.webp", "print/linen.webp",
     "door-topology.js", "annex-doorways.js", "building-lift.js", "lift-ride.js",
     "lift-passenger.js", "lift-cab.js", "blood-moon.js", "moon-state.js",
     "assets/creature/archive-nurse-rounds.glb", "lift-workshop.js", "shell-profiles.js", "service-equipment.js", "assets/env/service-equipment.glb", "assets/env/floor-wall-profiles.glb", "assets/env/passenger-lift-workshop.glb",
@@ -146,7 +147,8 @@ def collect_runtime():
     files["classic/backrooms-props.png"] = (dist / "backrooms-props.png").read_bytes()
     files["classic/classic-castings.png"] = (dist / "classic-castings.png").read_bytes()
     for entry, modules in {
-        "classic/audio.js": ("chase-score.js", "mourning-audio.js", "field-foley.js", "annex-calls.js"),
+        "classic/game.js": ("time-office.js",),
+        "classic/audio.js": ("west-line.js", "chase-score.js", "mourning-audio.js", "field-foley.js", "annex-calls.js"),
         "classic/backrooms.js": ("stride.js",),
         "classic/backrooms-art.js": ("mourning-audio.js",),
         "classic/classic-pursuer.js": ("stride.js", "annex-calls.js"),
@@ -171,6 +173,7 @@ def collect_runtime():
         ("index.html", "mobile-play.css"),
         ("game.js", "mobile-play.js"),
         ("save.js", "save-slot.js"),
+        ("last-minute.js", "switchboard.js"),
     ):
         parent = f"../{name}".encode()
         if files[scene_file].count(parent) != 1:
@@ -197,7 +200,7 @@ def collect_runtime():
         "status": "Release candidate. See the matching verification report for tested routes and devices.",
         "releaseNotes": "RELEASE_NOTES.md",
     }, indent=2) + "\n").encode("utf-8")
-    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc53.md").read_bytes()
+    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc55.md").read_bytes()
     return files
 
 

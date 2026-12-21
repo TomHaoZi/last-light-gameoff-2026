@@ -118,8 +118,10 @@ async function clearRoofGuard({snapshot,whenPlaying,hold,tap,quickAimYaw}, key, 
       'approach upper-corridor guard with a retreat margin', limit));
     state = await snapshot();
   }
-  if (key === '25/1' && range(state) > 3.5) {
-    await hold(['KeyD'], () => whenPlaying(s => range(s) <= 3.5 || s.x >= centre(25) - .9,
+  if (key === '25/1' && range(state) > 2.85) {
+    // The wind screen at 24/1–2 can keep the lookout out of sight even
+    // at 3.5 m. Step out into the clear lane, stopping early if it charges.
+    await hold(['KeyD'], () => whenPlaying(s => range(s) <= 2.85 || s.x >= centre(25) - .32,
       'approach outer lookout guard along supported night floor', 4000));
     state = await snapshot();
   }

@@ -1,30 +1,36 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## The last minute · HTML5 · 3.0.0-rc.53
+## West Line · HTML5 · 3.0.0-rc.55
 
-[Play on itch.io](https://tomhao.itch.io/last-light) · [Download RC53](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.53) · [Changes, tests and credits](docs/releases-rc53.md)
+[Play on itch.io](https://tomhao.itch.io/last-light) · [Download RC55](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.55) · [West Line, endings and checks](docs/releases-rc55.md) · [RC53 changes, tests and credits](docs/releases-rc53.md)
 
-![Gary turns back at the alarm](docs/evidence/rc53/turn.jpg)
+![A fire door opens inside Gary’s cracked pocket watch](docs/evidence/rc54/cover.jpg)
 
 The register says Gary left at 17:59. Who held the door open?
 
-Play in first person or choose **Play 2D** for the eighteen-section Classic route. Right-click to switch day and night. You can change that binding in Settings. The editions have independent saves. Both have a new opening and two closing sequences.
+**West Line / 西楼占线** is an original score for both editions. Listen to the pitch of the two ringing lines as you switch to night. 两条电话线，两个始终没接通的人。切到夜晚，听余音慢慢沉下去。
+
+Play in first person or choose **Play 2D** for the eighteen-section Classic route. Right-click to switch day and night. You can change that binding in Settings. The editions have independent saves. Both have an opening and two closing sequences. Use the mouse, touch or the arrow keys and Enter to choose where to begin.
 
 In first person, move with **WASD**, look with the **mouse**, jump with **Space** and interact with **E**. Listen for the gramophone on the office floor. The rule for the woman in the archive is different. Check the ceiling before you turn your back.
 
 登记簿上，Gary 在 17:59 离开了大楼。那扇门是谁撑住的？
 
-从首页进入 3D 第一人称版，或选择 **玩 2D 版** 进入十八段像素平台关卡。默认用鼠标右键切换昼夜，可以在设置中改键。两个版本独立存档，各有开场与两种结局。追逐时，听脚步声在障碍前停顿，再听它落地。切到 2D 就能看见身后那个人也在跨栏。
+从首页进入 3D 第一人称版，或选择 **玩 2D 版** 进入十八段像素平台关卡。默认用鼠标右键切换昼夜，可以在设置中改键。两个版本独立存档，各有开场与两种结局。用鼠标、触屏或方向键和回车选择入口。追逐时，听脚步声在障碍前停顿，再听它落地。切到 2D 就能看见身后那个人也在跨栏。
 
 3D 版用 **WASD** 移动，**鼠标** 转头，**空格** 跳跃，**E** 互动。进入办公楼层后，先听留声机。到了红色档案室，遇到的那个人有另一套规则。转身前，记得抬头看一眼。
 
 Watch the second hand in the time office. In the archive, look for [the watch pinned to the Clerk’s uniform](docs/evidence/rc53/watch.jpg). In the transfer hall, listen for the break in the footsteps before the pursuer lands. You can see that same jump from the side in Classic.
 
-RC53 includes editable Blender sets, fitted costumes and an animated hand rig. The game performs its scenes in real time. The torn timecard on the menu carries the same stamp as Gary’s. A shared clock drives the acting, piano, cello and sound cues. The films and game mix [human recordings and synthetic English dialogue](dist/3d/assets/dialogue/CREDITS.md) made with Qwen3-TTS stock voices. Both editions share one HTML5 download.
+The five [chapter illustrations](docs/evidence/rc54/office.jpg) give a clue about each room. During play, three glass fuses show health. Look for the sun or moon to check which side of the shift you’re on. Pause to see your current bindings.
+
+The game performs its scenes in real time. The source includes editable Blender sets, costumes and an animated hand rig. A shared clock drives the acting, piano, cello and sound cues. The films and game mix [human recordings and synthetic English dialogue](dist/3d/assets/dialogue/CREDITS.md) made with Qwen3-TTS stock voices. Both editions share one HTML5 download.
 
 <details>
 <summary>Previous releases and test reports · 历史版本与测试记录</summary>
+
+[RC53 opening, endings, character motion and sound](docs/releases-rc53.md)
 
 [RC52 model workshop and public build 2687141](docs/releases-rc52.md)
 
@@ -57,7 +63,7 @@ npm run package
 
 The live audio-automation regressions in `npm test` use an installed Chrome or Chromium. Set `CHROME` to its executable if it is outside the usual installation paths.
 
-`npm run package` builds both editions into one local HTML5 ZIP. It uses the current package version and leaves the historical jam archives intact. See the [release report](docs/releases-rc53.md) for the clean build and browser checks.
+`npm run package` builds both editions into one local HTML5 ZIP. It uses the current package version and leaves the historical jam archives intact. See the [release report](docs/releases-rc55.md) for the clean build and browser checks.
 
 - Right-click the game view or click the phase button to switch day and night. WASD moves, the mouse looks around, E interacts, Space jumps, Shift sprints, C walks quietly, J opens the journal, M mutes and Esc pauses. The first bridge exists at night. Starting or resuming captures the mouse. Esc pauses and releases it. On touch screens, drag the scene to look and tap the phase button to switch.
 - On desktop, press Enter to resume from pause. Set mouse sensitivity from 50% to 200% in Settings. If the browser releases the mouse, click the scene to capture it again. The browser's Escape shortcut also releases a captured mouse when you bind Pause to a different key.
@@ -70,6 +76,8 @@ The live audio-automation regressions in `npm test` use an installed Chrome or C
 - The title menu offers **Play 3D** and **Play 2D**. From the expanded pixel edition, select **Play 3D** on the title card to return. Each edition has its own save. With `npm start`, the 2D edition is also at the server root. The current trailer shows both editions.
 
 ### Settings in both editions
+
+Use **Home** or **End** to reach the first or last visible menu item. Up and Down wrap in the chapter list. **Play in Mobile** brings up touch controls for the edition you are in. In Classic, pause to change the language, restart or open the list of unlocked sections. The journal remains available on **J**.
 
 Open **Settings → Key bindings** from the title or pause screen. Select a slot and press a key or right-click to bind the mouse button. Right-click switches phase by default in both editions. Classic also accepts either Shift key. You can assign X in either edition. Each action can have up to three keys, and you can swap an occupied key or restore the defaults. The guide, interaction prompts and phase shortcut show your current bindings. Each edition saves its own keys in the browser. Touch controls keep their dedicated buttons.
 
@@ -155,7 +163,7 @@ The reproducible space audit uses the **actual archived local 4200/4550/4900 bas
 
 ## Earlier verification of the expanded 2D release
 
-For the combined RC53 package, use the [current report and reproduction commands](docs/releases-rc53.md). The following checks and package references describe the archived 2D build.
+For the combined RC55 package, use the [current report and reproduction commands](docs/releases-rc55.md). The following checks and package references describe the archived 2D build.
 
 Both **fresh-game → normal ending** and **fresh-game → complete ending** passed through real Chrome mouse/keyboard input, with **zero deaths in each run**. These were not coordinate/save-injected runs. A genuine completed browser profile was then reopened, revisited, switched to Chinese, journal-checked and reloaded successfully. Input/action logs, runtime hashes and real scene/ending screenshots are preserved in `docs/evidence/expanded/`.
 

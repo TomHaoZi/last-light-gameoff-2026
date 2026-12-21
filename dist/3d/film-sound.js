@@ -192,6 +192,12 @@ export function memoryMixer(sound) {
         noise(0.003, 0.081, 0.22, 3100, 1280, 2.8, left);
         tone(0.022, 518, 501, 0.174, 0.058, right);
         break;
+      case 'drop':
+        // Spring catch, then the two resonances of the brass annunciator.
+        noise(0, .045, .09, 2400, 710, 1.8, close);
+        ring(.04, 746, .036, .79, left);
+        ring(.117, 941, .026, .66, right);
+        break;
       case 'glass':
         // A muffled flat palm, two modes of the pane, then the catch
         // chattering as his fingers slip. Heard through the street rain.

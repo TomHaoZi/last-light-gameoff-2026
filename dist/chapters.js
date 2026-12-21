@@ -1,3 +1,4 @@
+import { callBack, noAnswer, together } from './switchboard.js';
 // Authored chapter spaces. Each plan is a 4-column / 6-storey building section,
 // not six copies of the old corridor. Letters select traversable room structures;
 // links place stairwells, and work changes the section's actual route machinery.
@@ -76,8 +77,8 @@ export const SCENES={
  evacuation:[['The emergency route drawing ends at a door that was marked sealed.','应急疏散图通向一扇被标成封死的门。'],['Gary’s pencil arrow points through it. Eli resets the exterior latch.','Gary 的铅笔箭头穿过了那扇门。Eli 复位楼外门闩。']],
  circuit:[['The lamp circuit is independent of the building’s main switch.','照明回路独立于大楼总闸。'],['Eli leaves the final choice at the exit: a lamp can stay on after everyone leaves.','Eli 把最后的选择留在出口：所有人离开后，灯也可以继续亮。']],
  'last-door':[['The shutters begin their closing cycle. A warning bell sounds before anything moves.','卷闸进入关闭周期。还没有东西靠近，预警铃先响了。'],['“Do not wait in the corridor. I have the release.”','“别在走廊里等。我握着放行柄。”'],['The exit is to the right. Run when you are ready.','出口在右边。准备好就走。']],
- 'ending-normal':[['Eli holds the door until the emergency latch catches.','Eli 扶着门，直到应急锁舌卡住。'],['Behind him, the building is quiet. The handover is complete, but one line remains uncertain.','身后的大楼安静了。班交完了，还有一行记录未能确认。'],['He goes home. The door does not lock behind him.','他回家了。身后的门没有锁上。']],
- 'ending-complete':[['Eli switches the exit lamp to its independent supply and holds the door.','Eli 把出口灯接到独立电源上，扶住门。'],['The waiting figures turn toward the light. One by one, they step outside.','等候的身影转向灯光。一个接一个，跨出门外。'],['Gary takes his lunchbox and comes last. Eli: “I am leaving you a door.”','Gary 拿起便当，最后走来。Eli：“我在给你留门。”'],['The corrected last page reads: EVERYONE HAS LEFT. The lamp stays on.','修正后的最后一页写着：所有人都已离开。灯仍亮着。']]
+ 'ending-normal':[['Eli holds the door until the emergency latch catches.','Eli 扶着门，直到应急锁舌卡住。'],['Behind him, the building is quiet. The handover is complete, but one line remains uncertain.','身后的大楼安静了。班交完了，还有一行记录未能确认。'],callBack,noAnswer,['18:01. One high window stays lit. Eli takes his key home.', '18:01。高处还有一扇窗亮着。伊莱把钥匙带回了家。']],
+ 'ending-complete':[['Eli switches the exit lamp to its independent supply and holds the door.','Eli 把出口灯接到独立电源上，扶住门。'],['The sisters leave the office and the archive. The others follow them out.','姐妹俩离开办公室和档案室。其他人跟着她们走了出去。'],['Gary takes his lunchbox and comes last. Eli: “I am leaving you a door.”','Gary 拿起便当，最后走来。Eli：“我在给你留门。”'],callBack,together,['The corrected last page reads: EVERYONE HAS LEFT. The lamp stays on.','修正后的最后一页写着：所有人都已离开。灯仍亮着。']]
 };
 export const SECTOR_WIDTH=1920,SECTOR_HEIGHT=1620;
 export function tilePosition(col,row){return {x:col*480+30,y:row*270+228};}
