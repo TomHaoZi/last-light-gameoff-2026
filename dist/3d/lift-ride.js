@@ -95,6 +95,18 @@ export function liftRidePose(ride, reduced = false) {
     cabRoll = Math.sin(t * 23) * 0.0032 * runEnvelope;
   }
 
+  // Taking control cancels the scripted turn, glance and walk-out, not
+  // the acceleration of the car. Keep the same frame through a floor swap.
+  const passenger=ride.passenger;
+  if(passenger){
+    localYaw=passenger.yaw;
+    cabPitch=passenger.pitch;
+    cabRoll=0;
+    if(t>=.76){
+      localZ=passenger.z;
+      walkBob=reduced?0:passenger.bob;
+    }
+  }
   const shaftScroll = (up ? 1 : -1) * moveProgress * Math.max(4, stops.length * 1.6);
   // The stage swap happens behind the closed doors at 1.52 s. Dim the cab
   // through that seam so the one frame where the new floor is built reads as
@@ -104,6 +116,7 @@ export function liftRidePose(ride, reduced = false) {
   return {
     phase: t < 0.96 ? 'enter' : t < LIFT_SWAP_TIME ? 'close' : t < LIFT_REOPEN_TIME ? 'move' : 'exit',
     doorOpen,
+    localX: passenger?.x ?? 0,
     localZ,
     localYaw,
     walkBob,

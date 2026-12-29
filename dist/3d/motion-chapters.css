@@ -1,0 +1,118 @@
+/* 17:59 • chapter register. The hand belongs to time-office.js; focus,
+   pointer and touch all index the same plate, including classic subchapters. */
+dialog:is(#chapter-picker, #visit-dialog) {
+  --ll-ch-frame: 0%;
+  --ll-ch-stop: -60deg;
+  --ll-ch-exposure: ll-ch-boiler;
+  --ll-ch-feed: 210ms;
+  --ll-ch-right: 7vw;
+  --ll-ch-size: min(41vw, 65dvh, max(0px, 85vw - 30rem));
+  scroll-padding-block: .5rem;
+
+  &:has([data-hand][data-chapter-id=office]) {
+    --ll-ch-frame: 25%; --ll-ch-stop: -30deg; --ll-ch-exposure: ll-ch-office;
+  }
+  &:has([data-hand][data-chapter-id=crimson]) {
+    --ll-ch-frame: 50%; --ll-ch-stop: 0deg; --ll-ch-exposure: ll-ch-crimson;
+  }
+  &:has([data-hand][data-chapter-id=annex]) {
+    --ll-ch-frame: 75%; --ll-ch-stop: 30deg; --ll-ch-exposure: ll-ch-annex;
+  }
+  &:has([data-hand][data-chapter-id=roof]) {
+    --ll-ch-frame: 100%; --ll-ch-stop: 60deg; --ll-ch-exposure: ll-ch-roof;
+  }
+}
+
+@media (max-width: 990px) {
+  dialog:is(#chapter-picker, #visit-dialog) {
+    --ll-ch-right: 1vw;
+    --ll-ch-size: min(39vw, 65dvh, max(0px, 91vw - 30rem));
+  }
+}
+
+/* The print, exposure and index share the viewport, not the scrolling page.
+   The five stops land on the existing major ticks of the engraved dial. */
+@media (width > 700px) {
+  dialog:is(#chapter-picker, #visit-dialog) {
+    &::after, &::before, & > :is(#chapter-list, #visit-entries)::before {
+      position: fixed;
+      inset: 50% var(--ll-ch-right) auto auto;
+      width: var(--ll-ch-size);
+      aspect-ratio: 1;
+      transform: translateY(-50%) rotate(3deg);
+      pointer-events: none;
+    }
+    &::before {
+      content: "";
+      z-index: 2;
+      transform: translateY(-50%) rotate(calc(3deg + var(--ll-ch-stop)));
+      clip-path: polygon(47.7% 0, 52.3% 0, 52.3% 1.7%, 50% 6.5%, 47.7% 1.7%);
+      background: linear-gradient(90deg, #101819 48%, #e2b779 48% 49.7%,
+        #f4e8d0 49.7% 50%, #e2b779 50% 50.4%, #a23d2a 50.4% 52%, #101819 52%);
+    }
+  }
+}
+
+/* Keep the dry brush behind the type. In particular, never move the button
+   under the pointer, or leave two strokes visible during key repeat. */
+:is(#chapter-picker, #visit-dialog) > :is(#chapter-list, #visit-entries) > button {
+  isolation: isolate;
+  transition: none;
+  overflow-wrap: anywhere;
+  &::before, &::after { pointer-events: none; }
+  &::before { transition: none; }
+  &[data-hand] { color: #ffe3aa; }
+  &:focus-visible {
+    outline: 1px solid #94bdb4;
+    outline-offset: -1px;
+    text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-quiet-print]) dialog:is(#chapter-picker, #visit-dialog)[open] {
+    & > :is(#chapter-list, #visit-entries) > button[data-hand]::before {
+      animation: ll-ch-ink 155ms cubic-bezier(.18,.7,.26,1);
+    }
+
+    @media (width > 700px) {
+      &::before {
+        transition: transform var(--ll-ch-feed) cubic-bezier(.23,.79,.34,1.09);
+      }
+      /* Hold the old frame until the iris covers it. A zero-duration swap
+         never passes through unrelated cells of the five-up sprite. */
+      &::after { transition: background-position 0s linear var(--ll-ch-feed); }
+      & > :is(#chapter-list, #visit-entries)::before {
+        content: "";
+        z-index: 1;
+        visibility: hidden;
+        background: url("print/chapters.webp") var(--ll-ch-frame) center / 500% 100% no-repeat;
+        clip-path: circle(71%);
+        animation: var(--ll-ch-exposure) var(--ll-ch-feed) cubic-bezier(.26,.55,.36,1);
+      }
+    }
+
+    @media (max-width: 700px) {
+      & > :is(#chapter-list, #visit-entries) > button[data-hand]:not(.subchapter)::after {
+        animation: ll-ch-seat var(--ll-ch-feed) ease-out;
+      }
+    }
+  }
+}
+
+/* Changing name re-exposes a plate, but moving within the same chapter does
+   not. Visibility interpolates to hidden only at the end of the exposure. */
+@keyframes ll-ch-boiler  { from { visibility: visible; clip-path: circle(0%); } }
+@keyframes ll-ch-office  { from { visibility: visible; clip-path: circle(0%); } }
+@keyframes ll-ch-crimson { from { visibility: visible; clip-path: circle(0%); } }
+@keyframes ll-ch-annex   { from { visibility: visible; clip-path: circle(0%); } }
+@keyframes ll-ch-roof    { from { visibility: visible; clip-path: circle(0%); } }
+@keyframes ll-ch-ink {
+  from { clip-path: polygon(0 0, 12% 0, 6% 100%, 0 100%); }
+  to   { clip-path: polygon(0 0, 106% 0, 100% 100%, 0 100%); }
+}
+@keyframes ll-ch-seat {
+  from { transform: translateY(-50%) rotate(-10deg); }
+  76%  { transform: translateY(-50%) rotate(1.5deg); }
+  to   { transform: translateY(-50%); }
+}

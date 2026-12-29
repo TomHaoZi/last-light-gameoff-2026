@@ -116,6 +116,10 @@ const CHAPTER_RECORDINGS = [
   ['circuit', 'farewell', 'recovered', 'doors', 'roofGuide']
 ];
 
+// Tape playback reads the same takes and subtitle cuts without consuming gameplay cues.
+export function tapeLine(id) { return LINES[id]; }
+
+const isFilm = cue => cue.id.startsWith('film-');
 const isTransient = line => line.channel === 'clerk' || line.channel === 'warning' || line.at != null;
 
 export class Dialogue {
@@ -147,19 +151,29 @@ export class Dialogue {
 
   setLanguage(language) {
     this.language = language === 'zh' ? 1 : 0;
-    if (this.active?.shown) this.show(this.active);
+    if (this.active?.startedAt != null) this.setCaptionText(this.active);
   }
 
-  show(entry) {
+  setCaptionText(entry) {
     const { line } = entry;
     this.speaker.textContent = line.speaker[this.language];
     const words = entry.secondCaption ? line.next.words : line.words;
     this.words.textContent = words[this.language];
-    this.caption.hidden = false;
+  }
+
+  leaveScene() {
+    // Office, red archive and pursuit share a level index, not a soundscape.
+    // Keep the shift's heard set and any separately directed film playback.
+    this.queue = this.queue.filter(isFilm);
+    if (this.active && !isFilm(this.active)) this.clearActive();
+    this.lastClerkVoice = this.lastWarning = -Infinity;
+    void this.next();
   }
 
   onGameEvent(event, state) {
     const floor = state.levelIndex;
+    if (event.type === 'chapter' || event.type === 'backrooms' || event.type === 'death' ||
+        (event.type === 'sound' && event.name === 'lift-travel')) this.leaveScene();
     if (event.type === 'clerk-voice') {
       const now = state.time;
       if (this.paused || this.heard.has(heardKey(event.id))) return;
@@ -178,10 +192,15 @@ export class Dialogue {
     } else if (event.type === 'mourning-guide') {
       this.play('mourningGuide', { repeat: Boolean(event.manual), position: event.position });
     } else if (event.type === 'mourning-glance') {
+      if (this.paused) return;
       const now = state.time ?? performance.now() / 1000;
       if (now < this.lastWarning || now - this.lastWarning >= 7) {
         this.lastWarning = now;
-        this.play(warningIds[this.warningIndex++ % warningIds.length], { repeat: true, urgent: true });
+        this.play(warningIds[this.warningIndex++ % warningIds.length], {
+          repeat: true, urgent: true,
+          // A slow first decode must not shout after the player looked away.
+          canStart: () => state.watching !== false && (state.time ?? performance.now() / 1000) - now < .6
+        });
       }
     } else if (event.type === 'chapter') {
       this.preload(CHAPTER_RECORDINGS[floor]);
@@ -209,6 +228,8 @@ export class Dialogue {
   }
 
   followTransfer(run) {
+    // Chase frames bypass onGameEvent, including the entry into the annex.
+    if (run && this.transferTime == null) this.leaveScene();
     this.transferTime = run?.elapsed;
     const line = run && handoverAt(run.elapsed);
     if (line === this.transmission) return;
@@ -231,6 +252,7 @@ export class Dialogue {
       // A warning must stay current. An initial manual recording can be
       // replayed from its prop, and an old combat warning should never queue.
       this.clearActive();
+      this.queue = this.queue.filter(pending => !isTransient(pending.line));
       this.queue.unshift(cue);
     } else {
       this.queue.push(cue);
@@ -238,55 +260,76 @@ export class Dialogue {
     void this.next();
   }
 
+  async bufferFor(id) {
+    const line = LINES[id], context = this.sound.context;
+    if (!context || !line) return null;
+    this.preload([id]);
+    const file = line.recording ?? (line.stem ? fileForVoice(line) : id);
+    try {
+      if (!this.decoded.has(file)) {
+        this.decoded.set(file, this.files.get(file).then(bytes => bytes && context.decodeAudioData(bytes.slice(0))));
+      }
+      return await this.decoded.get(file);
+    } catch {
+      this.decoded.delete(file);
+      return null;
+    }
+  }
+
   async next() {
     if (this.paused || this.active || !this.queue.length) return;
     const entry = this.queue.shift();
     const { id, line, offset } = entry;
-    this.preload([id]);
     this.active = entry;
-    const file = line.recording ?? (line.stem ? fileForVoice(line) : id);
     const context = this.sound.context;
-    let buffer;
-    if (context) {
-      try {
-        if (!this.decoded.has(file)) {
-          this.decoded.set(file, this.files.get(file).then(bytes => bytes && context.decodeAudioData(bytes.slice(0))));
-        }
-        buffer = await this.decoded.get(file);
-      } catch {
-        this.decoded.delete(file);
-      }
-    }
+    const buffer = context ? await this.bufferFor(id) : null;
     if (this.active !== entry) return;
     if (entry.canStart && !entry.canStart()) {
       this.active = null;
       return this.next();
     }
     entry.source = buffer ? this.sound.playDialogue(buffer, line.channel, entry.position, offset) : null;
-    entry.startedAt = entry.source ? this.sound.dialogueStartedAt ?? context.currentTime : performance.now() / 1000;
+    // Measure all cuts from the scheduled first sample, not decode completion.
+    // Silent playback has no mixer lead and uses a monotonic wall clock instead.
+    entry.clock = entry.source ? () => context.currentTime : () => performance.now() / 1000;
+    entry.startedAt = entry.source ? this.sound.dialogueStartedAt ?? entry.clock() : entry.clock();
+    const lead = entry.startedAt - entry.clock();
+    const delay = at => Math.max(0, Math.round((lead + at - offset) * 1000));
+    const finish = () => {
+      if (this.active !== entry) return;
+      this.heard.add(entry.key);
+      this.clearActive();
+      void this.next();
+    };
     entry.source?.addEventListener('ended', () => {
       if (this.active !== entry) return;
       entry.source = null;
       this.heard.add(entry.key);
+      if (isTransient(line)) {
+        clearTimeout(entry.startTimer);
+        this.caption.hidden = true;
+        if (line.channel === 'warning') finish();
+      }
     }, { once: true });
-    entry.shown = true;
-    entry.secondCaption = line.next && offset >= line.next.at;
-    this.show(entry);
+    // Prepare the localized text now, but reveal it only when the source starts.
+    entry.secondCaption = line.next && offset + Math.max(0, -lead) >= line.next.at;
+    this.setCaptionText(entry);
+    if (lead > 0) {
+      this.caption.hidden = true;
+      entry.startTimer = setTimeout(() => {
+        if (this.active === entry) this.caption.hidden = false;
+      }, delay(offset));
+    } else this.caption.hidden = false;
     if (line.next && !entry.secondCaption) {
       entry.captionTimer = setTimeout(() => {
         if (this.active !== entry) return;
         entry.secondCaption = true;
-        this.show(entry);
-      }, (line.next.at - offset) * 1000);
+        this.setCaptionText(entry);
+      }, delay(line.next.at));
     }
-    const visibleFor = line.channel === 'warning' ? 1.20 : Math.max(2.15, (buffer?.duration ?? line.seconds) + .45);
-    entry.timer = setTimeout(() => {
-      if (this.active !== entry) return;
-      this.heard.add(entry.key);
-      this.active = null;
-      this.caption.hidden = true;
-      void this.next();
-    }, Math.max(0, visibleFor - offset) * 1000);
+    const duration = buffer?.duration ?? line.seconds;
+    const visibleFor = line.channel === 'warning' ? 1.20 : isTransient(line) ? duration + .12 : Math.max(2.15, duration + .45);
+    entry.timer = setTimeout(finish, delay(visibleFor));
   }
 
   pause() {
@@ -294,12 +337,11 @@ export class Dialogue {
     this.queue = this.queue.filter(cue => !isTransient(cue.line));
     const entry = this.active;
     if (entry && !isTransient(entry.line) && !this.heard.has(entry.key)) {
-      const { id, key, line, position, startedAt } = entry;
-      const now = entry.source ? this.sound.context.currentTime : performance.now() / 1000;
-      const elapsed = startedAt == null ? 0 : Math.max(0, now - startedAt);
+      const { id, key, line, position, canStart, startedAt } = entry;
+      const elapsed = startedAt == null ? 0 : Math.max(0, entry.clock() - startedAt);
       // A fresh entry keeps a pending decode or 'ended' event from the old
       // source from taking ownership of the resumed subtitles.
-      this.queue.unshift({ id, key, line, position, offset: entry.offset + elapsed });
+      this.queue.unshift({ id, key, line, position, canStart, offset: entry.offset + elapsed });
     }
     this.clearActive();
   }
@@ -314,6 +356,7 @@ export class Dialogue {
     this.active = null;
     if (entry) {
       clearTimeout(entry.timer);
+      clearTimeout(entry.startTimer);
       clearTimeout(entry.captionTimer);
       if (entry.source) this.sound.stopDialogue(entry.source);
     }
@@ -328,6 +371,7 @@ export class Dialogue {
   reset() {
     this.stop();
     this.heard.clear();
+    this.transferTime = undefined;
     this.transmission = null;
     this.warningIndex = 0;
     this.lastClerkVoice = this.lastWarning = -Infinity;

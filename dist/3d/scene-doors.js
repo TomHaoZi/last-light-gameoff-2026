@@ -24,8 +24,10 @@ export const SCENE_DOOR_SPECS = Object.freeze({
   office: [
     {
       id: 'oral-wing',
-      col: 4,
-      row: 5,
+      col: 2,
+      row: 4,
+      aperture: true, span: .72, wallSpan: TILE * 1.5,
+      title: ['Oral history', '口述史访谈区'],
       axis: 'ns',
       finish: 'wood',
       initial: false,
@@ -38,6 +40,8 @@ export const SCENE_DOOR_SPECS = Object.freeze({
       id: 'file-crossing',
       col: 18,
       row: 12,
+      aperture: true, span: .72, wallSpan: TILE / 2,
+      title: ['File landing', '档案连桥'],
       axis: 'ns',
       finish: 'wood',
       initial: true,
@@ -45,10 +49,12 @@ export const SCENE_DOOR_SPECS = Object.freeze({
     },
     {
       id: 'lunch-hatch',
-      col: 5,
-      row: 6,
-      axis: 'ew',
-      finish: 'wood',
+      col: 19,
+      row: 4,
+      x: 20 * TILE, span: TILE,
+      title: ['Personnel records', '人事档案区'],
+      axis: 'ns',
+      finish: 'shutter',
       initial: true,
       story: null,
     },
@@ -143,8 +149,8 @@ export function sceneGateOccludes(doors, a, b, eye = 1.66, target = 1.32) {
       if (t <= 0.0001 || t >= 0.9999) continue;
       const z = a.z + dz * t;
       const h = eye + (target - eye) * t;
-      if (h >= .12 && h <= 2.44 && (sceneFrameBlocks(door, door.x, z, 0) ||
-        door.progress < OPEN_THRESHOLD && Math.abs(z - door.z) < (door.span ?? TILE / 2))) return true;
+      if (h >= 0 && h <= 3.28 && (sceneFrameBlocks(door, door.x, z, 0) ||
+        (h >= 2.44 || door.progress < OPEN_THRESHOLD) && Math.abs(z - door.z) < (door.span ?? TILE / 2))) return true;
     } else {
       const denom = dz;
       if (Math.abs(denom) < 0.0001) continue;
@@ -152,8 +158,8 @@ export function sceneGateOccludes(doors, a, b, eye = 1.66, target = 1.32) {
       if (t <= 0.0001 || t >= 0.9999) continue;
       const x = a.x + dx * t;
       const h = eye + (target - eye) * t;
-      if (h >= .12 && h <= 2.44 && (sceneFrameBlocks(door, x, door.z, 0) ||
-        door.progress < OPEN_THRESHOLD && Math.abs(x - door.x) < (door.span ?? TILE / 2))) return true;
+      if (h >= 0 && h <= 3.28 && (sceneFrameBlocks(door, x, door.z, 0) ||
+        (h >= 2.44 || door.progress < OPEN_THRESHOLD) && Math.abs(x - door.x) < (door.span ?? TILE / 2))) return true;
     }
   }
   return false;

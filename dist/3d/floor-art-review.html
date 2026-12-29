@@ -10,7 +10,9 @@ function frame(){if(!s)return; const id=$('floor').value,view=$('view').value;s.
  let target=null,preferred=null,lookY=1.1,subject='入口';
  if(view==='fitting'){
   const key=fixtures[id];const o=key&&v.stage.getObjectByName('Architecture: '+key);const inst=o?.children.find(c=>c.isInstancedMesh);
-  if(inst){const matrix=new Matrix4();inst.getMatrixAt(0,matrix);const origin=new Vector3().setFromMatrixPosition(matrix);const look=new Vector3(0,0,1).transformDirection(matrix);target=origin;preferred=new Vector3(-look.x,0,-look.z);lookY=id==='boiler'?2.17:id==='roof'?.66:1.08;subject=key;}
+  // Keep the original typing-pool sightline even after the bureau moves.
+  if(id==='office'){const r=s.map.rooms.find(r=>r.title[0]==='Typing pool'),d=s.map.doorways.find(d=>d.id===r.id);target={x:d.x+2.4,z:r.fit.z+.25};preferred={x:0,z:1};lookY=1.08;subject='Typing pool';}
+  else if(inst){const matrix=new Matrix4();inst.getMatrixAt(0,matrix);const origin=new Vector3().setFromMatrixPosition(matrix);const look=new Vector3(0,0,1).transformDirection(matrix);target=origin;preferred=new Vector3(-look.x,0,-look.z);lookY=id==='boiler'?2.17:id==='roof'?.66:1.08;subject=key;}
   else if(id==='annex'){const room=s.sceneDoors[0];if(room){target={x:room.x,z:room.z};subject='中转侧室';}}
  }else if(view==='door'){const d=s.sceneDoors[0];if(d){const h=v.sceneDoorHolders?.[0];target=h?.getWorldPosition(new Vector3());subject='双面门';}}
  else if(view==='actor'){const g=s.ghosts.find(g=>g.phase==='both'||g.phase===(s.night?'night':'day'))??s.ghosts[0];if(g){target=g;lookY=(g.y??0)+1.31;subject='角色';}}

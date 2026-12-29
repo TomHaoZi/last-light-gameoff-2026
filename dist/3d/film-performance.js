@@ -120,6 +120,35 @@ const handleQ = new Q(),
   tilt = new Q(),
   Z = new V(0, 0, 1);
 const fingerFit = [-0.264, 0.135, 0.174, -0.128];
+
+// Shape the breath above the shoulders only. The spine still carries the
+// original stride and reach, even while the pail is taking weight.
+function garyReaction(frame, breath) {
+  const t = frame.time;
+  if (frame.intro) {
+    // Catch the sound, then hang on the look back. The chin only sets
+    // after the eyes break away towards the bar.
+    const listen = gate(t, 7.69, 7.98, 8.13, 8.43);
+    const held = gate(t, 7.73, 8.04, 8.56, 9.18);
+    const commit = gate(t, 8.72, 8.99, 9.09, 9.46);
+    return {
+      breath: mix(breath, -0.72, held),
+      pitch: -0.044 * listen + 0.092 * commit,
+      turn: 0.137 * listen - 0.075 * commit,
+      tilt: -0.062 * held
+    };
+  }
+  // “You came back.” Find her before the body straightens. Let the
+  // existing nod carry the exhale, with the tilt lingering past the blink.
+  const find = gate(t, 8.51, 8.94, 9.09, 9.62);
+  const soften = gate(t, 8.97, 9.51, 9.74, 10.4);
+  return {
+    breath: mix(breath, -0.88 + 1.38 * soften, gate(t, 8.48, 8.8, 9.64, 10.39)),
+    pitch: -0.092 * find,
+    turn: 0.154 * find,
+    tilt: -0.067 * soften
+  };
+}
 function posePerson(actor, p, frame, props, link) {
   const { torso, hips, rest, neck, head, sides, index, group, height, coat } = actor;
   const t = frame.time;
@@ -154,16 +183,18 @@ function posePerson(actor, p, frame, props, link) {
     -0.115 * cos(beat) * walk + glance * 0.323,
     -0.036 * sin(beat) * walk + 0.126 * bend
   );
+  const reaction = index === 0 && (frame.intro || frame.complete) ? garyReaction(frame, breath) : null;
+  const upperBreath = reaction ? mix(breath, reaction.breath, lean) : breath;
   neck.rotation.set(
-    -0.046 * walk + 0.28 * bend + 0.024 * breath,
-    -0.13 * reach + glance * 0.69 - 0.34 * signal,
+    -0.046 * walk + 0.28 * bend + 0.024 * upperBreath,
+    -0.13 * reach + glance * 0.69 - 0.34 * signal + lean * (reaction?.turn ?? 0),
     glance * 0.12 - 0.11 * signal
   );
   const nod = actor.express(frame, glance, bend, breath);
   head.rotation.set(
-    0.025 * breath + 0.103 * nod - 0.061 * reach + 0.209 * pane,
+    0.025 * upperBreath + 0.103 * nod - 0.061 * reach + 0.209 * pane + lean * (reaction?.pitch ?? 0),
     (coat ? 0.7 : 0.12) * glance,
-    0.027 * nod - 0.063 * pane + (coat ? 0.103 * glance : 0)
+    0.027 * nod - 0.063 * pane + (coat ? 0.103 * glance : 0) + lean * (reaction?.tilt ?? 0)
   );
   if (actor.tail)
     actor.tail.rotation.set(

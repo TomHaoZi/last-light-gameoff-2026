@@ -1,5 +1,6 @@
 """Build the combined first-person and Classic HTML5 archive for itch.io."""
 
+import argparse
 import hashlib
 import json
 import subprocess
@@ -29,6 +30,7 @@ REQUIRED_FILES = {
     "inertia.js", "scene-doors.js", "scene-door-presentation.js", "sourced-doors.js",
     "assets/env/fire-shutter.glb", "assets/surfaces/door-wood-color.jpg",
     "assets/surfaces/door-wood-normal.jpg", "assets/surfaces/door-wood-rough.jpg",
+    "print/return-air.svg", "duct-audio.js", "duct-gallery.js", "duct-spider.js", "duct-press.js", "duct-surfaces.js", "duct-run.js", "duct-hud.js", "duct-scene.js", "duct-lens.js", "classic/duct-art.js", "motion-duct.css",
     "index.html", "style.css", "game.js", "visual.js", "audio.js", "levels.js", "mobile-hud.js", "creature-pressure.js", "wound-finish.js",
     "shift-cinematics.js", "dressing-visibility.js", "classic/cinematic-art.js",
     "archive-access.js", "render-resolution.js", "camera-motion.js", "secondary-motion.js", "story-records.js", "assets/env/threshold-detail-rc46.glb",
@@ -147,10 +149,14 @@ def collect_runtime():
     files["classic/backrooms-props.png"] = (dist / "backrooms-props.png").read_bytes()
     files["classic/classic-castings.png"] = (dist / "classic-castings.png").read_bytes()
     for entry, modules in {
-        "classic/game.js": ("time-office.js",),
+        "classic/game.js": ("time-office.js", "carbon-copy.js", "duct-hud.js", "duct-audio.js"),
+        "classic/duct-art.js": ("duct-run.js",),
+        "classic/simulation.js": ("duct-run.js",),
+        "classic/save.js": ("duct-run.js",),
         "classic/audio.js": ("west-line.js", "chase-score.js", "mourning-audio.js", "field-foley.js", "annex-calls.js"),
         "classic/backrooms.js": ("stride.js",),
         "classic/backrooms-art.js": ("mourning-audio.js",),
+        "classic/classic-fold.js": ("transfer-fold.js",),
         "classic/classic-pursuer.js": ("stride.js", "annex-calls.js"),
         "classic/classic-score.js": ("film-sound.js", "last-minute.js"),
     }.items():
@@ -188,6 +194,8 @@ def collect_runtime():
     if classic_entry.count(b'href="./3d/time-office.css"') != 1:
         raise ValueError("Expected the shared title artwork in Classic")
     classic_entry = classic_entry.replace(b'href="./3d/time-office.css"', b'href="../time-office.css"')
+    classic_entry = classic_entry.replace(b'href="./3d/motion-', b'href="../motion-')
+    classic_entry = classic_entry.replace(b'href="./3d/print/return-air.svg"', b'href="../print/return-air.svg"')
     if classic_entry.count(b'href="./3d/" id="play-3d"') != 1:
         raise ValueError("Expected the classic edition link to the 3D menu")
     files["classic/index.html"] = classic_entry.replace(
@@ -200,7 +208,7 @@ def collect_runtime():
         "status": "Release candidate. See the matching verification report for tested routes and devices.",
         "releaseNotes": "RELEASE_NOTES.md",
     }, indent=2) + "\n").encode("utf-8")
-    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc55.md").read_bytes()
+    files["RELEASE_NOTES.md"] = (ROOT / "docs/package-notes-rc56.md").read_bytes()
     return files
 
 
@@ -235,11 +243,11 @@ def compact_runtime(files):
     return {"models": len(changed), **totals}
 
 
-def package():
+def package(folder=None):
     files = collect_runtime()
     print("Lossless packing", compact_runtime(files))
-    folder = ROOT / "releases"
-    folder.mkdir(exist_ok=True)
+    folder = Path(folder) if folder else ROOT / "releases"
+    folder.mkdir(exist_ok=True, parents=True)
     output = folder / f"last-light-3d-{VERSION}-html5.zip"
     with NamedTemporaryFile(dir=folder, suffix=".zip", delete=False) as handle:
         temporary = Path(handle.name)
@@ -264,4 +272,6 @@ def package():
 
 
 if __name__ == "__main__":
-    package()
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--out-dir", type=Path, help="Write the ZIP directly to this directory")
+    package(cli.parse_args().out_dir)

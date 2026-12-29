@@ -133,8 +133,36 @@ export function makeMemoryScore(sound) {
   };
 }
 
+// Fixed slices of the seeded noise bed keep the same creases on replay,
+// without advancing the random stream used by other cues.
+function carbonPull(sound) {
+  const rate = sound.context.sampleRate;
+  const buffer = sound.context.createBuffer(1, Math.ceil(rate * 0.32), rate);
+  const out = buffer.getChannelData(0), grain = sound.noiseBuffer.getChannelData(0);
+  function rub(start, attack, length, level, low, high) {
+    const offset = Math.round(start * rate);
+    const slow = 1 - Math.exp(-2 * Math.PI * low / rate);
+    const fast = 1 - Math.exp(-2 * Math.PI * high / rate);
+    let body = 0, edge = 0;
+    for (let i = 0; i < length * rate; i++) {
+      const t = i / rate, sample = grain[offset * 3 + i];
+      body += slow * (sample - body);
+      edge += fast * (sample - edge);
+      const pressure = t < attack ? t / attack : ((length - t) / (length - attack)) ** 2;
+      out[offset + i] += (edge - body) * pressure * level;
+    }
+  }
+  // Drag on rubber, two spots lifting free, then the edge curls back on itself.
+  rub(0, 0.083, 0.247, 0.073, 190, 1530);
+  rub(0.034, 0.004, 0.044, 0.048, 1380, 5360);
+  rub(0.109, 0.007, 0.069, 0.056, 1030, 4620);
+  rub(0.153, 0.036, 0.16, 0.058, 470, 2660);
+  rub(0.214, 0.003, 0.058, 0.034, 1560, 5920);
+  return buffer;
+}
+
 export function memoryMixer(sound) {
-  let stem, close, far, music, left, right;
+  let stem, close, far, music, left, right, carbon;
   const voices = makeMemoryScore(sound);
   function open() {
     const ctx = sound.context;
@@ -218,6 +246,23 @@ export function memoryMixer(sound) {
         noise(0.01, 0.37, 0.18, 4431, 721, 0.94, left, 0.071);
         for (let i = 0; i < 6; i++) tone(i * 0.057, 363 - i * 12, 132, 0.047, 0.035, close);
         break;
+      case 'carbon': {
+        const missed = kind === 'normal';
+        carbon ??= carbonPull(sound);
+        sound.startVoice(carbon, at, close, missed ? 0.58 : 1);
+        // The missed stroke only brushes the stop. Red jams against it;
+        // green clears it and leaves the brass free to vibrate.
+        tone(0.218, 613, 174, 0.034, missed ? 0.011 : 0.024, left, 0.001, 'triangle');
+        if (missed) break;
+        tone(0.219, 1837, 1682, 0.028, 0.009, left, 0.001);
+        if (kind === 'opening') {
+          tone(0.254, 422, 156, 0.046, 0.018, left, 0.002, 'triangle');
+        } else {
+          tone(0.295, 846, 813, 0.138, 0.014, right, 0.002);
+          tone(0.296, 2273, 2251, 0.062, 0.006, right, 0.001);
+        }
+        break;
+      }
       case 'stamp':
         tone(0, 155, 42, 0.216, 0.24);
         noise(0.002, 0.13, 0.23, 1612, 550, 1.9);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {registerHooks} from 'node:module';
 import {stationPose} from '../dist/3d/machinery-motion.js';
+import {BodyMotion,stepLength} from '../dist/3d/body-motion.js';
 registerHooks({resolve(s,c,next){return s==='three'?{shortCircuit:true,url:new URL('../dist/3d/vendor/three.module.js',import.meta.url).href}:next(s,c);}});
 const {Group,PerspectiveCamera,Texture,Vector3,Raycaster,Box3}=await import('three');
 const {GLTFLoader}=await import('../dist/3d/vendor/loaders/GLTFLoader.js');
@@ -130,4 +131,126 @@ test('hand pads, nails, pose normals and lighting stay attached on the exported 
       assert.ok(longest < .008, mesh.name+' web stretched by '+longest+' m');
     }
   }
+});
+
+// Project the exported pose, including morphs. The shader compresses depth
+// only; the vertical clip coordinate is identical to the camera projection.
+function handCoverage(root,camera) {
+  if(!root.visible)return 0;
+  const p=new Vector3();
+  let highest=0;
+  root.traverseVisible(mesh=>{
+    if(!mesh.isMesh)return;
+    for(let i=0;i<mesh.geometry.attributes.position.count;i++){
+      mesh.getVertexPosition(i,p);
+      p.applyMatrix4(mesh.matrixWorld);
+      if(p.z>-camera.near/.37) continue;
+      p.project(camera);
+      if(Math.abs(p.x)<1)highest=Math.max(highest,(p.y+1)*.5);
+    }
+  });
+  return highest;
+}
+
+test('walking, quiet movement and resting on the roof keep the view clear at every gait phase',async t=>{
+  t.mock.method(GLTFLoader.prototype,'loadAsync',load);
+  const camera=new PerspectiveCamera(65,16/9,.045,52);
+  const rig=new JanitorHands(camera);
+  assert.ok(await rig.ready);
+  assert.ok(await rig.loadWrench());
+  const alive={mode:'playing',life:'alive',grounded:true};
+  for(const state of [{}, {moving:true}, {moving:true,quiet:true}, {moving:true,roofCombat:{swinging:false}},
+    {sprint:true,reduceMotion:true,moving:true}]){
+    for(let i=0;i<72;i++){
+      const a=i*Math.PI/18;
+      rig.update({...alive,...state,time:i/60},1/60,a,state.moving?4:0,null,null,null,
+        {running:+!!state.sprint,side:Math.sin(a),height:Math.cos(a),compression:0});
+      assert.ok(!rig.group.visible&&!rig.counterHand.visible&&!rig.wrench.visible);
+    }
+  }
+  rig.operate('room-door',{open:true});
+  for(let i=0;i<14;i++)rig.update(alive,1/60);
+  assert.ok(rig.group.visible);
+  for(let i=0;i<40;i++)rig.update(alive,1/60);
+  assert.ok(!rig.group.visible);
+});
+
+test('sprinting alternates two low arcs and the hands lower between strides, including portrait',async t=>{
+  t.mock.method(GLTFLoader.prototype,'loadAsync',load);
+  const camera=new PerspectiveCamera(69,16/9,.045,52);
+  const rig=new JanitorHands(camera);
+  assert.ok(await rig.ready);
+  for(const lens of [camera,new PerspectiveCamera(81,390/844,.045,52)]){
+    lens.add(rig.group,rig.counterHand);
+    const state={mode:'playing',life:'alive',sprint:true,grounded:true,moving:true};
+    let right=0,left=0,clear=0;
+    for(let i=0;i<48;i++){
+      rig.update(state,1/60,i*Math.PI/12,4,null,null,null,{running:1});
+      lens.updateMatrixWorld(true);
+      const a=handCoverage(rig.group,lens),b=handCoverage(rig.counterHand,lens);
+      assert.ok(!a||!b,'both wrists at the front together');
+      if(!a&&!b)clear++;
+      right=Math.max(right,a);left=Math.max(left,b);
+    }
+    assert.ok(clear>=7);
+    for(const peak of [right,left])assert.ok(peak>.055&&peak<.14,'sprint arc '+peak);
+    rig.reset();
+    assert.ok(!rig.group.visible&&!rig.counterHand.visible);
+  }
+});
+
+test('letting go of sprint lowers both arms even when the player keeps moving',async t=>{
+  t.mock.method(GLTFLoader.prototype,'loadAsync',load);
+  const camera=new PerspectiveCamera(69,16/9,.045,52);
+  const rig=new JanitorHands(camera);
+  assert.ok(await rig.ready);
+  for(const hz of [30,60,120])for(const quiet of [false,true]){
+    rig.reset();
+    const dt=1/hz,body=new BodyMotion();
+    const state={mode:'playing',life:'alive',level:{},grounded:true,moving:true,
+      time:0,gait:0,yaw:0,pitch:0,vx:0};
+    let peaks=0;
+    for(let frame=0;frame<2*hz;frame++){
+      state.sprint=frame<hz;
+      state.quiet=!state.sprint&&quiet;
+      state.vz=state.sprint?-6.1:quiet?-1.75:-3.55;
+      state.time+=dt;
+      state.gait+=Math.abs(state.vz)*dt/stepLength(state);
+      body.update(state,dt,false,true);
+      camera.fov+=((state.sprint?69:65)-camera.fov)*(1-Math.exp(-dt*9));
+      camera.updateProjectionMatrix();
+      rig.update(state,dt,body.phase*2,body.speed*4,null,null,null,body);
+      camera.updateMatrixWorld(true);
+      const visible=handCoverage(rig.group,camera)>0||handCoverage(rig.counterHand,camera)>0;
+      if(state.sprint&&visible)peaks++;
+      if(frame>=hz*1.15)assert.equal(visible,false,'arm still in lens at '+hz+' Hz');
+      if(frame>=hz*1.25)assert.ok(!rig.group.visible&&!rig.counterHand.visible);
+    }
+    assert.ok(peaks>hz*.22);
+  }
+});
+
+test('phase changes ease into view, freeze at zero dt and settle before the next walk', async t=>{
+  t.mock.method(GLTFLoader.prototype,'loadAsync',load);
+  const camera=new PerspectiveCamera(65,16/9,.045,52);
+  const rig=new JanitorHands(camera);
+  assert.ok(await rig.ready);
+  let last=0,peak=0;
+  const alive={mode:'playing',life:'alive',grounded:true};
+  for(let i=0;i<48;i++){
+    const state={...alive,shiftFx:Math.max(0,1-i/10.8),night:true};
+    rig.update(state,1/60);
+    camera.updateMatrixWorld(true);
+    const extent=handCoverage(rig.group,camera);
+    peak=Math.max(peak,extent);
+    assert.ok(Math.abs(extent-last)<.085,'wrist moved too far in a single frame');
+    last=extent;
+    if(i===9){
+      const pose=rig.group.position.clone();
+      rig.update({...state,mode:'paused'},0);
+      assert.equal(pose.distanceTo(rig.group.position),0);
+    }
+  }
+  assert.ok(peak>.19&&peak<.35);
+  assert.ok(!rig.group.visible&&!rig.counterHand.visible);
 });

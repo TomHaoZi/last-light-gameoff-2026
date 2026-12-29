@@ -1,0 +1,92 @@
+/* Machine-room titles are exposed directly onto the negative. No cards
+   or floating lane indicators cover the junction itself. */
+#stage[data-duct] #hud :is(.status-card,.reticle,#roof-tool,.feedback,.vitals,#key-legend,#journal,#gaze-warning,#interaction,#touch-sprint,#touch-attack),
+#stage[data-duct] :is(#veil,.phase-status > :not(#fps-readout)) {display:none!important}
+.duct-strip {
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  overflow:hidden;isolation:isolate;container-type:size;
+  text-align:left;color:#eee4cd;
+  font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;
+  text-shadow:0 2px 5px #0d1113,0 0 11px #070c0d;
+}
+.duct-strip[hidden],.duct-strip [hidden],.duct-strip :empty:not(.duct-iris,.duct-rim){display:none!important}
+.duct-rim,.duct-iris {position:absolute;inset:0;opacity:0;z-index:-1}
+.duct-rim {box-shadow:inset 0 0 13vmin rgb(152 33 9);will-change:opacity}
+.duct-iris {background:#060706}
+.duct-sub {
+  position:absolute;bottom:7.7%;left:6.7%;right:4%;
+  font-size:clamp(13px,min(2.6cqh,2.09cqw),26px);line-height:1.45;
+}
+.duct-sub:has(b:not(:empty))::before {
+  content:"";background:linear-gradient(0deg,#050808f2 18%,#050809ad 57%,transparent);
+  position:absolute;inset:-65% -10% -78%;z-index:-1;
+}
+.duct-sub b {
+  display:block;font-family:Georgia,"Songti SC",serif;font-weight:500;
+  font-size:clamp(24px,min(6cqw,7.8cqh),83px);
+  letter-spacing:.025em;line-height:1.27;margin:.08em 0 .21em;
+}
+.duct-sub small,.duct-location {
+  font-family:ui-monospace,"Courier New",monospace;
+  font-size:.76em;font-weight:600;letter-spacing:.122em;color:#f2bf7b;
+}
+.duct-sub span {font-weight:500;letter-spacing:.027em;color:#f4eddf;white-space:pre-wrap}
+.duct-location {
+  position:absolute;left:3.75%;bottom:5.6%;
+  font-size:clamp(11px,min(1.9cqh,1.21cqw),21px);
+  white-space:pre;line-height:1.5;letter-spacing:.066em;
+}
+.duct-location i {display:block;font-style:normal;color:#c7d1c3;font-weight:500;font-size:.88em}
+.duct-strip:not([data-action=run]) .duct-location {display:none}
+.duct-strip[data-action=run] .duct-sub {
+  bottom:8.5%;inset-inline:21%;text-align:center;font-weight:600;
+  font-size:clamp(13px,min(2.47cqh,2.5cqw),27px);
+}
+.duct-strip[data-action=run] .duct-sub span {color:#ffdfa1;text-shadow:0 0 4px #190e04,0 0 13px #190e04,0 2px 4px #150c04}
+.duct-strip[data-action=capture] .duct-sub {text-align:center;inset-inline:5%;bottom:30%}
+.duct-strip[data-action=capture] .duct-sub b {color:#d79678}
+.classic-mobile .duct-strip {z-index:1}
+.classic-mobile .duct-sub{bottom:4.8%;left:4%;font-size:clamp(11px,min(3.32cqh,2.21cqw),21px)}
+.classic-mobile .duct-location{bottom:auto;left:2.4%;top:4%;font-size:clamp(10px,min(2.4cqh,1.58cqw),15px)}
+@media(max-width:735px),(max-height:480px),(pointer:coarse) {
+  .duct-sub {bottom:15%;font-size:clamp(11px,2.3cqw,17px)}
+  .duct-location {bottom:auto;top:15%;font-size:10px}
+  .duct-strip[data-action=run] .duct-sub {bottom:14%}
+}
+/* Reserve the actual thumb arcs. Keep the central sightline clear,
+   including when desktop touch simulation changes orientation on the fly. */
+@media(orientation:landscape) {
+  #stage .duct-strip[data-controls=touch] .duct-sub {
+    bottom:7%;inset-inline:21% 24%;text-align:center;
+    font-size:clamp(11px,min(3.46cqh,2.04cqw),17px);
+  }
+  #stage .duct-strip[data-controls=touch] .duct-sub b {font-size:clamp(19px,7cqh,45px);margin:.08em 0}
+  #stage .duct-strip[data-controls=touch] .duct-sub::before {inset:-39% -25% -84%;mask-image:linear-gradient(90deg,transparent,#000 17% 83%,transparent)}
+  #stage .duct-strip[data-controls=touch] .duct-location {bottom:auto;top:6%;font-size:clamp(10px,2.7cqh,14px)}
+  #stage .duct-strip[data-controls=touch][data-action=run] .duct-sub {bottom:13%}
+}
+@media(orientation:portrait) {
+  #stage .duct-strip[data-controls=touch] .duct-sub {bottom:30%;font-size:clamp(11px,3.11cqw,17px)}
+}
+@media(max-aspect-ratio:3/4) {
+  #stage .duct-strip .duct-sub {bottom:26%;inset-inline:6%;font-size:3.42cqw}
+  #stage .duct-strip .duct-sub b {font-size:8.5cqw}
+  #stage .duct-strip .duct-location {top:10%;bottom:auto}
+}
+#leave-duct[hidden],#play-3d[hidden]{display:none!important}
+.classic-mobile .duct-strip[data-controls=touch] .duct-sub {bottom:5.5%}
+.classic-mobile .duct-strip[data-action=run] .duct-sub {bottom:auto;top:4%;inset-inline:42% 2.4%;text-align:right}
+
+/* A sixth engraved insert on the original chapter dial. */
+dialog:is(#chapter-picker,#visit-dialog):has([data-hand][data-chapter-id=duct]){
+  --ll-ch-stop:90deg;
+  --ll-ch-exposure:ll-duct-expose;
+}
+dialog:is(#chapter-picker,#visit-dialog):has([data-hand][data-chapter-id=duct])::after,
+:root dialog:is(#chapter-picker,#visit-dialog):has([data-hand][data-chapter-id=duct]) > :is(#chapter-list,#visit-entries)::before,
+:is(#chapter-list,#visit-entries) button[data-chapter-id=duct]:not(.subchapter)::after {
+  background-image:url("print/return-air.svg")!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+}
+@keyframes ll-duct-expose{from{visibility:visible;clip-path:circle(0%);}}

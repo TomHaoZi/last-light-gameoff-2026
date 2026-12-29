@@ -1,0 +1,78 @@
+/* The die moves inside the key. The HUD owns the key's transform, diameter,
+   icon, label and hit area; the layout editor has its own separate controls. */
+html[data-mobile-play=true] .classic-mobile:has(#overlay.hidden) main .viewport .touch button[data-action] {
+  position: relative;
+  --ll-die-inset: 6%;
+  &:not([data-action=shift]):is([data-ll-pressed], :active:focus-visible) {
+    background: radial-gradient(ellipse, #a23d2a, transparent 71%);
+  }
+}
+
+html[data-mobile-play=true] .classic-mobile:has(#overlay.hidden) main .viewport .touch button[data-action],
+html[data-mobile-play=true] .first-person-mobile #stage:not([data-edit-touch]) #hud:not([hidden]) .touch button[data-touch][data-hud-control] {
+  --ll-die-time: var(--ll-return, 0ms);
+
+  &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: var(--ll-die-inset, 4%);
+    border-radius: 50%;
+    /* A broken brass lip with a single index cut at twelve o'clock. */
+    background: linear-gradient(#f4e8d0 0 0) center top / 2px 8% no-repeat;
+    box-shadow: inset 0 1px #f4e8d046, inset 0 -2px #e2b77975, 0 2px #101819ad;
+    opacity: .45;
+    transition: transform var(--ll-die-time) cubic-bezier(.2,.86,.32,1.2),
+                box-shadow var(--ll-die-time), opacity var(--ll-die-time);
+  }
+  &::before { transition: transform var(--ll-die-time) cubic-bezier(.2,.86,.32,1.2); }
+  &:enabled:is([data-held], [data-ll-pressed], :active:focus-visible) {
+    --ll-die-time: var(--ll-press, 0ms);
+    --wash: #a23d2ae6;
+    color: #f4e8d0;
+    &:not(:focus-visible) { outline-color: transparent; }
+    &::after {
+      opacity: 1;
+      box-shadow: inset 0 3px 2px #101819e6, inset 0 -1px #f4e8d0, inset 0 0 0 1px #e2b779;
+    }
+    &::after {transform:var(--ll-rim,none);}
+    &::before {transform:var(--ll-contact,none);}
+  }
+}
+
+/* Keep the centre pin and inner printed wheel. The outer scale reads the
+   existing, dead-zone corrected stick vector, not another pointer origin. */
+html[data-mobile-play=true] .first-person-mobile #stage:not([data-edit-touch]) #hud:not([hidden]) .touch #mobile-stick {
+  --ll-load: 0;
+  --ll-bearing: 0deg;
+  &::before {
+    background: url('print/thumbwheel.webp') center/contain no-repeat,
+      radial-gradient(closest-side, transparent calc(19% - 1px), #f4e8d0 19%, transparent calc(19% + 1px));
+  }
+  &::after {
+    --ll-sweep: calc(6deg + var(--ll-load) * 29deg);
+    inset: 1%;
+    border: none;
+    background: conic-gradient(from calc(var(--ll-bearing) - 180deg),
+      transparent calc(180deg - var(--ll-sweep)), #94bdb4 calc(181deg - var(--ll-sweep)),
+      #e2b779 178deg, #f4e8d0 178deg 182deg, #e2b779 182deg,
+      #94bdb4 calc(179deg + var(--ll-sweep)), transparent calc(180deg + var(--ll-sweep)));
+    mask: radial-gradient(closest-side, transparent 86%, #000 88% 95%, transparent 97%);
+    opacity: 0;
+  }
+  &:is([data-held], [data-ll-direction])::after { opacity: min(1, calc(var(--ll-load) * 4)); }
+  &[data-held] .mobile-thumb {
+    border-color: #f4e8d0;
+    box-shadow: inset 0 2px 3px #101819, 0 1px 2px #101819, 0 0 0 calc(2px * var(--ll-load)) #e2b779b0;
+  }
+  &:not([data-held]) .mobile-thumb {transition:transform var(--ll-return,0ms) cubic-bezier(.18,.8,.3,1.13);}
+  &:not([data-held],[data-ll-direction])::after {transition:opacity var(--ll-return,0ms) ease-out;}
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-mobile-play=true]:not([data-quiet-print]) {
+    --ll-return:145ms;
+    --ll-press:48ms;
+    --ll-rim:translateY(1px) scale(.94);
+    --ll-contact:translateY(1px) scale(.93);
+  }
+}

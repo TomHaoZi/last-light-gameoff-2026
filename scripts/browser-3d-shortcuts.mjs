@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { clickVisible as clickSettled } from './browser-click.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -23,7 +24,7 @@ if (watch && !process.env.JOURNEY || process.env.RECORD_PLAYTHROUGH && !process.
 const profiles = await mkdtemp(join(tmpdir(), 'last-light-route-test-'));
 const gameEntry = await readFile(join(root, '3d/index.html')).then(() => '/3d/index.html', () => '/index.html');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.m4a': 'audio/mp4' };
+  '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4' };
 const server = createServer(async (req, res) => {
   try {
     const { pathname } = new URL(req.url, 'http://localhost');
@@ -50,6 +51,7 @@ const origin = 'http://127.0.0.1:' + (preview ? 8786 : server.address().port);
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   ...(watch ? ['--window-size=1320,860', '--window-position=16,44'] : ['--headless=new', '--mute-audio']),
   '--no-first-run', '--no-default-browser-check', '--enable-webgl', '--ignore-gpu-blocklist',
+  '--disable-component-update', '--disable-background-networking', '--disable-sync',
   '--remote-debugging-port=0', '--user-data-dir=' + profiles, 'about:blank',
 ], { stdio: 'ignore' });
 const browserExit = new Promise(done => {
@@ -69,7 +71,7 @@ function send(method, params = {}) {
     const timer = setTimeout(() => {
       pending.delete(messageId);
       reject(Error('Timed out: ' + method));
-    }, 10000);
+    }, method === 'Page.navigate' ? 60000 : 10000);
     pending.set(messageId, { accept, reject, timer });
     socket.send(JSON.stringify({ id: messageId, method, params }));
   });
@@ -100,7 +102,7 @@ async function whenPlaying(check, title, limit = 5000) {
   }, title, limit);
 }
 
-const keys = { KeyA: 'a', KeyD: 'd', KeyE: 'e', KeyF: 'f', KeyS: 's', KeyW: 'w', KeyX: 'x', ShiftLeft: 'Shift', Space: ' ', Enter: 'Enter', Escape: 'Escape', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown' };
+const keys = { KeyA: 'a', KeyC: 'c', KeyD: 'd', KeyE: 'e', KeyF: 'f', KeyS: 's', KeyW: 'w', KeyX: 'x', ShiftLeft: 'Shift', Space: ' ', Enter: 'Enter', Escape: 'Escape', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown' };
 const input = async (code, down) => {
   if (code !== 'MouseRight') return send('Input.dispatchKeyEvent', { code, key: keys[code], type: down ? 'keyDown' : 'keyUp' });
   const point = await read(`(() => {
@@ -211,6 +213,8 @@ async function installJourneyTiming() {
     const frames = window.journeyFrames = [];
     const slow = window.journeyDelays = [];
     const reelFrames = window.journeyReels = [];
+    // The mezzanine has its own renderer, so Visual.render never sees it.
+    const ductFrames = window.journeyDuct = [];
     const loads = window.journeyLoads = [];
     let traceRenderer;
     if (${!!process.env.JOURNEY_TRACE}) {
@@ -262,8 +266,14 @@ async function installJourneyTiming() {
       }
     }
     const stage = document.getElementById('stage');
+    const ductPanel = stage.querySelector('.duct-strip');
+    const screen = stage.querySelector('canvas');
     let last;
     requestAnimationFrame(function observe(clock){
+      if (last && ductPanel && !ductPanel.hidden && ductFrames.length<16000) {
+        ductFrames.push([Math.round(clock),+(clock-last).toFixed(2),
+          ductPanel.dataset.action,screen.width,screen.height]);
+      }
       if (stage.dataset.reel && last) {
         reelFrames.push([Math.round(clock),+(clock-last).toFixed(2),stage.dataset.reel,
           document.getElementById('memory').hasAttribute('data-loading')]);
@@ -304,9 +314,10 @@ async function saveJourneyTiming(dir) {
   const frames = await read('window.journeyFrames');
   const delays = await read('window.journeyDelays');
   const reels = await read('window.journeyReels');
+  const duct = await read('window.journeyDuct');
   const loads = await read('window.journeyLoads');
   await mkdir(dir, {recursive:true});
-  await writeFile(join(dir,'frames.json'),JSON.stringify({columns,frames,delays,reels,loads}));
+  await writeFile(join(dir,'frames.json'),JSON.stringify({columns,frames,delays,reels,duct,loads}));
   assert.ok(frames.length && frames.length < 50000);
   console.log(JSON.stringify({stage:'timed-journey',frames:frames.length}));
 }
@@ -317,10 +328,12 @@ async function watchStory(kind) {
   if (stills) await mkdir(stills,{recursive:true});
   const seen = await until(async()=> (await snapshot()).film, 'opening frame of '+kind, 6000);
   assert.equal(seen.kind,kind);
-  let time=0;
+  let time=0, wait=0, status=seen.status;
   await until(async()=>{
     const state=await snapshot();
     if (!state.film) return true;
+    wait = Math.max(wait, state.film.wait);
+    status = state.film.status;
     const frame=state.film;
     assert.equal(frame.kind,kind);
     assert.ok(frame.time>=time);
@@ -335,6 +348,7 @@ async function watchStory(kind) {
     }
     await delay(40);
   },kind+' plays in full',45000);
+  console.log(JSON.stringify({stage:'film-ready',kind,wait,status,shots:observed.size}));
   assert.deepEqual([...observed],{
     opening:['second','receipt','return','decision','hold','kept'],
     normal:['shut', 'left', 'time', 'street', 'calls', 'busy', 'waiting'],
@@ -360,13 +374,20 @@ async function startChapter(index, resumePursuit = false) {
   const lang = process.env.TRANSFER_PROFILE || process.env.ROOF_COMBAT_STILLS ? 'zh' : 'en';
   await read(`localStorage.setItem('last-light-3d-v1-settings', JSON.stringify({ lang: '${lang}', quality: 'high', adaptive: false, reduced:${Boolean(process.env.REDUCED_WOUND_PROOF)} }))`);
   await send('Page.navigate', { url: origin + gameEntry });
-  await until(async () => (await snapshot())?.webgl, 'WebGL initialized');
+  // The first module graph, archive and Chrome profile can share a cold
+  // external volume. Bound startup separately from in-game action deadlines.
+  await until(async () => (await snapshot())?.webgl, 'WebGL initialized', 60000);
   if (process.env.JOURNEY) {
     if (process.env.JOURNEY_TIMINGS) await installJourneyTiming();
+    if (process.env.JOURNEY_HANDS) {
+      const {observeJourneyHands}=await import('./play-hand-motion.mjs');
+      const session=await send('Runtime.evaluate',{expression:'('+observeJourneyHands.toString()+')()',awaitPromise:true});
+      assert.equal(session.exceptionDetails,undefined);
+    }
     const observation = await send('Runtime.evaluate', { awaitPromise: true, expression: `import('./visual.js').then(({ Visual }) => {
       const update = Visual.prototype.updateProps;
-      Visual.prototype.updateProps = function(state, time) {
-        update.call(this, state, time);
+      Visual.prototype.updateProps = function(state, time, reduced) {
+        update.call(this, state, time, reduced);
         if (${Boolean(process.env.LANDING_STILLS)}) {
           const apron=this.junctions?.get('LiftApron');
           const mesh=this.stage.getObjectByName('Architecture: LiftApron');
@@ -409,7 +430,8 @@ async function startChapter(index, resumePursuit = false) {
     const probe = await send('Runtime.evaluate', { awaitPromise: true, expression: `(${measureLook})()` });
     assert.equal(probe.exceptionDetails, undefined, 'observe the active camera and incoming mouse events');
   }
-  await clickVisible(process.env.MOBILE_HUD_PROOF || process.env.MOBILE_LOOK_ONLY ? '#play-mobile' : '#start');
+  const startButton = process.env.MOBILE_HUD_PROOF || process.env.MOBILE_LOOK_ONLY ? '#play-mobile' : '#start';
+  await clickSettled(read, send, startButton);
   await whenPlaying(state => state.chapter === (index ?? 0) && state.mode === 'playing', 'chapter started');
   if(process.env.JOURNEY && index===undefined)await watchStory('opening');
 }
@@ -3106,6 +3128,9 @@ try {
       else waiting.accept(message.result);
     } else if (message.method === 'Runtime.exceptionThrown') {
       exceptions.push(message.params.exceptionDetails);
+    } else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'warning' &&
+               message.params.args[0]?.value?.startsWith?.('Street scene unavailable')) {
+      console.warn(message.params.args.map(a=>a.value??a.description).join(' ').slice(0,800));
     } else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
       // WebGL may reject only a material while the rest of a scene runs.
       const detail = message.params.args.map(a => a.value ?? a.description).join(' ');
@@ -3131,7 +3156,10 @@ try {
   await send('Page.bringToFront');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: Number(process.env.QA_WIDTH || 1280), height: Number(process.env.QA_HEIGHT || 720), deviceScaleFactor: 1, mobile: false });
-  if (process.env.OFFICE_CROWD_PROOF) {
+  if (process.env.HAND_PROOF) {
+    const { checkHands } = await import('./play-hand-motion.mjs');
+    await checkHands({startChapter, hold, tap, until, read, send, moveTo, snapshot, tileCentre}, process.env.HAND_PROOF);
+  } else if (process.env.OFFICE_CROWD_PROOF) {
     await verifyOfficeCrowd(process.env.OFFICE_CROWD_PROOF);
   } else if (process.env.CAMERA_STABILITY_PROOF) {
     await verifyCameraStability(process.env.CAMERA_STABILITY_PROOF);
@@ -3269,6 +3297,7 @@ try {
       assert.equal((await snapshot()).mode, 'playing');
     }
     const proof = await play3DJourney({ snapshot, until, whenPlaying, moveTo, hold, tap, aim, quickAimYaw, input, readHud,
+      readSave:()=>read("JSON.parse(localStorage.getItem('last-light-3d-v1'))"),
       pauseAndReadGuide: showcase ? undefined : pauseAndReadGuide,
       showOfficeNote: showcase ? showOfficeNote : undefined,
       showOfficeNurse: showcase && !process.env.MAINLINE_AUDIO_ACTION_PROOF ? showOfficeNurse : undefined,
@@ -3282,6 +3311,13 @@ try {
       runTransfer:()=>runTransfer({snapshot,input}) }, process.env.JOURNEY);
     await watchStory(proof.ending);
     if (process.env.JOURNEY_TIMINGS) await saveJourneyTiming(process.env.JOURNEY_TIMINGS);
+    if (process.env.JOURNEY_HANDS) {
+      const rooms = await read('window.handSamples');
+      await mkdir(process.env.JOURNEY_HANDS,{recursive:true});
+      await writeFile(join(process.env.JOURNEY_HANDS,'walking.json'),JSON.stringify(rooms,null,2)+'\n');
+      assert.ok(Object.values(rooms).reduce((n,r)=>n+r.walk,0)>100);
+      for(const [id,frames] of Object.entries(rooms))assert.equal(frames.leaks,0,id+' idle or walking hand visible');
+    }
     if (process.env.MAINLINE_AUDIO_ACTION_PROOF) {
       const telemetry = await read('window.mainlineSoundActionProof');
       await mkdir(process.env.MAINLINE_AUDIO_ACTION_PROOF, { recursive: true });
@@ -3316,15 +3352,19 @@ try {
     if(process.env.RECORD_MIX){await delay(3800);console.log(JSON.stringify({liveMix:await saveMix(send,process.env.RECORD_MIX)}));}
     const saved = await until(() => read("JSON.parse(localStorage.getItem('last-light-3d-v1'))?.finished && JSON.parse(localStorage.getItem('last-light-3d-v1'))"), 'the saved ending settles');
     assert.equal(saved.finished, true);
+    assert.deepEqual([...saved.evidence].sort(),[...proof.records].sort());
+    assert.equal(saved.powered===true,proof.ending==='complete','the two scripted routes differ in emergency power');
+    for(const work of [saved.work[0],saved.work[1],saved.crimsonWork,saved.work[2]])
+      assert.deepEqual([...work].sort(),['A','B','C'],'all three jobs persisted on this floor');
     await send('Page.reload', { ignoreCache: true });
-    await until(() => read("performance.getEntriesByType('navigation')[0]?.type === 'reload' && document.readyState === 'complete'"), 'new document loaded after refresh');
+    await until(() => read("performance.getEntriesByType('navigation')[0]?.type === 'reload' && document.readyState === 'complete'"), 'new document loaded after refresh', 60000);
     const reopened = await until(async () => {
       const state = await snapshot();
       return state?.webgl && state.mode === 'won' && state;
-    }, 'reopened the saved ending');
+    }, 'reopened the saved ending', 60000);
     assert.equal(reopened.ending, proof.ending);
     console.log(JSON.stringify({stage:'ending-reloaded',ending:proof.ending,deaths:proof.deaths,records:proof.records,chapters:proof.chapters.length}));
-    await clickVisible('#start');
+    await clickSettled(read,send,'#start');
     await until(() => read("document.querySelector('#panel').open"), 'opening the saved journal');
     const journal = await read("[...document.querySelectorAll('#journal-list article')].map(article=>({title:article.querySelector('h4')?.textContent??null,body:article.querySelector('p')?.textContent??article.textContent}))");
     const journalCount = journal.filter(article=>article.title===null).length;
@@ -3333,10 +3373,10 @@ try {
       'all unlocked handover notes survive ending reload alongside collected evidence');
     await clickVisible('#close-panel');
     await until(() => read("!document.querySelector('#panel').open"), 'closed ending journal');
-    await clickVisible('#classic-link');
-    await until(() => read("document.readyState === 'complete' && Boolean(window.lastLight?.snapshot() && document.querySelector('#play-3d'))"), 'classic title and canvas finished loading');
-    await clickVisible('#play-3d');
-    await until(async () => (await snapshot())?.ending === proof.ending, 'returned from classic to the same 3D ending');
+    await clickSettled(read,send,'#classic-link');
+    await until(() => read("document.readyState === 'complete' && Boolean(window.lastLight?.snapshot() && document.querySelector('#play-3d'))"), 'classic title and canvas finished loading', 60000);
+    await clickSettled(read,send,'#play-3d');
+    await until(async () => (await snapshot())?.ending === proof.ending, 'returned from classic to the same 3D ending',60000);
     assert.deepEqual(await read("JSON.parse(localStorage.getItem('last-light-3d-v1'))"), saved);
     if (process.env.ENDING_STILLS) {
       await clickVisible('#replay-ending');
@@ -3479,7 +3519,16 @@ try {
     const midGap = obstacles.find(part => part.kind === 'gap' && part.at > BACKROOMS_TRACK.length * .5);
     const highlights = new Set([firstPhase, midGap, obstacles.at(-1)]);
     if(process.env.TRANSFER_GALLERY)for(const i of [0,4,5,9,13,17,20,22,25])highlights.add(obstacles[i]);
-    const run = await runTransfer({snapshot,input,testSideWall:process.env.TRANSFER_SIDE_WALL,onCrossing:part=>{
+    const foldFrames=new Set();
+    const run = await runTransfer({snapshot,input,testSideWall:process.env.TRANSFER_SIDE_WALL,onFrame:state=>{
+      const f=state.chase.fold;
+      if(!stills || !process.env.FOLD_STILLS || !f || f.index<0)return;
+      const frame=f.roll ? Math.round(4*Math.abs(f.rotation/f.roll)) : f.warp>.93?2:0;
+      const label=`turn-${f.index+1}-${frame}`;
+      if(frame<1||frame>3||foldFrames.has(label))return;
+      if(f.roll && Math.abs(4*f.rotation/f.roll-frame)>.07)return;
+      foldFrames.add(label);screenshots.push(capture(label));
+    },onCrossing:part=>{
       if (stills && highlights.has(part)) screenshots.push(capture(part.id));
     }});
     await Promise.all(screenshots);

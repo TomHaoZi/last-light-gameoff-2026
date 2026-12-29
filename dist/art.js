@@ -1,3 +1,4 @@
+import {observeThresholds,transferVeil,liftGap,landing,gateFrame,machineWall,treadLights,afterWork,pocketRoom} from './classic-thresholds.js';
 import {warmRotor,extractor,roomLight,beam,bootShadow,safeLamps} from './classic-facilities.js';
 import {drawBackrooms} from './backrooms-art.js';
 import {phaseActive} from './phase.js';
@@ -12,6 +13,27 @@ import {drawLifeShading,drawStoryScene,lifeSprite} from './cinematic-art.js';
 export const RAMPS={teal:['#9db8a1','#628e82','#355c59','#193c40'],brick:['#b4a782','#7c8069','#4e6259','#263f40'],iron:['#adb9a0','#6d9189','#3e6264','#1d3c43'],rust:['#e4bb78','#b17d54','#754f3e','#403b35'],gold:['#ffdfa0','#dcad66','#946e49','#513f37'],blue:['#a6c2bd','#648e98','#3d5b70','#243b4b'],cloth:['#d4d2a0','#9ba97e','#657b62','#354e48'],skin:['#ffe0a2','#dfb57b','#aa7955','#654d3c']};
 const blend=(a,b,t)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return '#'+[16,8,0].map(s=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t).toString(16).padStart(2,'0')).join('');};
 const BEARINGS = ['→','↘','↓','↙','←','↖','↑','↗'];
+const LEDGER={brass:'#e2b779',ivory:'#f4e8d0',oxblood:'#a23d2a',ink:'#101819',verdigris:'#94bdb4'};
+const ledgerMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+const travel=t=>1-(1-Math.min(1,Math.max(0,t)))**3;
+
+// The dial always shows the committed phase. Only the stop beneath it travels.
+function ledgerDial(a,night,remaining){
+ const {brass,ivory,ink,verdigris}=LEDGER,metal=night?verdigris:brass;
+ a.rect(77,255,7,5,metal);a.rect(78,254,5,7,metal);
+ if(night){
+   a.rect(80,254,4,5,ink);a.rect(79,255,1,3,ink);
+   a.line(78,254,2,ivory);
+ }else{
+   a.rect(79,256,3,3,ivory);
+   for(const dir of [-1,1]){
+     a.line(80,257+dir*5,1,brass);a.line(80+dir*5,257,1,brass);
+   }
+ }
+ const t=travel(1-remaining/.22);
+ a.line(75,264,11,'#384343');
+ a.line(75+Math.round(8*(night?t:1-t)),264,3,metal);
+}
 const OFFICE_CARPET = [
  ['#aa9e84','#777561','#605d50','#3c4945'],
  ['#83908e','#565f60','#414d52','#293e48']
@@ -47,7 +69,7 @@ export class Art{
    for(let i=-1;floor!==2&&i<7;i++){let x=i*116-((cam*.12)%116)+23;this.window(x,31,76,floor===2?92:66,i+5);}
    // Mid layer: pipes, fans, desks. Different dressing on every floor.
    const mid=cam*.56;for(let i=-1;i<7;i++){const x=i*142-(mid%142);if(floor===0){this.pipe(x+12,7,8,203,true);this.pipe(x+20,111,100,6);this.valve(x+16,139);const variant=((i%3)+3)%3;this.box(x+56,variant===1?144:131,66,variant===1?64:77,variant===2?RAMPS.iron:RAMPS.teal);this.box(x+62,variant===1?151:143,53,variant===1?19:29,RAMPS.iron);this.rect(x+66,variant===1?154:147,45,variant===1?11:21,RAMPS.iron[3]);for(let k=0;k<6;k++)this.rect(x+70+k*7,variant===1?155:151,2,variant===1?8:13,RAMPS.rust[2]);this.label(['PRESSURE','HOT WATER','UNIT 03'][variant],x+70,185,'#adc3a1',5);if(variant===0){this.box(x+80,120,16,12,RAMPS.iron);this.valve(x+88,126,4);}if(variant===1){this.pipe(x+72,125,8,19,true);this.rect(x+102,192,7,7,RAMPS.rust[2]);this.rect(x+99,196,4,5,RAMPS.rust[2]);}if(variant===2){this.box(x+68,190,21,10,RAMPS.rust);this.label('03',x+72,197,RAMPS.gold[0],5);}this.rect(x+70,190,20,3,RAMPS.gold[2]);this.box(x+97,180,11,11,RAMPS.iron);this.line(x+99,185,7,RAMPS.gold[1]);this.rect(x+60,variant===1?144:131,60,2,RAMPS.teal[0]);for(let k=0;k<3;k++)this.rect(x+65+k*11,201,7,2,RAMPS.rust[2]);}
-     else if(floor===1){this.desk(x+20,200,i);this.pipe(x,12,142,4);if(i===2){this.box(x+98,119,35,90,RAMPS.rust);this.box(x+103,128,25,11,RAMPS.gold);this.label('GARY',x+106,136,RAMPS.gold[3],6);this.rect(x+124,169,3,2,RAMPS.gold[0]);this.label('BACK MON.',x+103,153,'#c1b78d',4);}}
+     else if(floor===1){this.desk(x+20,200,i);this.pipe(x,12,142,4);if(i===2){this.box(x+88,138,48,39,RAMPS.rust);this.box(x+94,143,34,11,RAMPS.gold);this.label('GARY',x+99,151,RAMPS.gold[3],6);this.label('BACK MON.',x+94,166,'#ded1af',5);}}
      else{this.box(x+20,156,75,54,RAMPS.iron);if(i%2===0)this.fan(x+56,180,19);else{for(let v=0;v<6;v++){this.box(x+26,161+v*7,62,4,RAMPS.iron);}this.pipe(x+38,136,8,20,true);}this.pipe(x+98,130,12,80,true);this.pipe(x+92,127,25,6);this.box(x+16,207,83,5,RAMPS.rust);}}
    for(let i=0;i<5;i++){let x=i*143-((cam*.38)%143)+60;this.lamp(x,18);const c=this.c;c.strokeStyle=RAMPS.iron[3];c.lineWidth=2;c.beginPath();c.moveTo(x-43,0);c.quadraticCurveTo(x-30+Math.sin(this.t*.8+i)*3,38,x-15,4);c.stroke();}
    this.rect(0,212,480,30,blend('#3e5c54','#203c40',this.n));this.line(0,213,480,blend('#87947b','#435b54',this.n));
@@ -87,7 +109,7 @@ export class Art{
    if(!route)return;
    const takeoff=route.steps[0],landing=route.steps.at(-1),zh=s.lang==='zh';
    const jump=s.controlKeys?.jump??'Space',shift=s.controlKeys?.shift??'RMB';
-   this.servicePlaque(takeoff.x-28,takeoff.y-58,76,zh?'↑ 检修捷径':'↑ UPPER ROUTE',`${jump} / ${shift}`);
+   this.servicePlaque(takeoff.x+(s.sector?7:-28),takeoff.y-58,76,zh?'↑ 检修捷径':'↑ UPPER ROUTE',`${jump} / ${shift}`);
    this.servicePlaque(landing.x+51,landing.y-54,43,zh?'捷径灯':'RELAY');
  }
  item(item,index){if(item.got||item.present===false||item.y<(this.viewTop??-1e6)-30||item.y>(this.viewBottom??1e6))return;const x=item.x-this.cam,y=item.y+Math.sin(this.t*2+index)*2;this.glow(x,y,15,15,'#f3c982',.16);if(item.kind==='valve'){this.valve(x,y,6);}else if(item.kind==='lunch'){this.box(x-6,y-4,13,10,RAMPS.gold);this.box(x-2,y-7,5,3,RAMPS.iron);this.rect(x-5,y-1,11,2,RAMPS.rust[2]);}else if(item.kind==='water'){this.box(x-5,y-4,10,10,RAMPS.blue);this.rect(x+5,y-4,6,2,RAMPS.blue[0]);this.rect(x+9,y-6,3,3,RAMPS.blue[1]);this.rect(x-2,y-7,5,2,RAMPS.blue[0]);}else{this.box(x-5,y-6,10,13,RAMPS.cloth);this.line(x-3,y-2,6,RAMPS.cloth[2]);this.line(x-3,y+1,5,RAMPS.cloth[2]);}
@@ -98,7 +120,7 @@ export class Art{
    if(pose)({bob,legs,arm,rot,alpha}=pose);
    else if(p.anim==='interact'){squash=3;bob=4;legs=[-2,3];arm=5;}
    else if(p.anim==='hurt'){rot=Math.sin(t*28)*.09;arm=-4;}
-   else if(p.anim==='door'){bob=Math.sin(t*12);}
+   else if(p.anim==='door'&&!reduced){bob=Math.sin(t*12);legs=[Math.sin(t*16)*2,-Math.sin(t*16)*2];arm=legs[0];}
    else if(p.land>0){squash=p.land>.07?2:1;}else if(!p.grounded){frame=p.vy<0?10:11;legs=p.vy<0?[-3,1]:[2,-2];arm=p.vy<0?-4:2;}else if(Math.abs(p.vx)>5){frame=Math.floor(t*11)%6;legs=[[-3,3],[-2,1],[0,0],[3,-3],[1,-2],[0,0]][frame];bob=[0,-1,-2,0,-1,-2][frame];arm=legs[0];}else{frame=Math.floor(t*2)%4;bob=frame===2?-1:0;}
    c.save();c.globalAlpha=alpha;c.translate(x+7,y+28);c.rotate(rot*p.dir);c.scale(p.dir,1);c.translate(-7,-28+squash+bob);
    drawJanitor(this,frame,legs,arm,squash,p.grounded,Math.abs(p.vx)>5,p.dir,p.eyesDown);
@@ -136,7 +158,9 @@ export class Art{
  swingDoor(d){
   const x=d.x-this.cam,y=d.y;
   if(x<-70||x>520||y<this.viewTop-70||y>this.viewBottom+30)return;
-  const k=d.openness||0,width=Math.max(3,d.w*(1-k*.84)),depth=Math.round(9*Math.sin(k*Math.PI/2));
+  const k=this.quiet?Number(d.openness>=.82):d.openness||0,angle=k*Math.PI/2;
+  const width=Math.max(3,Math.round(d.w*Math.cos(angle))),depth=this.quiet?0:Math.round(7*Math.sin(angle));
+  const latch=this.quiet?0:Math.round(2*Math.sin(Math.PI*Math.min(1,k*3)));
   const c=this.c,iron=RAMPS.iron,wood=RAMPS.rust;
   this.box(x-3,y-3,d.w+6,d.h+3,iron);
   this.rect(x,y,d.w,d.h,'#15272d');
@@ -152,14 +176,16 @@ export class Art{
   c.moveTo(x,y);c.lineTo(x+width,y-depth);c.lineTo(x+width,y+d.h-depth);c.lineTo(x,y+d.h);c.closePath();
   c.clip();
   this.rect(x,y-depth,width,d.h+depth,wood[2]);
-  if(width>6){
+  if(width>9){
    this.box(x+2,y+5-depth*.45,width-4,d.h-14,wood);
    this.rect(x+4,y+9-depth*.45,width-8,Math.floor(d.h*.29),iron[3]);
    this.line(x+4,y+9-depth*.45,width-8,iron[1]);
    this.line(x+4,y+d.h-10-depth*.45,width-7,wood[0]);
   }
-  this.rect(x+width-4,y+d.h*.55-depth,3,3,RAMPS.gold[2]);
-  this.line(x+width-4,y+d.h*.55-depth,2,RAMPS.gold[0]);
+  const knob=y+d.h*.55-depth;
+  this.rect(x+width-4,knob,3,3,RAMPS.gold[2]);
+  this.line(x+width-4,knob,2,RAMPS.gold[0]);
+  for(let i=0;i<5;i++)this.rect(x+width-4-i,knob+1+latch*i/4,1,2,RAMPS.gold[1]);
   c.strokeStyle=wood[0];c.lineWidth=1;
   c.beginPath();c.moveTo(x,y+.5);c.lineTo(x+width,y-depth+.5);c.stroke();
   c.restore();
@@ -207,6 +233,34 @@ export class Art{
   if(Math.abs(p.x+7-note.x)<32&&Math.abs((p.y+27)-note.y)<42)
     this.label(`[${s.controlKeys?.interact??'E'}]`,x-4,y-49,'#ffe2ab',7);
  }
+ // Keep only the previous ledger readings, never a second clock. New rooms and
+ // restored saves start with settled type, even if some jobs are already done.
+ ledgerReadings(s,total,key){
+   const {hp}=s.player,now=s.time;
+   let f=this.readings;
+   if(!f||f.items!==s.items||now<f.time){
+     f=this.readings={items:s.items,hp,previousHp:hp,total,key:'',night:s.night,
+       fuseAt:-Infinity,stampAt:-Infinity,keyAt:-Infinity};
+   }
+   if(s.mode==='paused')key=f.key;
+   // game.js mirrors reducedEffects onto the root. Sample any independent
+   // print/media override only at the start of a response, not in the frame loop.
+   if(f.mode!==s.mode||f.hp!==hp||f.total!==total||f.key!==key||f.night!==s.night){
+     f.quiet=ledgerMotion?.matches||this.canvas?.ownerDocument?.documentElement?.hasAttribute('data-quiet-print');
+     f.mode=s.mode;f.night=s.night;
+   }
+   const quiet=f.quiet||s.reducedEffects;
+   if(f.hp!==hp){f.previousHp=f.hp;f.hp=hp;f.fuseAt=now;}
+   if(f.total!==total){f.stampAt=total>f.total?now:-Infinity;f.total=total;}
+   if(f.key!==key){
+     f.key=key;f.keyAt=now;
+     // routeObjective has just set the font for this exact binding (including ↵).
+     if(key)f.keyWidth=Math.ceil(this.c.measureText(key).width);
+   }
+   if(quiet)f.fuseAt=f.stampAt=f.keyAt=-Infinity;
+   f.time=now;
+   return f;
+ }
  // The floor collision ends at 246. Fade the foundations beneath it into
  // the footer. The rightmost 120 pixels are the interactive watch and pause.
  shiftLedger(s){
@@ -219,6 +273,10 @@ export class Art{
    }
    this.rect(0,246,480,24,'#0c1416');
    this.rect(0,235,480,35,this.ledger);
+   const total=s.items.reduce((n,item)=>n+Number(!!item.got),0);
+   const key=s.expanded?this.routeObjective(s):'';
+   const f=this.ledgerReadings(s,total,key||'');
+   const fuseAge=s.time-f.fuseAt,stampAge=s.time-f.stampAt;
    for(let i=0;i<maxHp;i++){
      const x=11+i*10,lit=i<hp,alive=hp===1?'#ec785b':'#ecb458';
      this.rect(x,251,6,14,'#191918');
@@ -227,16 +285,38 @@ export class Art{
        this.line(x,y,6,'#95794c');this.line(x,y,3,'#f1cb80');
        this.line(x,y+1,6,'#63442f');
      }
+     // The casing and HP text change immediately. A blown filament cools
+     // downwards; only a newly relit one draws current up from its foot.
      if(lit){
-       this.rect(x+2,254,2,8,'#fff0be');
-       this.glow(x+3,258,7,10,alive,.16+.03*Math.sin(i+2.8*this.t));
-     }else this.line(x,258,6,'#111213');
+       const t=i>=f.previousHp?travel((fuseAge-.055*(i-f.previousHp))/.32):1;
+       const h=Math.round(8*t);
+       if(h)this.rect(x+2,262-h,2,h,'#fff0be');
+       if(t<1)this.line(x+1,261-h,4,LEDGER.ivory);
+       this.glow(x+3,258,7,10,alive,.16+.16*(1-t));
+     }else{
+       if(i<f.previousHp&&fuseAge<.35){
+         const h=Math.ceil(9*(1-travel(fuseAge/.35)));
+         this.rect(x+1,263-h,4,h,LEDGER.oxblood);
+         this.line(x+2,263-h,2,LEDGER.brass);
+       }
+       this.line(x,258,6,'#111213');
+     }
    }
    this.label('HP '+hp+'/'+maxHp,46,261,hp===1?'#ff9d79':'#ecd9ad',7);
-   const total=s.items.filter(i=>i.got).length;
    this.label(s.lang==='zh'?s.shortZh:s.short,91,260,'#e5d5b5',6);
-   this.label(total+'/3',177,261,'#f5d394',7);
-   if(s.expanded)this.routeObjective(s);
+   this.label(total+'/3',177,261,stampAge<.22?LEDGER.ivory:'#f5d394',7);
+   ledgerDial(this,s.night,f.quiet||s.reducedEffects?0:s.shiftFx||0);
+   // Three punch positions under the count, clear of both text baselines.
+   for(let i=0;i<3;i++){
+     const x=176+i*6;
+     if(i>=total){this.line(x,265,4,'#49514b');continue;}
+     const press=i===total-1?travel(stampAge/.26):1;
+     this.rect(x,264-Math.round(2*(1-press)),4,2,press<1?LEDGER.ivory:LEDGER.brass);
+   }
+   if(key){
+     const width=Math.round(f.keyWidth*travel((s.time-f.keyAt)/.18));
+     if(width)this.line(219+Math.floor((f.keyWidth-width)/2),264,width,s.station.done?LEDGER.verdigris:LEDGER.brass);
+   }
  }
  caption(lines,y,radio=false){
    const c=this.c;
@@ -257,20 +337,21 @@ export class Art{
    let label=WORK_OBJECTS[target.scene][zh?1:0];
    let dx=target.x-p.x-7,dy=target.y-p.y-14,ready=Math.hypot(dx,dy)<35;
    if(s.station.done){
-     const gate=s.doors.find(door=>door.phase==='closed'&&!door.locked);
+     const gate=s.doors.find(door=>door.phase==='closed'&&!door.locked&&p.x<door.x+door.w);
      dx=(gate?gate.x:s.exitX)-p.x;dy=(gate?gate.y:s.exitY)-p.y;
      label=gate?(zh?'开闸门':'OPEN GATE'):(zh?'出口':'EXIT');
-     ready=gate?Math.abs(dx)<40&&Math.abs(dy)<65:p.grounded&&dx<30&&Math.abs(dy)<12;
+     ready=gate?Math.abs(dx)<40&&Math.abs(dy)<65:p.grounded&&dx<30&&Math.abs(dy)<12&&!s.doors.some(d=>Math.abs(d.x-p.x)<40&&Math.abs(d.y-p.y)<65);
    }
    const direction=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
-   this.label(`${ready?'['+(s.controlKeys?.interact??'E')+']':BEARINGS[direction]}  ${label}`,219,261,s.station.done?'#b9d8cc':'#f1d197',8);
+   const key=ready?`[${s.controlKeys?.interact??'E'}]`:'';
+   this.label(`${key||BEARINGS[direction]}  ${label}`,219,261,s.station.done?'#b9d8cc':'#f1d197',8);
+   return key;
  }
- elevator(x,ready,floor,door,interact='E'){
+ elevator(x,ready,floor,door,interact='E',back=false,prompt=false,home=false){
   x-=this.cam;
   if(x<-55||x>520)return;
-  const wave=.6+Math.sin(this.t*2)*.15,phase=door?.phase??'closed',p=door?.progress??0;
-  const opening=phase==='opening'?Math.min(1,p/.55):phase==='closed'?0:1;
-  const closing=phase==='closing'?Math.min(1,p/.5):0,gap=Math.max(0,Math.round(13*(opening-closing)));
+  const wave=this.quiet?.6:.6+Math.sin(this.t*2)*.15,phase=door?.phase??'closed';
+  const gap=Math.round(13*liftGap(door,this.quiet));
   const c=this.c,r=RAMPS;
   this.box(x-5,141,39,87,r.iron);
   this.rect(x,150,29,77,'#1c3039');
@@ -279,6 +360,8 @@ export class Art{
    this.rect(x+10,154,9,68,'#576858');
    for(let yy=158;yy<220;yy+=9)this.line(x+5,yy,18,'#3d5151');
    this.line(x+1,224,27,'#c4ab77');
+   this.line(x+5,155,19,'#ffe1a2');
+   for(let i=0;i<gap;i++)this.line(x+1-i,225+i*.18,27+i*2,'#f7ce8728');
    this.glow(x+14,184,24,48,'#d8b773',.12*gap/13);
   }
   c.save();c.beginPath();c.rect(x+1,151,27,75);c.clip();
@@ -291,12 +374,16 @@ export class Art{
   c.restore();
   this.box(x,136,29,9,r.gold);
   this.rect(x+3,138,22,5,r.gold[3]);
-  this.label(floor===2?'HOME':'LIFT',x+6,143,ready?r.gold[0]:r.gold[1],5);
+  this.label(back?(this.zh?'返回':'BACK'):home?(this.zh?'回家':'HOME'):(this.zh?'电梯':'LIFT'),x+6,143,ready?r.gold[0]:r.gold[1],5);
+  if(back){
+   if(prompt)this.label(`[${interact}]`,x+9,178,'#ffe2ab',7);
+   return;
+  }
   this.box(x+37,177,8,15,r.iron);
   this.rect(x+39,180,3,3,ready?r.gold[0]:r.rust[1]);
   this.line(x+39,185,3,r.iron[3]);
   this.glow(x+14,141,34,17,ready?'#edcb84':'#8aa58d',wave*.18);
-  if(ready&&phase==='closed'){this.label(`[${interact}]`,x+9,130,'#ead9aa',7);this.glow(x+15,220,30,13,'#edcb84',.18);}
+  if(ready&&prompt&&phase==='closed'){this.label(`[${interact}]`,x+9,130,'#ead9aa',7);this.glow(x+15,220,30,13,'#edcb84',.18);}
  }
  render(s,dt,preview=false){
    // Menu scenery has its own clock. Physics, hazards and saved progress stay put.
@@ -304,13 +391,27 @@ export class Art{
     this.previewTime=(this.previewTime??s.time)+Math.max(0,Math.min(.1,dt));
     this.t=this.previewTime;
    }else{this.previewTime=null;this.t=s.time;}
+   this.quiet=s.reducedEffects;this.zh=s.lang==='zh';
+   observeThresholds(this,s,preview);
    warmRotor(this,dt,s.reducedEffects||(!preview&&s.mode!=='playing'),s.night);
-   this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.floor(s.camera);this.viewTop=s.cameraY||0;this.viewBottom=this.viewTop+280;const c=this.c;c.imageSmoothingEnabled=false;if(drawStoryScene(this,s))return;if(s.backrooms){drawBackrooms(this,s,preview);return;}const shot=mourningShot(s);if(s.expanded)sceneryBackdrop(this,s);else this.wall(s.floor,this.cam);
+   this.n=s.phaseMix;this.floor=s.floor;this.gameplayNight=s.night;this.cam=Math.floor(s.camera);this.viewTop=s.cameraY||0;this.viewBottom=this.viewTop+280;const c=this.c;c.imageSmoothingEnabled=false;if(drawStoryScene(this,s))return;if(s.backrooms){drawBackrooms(this,s,preview);if(!preview)transferVeil(this,s);return;}const shot=mourningShot(s);if(s.expanded)sceneryBackdrop(this,s);else this.wall(s.floor,this.cam);
    c.save();c.beginPath();c.rect(0,0,480,preview?270:246);c.clip();c.translate(0,-Math.floor(s.cameraY||0));
    if(s.expanded)sectorDecor(this,s);else this.officeMezzanine(s);
-   if(s.expanded){roomLight(this,s);this.serviceRoute(s);}
-   for(const p of s.platforms)this.platform(p);
-   for(const w of s.walls||[])if(phaseActive(w,s.night))this.box(w.x-this.cam,w.y,w.w,w.h,RAMPS.iron);
+   const back=s.expanded&&s.sector>0,returning=s.door.target==='back',exitY=s.exitY??200;
+   const gate=s.expanded?s.doors.find(d=>d.requires===s.station.id):null;
+   const ready=s.expanded?s.station.done:s.items.every(i=>i.got);
+   const home=s.floor===2&&(!s.expanded||s.sector===5);
+   const prompt=s.player.grounded&&s.player.x>s.exitX-(s.expanded?30:40)&&(!s.expanded||Math.abs(s.player.y-exitY)<12)&&(!gate||Math.abs(s.player.x-gate.x)>=40);
+   if(s.expanded){pocketRoom(this,s);roomLight(this,s);this.serviceRoute(s);}
+   if(back){
+    const canReturn=s.player.x<30&&s.player.grounded&&Math.abs(s.player.y-200)<12&&s.door.phase==='closed';
+    landing(this,s,8,228,null,true);
+    this.elevator(8,true,s.floor,returning?s.door:null,s.controlKeys?.interact,true,canReturn);
+   }
+   landing(this,s,s.exitX,exitY+28,gate);
+   for(const p of s.platforms){this.platform(p);treadLights(this,s,p);}
+   for(const w of s.walls||[])if(phaseActive(w,s.night))machineWall(this,s,w);
+   for(const d of s.doors||[])gateFrame(this,s,d);
    safeLamps(this,s);
    this.officePhonograph(s);
    for(const e of s.evidence||[])if(!e.got)this.item({...e,kind:'note'},0);
@@ -320,11 +421,21 @@ export class Art{
    if(this.n>0&&!s.expanded){c.globalAlpha=this.n*.2;this.rect(0,0,480,246,'#132d43');c.globalAlpha=1;for(let i=0;i<4;i++){const fx=(i*137-(this.cam*.18)%137+500)%500;this.rect(fx,70+i*33,28,2,'#7794a044');}}
    for(let i=0;i<s.items.length;i++)this.item(s.items[i],i);
    for(const g of s.ghosts){if(shot?.kind==='capture'&&shot.ghost.id===g.id)continue;this.ghost(g,g.phase===null||g.phase===(s.night?'night':'day'));}
-   c.save();c.translate(0,(s.exitY??200)-200);this.elevator(s.exitX,s.expanded?s.station.done:s.items.every(i=>i.got),s.floor,s.door,s.controlKeys?.interact);
-   if(s.floor===2&&(!s.expanded||s.sector===5)){const x=s.exitX-100-this.cam;this.box(x-6,193,14,35,RAMPS.iron);this.rect(x-2,197,6,6,s.events?.includes('emergency-light')?'#f3d98e':'#716d55');this.label(`${s.controlKeys?.interact??'E'} · LIGHT`,x-16,187,'#d3c59d',5);}c.restore();if(s.expanded)sectorActors(this,s);
+   c.save();c.translate(0,exitY-200);
+   this.elevator(s.exitX,ready,s.floor,returning?null:s.door,s.controlKeys?.interact,false,prompt,home);
+   if(home){const x=s.exitX-100-this.cam;this.box(x-6,193,14,35,RAMPS.iron);this.rect(x-2,197,6,6,s.events?.includes('emergency-light')?'#f3d98e':'#716d55');this.label(`${s.controlKeys?.interact??'E'} · LIGHT`,x-16,187,'#d3c59d',5);}c.restore();if(s.expanded)sectorActors(this,s);
+   afterWork(this,s);
    if(shot)drawMourningShot(this,shot);else{
-    bootShadow(this,s);
-    this.player(s.player,s.reducedEffects);
+    // Once the player has stepped inside, the leaves pass in front of them.
+    if(s.door.phase==='closing'){
+     const half=Math.round(13*liftGap(s.door,this.quiet));
+     const cx=(returning?8:s.exitX)+14-this.cam,feet=(returning?200:exitY)+28;
+     c.save();c.beginPath();c.rect(cx-half,feet-71,half*2,70);c.clip();
+     this.player(s.player,s.reducedEffects);c.restore();
+    }else if(s.door.phase!=='done'){
+     bootShadow(this,s);
+     this.player(s.player,s.reducedEffects);
+    }
     if(s.death?.kind==='ghost'){
      const p=s.player,k=Math.min(1,s.death.time/.15),x=p.x-this.cam;
      this.rect(x-9,p.y+10-k*3,11,3,'#617b87');this.rect(x+12,p.y+10-k*3,11,3,'#617b87');
@@ -345,7 +456,7 @@ export class Art{
        this.caption(this.wrap(s.voiceCaption,416,8),y,true);
      }
    }
-   if(s.player.lifeState==='alive'&&([ ...s.items.filter(i=>i.present!==false&&!i.got),...(s.evidence||[]).filter(i=>!i.got)].some(i=>Math.hypot(i.x-s.player.x,i.y-s.player.y-14)<38)||(s.doors||[]).some(d=>d.phase==='closed'&&Math.abs(d.x-s.player.x)<43&&Math.abs(d.y-s.player.y)<65)||(s.player.hp<s.player.maxHp&&(s.checkpoints||[]).some(l=>Math.hypot(l.x-s.player.x,l.y-s.player.y)<28))))this.label(`[${s.controlKeys?.interact??'E'}]`,s.player.x-this.cam-1,s.player.y-(s.cameraY||0)-8,'#f2d89e',6);
+   if(s.player.lifeState==='alive'&&([ ...s.items.filter(i=>i.present!==false&&!i.got),...(s.evidence||[]).filter(i=>!i.got)].some(i=>Math.hypot(i.x-s.player.x,i.y-s.player.y-14)<38)||(s.doors||[]).some(d=>d.phase==='closed'&&Math.abs(d.x-s.player.x)<40&&Math.abs(d.y-s.player.y)<65)||(s.player.hp<s.player.maxHp&&(s.checkpoints||[]).some(l=>Math.hypot(l.x-s.player.x,l.y-s.player.y)<28))))this.label(`[${s.controlKeys?.interact??'E'}]`,s.player.x-this.cam-1,s.player.y-(s.cameraY||0)-8,'#f2d89e',6);
    const eye=s.officeGaze;
    if(eye?.looking&&s.player.lifeState==='alive'){
     this.rect(326,5,147,18,'#243438ee');
@@ -365,7 +476,7 @@ export class Art{
    if(s.redFlash>0&&!s.reducedEffects){c.globalAlpha=s.redFlash*.28;this.rect(0,0,480,246,'#8e2630');c.globalAlpha=1;}
    if(s.flash>0&&!s.reducedEffects){c.globalAlpha=s.flash*.18;this.rect(0,0,480,246,'#e7d7ad');c.globalAlpha=1;}
    if(s.soundFlash>0){this.box(447,6,26,16,RAMPS.iron);this.label(s.muted?'OFF':'ON',453,17,'#f0d399',5);}
-   if(s.transition>0){c.globalAlpha=s.transition;this.rect(0,0,480,270,'#0b1d24');c.globalAlpha=1;}
+   transferVeil(this,s);
    if(shot)drawMourningFade(this,shot);
  }
 }

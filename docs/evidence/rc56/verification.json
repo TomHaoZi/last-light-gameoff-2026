@@ -1,0 +1,3303 @@
+{
+  "edition": "LAST LIGHT 3D + 2D Classic",
+  "version": "3.0.0-rc.56",
+  "status": "local candidate",
+  "archive": {
+    "sha256": "6f80c6f73e6441ac751f98db475c34fa530c2d1c944d6875f233a0b6431ecee3",
+    "archiveBytes": 82145592,
+    "checkedMembers": 397,
+    "uncompressedBytes": 116302608,
+    "allMembersMatch": true,
+    "range206": true,
+    "range416": true,
+    "classicHEAD": true,
+    "chapterModuleCount": 12,
+    "chapterCompressedPayload": 53028,
+    "testedExtractionMatchesArchive": 397,
+    "currentRuntimeMatchesNonGLB": 327,
+    "archivedGLBs": 70
+  },
+  "environment": "macOS 15.1, Apple M4, Google Chrome 159.0.8154.113 headless, isolated profiles, CDP inputs",
+  "notes": [
+    "Touch and rotation use device emulation.",
+    "A routed recording checks signal at the Web Audio master. No physical headphone or phone sign-off.",
+    "Campaign and timing runs steer against the chapter snapshot. Optical rehearsals dispatch lane inputs using only the screenshot for the side.",
+    "Resumption checks in fresh profiles reuse an actual fifth-junction campaign save.",
+    "Campaign, layout, gesture, startup and rehearsal results use the final package. sourceNormal, beforeWarmup, earlierTiming and the hand projection baselines describe development tests.",
+    "3D sceneSamples come from the ordinary renderer. The ductRAF entries sample requestAnimationFrame in the separate duct view. All full journeys verified the resolution of each sample. Time fields for frame duration are milliseconds.",
+    "An instrumented development pilot reloaded the saved ending, then timed out waiting for the return from Classic. Final tests wait for stable edition links and verify identical saved state after switching.",
+    "Optical Classic was repeated after moving file writes out of the input loop. One earlier trial recorded a retry and is excluded from the clean route evidence.",
+    "A separate hand test timed out before the first chapter while other Chrome profiles were starting. The rerun used two consecutive stable button measurements and checked 14 states.",
+    "Reproduction runs used the same fork order as an earlier slow test. Only the menu route draw was fixed in the diagnostic browser. The normal random source was restored before the chase."
+  ],
+  "sourceNormal": [
+    {
+      "edition": "Classic",
+      "sections": 18,
+      "storyBeats": 50,
+      "evidence": 0,
+      "relays": 0,
+      "deaths": 0,
+      "ending": "normal",
+      "restoredOnReload": true,
+      "annexSeconds": 45.05,
+      "lastDuct": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LLRLRRLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      }
+    },
+    {
+      "edition": "3D",
+      "mainFloors": 3,
+      "records": 0,
+      "deaths": 0,
+      "ending": "normal",
+      "restoredOnReload": true,
+      "returnedFromClassic": true,
+      "reels": {
+        "opening": [
+          "second",
+          "receipt",
+          "return",
+          "decision",
+          "hold",
+          "kept"
+        ],
+        "normal": [
+          "shut",
+          "left",
+          "time",
+          "street",
+          "calls",
+          "busy",
+          "waiting"
+        ]
+      },
+      "redArchive": {
+        "latches": 3,
+        "tilesWalked": 54,
+        "serviceShutter": true,
+        "nightOnly": true
+      },
+      "annexSeconds": 45.85,
+      "roofGuards": 2,
+      "lastDuct": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "RLRLRLLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      }
+    }
+  ],
+  "packageCampaigns": [
+    {
+      "edition": "Classic",
+      "sections": 18,
+      "storyBeats": 51,
+      "evidence": 6,
+      "relays": 18,
+      "deaths": 0,
+      "ending": "complete",
+      "restoredOnReload": true,
+      "annexSeconds": 45.05,
+      "lastDuct": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LLRRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ],
+        "confirmedSaveJunctions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "edition": "3D",
+      "mainFloors": 3,
+      "records": 6,
+      "deaths": 0,
+      "ending": "complete",
+      "restoredOnReload": true,
+      "returnedFromClassic": true,
+      "reels": {
+        "opening": [
+          "second",
+          "receipt",
+          "return",
+          "decision",
+          "hold",
+          "kept"
+        ],
+        "complete": [
+          "unlatch",
+          "evacuate",
+          "take",
+          "relief",
+          "home",
+          "time",
+          "corrected",
+          "street",
+          "calls",
+          "clear",
+          "dawn"
+        ]
+      },
+      "redArchive": {
+        "latches": 3,
+        "tilesWalked": 54,
+        "serviceShutter": true,
+        "nightOnly": true
+      },
+      "annexSeconds": 45.825,
+      "roofGuards": 3,
+      "lastDuct": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LLRRLLRR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ],
+        "confirmedSaveJunctions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "timing": {
+        "sceneSamples": {
+          "boiler": {
+            "count": 3035,
+            "fps": 59.61,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 33.4,
+            "over50": 0
+          },
+          "office": {
+            "count": 2988,
+            "fps": 59.23,
+            "p95": 16.8,
+            "p99": 33.3,
+            "worst": 100,
+            "over50": 2
+          },
+          "crimson-archive": {
+            "count": 1682,
+            "fps": 49.35,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 66.7,
+            "over50": 3
+          },
+          "backrooms": {
+            "count": 2034,
+            "fps": 40.57,
+            "p95": 33.4,
+            "p99": 50,
+            "worst": 100,
+            "over50": 8
+          },
+          "roof": {
+            "count": 2653,
+            "fps": 49.61,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 50.1,
+            "over50": 2
+          }
+        },
+        "returnDurationMs": 61670,
+        "transitionLongFrames": [],
+        "entryIntervalsMs": [
+          33.3,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7
+        ],
+        "entryLongFramesFirstSecond": [],
+        "minRaster": [
+          2560,
+          1440
+        ],
+        "ductRAF": {
+          "arrival": {
+            "count": 223,
+            "fps": 59.74,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 33.3,
+            "over50": 0
+          },
+          "ready": {
+            "count": 22,
+            "fps": 59.99,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "vault": {
+            "count": 56,
+            "fps": 60.0,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "run": {
+            "count": 3110,
+            "fps": 60.0,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "release": {
+            "count": 288,
+            "fps": 60.0,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          }
+        },
+        "firstSecond": {
+          "count": 60,
+          "fps": 59.02,
+          "p95": 16.8,
+          "p99": 33.3,
+          "worst": 33.3,
+          "over50": 0
+        }
+      },
+      "gpuTrace": false
+    },
+    {
+      "edition": "3D",
+      "mainFloors": 3,
+      "records": 0,
+      "deaths": 0,
+      "ending": "normal",
+      "restoredOnReload": true,
+      "returnedFromClassic": true,
+      "reels": {
+        "opening": [
+          "second",
+          "receipt",
+          "return",
+          "decision",
+          "hold",
+          "kept"
+        ],
+        "normal": [
+          "shut",
+          "left",
+          "time",
+          "street",
+          "calls",
+          "busy",
+          "waiting"
+        ]
+      },
+      "redArchive": {
+        "latches": 3,
+        "tilesWalked": 54,
+        "serviceShutter": true,
+        "nightOnly": true
+      },
+      "annexSeconds": 45.825,
+      "roofGuards": 2,
+      "lastDuct": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "RLLRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ],
+        "confirmedSaveJunctions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "timing": {
+        "sceneSamples": {
+          "boiler": {
+            "count": 2949,
+            "fps": 59.64,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 33.4,
+            "over50": 0
+          },
+          "office": {
+            "count": 2905,
+            "fps": 59.35,
+            "p95": 16.8,
+            "p99": 33.3,
+            "worst": 50,
+            "over50": 0
+          },
+          "crimson-archive": {
+            "count": 1674,
+            "fps": 48.85,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 66.7,
+            "over50": 2
+          },
+          "backrooms": {
+            "count": 2052,
+            "fps": 40.93,
+            "p95": 33.4,
+            "p99": 33.5,
+            "worst": 116.6,
+            "over50": 4
+          },
+          "roof": {
+            "count": 1701,
+            "fps": 47.12,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 66.7,
+            "over50": 2
+          }
+        },
+        "returnDurationMs": 61680,
+        "transitionLongFrames": [],
+        "entryIntervalsMs": [
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.6,
+          16.8,
+          16.6
+        ],
+        "entryLongFramesFirstSecond": [],
+        "minRaster": [
+          2560,
+          1440
+        ],
+        "atlasUploadMs": 4.3,
+        "compilerLogReadsOver4msFromUploadToDoor": [],
+        "ductRAF": {
+          "arrival": {
+            "count": 224,
+            "fps": 60.0,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "ready": {
+            "count": 22,
+            "fps": 60.01,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "vault": {
+            "count": 56,
+            "fps": 60.0,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "run": {
+            "count": 3110,
+            "fps": 60.0,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          },
+          "release": {
+            "count": 288,
+            "fps": 60.0,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over50": 0
+          }
+        },
+        "firstSecond": {
+          "count": 60,
+          "fps": 60.01,
+          "p95": 16.8,
+          "p99": 16.8,
+          "worst": 16.8,
+          "over50": 0
+        }
+      },
+      "gpuTrace": true
+    },
+    {
+      "edition": "Classic",
+      "sections": 18,
+      "storyBeats": 50,
+      "evidence": 0,
+      "relays": 0,
+      "deaths": 0,
+      "ending": "normal",
+      "restoredOnReload": true,
+      "annexSeconds": 45.05,
+      "lastDuct": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "RLLRLRLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ],
+        "confirmedSaveJunctions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    }
+  ],
+  "rehearsals": {
+    "optical-2d": {
+      "edition": "Classic",
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "player": true,
+      "multi": 0,
+      "frame": {
+        "w": 480,
+        "h": 270,
+        "difficulty": "normal",
+        "lang": "zh"
+      },
+      "raster": {
+        "minWidth": 480,
+        "minHeight": 270,
+        "minScale": 1
+      },
+      "optical": [
+        {
+          "i": 0,
+          "left": 174603,
+          "right": 0,
+          "readMs": 454
+        },
+        {
+          "i": 1,
+          "left": 140114,
+          "right": 0,
+          "readMs": 88
+        },
+        {
+          "i": 2,
+          "left": 0,
+          "right": 146771,
+          "readMs": 85
+        },
+        {
+          "i": 3,
+          "left": 0,
+          "right": 171399,
+          "readMs": 86
+        },
+        {
+          "i": 4,
+          "left": 164789,
+          "right": 51761,
+          "readMs": 93
+        },
+        {
+          "i": 5,
+          "left": 27720,
+          "right": 154232,
+          "readMs": 88
+        },
+        {
+          "i": 6,
+          "left": 20605,
+          "right": 145584,
+          "readMs": 84
+        },
+        {
+          "i": 7,
+          "left": 176696,
+          "right": 45920,
+          "readMs": 85
+        }
+      ],
+      "practice": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LLRRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 209
+    },
+    "optical-3d": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": true,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "normal",
+        "lang": "zh-CN",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "optical": [
+        {
+          "i": 0,
+          "left": 0,
+          "right": 67001,
+          "readMs": 491
+        },
+        {
+          "i": 1,
+          "left": 0,
+          "right": 66377,
+          "readMs": 126
+        },
+        {
+          "i": 2,
+          "left": 63651,
+          "right": 0,
+          "readMs": 137
+        },
+        {
+          "i": 3,
+          "left": 0,
+          "right": 66107,
+          "readMs": 146
+        },
+        {
+          "i": 4,
+          "left": 71670,
+          "right": 0,
+          "readMs": 143
+        },
+        {
+          "i": 5,
+          "left": 0,
+          "right": 63373,
+          "readMs": 141
+        },
+        {
+          "i": 6,
+          "left": 65814,
+          "right": 0,
+          "readMs": 146
+        },
+        {
+          "i": 7,
+          "left": 67025,
+          "right": 0,
+          "readMs": 131
+        }
+      ],
+      "practice": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "RRLRLRLL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 294,
+      "cancelledPreviews": 2
+    },
+    "rc-3d-desktop": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": false,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "normal",
+        "lang": "zh-CN",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "audio": {
+        "duration": 67.31997732426304,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.5526782274246216,
+        "dBFS": -5.150552879364804,
+        "rmsDbFS": -22.796274485757966,
+        "nearClip": 0,
+        "silentWindows": 0,
+        "marks": []
+      },
+      "reloadedEnding": "complete",
+      "resumedFilm": [
+        "unlatch",
+        "evacuate",
+        "take",
+        "relief",
+        "home",
+        "time",
+        "corrected",
+        "street",
+        "calls",
+        "clear",
+        "dawn"
+      ],
+      "practice": {
+        "timedRunSeconds": 54.292,
+        "deaths": 1,
+        "choices": "LLRRRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "afterReload": {
+        "timedRunSeconds": 25.1,
+        "deaths": 0,
+        "choices": "LLRR",
+        "forksVisited": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3258,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 334
+    },
+    "rc-classic-desktop": {
+      "edition": "Classic",
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "player": false,
+      "multi": 0,
+      "frame": {
+        "w": 480,
+        "h": 270,
+        "difficulty": "normal",
+        "lang": "zh"
+      },
+      "raster": {
+        "minWidth": 480,
+        "minHeight": 270,
+        "minScale": 1
+      },
+      "audio": {
+        "duration": 67.01997732426304,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.49184978008270264,
+        "dBFS": -6.163350369158319,
+        "rmsDbFS": -23.561598290411013,
+        "nearClip": 0,
+        "silentWindows": 0,
+        "marks": []
+      },
+      "reloadedEnding": "complete",
+      "practice": {
+        "timedRunSeconds": 54.292,
+        "deaths": 1,
+        "choices": "LLRRRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "afterReload": {
+        "timedRunSeconds": 25.1,
+        "deaths": 0,
+        "choices": "LRRL",
+        "forksVisited": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3257,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 224
+    },
+    "rc-touch3": {
+      "edition": "3D",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "player": true,
+      "multi": 2,
+      "frame": {
+        "w": 844,
+        "h": 390,
+        "difficulty": "normal",
+        "lang": "zh-CN",
+        "quality": "medium"
+      },
+      "raster": {
+        "minWidth": 390,
+        "minHeight": 390,
+        "minScale": 1
+      },
+      "rotation": [
+        54.03160592373357,
+        81.01808942536928
+      ],
+      "practice": {
+        "timedRunSeconds": 54.367,
+        "deaths": 1,
+        "choices": "LLLRLRRLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3261,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 419
+    },
+    "rc-touch2": {
+      "edition": "Classic",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "player": true,
+      "multi": 2,
+      "frame": {
+        "w": 480,
+        "h": 270,
+        "difficulty": "normal",
+        "lang": "zh"
+      },
+      "raster": {
+        "minWidth": 480,
+        "minHeight": 270,
+        "minScale": 1
+      },
+      "rotation": [
+        54.03160592373357,
+        81.01808942536928
+      ],
+      "practice": {
+        "timedRunSeconds": 54.367,
+        "deaths": 1,
+        "choices": "LRLRLRRLL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3261,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 418
+    },
+    "rc-touch3-clean": {
+      "edition": "3D",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "player": true,
+      "multi": 2,
+      "frame": {
+        "w": 844,
+        "h": 390,
+        "difficulty": "normal",
+        "lang": "zh-CN",
+        "quality": "medium"
+      },
+      "raster": {
+        "minWidth": 390,
+        "minHeight": 390,
+        "minScale": 1
+      },
+      "rotation": [
+        54.03160592373357,
+        81.1407925948555
+      ],
+      "practice": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LRLRRLRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 409
+    },
+    "rc-touch3-repeat": {
+      "edition": "3D",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "player": true,
+      "multi": 2,
+      "frame": {
+        "w": 844,
+        "h": 390,
+        "difficulty": "normal",
+        "lang": "zh-CN",
+        "quality": "medium"
+      },
+      "raster": {
+        "minWidth": 390,
+        "minHeight": 390,
+        "minScale": 1
+      },
+      "rotation": [
+        54.03160592373357,
+        81.1407925948555
+      ],
+      "practice": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LRLRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 389
+    },
+    "custom-3d": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": false,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "hard",
+        "lang": "en",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "customPrompt": "E  Run   ·   Z / X  Steer   ·   V  Jump   ·   Q  Repel",
+      "reloadedEnding": "complete",
+      "resumedFilm": [
+        "unlatch",
+        "evacuate",
+        "take",
+        "relief",
+        "home",
+        "time",
+        "corrected",
+        "street",
+        "calls",
+        "clear",
+        "dawn"
+      ],
+      "practice": {
+        "timedRunSeconds": 44.033,
+        "deaths": 0,
+        "choices": "RLRLRRLL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "afterReload": {
+        "timedRunSeconds": 21.333,
+        "deaths": 0,
+        "choices": "LLRR",
+        "forksVisited": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 2642,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 311,
+      "longFramesMsAndDistance": [],
+      "browserLongFrames": []
+    },
+    "custom-2d": {
+      "edition": "Classic",
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "player": false,
+      "multi": 0,
+      "frame": {
+        "w": 480,
+        "h": 270,
+        "difficulty": "easy",
+        "lang": "zh"
+      },
+      "raster": {
+        "minWidth": 480,
+        "minHeight": 270,
+        "minScale": 1
+      },
+      "customPrompt": "E  起跑　·　Z / X  选路　·　V  跳跃　·　Q  逼退",
+      "practice": {
+        "timedRunSeconds": 62.267,
+        "deaths": 0,
+        "choices": "LLRRLRRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3736,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 218
+    },
+    "custom-3d-isolated": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": false,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "hard",
+        "lang": "en",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "customPrompt": "E  Run   ·   Z / X  Steer   ·   V  Jump   ·   Q  Repel",
+      "reloadedEnding": "complete",
+      "resumedFilm": [
+        "unlatch",
+        "evacuate",
+        "take",
+        "relief",
+        "home",
+        "time",
+        "corrected",
+        "street",
+        "calls",
+        "clear",
+        "dawn"
+      ],
+      "practice": {
+        "timedRunSeconds": 44.033,
+        "deaths": 0,
+        "choices": "LRLRLRLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "afterReload": {
+        "timedRunSeconds": 21.333,
+        "deaths": 0,
+        "choices": "LLRR",
+        "forksVisited": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 2642,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 291,
+      "longFramesMsAndDistance": [],
+      "browserLongFrames": []
+    },
+    "custom-3d-repeat": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": false,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "hard",
+        "lang": "en",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "customPrompt": "E  Run   ·   Z / X  Steer   ·   V  Jump   ·   Q  Repel",
+      "reloadedEnding": "complete",
+      "resumedFilm": [
+        "unlatch",
+        "evacuate",
+        "take",
+        "relief",
+        "home",
+        "time",
+        "corrected",
+        "street",
+        "calls",
+        "clear",
+        "dawn"
+      ],
+      "practice": {
+        "timedRunSeconds": 44.033,
+        "deaths": 0,
+        "choices": "LRLRLLRR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "afterReload": {
+        "timedRunSeconds": 21.333,
+        "deaths": 0,
+        "choices": "LLRR",
+        "forksVisited": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 2642,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 262,
+      "longFramesMsAndDistance": [],
+      "browserLongFrames": [],
+      "sameMenuOrderAsEarlier": "after-custom-3d",
+      "testMenuSeed": 24
+    },
+    "final-fast": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": true,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "hard",
+        "lang": "en",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "practice": {
+        "timedRunSeconds": 44.033,
+        "deaths": 0,
+        "choices": "RLRLLRLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 2643,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 233
+    },
+    "final-clean": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": true,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "normal",
+        "lang": "en",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "practice": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "LLRLRRLR",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 226
+    },
+    "normal-repeated": {
+      "edition": "3D",
+      "width": 2560,
+      "height": 1440,
+      "touch": false,
+      "player": true,
+      "multi": 0,
+      "frame": {
+        "w": 2560,
+        "h": 1440,
+        "difficulty": "normal",
+        "lang": "en",
+        "quality": "high"
+      },
+      "raster": {
+        "minWidth": 2560,
+        "minHeight": 1440,
+        "minScale": 1
+      },
+      "practice": {
+        "timedRunSeconds": 51.833,
+        "deaths": 0,
+        "choices": "RLRRLLRL",
+        "forksVisited": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "jumpsMetres": [
+          50,
+          96,
+          109,
+          145,
+          157,
+          195,
+          238,
+          251,
+          288,
+          334,
+          346,
+          382
+        ],
+        "phaseChangeMetres": [
+          38,
+          131,
+          229,
+          317,
+          373
+        ]
+      },
+      "rAF": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "chapterStartMs": 218,
+      "sameMenuOrderAsEarlier": "after-final-clean",
+      "testMenuSeed": 10
+    }
+  },
+  "beforeWarmup": {
+    "sha256": "d56d06a139bf0e76961954af1f2d557d672c958f81e4589749dfd550b76ea7ce",
+    "purpose": "Pre-staging comparison only. Superseded package removed.",
+    "routes": [
+      {
+        "edition": "Classic",
+        "sections": 18,
+        "storyBeats": 51,
+        "evidence": 6,
+        "relays": 18,
+        "deaths": 0,
+        "ending": "complete",
+        "restoredOnReload": true,
+        "annexSeconds": 45.05,
+        "lastDuct": {
+          "timedRunSeconds": 51.833,
+          "deaths": 0,
+          "choices": "LRRLLRLR",
+          "forksVisited": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "jumpsMetres": [
+            50,
+            96,
+            109,
+            145,
+            157,
+            195,
+            238,
+            251,
+            288,
+            334,
+            346,
+            382
+          ],
+          "phaseChangeMetres": [
+            38,
+            131,
+            229,
+            317,
+            373
+          ],
+          "confirmedSaveJunctions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      {
+        "edition": "3D",
+        "mainFloors": 3,
+        "records": 6,
+        "deaths": 0,
+        "ending": "complete",
+        "restoredOnReload": true,
+        "returnedFromClassic": true,
+        "reels": {
+          "opening": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "complete": [
+            "unlatch",
+            "evacuate",
+            "take",
+            "relief",
+            "home",
+            "time",
+            "corrected",
+            "street",
+            "calls",
+            "clear",
+            "dawn"
+          ]
+        },
+        "redArchive": {
+          "latches": 3,
+          "tilesWalked": 54,
+          "serviceShutter": true,
+          "nightOnly": true
+        },
+        "annexSeconds": 45.825,
+        "roofGuards": 3,
+        "lastDuct": {
+          "timedRunSeconds": 51.833,
+          "deaths": 0,
+          "choices": "RLLRLRRL",
+          "forksVisited": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "jumpsMetres": [
+            50,
+            96,
+            109,
+            145,
+            157,
+            195,
+            238,
+            251,
+            288,
+            334,
+            346,
+            382
+          ],
+          "phaseChangeMetres": [
+            38,
+            131,
+            229,
+            317,
+            373
+          ],
+          "confirmedSaveJunctions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      {
+        "edition": "3D",
+        "mainFloors": 3,
+        "records": 0,
+        "deaths": 0,
+        "ending": "normal",
+        "restoredOnReload": true,
+        "returnedFromClassic": true,
+        "reels": {
+          "opening": [
+            "second",
+            "receipt",
+            "return",
+            "decision",
+            "hold",
+            "kept"
+          ],
+          "normal": [
+            "shut",
+            "left",
+            "time",
+            "street",
+            "calls",
+            "busy",
+            "waiting"
+          ]
+        },
+        "redArchive": {
+          "latches": 3,
+          "tilesWalked": 54,
+          "serviceShutter": true,
+          "nightOnly": true
+        },
+        "annexSeconds": 45.875,
+        "roofGuards": 2,
+        "lastDuct": {
+          "timedRunSeconds": 51.833,
+          "deaths": 0,
+          "choices": "LRLRRLLR",
+          "forksVisited": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "jumpsMetres": [
+            50,
+            96,
+            109,
+            145,
+            157,
+            195,
+            238,
+            251,
+            288,
+            334,
+            346,
+            382
+          ],
+          "phaseChangeMetres": [
+            38,
+            131,
+            229,
+            317,
+            373
+          ],
+          "confirmedSaveJunctions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      {
+        "edition": "Classic",
+        "sections": 18,
+        "storyBeats": 50,
+        "evidence": 0,
+        "relays": 0,
+        "deaths": 0,
+        "ending": "normal",
+        "restoredOnReload": true,
+        "annexSeconds": 45.05,
+        "lastDuct": {
+          "timedRunSeconds": 51.833,
+          "deaths": 0,
+          "choices": "LLRLRRLR",
+          "forksVisited": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "jumpsMetres": [
+            50,
+            96,
+            109,
+            145,
+            157,
+            195,
+            238,
+            251,
+            288,
+            334,
+            346,
+            382
+          ],
+          "phaseChangeMetres": [
+            38,
+            131,
+            229,
+            317,
+            373
+          ],
+          "confirmedSaveJunctions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      }
+    ],
+    "firstDoor3D": {
+      "complete": {
+        "sceneSamples": {
+          "boiler": {
+            "count": 2487,
+            "fps": 48.58,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 83.3,
+            "over50": 3
+          },
+          "office": {
+            "count": 2551,
+            "fps": 50.52,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 100,
+            "over50": 3
+          },
+          "crimson-archive": {
+            "count": 1393,
+            "fps": 40.81,
+            "p95": 33.4,
+            "p99": 50.1,
+            "worst": 83.3,
+            "over50": 15
+          },
+          "backrooms": {
+            "count": 1633,
+            "fps": 32.53,
+            "p95": 50,
+            "p99": 50.1,
+            "worst": 133.3,
+            "over50": 61
+          },
+          "roof": {
+            "count": 1950,
+            "fps": 37.71,
+            "p95": 33.5,
+            "p99": 50,
+            "worst": 133.3,
+            "over50": 17
+          }
+        },
+        "returnDurationMs": 62210,
+        "transitionLongFrames": [
+          [
+            3,
+            668.9
+          ],
+          [
+            62198,
+            65.9
+          ]
+        ]
+      },
+      "normal": {
+        "sceneSamples": {
+          "boiler": {
+            "count": 2544,
+            "fps": 51.28,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 66.6,
+            "over50": 2
+          },
+          "office": {
+            "count": 2617,
+            "fps": 52.69,
+            "p95": 33.4,
+            "p99": 33.4,
+            "worst": 100,
+            "over50": 5
+          },
+          "crimson-archive": {
+            "count": 1499,
+            "fps": 43.81,
+            "p95": 33.4,
+            "p99": 50.1,
+            "worst": 83.4,
+            "over50": 19
+          },
+          "backrooms": {
+            "count": 1743,
+            "fps": 34.73,
+            "p95": 50,
+            "p99": 50.1,
+            "worst": 116.7,
+            "over50": 53
+          },
+          "roof": {
+            "count": 1426,
+            "fps": 39.43,
+            "p95": 33.4,
+            "p99": 50.1,
+            "worst": 66.7,
+            "over50": 17
+          }
+        },
+        "returnDurationMs": 61713,
+        "transitionLongFrames": [
+          [
+            3.9,
+            182
+          ],
+          [
+            61697.2,
+            54.1
+          ]
+        ]
+      }
+    },
+    "touch": {
+      "rc-touch3": {
+        "view": {
+          "w": 844,
+          "h": 390,
+          "difficulty": "normal",
+          "lang": "zh-CN",
+          "quality": "medium"
+        },
+        "rotation": [
+          54.09236807161744,
+          81.07944034086195
+        ],
+        "multi": 2,
+        "measured": {
+          "frames": 3259,
+          "meanFPS": 59.89,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "worst": 116.7,
+          "over33": 1,
+          "over50": 1
+        },
+        "stalls": [
+          [
+            116.70000000000073,
+            61.57623068670259
+          ]
+        ]
+      },
+      "rc-touch3-clean": {
+        "view": {
+          "w": 844,
+          "h": 390,
+          "difficulty": "normal",
+          "lang": "zh-CN",
+          "quality": "medium"
+        },
+        "rotation": [
+          54.21389634438107,
+          81.07944034086195
+        ],
+        "multi": 2,
+        "measured": {
+          "frames": 3107,
+          "meanFPS": 59.94,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "worst": 50,
+          "over33": 1,
+          "over50": 0
+        },
+        "stalls": [
+          [
+            50,
+            293.90828623718977
+          ]
+        ]
+      }
+    },
+    "stereoReview": {
+      "3D": {
+        "duration": 67.43997732426304,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.5554590225219727,
+        "dBFS": -5.1069594887020555,
+        "rmsDbFS": -22.855611125461483,
+        "nearClip": 0,
+        "silentWindows": 0,
+        "marks": []
+      },
+      "Classic": {
+        "duration": 66.95997732426304,
+        "channels": 2,
+        "sampleRate": 44100,
+        "peak": 0.4971979260444641,
+        "dBFS": -6.069413831875899,
+        "rmsDbFS": -23.611806317981063,
+        "nearClip": 0,
+        "silentWindows": 0,
+        "marks": []
+      }
+    }
+  },
+  "classicRevisitCount": 18,
+  "validation": {
+    "unitTests": 475,
+    "syntaxModules": 320,
+    "worldJumps": 106,
+    "routeOrdersOnHard": 34,
+    "checkpointCombinations20Hz": 1632,
+    "boilerStereoCases": 64,
+    "layouts": 40,
+    "viewportSizes": [
+      "1024×768",
+      "1280×640",
+      "1440×900",
+      "2560×1440",
+      "320×568",
+      "390×844",
+      "568×320",
+      "768×1024",
+      "844×390",
+      "960×540"
+    ],
+    "coldLaunches": 8,
+    "classicSmokeSteps": [
+      "start",
+      "night",
+      "pause",
+      "movement",
+      "entrance-frame-sampling",
+      "mobile-layout"
+    ]
+  },
+  "screenshots": {
+    "Aranea-3D.jpg": {
+      "sha256": "c78cc79115f22e6d36884fb2757bebd3518e5ebd4201a327b52420620cab6c82",
+      "bytes": 655672
+    },
+    "Fork-3D.jpg": {
+      "sha256": "8e36b6b06eb3988ec28bc3bf37a41b9f4e9674394ed466221c0cb346829b73c1",
+      "bytes": 1005273
+    },
+    "Fork-2D.jpg": {
+      "sha256": "0c9dce4b0f6e84a9dec40990b7830d55e4cfbf708a54d5d34673c214a28fa68f",
+      "bytes": 334362
+    },
+    "Walk-3D.jpg": {
+      "sha256": "0f2718884cae4f7f1a1dfcdfd588d32155bba0c12c5c93763062054a13d7c7cd",
+      "bytes": 643107
+    },
+    "Sprint-3D.jpg": {
+      "sha256": "87db81369dd8035e506e98f4444257694b89e0d18a2c3f0c918bc4c2669d9750",
+      "bytes": 579647
+    }
+  },
+  "firstPersonHands": {
+    "projectionColumns": [
+      "right hand max height from bottom (%)",
+      "left hand max height from bottom (%)",
+      "visible frames of 72",
+      "both in view, frames of 72"
+    ],
+    "sourceProjectionByFov": {
+      "before": {
+        "65": {
+          "idle": [
+            11.5,
+            0,
+            72,
+            0
+          ],
+          "walk": [
+            13.1,
+            0,
+            72,
+            0
+          ],
+          "run": [
+            28,
+            28.2,
+            72,
+            72
+          ]
+        },
+        "69": {
+          "idle": [
+            14.3,
+            0,
+            72,
+            0
+          ],
+          "walk": [
+            15.8,
+            0,
+            72,
+            0
+          ],
+          "run": [
+            29.6,
+            29.8,
+            72,
+            72
+          ]
+        },
+        "81": {
+          "idle": [
+            21.3,
+            0,
+            72,
+            0
+          ],
+          "walk": [
+            22.5,
+            0,
+            72,
+            0
+          ],
+          "run": [
+            33.6,
+            33.7,
+            72,
+            72
+          ]
+        }
+      },
+      "now": {
+        "65": {
+          "idle": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "run": [
+            9,
+            8.5,
+            41,
+            0
+          ]
+        },
+        "69": {
+          "idle": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "run": [
+            12,
+            11.5,
+            53,
+            0
+          ]
+        },
+        "81": {
+          "idle": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "run": [
+            9.8,
+            9.5,
+            50,
+            0
+          ]
+        }
+      }
+    },
+    "checks": {
+      "idle": {
+        "frames": 27,
+        "right": 0,
+        "left": 0,
+        "moving": 0,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "walk": {
+        "frames": 27,
+        "right": 0,
+        "left": 0,
+        "moving": 27,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "light": {
+        "frames": 48,
+        "right": 33,
+        "left": 0,
+        "moving": 11,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 34
+      },
+      "quiet-walk": {
+        "frames": 39,
+        "right": 0,
+        "left": 0,
+        "moving": 39,
+        "sprint": 0,
+        "quiet": 39,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "phase": {
+        "frames": 37,
+        "right": 25,
+        "left": 0,
+        "moving": 7,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "jump": {
+        "frames": 59,
+        "right": 33,
+        "left": 33,
+        "moving": 0,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 20,
+        "action": 0
+      },
+      "landed": {
+        "frames": 27,
+        "right": 0,
+        "left": 0,
+        "moving": 0,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "sprint": {
+        "frames": 48,
+        "right": 36,
+        "left": 40,
+        "moving": 48,
+        "sprint": 48,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "stopped": {
+        "frames": 29,
+        "right": 0,
+        "left": 0,
+        "moving": 0,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "return-walk": {
+        "frames": 36,
+        "right": 0,
+        "left": 0,
+        "moving": 36,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "roof-idle": {
+        "frames": 24,
+        "right": 0,
+        "left": 0,
+        "moving": 0,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "roof-walk": {
+        "frames": 25,
+        "right": 0,
+        "left": 0,
+        "moving": 25,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      },
+      "wrench": {
+        "frames": 40,
+        "right": 20,
+        "left": 0,
+        "moving": 3,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 20,
+        "jump": 0,
+        "action": 0
+      },
+      "roof-lowered": {
+        "frames": 25,
+        "right": 0,
+        "left": 0,
+        "moving": 0,
+        "sprint": 0,
+        "quiet": 0,
+        "tool": 0,
+        "jump": 0,
+        "action": 0
+      }
+    },
+    "sampleMethod": "Post-pose observations in Chrome. In the normal campaign wait 550 ms after actions or changes of scene before counting grounded walking and idle. Ignore cinematics. No screenshots taken during that run.",
+    "normalCampaign": {
+      "boiler": {
+        "frames": 2949,
+        "walk": 2445,
+        "idle": 43,
+        "leaks": 0,
+        "tools": 0,
+        "gestures": 203
+      },
+      "office": {
+        "frames": 2901,
+        "walk": 2142,
+        "idle": 150,
+        "leaks": 0,
+        "tools": 0,
+        "gestures": 185
+      },
+      "crimson-archive": {
+        "frames": 1671,
+        "walk": 84,
+        "idle": 130,
+        "leaks": 0,
+        "tools": 0,
+        "gestures": 144
+      },
+      "backrooms": {
+        "frames": 2051,
+        "walk": 0,
+        "idle": 119,
+        "leaks": 0,
+        "tools": 0,
+        "gestures": 34
+      },
+      "roof": {
+        "frames": 1697,
+        "walk": 619,
+        "idle": 102,
+        "leaks": 0,
+        "tools": 105,
+        "gestures": 135
+      },
+      "duct": {
+        "frames": 3695,
+        "walk": 0,
+        "idle": 271,
+        "leaks": 0,
+        "tools": 0,
+        "gestures": 0
+      }
+    }
+  },
+  "opening": {
+    "firstAttempt": "Observed no opening shots while file checks and a second campaign were running. Aborted before play. No reason recorded. Later runs log readiness and loading time.",
+    "freshProfiles": [
+      {
+        "route": "final-three-complete",
+        "waitSeconds": 0.4,
+        "shots": 6
+      },
+      {
+        "route": "final-three-regular",
+        "waitSeconds": 0.5,
+        "shots": 6
+      },
+      {
+        "route": "local player 1",
+        "waitSeconds": 0.333,
+        "shots": 6
+      },
+      {
+        "route": "local player 2",
+        "waitSeconds": 0.35,
+        "shots": 6
+      },
+      {
+        "route": "local player 3",
+        "waitSeconds": 0.383,
+        "shots": 6
+      }
+    ]
+  },
+  "classicNormalRestore": {
+    "firstAttempt": {
+      "reason": "Error: Expected normal ending, reached undefined",
+      "finished": true,
+      "saved": "normal",
+      "completedSections": 18
+    },
+    "normal-reload": [
+      {
+        "method": "startWithSavedMirror",
+        "ms": 680,
+        "mode": "won",
+        "ending": "normal",
+        "count": 18,
+        "warnings": []
+      },
+      {
+        "method": "reload",
+        "ms": 219,
+        "mode": "won",
+        "ending": "normal",
+        "count": 18,
+        "warnings": []
+      },
+      {
+        "method": "reload",
+        "ms": 142,
+        "mode": "won",
+        "ending": "normal",
+        "count": 18,
+        "warnings": []
+      }
+    ],
+    "normal-cold": [
+      {
+        "method": "coldStartWithStorageCopy",
+        "ms": 150,
+        "mode": "won",
+        "ending": "normal",
+        "count": 18,
+        "warnings": []
+      },
+      {
+        "method": "reload",
+        "ms": 112,
+        "mode": "won",
+        "ending": "normal",
+        "count": 18,
+        "warnings": []
+      },
+      {
+        "method": "reload",
+        "ms": 105,
+        "mode": "won",
+        "ending": "normal",
+        "count": 18,
+        "warnings": []
+      }
+    ],
+    "fullCampaignReload": {
+      "event": "reload-ready",
+      "elapsedMs": 102,
+      "mode": "won",
+      "ending": "normal",
+      "warnings": []
+    }
+  },
+  "concurrentInterruptions": {
+    "classic": {
+      "room": "1/pantry",
+      "driver": "Error: CDP timeout Runtime.evaluate"
+    },
+    "three": {
+      "stage": "after reload in a hard practice test",
+      "reason": "unobserved retry",
+      "mark": 8,
+      "observation": "ready",
+      "age": 4.6
+    },
+    "subsequentRuns": "One live test profile at a time, with the ephemeral Chrome profile on the internal disk and the game on the external disk. Cause unconfirmed."
+  },
+  "inputDriverTimer": {
+    "after-custom-3d-isolated": {
+      "scheduleMs": 32,
+      "count": 3845,
+      "maxGapMs": 45.8,
+      "over112ms": []
+    },
+    "after-custom-3d-repeat": {
+      "scheduleMs": 32,
+      "count": 3826,
+      "maxGapMs": 37.4,
+      "over112ms": []
+    },
+    "after-rc-touch3-clean": {
+      "scheduleMs": 32,
+      "count": 2097,
+      "maxGapMs": 34.1,
+      "over112ms": []
+    },
+    "after-rc-touch3-repeat": {
+      "scheduleMs": 32,
+      "count": 2098,
+      "maxGapMs": 34.3,
+      "over112ms": []
+    },
+    "after-final-fast": {
+      "scheduleMs": 32,
+      "count": 1858,
+      "maxGapMs": 43.5,
+      "over112ms": []
+    },
+    "after-final-clean": {
+      "scheduleMs": 32,
+      "count": 2076,
+      "maxGapMs": 39.5,
+      "over112ms": []
+    },
+    "after-normal-repeated": {
+      "scheduleMs": 32,
+      "count": 2081,
+      "maxGapMs": 66.4,
+      "over112ms": []
+    },
+    "measured-final": {
+      "scheduleMs": 32,
+      "count": 2086,
+      "maxGapMs": 40.2,
+      "over112ms": []
+    }
+  },
+  "earlierTiming": {
+    "sha256": "e9b53aeee78716e777f73614713766d93f22dcdbe321efa0cdfd3f0f444a9e18",
+    "after-final-clean": {
+      "runOrder": "RLRRLLRL",
+      "quality": "high",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3098,
+        "meanFPS": 58.83,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 833.2,
+        "over33": 3,
+        "over50": 3
+      },
+      "intervalsMsAndDistance": [
+        [
+          83.3,
+          122.8
+        ],
+        [
+          833.2,
+          130.15
+        ],
+        [
+          116.7,
+          130.72
+        ]
+      ],
+      "browserLongFrames": [
+        {
+          "distance": 123.17178462452753,
+          "duration": 89.59999990463257,
+          "scripts": [
+            [
+              "game.js",
+              "frame",
+              46.80000019073486,
+              18.9
+            ]
+          ]
+        },
+        {
+          "distance": 130.9661464471303,
+          "duration": 945.5999999046326,
+          "scripts": [
+            [
+              "game.js",
+              "frame",
+              79.2000002861023,
+              19.7
+            ]
+          ]
+        }
+      ]
+    },
+    "after-custom-3d": {
+      "runOrder": "LRLRLLRR",
+      "quality": "high",
+      "difficulty": "hard",
+      "frameTimeMs": {
+        "frames": 2631,
+        "meanFPS": 58.99,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 350.1,
+        "over33": 3,
+        "over50": 2
+      },
+      "intervalsMsAndDistance": [
+        [
+          50,
+          246.54
+        ],
+        [
+          350,
+          256.5
+        ],
+        [
+          350.1,
+          282.71
+        ]
+      ]
+    },
+    "after-custom-3d-isolated": {
+      "runOrder": "RRLLRRLL",
+      "quality": "high",
+      "difficulty": "hard",
+      "frameTimeMs": {
+        "frames": 2642,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": []
+    },
+    "after-custom-3d-repeat": {
+      "runOrder": "LRRLRRLL",
+      "quality": "high",
+      "difficulty": "hard",
+      "frameTimeMs": {
+        "frames": 2642,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": []
+    },
+    "after-same-forks": {
+      "runOrder": "LRLRLLRR",
+      "quality": "high",
+      "difficulty": "hard",
+      "frameTimeMs": {
+        "frames": 2643,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": []
+    },
+    "after-optical-3d": {
+      "runOrder": "LRLLRRLR",
+      "quality": "high",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3103,
+        "meanFPS": 59.79,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "worst": 133.3,
+        "over33": 2,
+        "over50": 2
+      },
+      "intervalsMsAndDistance": [
+        [
+          66.6,
+          318.36
+        ],
+        [
+          133.3,
+          384.12
+        ]
+      ]
+    },
+    "after-rc-touch3-clean": {
+      "runOrder": "RRLRLLRL",
+      "quality": "medium",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": []
+    },
+    "after-rc-touch3-repeat": {
+      "runOrder": "LRLRRLRL",
+      "quality": "medium",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": []
+    }
+  },
+  "layoutReadCost": {
+    "earlierBuild": {
+      "runOrder": "LRRLLRLR",
+      "quality": "high",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": [],
+      "styleRecalculations": 2949,
+      "canvasSizeReadMs": 409.1,
+      "canvasSizeReadCount": 6798
+    },
+    "updatedSource": {
+      "runOrder": "LLRRLRRL",
+      "quality": "high",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": [],
+      "styleRecalculations": 165,
+      "canvasSizeReadMs": 27.0,
+      "canvasSizeReadCount": 6796
+    },
+    "finalPackage": {
+      "runOrder": "LRLRLLRR",
+      "quality": "high",
+      "difficulty": "normal",
+      "frameTimeMs": {
+        "frames": 3110,
+        "meanFPS": 60.0,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "worst": 16.8,
+        "over33": 0,
+        "over50": 0
+      },
+      "intervalsMsAndDistance": [],
+      "styleRecalculations": 165,
+      "canvasSizeReadMs": 31.0,
+      "canvasSizeReadCount": 6796
+    }
+  },
+  "localMacLauncher": {
+    "sha256": "5f555b7a7541d934d8ddd47e968dfd7a1071a253a14c9f9a897ebf03d8e68d17",
+    "automaticBrowserWindow": false,
+    "duplicateLaunch": true,
+    "interruptedKeepAliveConnections": 5,
+    "servedAfterResets": 397,
+    "cleanExit": true
+  }
+}

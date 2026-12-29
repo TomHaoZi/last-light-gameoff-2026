@@ -47,6 +47,12 @@
    "屋面板与矮墙接入 floor-wall-profiles，冷凝器支架接入 service-equipment；入口床、冷凝器、灌溉头和苗箱有对应替身。远景建筑、街面、楼脚有条件替换，天空球/雨/月亮属效果。"
   ],
   [
+   "锅炉夹层 · 最后的管道",
+   "程序建模及既有双手",
+   "duct-gallery.js:makeGallery；duct-spider.js:makeAranea；duct-scene.js:keeper；../duct-art.js:drawDuct",
+   "八组设备与风井独立建模。管中影有八条关节腿、阀门眼和联动口器。第一人称复用检修工双手及腕表，经典版绘制俯视像素场景。"
+  ],
+  [
    "跨层乘梯",
    "已接入与条件替身",
    "lift-cab.js:LiftCab；lift-workshop.js:dressCab/dressLanding；visual.js:makeArrivalLift/makeDoor",
@@ -1580,11 +1586,11 @@
   },
   {
    "path": "dist/3d/assets/creature/archive-nurse-rounds.glb",
-   "bytes": 26176436,
-   "sha256": "a6108dc111b82dfbf0b8e725f65e1eaf73e4de4cd71b31f6bab1ba98cecf95b0",
-   "nodeCount": 198,
+   "bytes": 24244632,
+   "sha256": "62e1b831964209f6715e7f7000b737b55c8e10b7f30f05b6fad51a86451bf3cb",
+   "nodeCount": 199,
    "meshCount": 34,
-   "trianglesUniqueMeshSum": 258083,
+   "trianglesUniqueMeshSum": 243669,
    "defaultSceneRoots": [
     "Mourning Clerk"
    ],
@@ -1598,8 +1604,8 @@
     {
      "name": "Continuous under-wrap head sculpt",
      "primitives": 1,
-     "triangles": 27104,
-     "positionEntries": 13770
+     "triangles": 8376,
+     "positionEntries": 4268
     },
     {
      "name": "Faded ward chevron",
@@ -1610,8 +1616,8 @@
     {
      "name": "Continuous face and body",
      "primitives": 1,
-     "triangles": 37569,
-     "positionEntries": 20617
+     "triangles": 37570,
+     "positionEntries": 20618
     },
     {
      "name": "Bandage turned selvage",
@@ -1682,8 +1688,8 @@
     {
      "name": "Continuous under-wrap head sculpt.001",
      "primitives": 1,
-     "triangles": 4374,
-     "positionEntries": 2213
+     "triangles": 1654,
+     "positionEntries": 841
     },
     {
      "name": "Faded ward chevron.002",
@@ -1694,8 +1700,8 @@
     {
      "name": "Continuous face and body.001",
      "primitives": 1,
-     "triangles": 6065,
-     "positionEntries": 3907
+     "triangles": 6064,
+     "positionEntries": 3898
     },
     {
      "name": "Bandage turned selvage.007",
@@ -1725,7 +1731,7 @@
      "name": "Bandage turned selvage.008",
      "primitives": 1,
      "triangles": 629,
-     "positionEntries": 409
+     "positionEntries": 404
     },
     {
      "name": "Collar stitch.002",
@@ -1736,8 +1742,8 @@
     {
      "name": "Cuff saddle stitch.088",
      "primitives": 1,
-     "triangles": 304,
-     "positionEntries": 658
+     "triangles": 730,
+     "positionEntries": 476
     },
     {
      "name": "Tailored sleeve | L.001",
@@ -1760,32 +1766,32 @@
     {
      "name": "Nurse shift fitting | Textile | L0",
      "primitives": 1,
-     "triangles": 4120,
-     "positionEntries": 4004
+     "triangles": 6728,
+     "positionEntries": 6171
     },
     {
      "name": "Nurse shift fitting | Textile | L1",
      "primitives": 1,
-     "triangles": 2992,
-     "positionEntries": 2438
+     "triangles": 5216,
+     "positionEntries": 4245
     },
     {
      "name": "Nurse shift fitting | Hardware | L0",
      "primitives": 1,
-     "triangles": 3574,
-     "positionEntries": 3327
+     "triangles": 4724,
+     "positionEntries": 4012
     },
     {
      "name": "Nurse shift fitting | Hardware | L1",
      "primitives": 1,
-     "triangles": 3262,
-     "positionEntries": 2937
+     "triangles": 3528,
+     "positionEntries": 3080
     },
     {
      "name": "Nurse shift fitting | Enamel | L0",
      "primitives": 1,
-     "triangles": 836,
-     "positionEntries": 664
+     "triangles": 1196,
+     "positionEntries": 918
     },
     {
      "name": "Nurse shift fitting | Enamel | L1",
@@ -2858,7 +2864,8 @@
      [
       40,
       41,
-      157
+      157,
+      192
      ]
     ],
     [
@@ -3064,13 +3071,18 @@
       189,
       190,
       162,
-      192,
       193,
       194,
       195,
       196,
-      197
+      197,
+      198
      ]
+    ],
+    [
+     "RoundsFob",
+     null,
+     []
     ],
     [
      "Nurse shift fitting | Textile | L0",
@@ -3124,7 +3136,7 @@
    ],
    "images": 11,
    "skinJointCounts": [
-    163
+    164
    ],
    "animations": 0,
    "namedMeshSubtrees": {},
@@ -3140,14 +3152,15 @@
      "dist/3d/assets/creature/SOURCES.md"
     ],
     "license": "MakeHuman CC0 + 项目改制；见角色来源",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/mourning-figure.js",
-     "line": 19,
+     "line": 20,
      "kind": "named-plan",
-     "source": "const nurseAsset = { file: 'archive-nurse-rounds', status: 'idle', request: null, attempts: 0, error: null, warmGeometry: null, waitingActors: new Set() };",
+     "source": "const nurseAsset = { file: 'archive-nurse-rounds', status: 'idle', request: null, attempts: 0, error: null, waitingActors: new Set() };",
      "importPath": [
       "dist/3d/game.js",
       "dist/3d/visual.js",
@@ -5020,8 +5033,8 @@
   },
   {
    "path": "dist/3d/assets/creature/late-worker-shift.glb",
-   "bytes": 13111148,
-   "sha256": "37837615e66c7d856976fb54d51881027f45f959fc1a00a4a5099964464f41a5",
+   "bytes": 13211828,
+   "sha256": "ab0c38331c0fd8be02edfbf10241a6e173dfe28bbbd14b53389a9616b79229a0",
    "nodeCount": 211,
    "meshCount": 44,
    "trianglesUniqueMeshSum": 185848,
@@ -6715,14 +6728,15 @@
      "dist/3d/assets/creature/SOURCES.md"
     ],
     "license": "MakeHuman CC0 + 项目改制；见角色来源",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/creature.js",
-     "line": 21,
-     "kind": "literal-url",
-     "source": "const SOURCE = new URL('./assets/creature/late-worker-shift.glb', import.meta.url).href;",
+     "line": 40,
+     "kind": "creature-loader",
+     "source": "loadPromise = loadCreatureModel('late-worker-shift', { timeout: 12000 }).then(result => {",
      "importPath": [
       "dist/3d/game.js",
       "dist/3d/visual.js",
@@ -9898,11 +9912,11 @@
   },
   {
    "path": "dist/3d/assets/env/annex-intake-furniture.glb",
-   "bytes": 391152,
-   "sha256": "12d1b7b2141faa72be3ede8a4a6dc4c9ab613b71581462450265ca60aa9deb27",
+   "bytes": 418820,
+   "sha256": "fef5a80111694453d3c988ad35da735e949103e36be336609802acd9d3f39174",
    "nodeCount": 2,
    "meshCount": 2,
-   "trianglesUniqueMeshSum": 7492,
+   "trianglesUniqueMeshSum": 8180,
    "defaultSceneRoots": [
     "AnnexSlingCart",
     "AnnexAidStand"
@@ -9911,8 +9925,8 @@
     {
      "name": "AnnexSlingCart | fitted skin",
      "primitives": 2,
-     "triangles": 3448,
-     "positionEntries": 5026
+     "triangles": 4136,
+     "positionEntries": 5762
     },
     {
      "name": "AnnexAidStand | fitted skin",
@@ -9953,7 +9967,7 @@
    "provenance": {
     "kind": "Blender 场景与构建脚本",
     "localGeometry": [
-     "art/blender/five-floor-facilities.blend"
+     "art/blender/five-floor-atelier.blend"
     ],
     "tools": [
      "scripts/blender/build-facilities-atlas.py"
@@ -9962,12 +9976,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 33,
+     "line": 37,
      "kind": "literal-url",
      "source": "const intakeUrl = new URL('./assets/env/annex-intake-furniture.glb',import.meta.url).href;",
      "importPath": [
@@ -9983,8 +9998,8 @@
   },
   {
    "path": "dist/3d/assets/env/annex-recess-bin.glb",
-   "bytes": 4988796,
-   "sha256": "e43cf880486e63ca9dce4b55b9561141b22eebd173373263b761d94e3eedc7f8",
+   "bytes": 5027232,
+   "sha256": "d70245810127f3799c771f1108f7664826c09a30c8ef4ea7b6ab0845162b3344",
    "nodeCount": 8,
    "meshCount": 8,
    "trianglesUniqueMeshSum": 13960,
@@ -10113,12 +10128,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/metal_trash_can"
+    "upstream": "https://polyhaven.com/a/metal_trash_can",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/backrooms-set.js",
-     "line": 628,
+     "line": 763,
      "kind": "named-plan",
      "source": "['recessbin','annex-recess-bin','Poly Haven rusted metal can',[.855,.906,.556]],",
      "importPath": [
@@ -10134,8 +10150,8 @@
   },
   {
    "path": "dist/3d/assets/env/annex-recess-extinguisher.glb",
-   "bytes": 1615648,
-   "sha256": "b164b08d8d7f537b8de2d432ae6820cef3a139f3bf90c223b27fa32daeb4e321",
+   "bytes": 1643636,
+   "sha256": "e770d4ef08d8556b6a19aa68710dc92ddc49d3211de416e3b8406a2de4da1206",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 9913,
@@ -10184,12 +10200,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/korean_fire_extinguisher_01"
+    "upstream": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/backrooms-set.js",
-     "line": 629,
+     "line": 764,
      "kind": "named-plan",
      "source": "['recessextinguisher','annex-recess-extinguisher','Poly Haven wall fire extinguisher',[.280,.659,.367]]",
      "importPath": [
@@ -10205,8 +10222,8 @@
   },
   {
    "path": "dist/3d/assets/env/annex-shipping-crate.glb",
-   "bytes": 2274892,
-   "sha256": "965d0541517e9e14ee80fdf67bbef7fbbfeec03f7b71a51687bfc56db19789cb",
+   "bytes": 2294124,
+   "sha256": "fb1b69ab194680e6ab6e2af38977c44bd4fc768b4a5d853f3a37acfca1a56c84",
    "nodeCount": 3,
    "meshCount": 3,
    "trianglesUniqueMeshSum": 6576,
@@ -10277,12 +10294,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/wooden_crate_01"
+    "upstream": "https://polyhaven.com/a/wooden_crate_01",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/backrooms-set.js",
-     "line": 656,
+     "line": 792,
      "kind": "named-plan",
      "source": "preloadImportedKit('annex-shipping-crate','Poly Haven wooden shipping crate',[1.91,.64,.62]),",
      "importPath": [
@@ -10298,8 +10316,8 @@
   },
   {
    "path": "dist/3d/assets/env/annex-steel-rack.glb",
-   "bytes": 2008100,
-   "sha256": "2ac279adbc978819aa0ae6d88938b620b3d85ab99fb24e255a40e807b246d670",
+   "bytes": 2037160,
+   "sha256": "3ab65b0c0c26ad0d5912ed427a136c5ba87e8c7b8f85e03ffcd24359e1c32f28",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 6372,
@@ -10347,12 +10365,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/worn_metal_rack"
+    "upstream": "https://polyhaven.com/a/worn_metal_rack",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/backrooms-set.js",
-     "line": 655,
+     "line": 791,
      "kind": "named-plan",
      "source": "preloadImportedKit('annex-steel-rack','Poly Haven worn metal rack',[1.52,1.97,.57]),",
      "importPath": [
@@ -10368,8 +10387,8 @@
   },
   {
    "path": "dist/3d/assets/env/architecture-rc27.glb",
-   "bytes": 866096,
-   "sha256": "5e70f688b0b286ad84e7128239d6cdc48cda79d8706f09ac33250e6d50c2ed47",
+   "bytes": 866036,
+   "sha256": "a88f5a5fe56d945f10c4a0bc6a95d844a3498558b56a2010ab05da86459172cc",
    "nodeCount": 49,
    "meshCount": 40,
    "trianglesUniqueMeshSum": 16312,
@@ -10959,7 +10978,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -10980,8 +11000,8 @@
   },
   {
    "path": "dist/3d/assets/env/archive-drawer-cabinet.glb",
-   "bytes": 1140212,
-   "sha256": "3c45b7b2925b087676c207f48e2ca3028a4ca946015e1f81d7e81982fb65439d",
+   "bytes": 1221084,
+   "sha256": "4ee736aa09769d48faecd4c5e7b29afad432e66b40a4d8c5414d0495bd847315",
    "nodeCount": 5,
    "meshCount": 5,
    "trianglesUniqueMeshSum": 26406,
@@ -11077,12 +11097,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/drawer_cabinet"
+    "upstream": "https://polyhaven.com/a/drawer_cabinet",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 117,
+     "line": 148,
      "kind": "named-plan",
      "source": "cabinet: ['archive-drawer-cabinet',[.56,1.25,.46]],",
      "importPath": [
@@ -11093,7 +11114,7 @@
     },
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 23,
+     "line": 26,
      "kind": "named-plan",
      "source": "...(cabinet?.kind === '.' ? [{ file: 'archive-drawer-cabinet', place: [cabinet.x, 0, cabinet.z + .76, Math.PI, 1],",
      "importPath": [
@@ -11109,8 +11130,8 @@
   },
   {
    "path": "dist/3d/assets/env/archive-interior.glb",
-   "bytes": 311396,
-   "sha256": "728f9b7ec05d4c3277f5573607e62a4bcd12e7e735dbebbd9f9062cb099150c0",
+   "bytes": 341704,
+   "sha256": "6a6b1e60d5d427a557de433eacb35fe4241adcac06fd7bdd14bf8294c6334dbe",
    "nodeCount": 42,
    "meshCount": 34,
    "trianglesUniqueMeshSum": 9634,
@@ -11620,7 +11641,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -11641,8 +11663,8 @@
   },
   {
    "path": "dist/3d/assets/env/archive-notepads.glb",
-   "bytes": 1326360,
-   "sha256": "09920b7fd7611e1427f86d36279af247797d9fb89dba91479e2e728a95b3f68f",
+   "bytes": 1329952,
+   "sha256": "a0b5b5c0f2d8297acf3dcc99d1b70941d4c23bc7b285709ceb303155b212cc97",
    "nodeCount": 10,
    "meshCount": 10,
    "trianglesUniqueMeshSum": 666,
@@ -11797,12 +11819,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/office_notepads"
+    "upstream": "https://polyhaven.com/a/office_notepads",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 116,
+     "line": 147,
      "kind": "named-plan",
      "source": "notepads: ['archive-notepads',[.48,.068,.27]],",
      "importPath": [
@@ -11818,8 +11841,8 @@
   },
   {
    "path": "dist/3d/assets/env/archive-wall-utility-box.glb",
-   "bytes": 1976064,
-   "sha256": "fe56486a579a4779f3b946f3e3b9d695943109a58c4527480746fdf38a8c093d",
+   "bytes": 1990744,
+   "sha256": "b26df4d0bc155f08e935ad2ce10dce3e8acb5dd516a1f77868ff8b3e7fb415d0",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 4404,
@@ -11866,12 +11889,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/utility_box_01"
+    "upstream": "https://polyhaven.com/a/utility_box_01",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 119,
+     "line": 150,
      "kind": "named-plan",
      "source": "utilityBox: ['archive-wall-utility-box',[.520,1.120,.432]],",
      "importPath": [
@@ -11887,8 +11911,8 @@
   },
   {
    "path": "dist/3d/assets/env/backrooms-annex.glb",
-   "bytes": 3815420,
-   "sha256": "5cb6d92d0bd801f47118e052a1b1874e7e4840c11cfb5aca17c62a8fb469e919",
+   "bytes": 4081356,
+   "sha256": "23c6b2c6b72395347aeb33a0b947fb09d309d5f9e8090ef536c82e68bd29f5c0",
    "nodeCount": 23,
    "meshCount": 23,
    "trianglesUniqueMeshSum": 34336,
@@ -12220,12 +12244,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/backrooms-set.js",
-     "line": 11,
+     "line": 17,
      "kind": "literal-url",
      "source": "const asset = new URL('./assets/env/backrooms-annex.glb', import.meta.url);",
      "importPath": [
@@ -12241,8 +12266,8 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-arrival-extractor.glb",
-   "bytes": 1398540,
-   "sha256": "f2464349a154eeb28640912682c0e9ff2cd72874e5a5a00fdd81a19915ce9c31",
+   "bytes": 1398500,
+   "sha256": "ea0b940afedd37ba415bdd143ff9aff9b91c3f929019b70d873059d1d135d31c",
    "nodeCount": 9,
    "meshCount": 8,
    "trianglesUniqueMeshSum": 39076,
@@ -12385,12 +12410,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 16,
+     "line": 19,
      "kind": "named-plan",
      "source": "{ file: 'boiler-arrival-extractor', place: [x + 4.91, 1.67, z - 5.99, 0, 1], authoredOrigin: true,",
      "importPath": [
@@ -12401,7 +12427,7 @@
     },
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 191,
+     "line": 194,
      "kind": "post-load",
      "source": "if (plan.file === 'boiler-arrival-extractor') {",
      "importPath": [
@@ -12417,11 +12443,11 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-bleed-manifold.glb",
-   "bytes": 79196,
-   "sha256": "d318f6630488373d9ce0e4dbccf109660c8954508cbfcfdebb43cf2b7e509415",
+   "bytes": 117360,
+   "sha256": "9799c38bef3ff7cad33f623da56034a153b85dec8a5be7e4af257c1f74487b96",
    "nodeCount": 1,
    "meshCount": 1,
-   "trianglesUniqueMeshSum": 2382,
+   "trianglesUniqueMeshSum": 3250,
    "defaultSceneRoots": [
     "SupplyUnion"
    ],
@@ -12429,8 +12455,8 @@
     {
      "name": "SupplyUnion | fitted skin",
      "primitives": 2,
-     "triangles": 2382,
-     "positionEntries": 1961
+     "triangles": 3250,
+     "positionEntries": 2991
     }
    ],
    "nodeColumns": [
@@ -12458,7 +12484,7 @@
    "provenance": {
     "kind": "Blender 场景与构建脚本",
     "localGeometry": [
-     "art/blender/five-floor-facilities.blend"
+     "art/blender/five-floor-atelier.blend"
     ],
     "tools": [
      "scripts/blender/build-facilities-atlas.py"
@@ -12467,12 +12493,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 29,
+     "line": 33,
      "kind": "literal-url",
      "source": "const boilerUnionUrl = new URL('./assets/env/boiler-bleed-manifold.glb',import.meta.url).href;",
      "importPath": [
@@ -12488,8 +12515,8 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-cylinder.glb",
-   "bytes": 2213112,
-   "sha256": "ba56f0cb2997582558ff66dc92bfcd9949ab0d50c9fb4c8d972568c4c1693e1a",
+   "bytes": 2231120,
+   "sha256": "ca2bdceaff3a0c53605548aa5ec877846e7ebda5bf7fa357b81400d765e27f4f",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 5238,
@@ -12536,12 +12563,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/propane_tank"
+    "upstream": "https://polyhaven.com/a/propane_tank",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 113,
+     "line": 144,
      "kind": "named-plan",
      "source": "cylinder: ['boiler-cylinder',[.54,.89,.54]],",
      "importPath": [
@@ -12557,8 +12585,8 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-maintenance-box.glb",
-   "bytes": 2742548,
-   "sha256": "1ed6a4048b2212eb1447161ce2605ca5fae3b6071ceb2b44ed38cc61ff6d807f",
+   "bytes": 2791468,
+   "sha256": "1e7996888ed8c595b67fab8498f376f15b4b8b91b558f4269c38a808e99a87a5",
    "nodeCount": 6,
    "meshCount": 6,
    "trianglesUniqueMeshSum": 14228,
@@ -12666,12 +12694,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/metal_toolbox"
+    "upstream": "https://polyhaven.com/a/metal_toolbox",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 114,
+     "line": 145,
      "kind": "named-plan",
      "source": "toolbox: ['boiler-maintenance-box',[.49,.27,.41]],",
      "importPath": [
@@ -12687,8 +12716,8 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-plant.glb",
-   "bytes": 1067636,
-   "sha256": "b2125634c47ff6b429778570f2e4bbf2d01688839d15ef7d8d5f3d9fcb55cd18",
+   "bytes": 1139272,
+   "sha256": "0504ffbaa182c1452955415cbfef94a6872b00f4d3d64e278939cea59087df94",
    "nodeCount": 11,
    "meshCount": 6,
    "trianglesUniqueMeshSum": 8961,
@@ -12830,7 +12859,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE；材质含 Poly Haven CC0",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -12851,8 +12881,8 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-service-generator.glb",
-   "bytes": 3430432,
-   "sha256": "33d2e62dd597dcc72a57289251421731dddc6b73e44153a0c350c722be4c0095",
+   "bytes": 3528540,
+   "sha256": "27ec417a9672ee11173c9c795857ca2ca7b3dd746f2d76ff6919ecc833bf8a4c",
    "nodeCount": 4,
    "meshCount": 4,
    "trianglesUniqueMeshSum": 26419,
@@ -12936,12 +12966,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/portable_generator"
+    "upstream": "https://polyhaven.com/a/portable_generator",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 118,
+     "line": 149,
      "kind": "named-plan",
      "source": "generator: ['boiler-service-generator',[.818,.577,.564]],",
      "importPath": [
@@ -12957,8 +12988,8 @@
   },
   {
    "path": "dist/3d/assets/env/boiler-tool-chest.glb",
-   "bytes": 2354472,
-   "sha256": "e1bcd07991c2c01df17bb628c5e621a0da170db2313b025aa2d918b156e27803",
+   "bytes": 2399912,
+   "sha256": "b6ec187735a02eb204f8f6315d6f8c9135b85d659adb0b84240469e728522b34",
    "nodeCount": 7,
    "meshCount": 7,
    "trianglesUniqueMeshSum": 13360,
@@ -13078,12 +13109,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/metal_tool_chest"
+    "upstream": "https://polyhaven.com/a/metal_tool_chest",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 15,
+     "line": 18,
      "kind": "named-plan",
      "source": "{ file: 'boiler-tool-chest', place: [x + 4.91, 0, z - 5.10, -.14, 1.16], footprint: [.93, .56] },",
      "importPath": [
@@ -13099,8 +13131,8 @@
   },
   {
    "path": "dist/3d/assets/env/checkpoint-lamp.glb",
-   "bytes": 536432,
-   "sha256": "3ff91ba4f26ddcbd2c3c861d894502da2a2604583784ce133f49cf2329f3b762",
+   "bytes": 562512,
+   "sha256": "c8f783643f801ca5a709f0a722f75849f3b6bf052b969f4d62454bf1063016b1",
    "nodeCount": 5,
    "meshCount": 5,
    "trianglesUniqueMeshSum": 11036,
@@ -13198,7 +13230,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -13219,8 +13252,8 @@
   },
   {
    "path": "dist/3d/assets/env/city-ground-rc35.glb",
-   "bytes": 414964,
-   "sha256": "b87c83424ddad8b9e62175458888c906dbad2a532fc6a26ddf2e9f57a3c3a0ab",
+   "bytes": 422996,
+   "sha256": "ca8cd60a1b8a460fd1e62082398b2de6a594745c20c4499424cdd92a6af8d96d",
    "nodeCount": 47,
    "meshCount": 35,
    "trianglesUniqueMeshSum": 8356,
@@ -13769,12 +13802,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 95,
+     "line": 99,
      "kind": "literal-url",
      "source": "const cityGroundUrl = new URL('./assets/env/city-ground-rc35.glb',import.meta.url).href;",
      "importPath": [
@@ -13790,8 +13824,8 @@
   },
   {
    "path": "dist/3d/assets/env/compressor.glb",
-   "bytes": 1514864,
-   "sha256": "4a108ef367dacc1761151c26ab04f236dae0a9d03eba3fdc7031681e8d7f16f7",
+   "bytes": 1624944,
+   "sha256": "b775f78ee08109074b16c1100f304e452543f53807573987eb3d47531a833a7a",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 30194,
@@ -13838,12 +13872,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/old_military_compressor"
+    "upstream": "https://polyhaven.com/a/old_military_compressor",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 13,
+     "line": 16,
      "kind": "named-plan",
      "source": "{ file: 'compressor', place: [x - 3.74, 0, z - 4.34, Math.PI / 2, 1.15], footprint: [2.42, 1.07] },",
      "importPath": [
@@ -13859,11 +13894,11 @@
   },
   {
    "path": "dist/3d/assets/env/crimson-film-vault.glb",
-   "bytes": 227228,
-   "sha256": "55e7e3c6d21b26edcb742084d50d911cf32efcf5ccebc4e56a316d9251582abc",
+   "bytes": 260072,
+   "sha256": "0e8e4bd1c390697f37bed53de80b858c3d44aaebb2cb0c4d3bdd954d1e9d477a",
    "nodeCount": 1,
    "meshCount": 1,
-   "trianglesUniqueMeshSum": 3944,
+   "trianglesUniqueMeshSum": 4684,
    "defaultSceneRoots": [
     "SealedFilmVault"
    ],
@@ -13871,8 +13906,8 @@
     {
      "name": "SealedFilmVault | fitted skin",
      "primitives": 3,
-     "triangles": 3944,
-     "positionEntries": 6266
+     "triangles": 4684,
+     "positionEntries": 7154
     }
    ],
    "nodeColumns": [
@@ -13901,7 +13936,7 @@
    "provenance": {
     "kind": "Blender 场景与构建脚本",
     "localGeometry": [
-     "art/blender/five-floor-facilities.blend"
+     "art/blender/five-floor-atelier.blend"
     ],
     "tools": [
      "scripts/blender/build-facilities-atlas.py"
@@ -13910,12 +13945,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 31,
+     "line": 35,
      "kind": "literal-url",
      "source": "const filmVaultUrl = new URL('./assets/env/crimson-film-vault.glb',import.meta.url).href;",
      "importPath": [
@@ -13931,8 +13967,8 @@
   },
   {
    "path": "dist/3d/assets/env/detail-rc31.glb",
-   "bytes": 306620,
-   "sha256": "d832f94277f008ec9d27b64d6f4a93004b13c0aaa299fb5e64aa3926929c73aa",
+   "bytes": 314008,
+   "sha256": "6b63ba49f2472680d54d79a6d46d81692a599a51cacf1d46b9377b628f2dfcd5",
    "nodeCount": 60,
    "meshCount": 49,
    "trianglesUniqueMeshSum": 7776,
@@ -14641,7 +14677,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -14662,8 +14699,8 @@
   },
   {
    "path": "dist/3d/assets/env/dispatch-radio.glb",
-   "bytes": 1924412,
-   "sha256": "e55c2f3fcae5fe7ed4088441fce7ad1a79e5a5826893cdfff0672b1679627b1d",
+   "bytes": 2051192,
+   "sha256": "f5aa5def0600ed4dd910b46ed0f9d3c748af6b8fd3202964222508ec306570ef",
    "nodeCount": 2,
    "meshCount": 2,
    "trianglesUniqueMeshSum": 25627,
@@ -14722,12 +14759,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/vintage_radio_transceiver"
+    "upstream": "https://polyhaven.com/a/vintage_radio_transceiver",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 29,
+     "line": 32,
      "kind": "named-plan",
      "source": "{ file: 'dispatch-radio', place: [x - 2.72, .866, z - 4.54, -.13, 1.44] },",
      "importPath": [
@@ -14743,11 +14781,11 @@
   },
   {
    "path": "dist/3d/assets/env/facility-portal-casings.glb",
-   "bytes": 338384,
-   "sha256": "b2b7fc7b5d160a13e389191c16acbc8158db245c69d5c5867e2c2585958398f9",
+   "bytes": 492908,
+   "sha256": "aec2c59335687e67a5d366f374a6888a480621af053b2a4803560731fecaf138",
    "nodeCount": 2,
    "meshCount": 2,
-   "trianglesUniqueMeshSum": 4640,
+   "trianglesUniqueMeshSum": 7168,
    "defaultSceneRoots": [
     "RegistryPortal",
     "TransferPortal"
@@ -14755,15 +14793,15 @@
    "meshDefinitions": [
     {
      "name": "RegistryPortal | fitted skin",
-     "primitives": 2,
-     "triangles": 2320,
-     "positionEntries": 4824
+     "primitives": 3,
+     "triangles": 3584,
+     "positionEntries": 7096
     },
     {
      "name": "TransferPortal | fitted skin",
      "primitives": 3,
-     "triangles": 2320,
-     "positionEntries": 4824
+     "triangles": 3584,
+     "positionEntries": 7096
     }
    ],
    "nodeColumns": [
@@ -14798,7 +14836,7 @@
    "provenance": {
     "kind": "Blender 场景与构建脚本",
     "localGeometry": [
-     "art/blender/five-floor-facilities.blend"
+     "art/blender/five-floor-atelier.blend"
     ],
     "tools": [
      "scripts/blender/build-facilities-atlas.py"
@@ -14807,12 +14845,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 56,
+     "line": 60,
      "kind": "literal-url",
      "source": "const portalUrl = new URL('./assets/env/facility-portal-casings.glb',import.meta.url).href;",
      "importPath": [
@@ -14828,8 +14867,8 @@
   },
   {
    "path": "dist/3d/assets/env/fire-alarm.glb",
-   "bytes": 312728,
-   "sha256": "f6f507e867faa2aaa754f84072cb3cfb020eb42cd874f2a5a4e2399ef2900f95",
+   "bytes": 324872,
+   "sha256": "f1b748bb79c8b4941e6f4ddce8e5c78ab743ffd995c66a31cb7c76e3f758ee2a",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 2705,
@@ -14875,12 +14914,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/fire_alarm"
+    "upstream": "https://polyhaven.com/a/fire_alarm",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 14,
+     "line": 17,
      "kind": "named-plan",
      "source": "{ file: 'fire-alarm', place: [x - 1.70, 1.37, z - 5.96, 0, 1.20] },",
      "importPath": [
@@ -14896,8 +14936,8 @@
   },
   {
    "path": "dist/3d/assets/env/fire-shutter.glb",
-   "bytes": 1656888,
-   "sha256": "c4320cd2c36f2bc83a3479ac0b37d508d0120d06884ae9ef39296bed2af7e07c",
+   "bytes": 1659728,
+   "sha256": "930abd9720b0d7bd59f32f29dde89ec4c614e82c2d0174567e785573c1ff0f62",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 552,
@@ -14945,7 +14985,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/rollershutter_door"
+    "upstream": "https://polyhaven.com/a/rollershutter_door",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -14966,8 +15007,8 @@
   },
   {
    "path": "dist/3d/assets/env/fit-rc32.glb",
-   "bytes": 89880,
-   "sha256": "50e5e4a33cc000133dca0785428b928a003e425b6aa72adb1dc6b5ac2ccf3100",
+   "bytes": 91056,
+   "sha256": "ceeaf688f53362c51b8ceb2d652d2cb3a4f6871b599995804f550f7165aabac8",
    "nodeCount": 11,
    "meshCount": 8,
    "trianglesUniqueMeshSum": 2052,
@@ -15122,7 +15163,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -15143,8 +15185,8 @@
   },
   {
    "path": "dist/3d/assets/env/floor-wall-profiles.glb",
-   "bytes": 55428,
-   "sha256": "f8297fdba790a6260fee0601763c16cd3f203006cb500bb2a2d30283a70af6ad",
+   "bytes": 61672,
+   "sha256": "333174c9a1899a20be8072034457c0f4e7ba11a98831544a07982aecedfd3732",
    "nodeCount": 6,
    "meshCount": 6,
    "trianglesUniqueMeshSum": 792,
@@ -15248,7 +15290,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -15269,8 +15312,8 @@
   },
   {
    "path": "dist/3d/assets/env/inspection-rc28.glb",
-   "bytes": 673252,
-   "sha256": "22dd7a11cb216599010c374a34f8ffcc7b4903ee67505b7a9b04d4e362f99c6f",
+   "bytes": 724492,
+   "sha256": "f312765d3e29a1d4c23f077a83025513fc7392466ad86b8bb2961dae570201d1",
    "nodeCount": 59,
    "meshCount": 48,
    "trianglesUniqueMeshSum": 14892,
@@ -15970,7 +16013,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -15991,8 +16035,8 @@
   },
   {
    "path": "dist/3d/assets/env/junctions-rc29.glb",
-   "bytes": 353480,
-   "sha256": "a5abe41df7e2b00ee6bb71c7637a22d8deb61bf3c1a7e7d4ba50d00cd1a074c2",
+   "bytes": 353444,
+   "sha256": "cef1312cc51b276c3bc09572dbbaafc719168d69200df6de668a2a95b8d2eacc",
    "nodeCount": 44,
    "meshCount": 33,
    "trianglesUniqueMeshSum": 6192,
@@ -16507,7 +16551,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -16527,9 +16572,428 @@
    "packageRule": "按当前规则收集"
   },
   {
+   "path": "dist/3d/assets/env/last-minute.glb",
+   "bytes": 2917996,
+   "sha256": "5d68b45335fd4e0096feb4e12345af923034c910dc7c0e27e0257f9b7ae02201",
+   "nodeCount": 15,
+   "meshCount": 15,
+   "trianglesUniqueMeshSum": 67732,
+   "defaultSceneRoots": [
+    "TimeRecorder",
+    "Hour",
+    "Minute",
+    "Second",
+    "StrikeBar",
+    "Spindle.001",
+    "TimeLever",
+    "GaryLunch",
+    "Bench",
+    "BankLamp",
+    "Threshold",
+    "WestDoor",
+    "EastDoor",
+    "Booth",
+    "CloakRoom"
+   ],
+   "meshDefinitions": [
+    {
+     "name": "TimeRecorder grouped",
+     "primitives": 3,
+     "triangles": 23108,
+     "positionEntries": 18518
+    },
+    {
+     "name": "Hour grouped",
+     "primitives": 2,
+     "triangles": 336,
+     "positionEntries": 474
+    },
+    {
+     "name": "Minute grouped",
+     "primitives": 2,
+     "triangles": 304,
+     "positionEntries": 402
+    },
+    {
+     "name": "Second grouped",
+     "primitives": 1,
+     "triangles": 844,
+     "positionEntries": 654
+    },
+    {
+     "name": "StrikeBar grouped",
+     "primitives": 2,
+     "triangles": 408,
+     "positionEntries": 544
+    },
+    {
+     "name": "Spindle grouped",
+     "primitives": 2,
+     "triangles": 368,
+     "positionEntries": 320
+    },
+    {
+     "name": "TimeLever grouped",
+     "primitives": 2,
+     "triangles": 584,
+     "positionEntries": 454
+    },
+    {
+     "name": "GaryLunch grouped",
+     "primitives": 3,
+     "triangles": 4888,
+     "positionEntries": 4886
+    },
+    {
+     "name": "Bench grouped",
+     "primitives": 3,
+     "triangles": 6380,
+     "positionEntries": 9568
+    },
+    {
+     "name": "BankLamp grouped",
+     "primitives": 4,
+     "triangles": 5900,
+     "positionEntries": 5170
+    },
+    {
+     "name": "Threshold grouped",
+     "primitives": 3,
+     "triangles": 4348,
+     "positionEntries": 6905
+    },
+    {
+     "name": "WestDoor grouped",
+     "primitives": 3,
+     "triangles": 2428,
+     "positionEntries": 3780
+    },
+    {
+     "name": "EastDoor grouped",
+     "primitives": 3,
+     "triangles": 2488,
+     "positionEntries": 3876
+    },
+    {
+     "name": "Booth grouped",
+     "primitives": 5,
+     "triangles": 6700,
+     "positionEntries": 8359
+    },
+    {
+     "name": "CloakRoom grouped",
+     "primitives": 3,
+     "triangles": 8648,
+     "positionEntries": 13668
+    }
+   ],
+   "nodeColumns": [
+    "name",
+    "meshIndexOrNull",
+    "childIndices"
+   ],
+   "nodes": [
+    [
+     "TimeRecorder",
+     0,
+     []
+    ],
+    [
+     "Hour",
+     1,
+     []
+    ],
+    [
+     "Minute",
+     2,
+     []
+    ],
+    [
+     "Second",
+     3,
+     []
+    ],
+    [
+     "StrikeBar",
+     4,
+     []
+    ],
+    [
+     "Spindle.001",
+     5,
+     []
+    ],
+    [
+     "TimeLever",
+     6,
+     []
+    ],
+    [
+     "GaryLunch",
+     7,
+     []
+    ],
+    [
+     "Bench",
+     8,
+     []
+    ],
+    [
+     "BankLamp",
+     9,
+     []
+    ],
+    [
+     "Threshold",
+     10,
+     []
+    ],
+    [
+     "WestDoor",
+     11,
+     []
+    ],
+    [
+     "EastDoor",
+     12,
+     []
+    ],
+    [
+     "Booth",
+     13,
+     []
+    ],
+    [
+     "CloakRoom",
+     14,
+     []
+    ]
+   ],
+   "materials": [
+    "Casting",
+    "Hardware",
+    "Soft",
+    "Lamp enamel",
+    "Glow",
+    "Signal"
+   ],
+   "images": 0,
+   "skinJointCounts": [],
+   "animations": 0,
+   "namedMeshSubtrees": {},
+   "provenance": {
+    "kind": "Blender 场景与构建脚本",
+    "localGeometry": [
+     "art/blender/last-minute.blend"
+    ],
+    "tools": [],
+    "credits": [
+     "dist/3d/assets/env/CREDITS.md"
+    ],
+    "license": "项目原创部分见 LICENSE",
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
+   },
+   "references": [
+    {
+     "file": "dist/3d/film-stage.js",
+     "line": 164,
+     "kind": "literal-url",
+     "source": "new GLTFLoader().loadAsync(new URL('./assets/env/last-minute.glb', import.meta.url).href),",
+     "importPath": [
+      "dist/3d/game.js",
+      "dist/3d/film-player.js",
+      "dist/3d/film-stage.js"
+     ]
+    }
+   ],
+   "bindingStatus": "已接入（静态条件路径）",
+   "visualStatus": "待验",
+   "packageRule": "按当前规则收集"
+  },
+  {
+   "path": "dist/3d/assets/env/night-service.glb",
+   "bytes": 1809640,
+   "sha256": "cf1edddd17d5fdb78576905ce0f0822ba47ad2530b3be0ee189305f3f6f64103",
+   "nodeCount": 10,
+   "meshCount": 10,
+   "trianglesUniqueMeshSum": 53970,
+   "defaultSceneRoots": [
+    "B2SteamHeader",
+    "CagePendant",
+    "ReturnGovernor",
+    "DeptClock",
+    "DeptHour",
+    "DeptMinute",
+    "DeptDeadbeat",
+    "DispatchDesk",
+    "ArchiveCall",
+    "Sprinkler"
+   ],
+   "meshDefinitions": [
+    {
+     "name": "B2SteamHeader grouped",
+     "primitives": 3,
+     "triangles": 28170,
+     "positionEntries": 20640
+    },
+    {
+     "name": "CagePendant grouped",
+     "primitives": 4,
+     "triangles": 2964,
+     "positionEntries": 1960
+    },
+    {
+     "name": "ReturnGovernor grouped",
+     "primitives": 3,
+     "triangles": 7368,
+     "positionEntries": 6102
+    },
+    {
+     "name": "DeptClock grouped",
+     "primitives": 3,
+     "triangles": 5616,
+     "positionEntries": 4000
+    },
+    {
+     "name": "DeptHour grouped",
+     "primitives": 2,
+     "triangles": 208,
+     "positionEntries": 252
+    },
+    {
+     "name": "DeptMinute grouped",
+     "primitives": 2,
+     "triangles": 208,
+     "positionEntries": 252
+    },
+    {
+     "name": "DeptDeadbeat grouped",
+     "primitives": 2,
+     "triangles": 208,
+     "positionEntries": 252
+    },
+    {
+     "name": "DispatchDesk grouped",
+     "primitives": 3,
+     "triangles": 4376,
+     "positionEntries": 6436
+    },
+    {
+     "name": "ArchiveCall grouped",
+     "primitives": 4,
+     "triangles": 2580,
+     "positionEntries": 3088
+    },
+    {
+     "name": "Sprinkler grouped",
+     "primitives": 2,
+     "triangles": 2272,
+     "positionEntries": 2778
+    }
+   ],
+   "nodeColumns": [
+    "name",
+    "meshIndexOrNull",
+    "childIndices"
+   ],
+   "nodes": [
+    [
+     "B2SteamHeader",
+     0,
+     []
+    ],
+    [
+     "CagePendant",
+     1,
+     []
+    ],
+    [
+     "ReturnGovernor",
+     2,
+     []
+    ],
+    [
+     "DeptClock",
+     3,
+     []
+    ],
+    [
+     "DeptHour",
+     4,
+     []
+    ],
+    [
+     "DeptMinute",
+     5,
+     []
+    ],
+    [
+     "DeptDeadbeat",
+     6,
+     []
+    ],
+    [
+     "DispatchDesk",
+     7,
+     []
+    ],
+    [
+     "ArchiveCall",
+     8,
+     []
+    ],
+    [
+     "Sprinkler",
+     9,
+     []
+    ]
+   ],
+   "materials": [
+    "Hardware",
+    "Soft",
+    "Casting",
+    "Glow",
+    "Signal"
+   ],
+   "images": 0,
+   "skinJointCounts": [],
+   "animations": 0,
+   "namedMeshSubtrees": {},
+   "provenance": {
+    "kind": "Blender 场景与构建脚本",
+    "localGeometry": [
+     "art/blender/night-service.blend"
+    ],
+    "tools": [],
+    "credits": [
+     "dist/3d/assets/env/CREDITS.md"
+    ],
+    "license": "项目原创部分见 LICENSE",
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
+   },
+   "references": [
+    {
+     "file": "dist/3d/night-service.js",
+     "line": 6,
+     "kind": "literal-url",
+     "source": "const uri = new URL('./assets/env/night-service.glb', import.meta.url).href;",
+     "importPath": [
+      "dist/3d/game.js",
+      "dist/3d/visual.js",
+      "dist/3d/night-service.js"
+     ]
+    }
+   ],
+   "bindingStatus": "已接入（静态条件路径）",
+   "visualStatus": "待验",
+   "packageRule": "按当前规则收集"
+  },
+  {
    "path": "dist/3d/assets/env/office-phonograph.glb",
-   "bytes": 733596,
-   "sha256": "1e6ef8b1a7502567d5f20945753959b4eb18c28e983c808312e32cfe0273bb5e",
+   "bytes": 815632,
+   "sha256": "48ea4721604b3ba115286c2030200dd8e8ad82e137207479f681884142d3e070",
    "nodeCount": 8,
    "meshCount": 8,
    "trianglesUniqueMeshSum": 34563,
@@ -16666,12 +17130,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 25,
+     "line": 28,
      "kind": "named-plan",
      "source": "...(note ? [{ file: 'office-phonograph', place: [note.x - .38, 0, note.z, .12, 1.04],",
      "importPath": [
@@ -16687,11 +17152,11 @@
   },
   {
    "path": "dist/3d/assets/env/office-postal-bureau.glb",
-   "bytes": 345224,
-   "sha256": "92a059dfb4a90aec65ce89c6f2637a28172e3ae12b6ccaf96e3cf5a1f3c8f4d5",
+   "bytes": 383020,
+   "sha256": "34e16ca08b091175b1326cd99674dbfc750a91117af2682d25e0302469d27655",
    "nodeCount": 1,
    "meshCount": 1,
-   "trianglesUniqueMeshSum": 4592,
+   "trianglesUniqueMeshSum": 5132,
    "defaultSceneRoots": [
     "FurnishedDoorRoom"
    ],
@@ -16699,8 +17164,8 @@
     {
      "name": "FurnishedDoorRoom | fitted skin",
      "primitives": 3,
-     "triangles": 4592,
-     "positionEntries": 9832
+     "triangles": 5132,
+     "positionEntries": 10912
     }
    ],
    "nodeColumns": [
@@ -16729,7 +17194,7 @@
    "provenance": {
     "kind": "Blender 场景与构建脚本",
     "localGeometry": [
-     "art/blender/five-floor-facilities.blend"
+     "art/blender/five-floor-atelier.blend"
     ],
     "tools": [
      "scripts/blender/build-facilities-atlas.py"
@@ -16738,12 +17203,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 30,
+     "line": 34,
      "kind": "literal-url",
      "source": "const officeBureauUrl = new URL('./assets/env/office-postal-bureau.glb',import.meta.url).href;",
      "importPath": [
@@ -16759,8 +17225,8 @@
   },
   {
    "path": "dist/3d/assets/env/passenger-lift-workshop.glb",
-   "bytes": 1025112,
-   "sha256": "40e0cd18fbad1ea589fff366b21eb26984b1d79f223b70ce6721a437bc6aee6f",
+   "bytes": 1171028,
+   "sha256": "07a322c818cddcd27bc08ab3d8f8b5a2a6d740c846e9531f78fe9055d40247e0",
    "nodeCount": 31,
    "meshCount": 25,
    "trianglesUniqueMeshSum": 19380,
@@ -17148,7 +17614,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -17168,9 +17635,127 @@
    "packageRule": "按当前规则收集"
   },
   {
+   "path": "dist/3d/assets/env/portrait-kit.glb",
+   "bytes": 792144,
+   "sha256": "6a09ab15f15e910eb3ff8b4944320aed96d1af5e43572e198e948938760501b1",
+   "nodeCount": 5,
+   "meshCount": 5,
+   "trianglesUniqueMeshSum": 32310,
+   "defaultSceneRoots": [
+    "GaryCap",
+    "CombedHair",
+    "CountingCap",
+    "KeeperFrames",
+    "LooseTie"
+   ],
+   "meshDefinitions": [
+    {
+     "name": "GaryCap grouped",
+     "primitives": 2,
+     "triangles": 6428,
+     "positionEntries": 4372
+    },
+    {
+     "name": "CombedHair grouped",
+     "primitives": 1,
+     "triangles": 11560,
+     "positionEntries": 6254
+    },
+    {
+     "name": "CountingCap grouped",
+     "primitives": 2,
+     "triangles": 7890,
+     "positionEntries": 4210
+    },
+    {
+     "name": "KeeperFrames grouped",
+     "primitives": 2,
+     "triangles": 2240,
+     "positionEntries": 1336
+    },
+    {
+     "name": "LooseTie grouped",
+     "primitives": 2,
+     "triangles": 4192,
+     "positionEntries": 2272
+    }
+   ],
+   "nodeColumns": [
+    "name",
+    "meshIndexOrNull",
+    "childIndices"
+   ],
+   "nodes": [
+    [
+     "GaryCap",
+     0,
+     []
+    ],
+    [
+     "CombedHair",
+     1,
+     []
+    ],
+    [
+     "CountingCap",
+     2,
+     []
+    ],
+    [
+     "KeeperFrames",
+     3,
+     []
+    ],
+    [
+     "LooseTie",
+     4,
+     []
+    ]
+   ],
+   "materials": [
+    "Soft",
+    "Hardware",
+    "Casting"
+   ],
+   "images": 0,
+   "skinJointCounts": [],
+   "animations": 0,
+   "namedMeshSubtrees": {},
+   "provenance": {
+    "kind": "Blender 场景与构建脚本",
+    "localGeometry": [
+     "art/blender/portrait-kit.blend"
+    ],
+    "tools": [],
+    "credits": [
+     "dist/3d/assets/env/CREDITS.md"
+    ],
+    "license": "项目原创部分见 LICENSE",
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
+   },
+   "references": [
+    {
+     "file": "dist/3d/film-performance.js",
+     "line": 323,
+     "kind": "literal-url",
+     "source": "new URL('./assets/env/portrait-kit.glb', import.meta.url).href",
+     "importPath": [
+      "dist/3d/game.js",
+      "dist/3d/film-player.js",
+      "dist/3d/film-stage.js",
+      "dist/3d/film-performance.js"
+     ]
+    }
+   ],
+   "bindingStatus": "已接入（静态条件路径）",
+   "visualStatus": "待验",
+   "packageRule": "按当前规则收集"
+  },
+  {
    "path": "dist/3d/assets/env/rainhead.glb",
-   "bytes": 373888,
-   "sha256": "3d72edec2a6ebe15d2d472feda70acf01f20d944bc6c1ffc6eaa6414b3ac25ad",
+   "bytes": 416680,
+   "sha256": "5c10d0afadca8dbdc7bff3dab9d27a323ea4f0e39d608fddb900a8ea8ab7d431",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 5440,
@@ -17220,12 +17805,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 35,
+     "line": 38,
      "kind": "named-plan",
      "source": "{ file: 'rainhead', place: [x + 6.20, 0, z - 4.30, -.14, 1.02], footprint: [.90, .50] },",
      "importPath": [
@@ -17241,8 +17827,8 @@
   },
   {
    "path": "dist/3d/assets/env/records-desk.glb",
-   "bytes": 518428,
-   "sha256": "d8a9f83c6591006fc632d4c1de319324f2538af29b32985f2ef56efa16ddef5b",
+   "bytes": 542868,
+   "sha256": "39a8c566e6442226c6e371ddaf461e808e86aaec3055f0fb9b7c984d9e9be700",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 6898,
@@ -17288,12 +17874,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/metal_office_desk"
+    "upstream": "https://polyhaven.com/a/metal_office_desk",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 115,
+     "line": 146,
      "kind": "named-plan",
      "source": "desk: ['records-desk',[1.57,.82,.58]],",
      "importPath": [
@@ -17304,7 +17891,7 @@
     },
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 28,
+     "line": 31,
      "kind": "named-plan",
      "source": "{ file: 'records-desk', place: [x - 2.52, 0, z - 4.63, 0, 1.10], replaces: 'F4 records desk', footprint: [2.55, 1.33] },",
      "importPath": [
@@ -17320,8 +17907,8 @@
   },
   {
    "path": "dist/3d/assets/env/records-lamp.glb",
-   "bytes": 767520,
-   "sha256": "9581f15327f8f4833d853ac8281df1e2c3170ca213d37a0901eee5759ee46f10",
+   "bytes": 817432,
+   "sha256": "1bf147dc6e7ae306a2ee4b42bb0e7ffa088a35fd593651a0a7351cd170ef2209",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 15622,
@@ -17368,12 +17955,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/desk_lamp_arm_01"
+    "upstream": "https://polyhaven.com/a/desk_lamp_arm_01",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 30,
+     "line": 33,
      "kind": "named-plan",
      "source": "{ file: 'records-lamp', place: [x - 1.79, .80, z - 4.82, Math.PI, .86] }",
      "importPath": [
@@ -17389,8 +17977,8 @@
   },
   {
    "path": "dist/3d/assets/env/registry-double-face.glb",
-   "bytes": 367256,
-   "sha256": "593c8dc8ecbf37d0f6484819d0dc8d730c0b8f822c187e8fc7759d8f51391ae8",
+   "bytes": 401204,
+   "sha256": "697a3b6adb46291b2a1fb71e71e9422fcc16976118e907ae3a8ac4bfe0708fb9",
    "nodeCount": 15,
    "meshCount": 15,
    "trianglesUniqueMeshSum": 9156,
@@ -17610,7 +18198,8 @@
      "dist/3d/assets/surfaces/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE；木纹、法线与粗糙度取自 Poly Haven CC0",
-    "upstream": "https://polyhaven.com/a/wooden_garage_door"
+    "upstream": "https://polyhaven.com/a/wooden_garage_door",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -17631,8 +18220,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-condenser.glb",
-   "bytes": 1434476,
-   "sha256": "fd393b7a40b949dee33b6f3ae7fc0cbcb7e90b378e7128658d1e509da318c092",
+   "bytes": 1462164,
+   "sha256": "7b6b321c7ae9a1add5e736c6c6414dd42e27d5253c91680c1c6000d5b872a4a0",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 9493,
@@ -17679,12 +18268,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/exterior_aircon_unit"
+    "upstream": "https://polyhaven.com/a/exterior_aircon_unit",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 36,
+     "line": 39,
      "kind": "named-plan",
      "source": "{ file: 'roof-condenser', place: [x + 4.26, -.24, z - 5.30, -.14, 1.32], replaces: 'Rooftop exhaust HVAC-03', footprint: [1.45, .80] },",
      "importPath": [
@@ -17695,7 +18285,7 @@
     },
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 190,
+     "line": 193,
      "kind": "post-load",
      "source": "if (plan.file === 'roof-condenser') fittedSupports.push(condenserStand(visual, dressing, plan.place));",
      "importPath": [
@@ -17711,8 +18301,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-corners-rc34.glb",
-   "bytes": 125660,
-   "sha256": "3f03c49f818c80cf94aec8ad2be189a90c54e83ae3ea04978071aef02dedd844",
+   "bytes": 130464,
+   "sha256": "e5c82a9b666e01bbd8d016632085b908df9afffaf954e22c868a3e961feaba18",
    "nodeCount": 6,
    "meshCount": 5,
    "trianglesUniqueMeshSum": 3544,
@@ -17817,12 +18407,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 91,
+     "line": 95,
      "kind": "literal-url",
      "source": "const roofCornerUrl = new URL('./assets/env/roof-corners-rc34.glb',import.meta.url).href;",
      "importPath": [
@@ -17838,8 +18429,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-garden-bed.glb",
-   "bytes": 1866404,
-   "sha256": "9aec3028f09f1ee70eeabcfcd0f77ef7616eb15e0a98645107437fd23b853050",
+   "bytes": 2038152,
+   "sha256": "2b3b22697e24010b48147ae5f2318eba19942989773c387e48eee98c6a7460a3",
    "nodeCount": 17,
    "meshCount": 17,
    "trianglesUniqueMeshSum": 59705,
@@ -18093,12 +18684,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 37,
+     "line": 40,
      "kind": "named-plan",
      "source": "{ file: 'roof-garden-bed', place: [x - 3.58, 0, z - 4.42, -.12, 1], authoredOrigin: true,",
      "importPath": [
@@ -18114,8 +18706,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-irrigation-header.glb",
-   "bytes": 420696,
-   "sha256": "45b56c6be0cf0d8a37e76301b51ad04c89673eb48fefb2d3afb46ef30048a559",
+   "bytes": 462912,
+   "sha256": "95dfc9fe5056fbca409b9a06328db7c6003f58b10343d0f37095c8259d2bfd8a",
    "nodeCount": 6,
    "meshCount": 6,
    "trianglesUniqueMeshSum": 9564,
@@ -18226,12 +18818,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 39,
+     "line": 42,
      "kind": "named-plan",
      "source": "...(header?.kind === '#' ? [{ file: 'roof-irrigation-header', place: [header.x + 1.23, 0, header.z, Math.PI / 2, 1],",
      "importPath": [
@@ -18247,8 +18840,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-irrigation-wall-hose.glb",
-   "bytes": 2583268,
-   "sha256": "7bb38ac3458c7344861d9a89651ac218fc7ad2990fa10a3822916887b6207270",
+   "bytes": 2612544,
+   "sha256": "e87eda2f68db9b176248aa6702c95825350f9626a1945000f8921d81a04cd31c",
    "nodeCount": 2,
    "meshCount": 2,
    "trianglesUniqueMeshSum": 11684,
@@ -18307,12 +18900,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0 1.0",
-    "upstream": "https://polyhaven.com/a/garden_hose_wall_mounted_01"
+    "upstream": "https://polyhaven.com/a/garden_hose_wall_mounted_01",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/map-dressing.js",
-     "line": 120,
+     "line": 151,
      "kind": "named-plan",
      "source": "hose: ['roof-irrigation-wall-hose',[.467,.557,.250]]",
      "importPath": [
@@ -18328,8 +18922,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-nursery-box.glb",
-   "bytes": 984560,
-   "sha256": "a78ac1ced0c2e57aaf4976b222023fd19b28559ac4923141f05feeb461711adf",
+   "bytes": 1066324,
+   "sha256": "051db9f71c6db3e06276d6b12b5656215299659c4734af0276db81f5a63f018a",
    "nodeCount": 13,
    "meshCount": 13,
    "trianglesUniqueMeshSum": 19054,
@@ -18531,12 +19125,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 116,
+     "line": 119,
      "kind": "named-plan",
      "source": "const { scene } = await loader.loadAsync(modelPath('roof-nursery-box'));",
      "importPath": [
@@ -18552,8 +19147,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-plant.glb",
-   "bytes": 1186692,
-   "sha256": "b2bb77f7cdb133ff7a72c536063e07d723503eadc1e67fb10e40ff97f99ddf93",
+   "bytes": 1271892,
+   "sha256": "058ba73aec01d6b8029e4781962e315c3003b19fbaa58d45d85b6f521e27324d",
    "nodeCount": 17,
    "meshCount": 9,
    "trianglesUniqueMeshSum": 10876,
@@ -18752,7 +19347,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE；材质含 Poly Haven CC0",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -18773,8 +19369,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-skyline.glb",
-   "bytes": 1151100,
-   "sha256": "768dc2734e1179677ef5510e350f37e87a9b143b9c9f476e9169134718b0c3c6",
+   "bytes": 1281088,
+   "sha256": "43258952bd7ff9fd237fa11be40ca9bf889a631d7e5ff2ce85b9af3a76ecde4f",
    "nodeCount": 18,
    "meshCount": 15,
    "trianglesUniqueMeshSum": 21072,
@@ -19014,14 +19610,15 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/roof-skyline.js",
-     "line": 4,
+     "line": 6,
      "kind": "literal-url",
-     "source": "const source = new URL('./assets/env/roof-skyline.glb',import.meta.url).href;",
+     "source": "const source = new URL('./assets/env/roof-skyline.glb', import.meta.url).href;",
      "importPath": [
       "dist/3d/game.js",
       "dist/3d/visual.js",
@@ -19035,8 +19632,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-splices-rc35.glb",
-   "bytes": 67340,
-   "sha256": "2c2d2bd861af6f4ad3d4401156aa9233fedb09567c7ba990a9a672f7ea5033c1",
+   "bytes": 73888,
+   "sha256": "6643d1c6fe6353ebcf7ce059917e6b5e32af1c8365c278bf13de7a0ee27e4c15",
    "nodeCount": 5,
    "meshCount": 4,
    "trianglesUniqueMeshSum": 1368,
@@ -19128,12 +19725,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 93,
+     "line": 97,
      "kind": "literal-url",
      "source": "const roofSpliceUrl = new URL('./assets/env/roof-splices-rc35.glb',import.meta.url).href;",
      "importPath": [
@@ -19149,8 +19747,8 @@
   },
   {
    "path": "dist/3d/assets/env/roof-strike-wrench-service.glb",
-   "bytes": 3123796,
-   "sha256": "62741111db133a829663826e9604e7d023df1a83b1ef14e2af68b594a9f684fd",
+   "bytes": 3151728,
+   "sha256": "d4a17b5aa9321fcaa32c9c03a9018ef6e4104b50b21074576e4e6ba154181a47",
    "nodeCount": 2,
    "meshCount": 2,
    "trianglesUniqueMeshSum": 15090,
@@ -19210,12 +19808,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "Poly Haven CC0（Will Evarts，Pipe Wrench）+ 项目改制",
-    "upstream": "https://polyhaven.com/a/pipe_wrench"
+    "upstream": "https://polyhaven.com/a/pipe_wrench",
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/janitor-hands.js",
-     "line": 91,
+     "line": 162,
      "kind": "literal-url",
      "source": "return this.wrenchReady ??= new GLTFLoader().loadAsync(new URL('./assets/env/roof-strike-wrench-service.glb', import.meta.url).href)",
      "importPath": [
@@ -19289,11 +19888,11 @@
   },
   {
    "path": "dist/3d/assets/env/roof-weather-port.glb",
-   "bytes": 77040,
-   "sha256": "e23d6b9d6f268a686779cdf8b17bea2923a9a5b7f66d0ff4ad878431b204b7ff",
+   "bytes": 100868,
+   "sha256": "4477302d41e0553c326982eef1eae48a2d84c0e711914bc525915ab3a63ed2b3",
    "nodeCount": 1,
    "meshCount": 1,
-   "trianglesUniqueMeshSum": 1088,
+   "trianglesUniqueMeshSum": 1584,
    "defaultSceneRoots": [
     "RoofInspectionCover"
    ],
@@ -19301,8 +19900,8 @@
     {
      "name": "RoofInspectionCover | fitted skin",
      "primitives": 2,
-     "triangles": 1088,
-     "positionEntries": 2136
+     "triangles": 1584,
+     "positionEntries": 2788
     }
    ],
    "nodeColumns": [
@@ -19330,7 +19929,7 @@
    "provenance": {
     "kind": "Blender 场景与构建脚本",
     "localGeometry": [
-     "art/blender/five-floor-facilities.blend"
+     "art/blender/five-floor-atelier.blend"
     ],
     "tools": [
      "scripts/blender/build-facilities-atlas.py"
@@ -19339,12 +19938,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 32,
+     "line": 36,
      "kind": "literal-url",
      "source": "const weatherPortUrl = new URL('./assets/env/roof-weather-port.glb',import.meta.url).href;",
      "importPath": [
@@ -19360,8 +19960,8 @@
   },
   {
    "path": "dist/3d/assets/env/service-equipment.glb",
-   "bytes": 1649072,
-   "sha256": "035a17638185c107dbf7735f56fe2d99f9ab8bfc3595e5fdf054f33ff7167edd",
+   "bytes": 1649060,
+   "sha256": "f642b2a946092b9ffcacddc7cb62f8ca89cd99200627f05ab10ccfe625484ec9",
    "nodeCount": 8,
    "meshCount": 8,
    "trianglesUniqueMeshSum": 38835,
@@ -19494,7 +20094,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -19517,7 +20118,7 @@
   {
    "path": "dist/3d/assets/env/service-lift.glb",
    "bytes": 1575708,
-   "sha256": "8ad6cf134ef49229231905203b30bbdf98bd5cc851ab01772367913a04bfd1d1",
+   "sha256": "ddb70fad9a4f57c8d3cfd64b95614487e1849fdee415345fb5ebbcdc42318809",
    "nodeCount": 7,
    "meshCount": 7,
    "trianglesUniqueMeshSum": 29774,
@@ -19635,7 +20236,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -19656,8 +20258,8 @@
   },
   {
    "path": "dist/3d/assets/env/sign-mount-rc33.glb",
-   "bytes": 41840,
-   "sha256": "4e08ed89890c8dc469a54e9a0dc7e0e603f738ba43b4cf7ba9795a53bd686086",
+   "bytes": 46416,
+   "sha256": "3b951b5deca9bc5701ec0a174234aacd936fb58bd64ee2dbc88a74ca3380829a",
    "nodeCount": 4,
    "meshCount": 3,
    "trianglesUniqueMeshSum": 904,
@@ -19736,12 +20338,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 89,
+     "line": 93,
      "kind": "literal-url",
      "source": "const signMountUrl = new URL('./assets/env/sign-mount-rc33.glb',import.meta.url).href;",
      "importPath": [
@@ -19757,8 +20360,8 @@
   },
   {
    "path": "dist/3d/assets/env/station-flow-service.glb",
-   "bytes": 168228,
-   "sha256": "65ea949574db132133be5c553abb88a27daa7509f14fe418cdefe8226e96f1a8",
+   "bytes": 168216,
+   "sha256": "54d51e339242f93180653cd8ca4295f4286a3eca3e4ef3c72995713f834fd63d",
    "nodeCount": 4,
    "meshCount": 4,
    "trianglesUniqueMeshSum": 3458,
@@ -19845,7 +20448,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -19866,8 +20470,8 @@
   },
   {
    "path": "dist/3d/assets/env/station-flow-stand.glb",
-   "bytes": 297168,
-   "sha256": "d4296ea1b943e30555d5db9d71d57940c68a397da0db3ae3516618547ecb0279",
+   "bytes": 297144,
+   "sha256": "37ecec7167dd762cfff0188f8c618f3da8362e3b3132ead7a398569bc7839f6c",
    "nodeCount": 4,
    "meshCount": 3,
    "trianglesUniqueMeshSum": 5791,
@@ -19945,7 +20549,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -20032,8 +20637,8 @@
   },
   {
    "path": "dist/3d/assets/env/station-pressure-service.glb",
-   "bytes": 202628,
-   "sha256": "67fca6ffb32f9ae8bc620e491e216c4793da4695811c032c336e0a568ff0ec2a",
+   "bytes": 202612,
+   "sha256": "74aba3709c88cb4c348bbf52b8e093cef7847d61b5b5c41803c61a02dd8a2ea9",
    "nodeCount": 3,
    "meshCount": 3,
    "trianglesUniqueMeshSum": 4739,
@@ -20107,7 +20712,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -20128,8 +20734,8 @@
   },
   {
    "path": "dist/3d/assets/env/station-pressure-stand.glb",
-   "bytes": 347712,
-   "sha256": "406e12a1637524cbadead8e0e28baadfe2af8c327219412c740ec523dd26219a",
+   "bytes": 347688,
+   "sha256": "36f459c11d29d96a017859b8d96e552764e5c3d5d926a7ec50dd85f48dcfdbba",
    "nodeCount": 4,
    "meshCount": 3,
    "trianglesUniqueMeshSum": 8119,
@@ -20207,7 +20813,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -20294,8 +20901,8 @@
   },
   {
    "path": "dist/3d/assets/env/station-timeclock-service.glb",
-   "bytes": 262272,
-   "sha256": "fce836e478a4ff9c18a6be5a4067e660b7ead4d13be24572bad3159920340f7f",
+   "bytes": 262260,
+   "sha256": "e27d91b2fcf15a3aa8b570caad8f0406ee6506c9fb85a8850f0c35180bf7eb52",
    "nodeCount": 4,
    "meshCount": 4,
    "trianglesUniqueMeshSum": 4880,
@@ -20382,7 +20989,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -20403,8 +21011,8 @@
   },
   {
    "path": "dist/3d/assets/env/station-timeclock-stand.glb",
-   "bytes": 323424,
-   "sha256": "f1804df85af49793cb46320979900d125d0f1234d4430af3681354120e46a9f0",
+   "bytes": 323400,
+   "sha256": "0d7dd7f3d82ad3ab4255231c8340483cc1a36b87bcfaa28267e8f16ae195c710",
    "nodeCount": 4,
    "meshCount": 3,
    "trianglesUniqueMeshSum": 6187,
@@ -20482,7 +21090,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -20569,8 +21178,8 @@
   },
   {
    "path": "dist/3d/assets/env/steamtrap.glb",
-   "bytes": 230552,
-   "sha256": "e23b2e9dd401d2b6921ec6a4a55cb41dafdccd8ebcc62ac4c7b567462d856a02",
+   "bytes": 255052,
+   "sha256": "014b4cfa02f184a401b4ee8c457f93c6e7da02d37f6a76e247a9d3eb00b6797d",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 3468,
@@ -20621,12 +21230,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 12,
+     "line": 15,
      "kind": "named-plan",
      "source": "{ file: 'steamtrap', place: [x - 4.58, 0, z - 2.83, .65, .95], footprint: [1.55, .74] },",
      "importPath": [
@@ -20642,8 +21252,8 @@
   },
   {
    "path": "dist/3d/assets/env/threshold-detail-rc46.glb",
-   "bytes": 2171324,
-   "sha256": "a6e1c1442ab4b4b4f8ae74258db4c9de06935b3df198dd7afac8c1e9b8458925",
+   "bytes": 2366468,
+   "sha256": "95863ebdf3d606794f698d4f4eb36b8a2a771fd20297beb044d1b7dc936f7528",
    "nodeCount": 52,
    "meshCount": 43,
    "trianglesUniqueMeshSum": 41312,
@@ -21263,12 +21873,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/architecture-kit.js",
-     "line": 55,
+     "line": 59,
      "kind": "literal-url",
      "source": "const thresholdUrl = new URL('./assets/env/threshold-detail-rc46.glb',import.meta.url).href;",
      "importPath": [
@@ -21284,8 +21895,8 @@
   },
   {
    "path": "dist/3d/assets/env/ticketcase.glb",
-   "bytes": 665952,
-   "sha256": "9f67b649f0daaef7cb6f9ae8cb2309dd06397840e3296080e6542884fd0ce323",
+   "bytes": 742016,
+   "sha256": "f08550f95c40f52938c4827c9558a59d65cbb3acf9468aafadf40f36c86ed7fc",
    "nodeCount": 1,
    "meshCount": 1,
    "trianglesUniqueMeshSum": 9920,
@@ -21338,12 +21949,13 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/environment-assets.js",
-     "line": 27,
+     "line": 30,
      "kind": "named-plan",
      "source": "{ file: 'ticketcase', place: [x - 5.83, .93, z + .90, Math.PI / 2, 1.1], optional: true },",
      "importPath": [
@@ -21358,9 +21970,152 @@
    "packageRule": "按当前规则收集"
   },
   {
+   "path": "dist/3d/assets/env/transfer-gallery.glb",
+   "bytes": 1400216,
+   "sha256": "74c9450a6fd3cc06bf38c0502f6ae3083fc161e62d1d0f5847be5d64efe4d8f8",
+   "nodeCount": 7,
+   "meshCount": 7,
+   "trianglesUniqueMeshSum": 37910,
+   "defaultSceneRoots": [
+    "DispatchLoom",
+    "ReturnPlenum",
+    "ReturnRotor",
+    "NegativeTrack",
+    "NegativeCarrier",
+    "StairMain",
+    "PostBeacon"
+   ],
+   "meshDefinitions": [
+    {
+     "name": "DispatchLoom grouped",
+     "primitives": 3,
+     "triangles": 14382,
+     "positionEntries": 12170
+    },
+    {
+     "name": "ReturnPlenum grouped",
+     "primitives": 3,
+     "triangles": 6652,
+     "positionEntries": 6874
+    },
+    {
+     "name": "ReturnRotor grouped",
+     "primitives": 1,
+     "triangles": 1052,
+     "positionEntries": 1896
+    },
+    {
+     "name": "NegativeTrack grouped",
+     "primitives": 3,
+     "triangles": 4064,
+     "positionEntries": 5007
+    },
+    {
+     "name": "NegativeCarrier grouped",
+     "primitives": 3,
+     "triangles": 2964,
+     "positionEntries": 2918
+    },
+    {
+     "name": "StairMain grouped",
+     "primitives": 3,
+     "triangles": 6832,
+     "positionEntries": 5868
+    },
+    {
+     "name": "PostBeacon grouped",
+     "primitives": 3,
+     "triangles": 1964,
+     "positionEntries": 1412
+    }
+   ],
+   "nodeColumns": [
+    "name",
+    "meshIndexOrNull",
+    "childIndices"
+   ],
+   "nodes": [
+    [
+     "DispatchLoom",
+     0,
+     []
+    ],
+    [
+     "ReturnPlenum",
+     1,
+     []
+    ],
+    [
+     "ReturnRotor",
+     2,
+     []
+    ],
+    [
+     "NegativeTrack",
+     3,
+     []
+    ],
+    [
+     "NegativeCarrier",
+     4,
+     []
+    ],
+    [
+     "StairMain",
+     5,
+     []
+    ],
+    [
+     "PostBeacon",
+     6,
+     []
+    ]
+   ],
+   "materials": [
+    "Hardware",
+    "Soft",
+    "Casting",
+    "Signal"
+   ],
+   "images": 0,
+   "skinJointCounts": [],
+   "animations": 0,
+   "namedMeshSubtrees": {},
+   "provenance": {
+    "kind": "Blender 场景与构建脚本",
+    "localGeometry": [
+     "art/blender/transfer-gallery.blend"
+    ],
+    "tools": [],
+    "credits": [
+     "dist/3d/assets/env/CREDITS.md"
+    ],
+    "license": "项目原创部分见 LICENSE",
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
+   },
+   "references": [
+    {
+     "file": "dist/3d/transfer-gallery.js",
+     "line": 5,
+     "kind": "literal-url",
+     "source": "const url = new URL('./assets/env/transfer-gallery.glb', import.meta.url).href;",
+     "importPath": [
+      "dist/3d/game.js",
+      "dist/3d/visual.js",
+      "dist/3d/backrooms-set.js",
+      "dist/3d/transfer-gallery.js"
+     ]
+    }
+   ],
+   "bindingStatus": "已接入（静态条件路径）",
+   "visualStatus": "待验",
+   "packageRule": "按当前规则收集"
+  },
+  {
    "path": "dist/3d/assets/env/utilities-rc30.glb",
-   "bytes": 353212,
-   "sha256": "e955329f4735188843ec9f361fb62e998e54de55da75e3dfda9ae09027e45caa",
+   "bytes": 369564,
+   "sha256": "cc74bfa2ef4123305b1f93ba0ffdf1472ae661832ee85727c0149bd965d5934a",
    "nodeCount": 46,
    "meshCount": 36,
    "trianglesUniqueMeshSum": 8008,
@@ -21906,7 +22661,8 @@
      "dist/3d/assets/env/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
@@ -21926,9 +22682,116 @@
    "packageRule": "按当前规则收集"
   },
   {
+   "path": "dist/3d/assets/env/west-district.glb",
+   "bytes": 1165916,
+   "sha256": "2d997263f4c6a4e23a900a68c0627c25f26e7be169c76832c53350cad8b7895a",
+   "nodeCount": 4,
+   "meshCount": 4,
+   "trianglesUniqueMeshSum": 28520,
+   "defaultSceneRoots": [
+    "Reservoir",
+    "DistrictBoilers",
+    "TowerCrane",
+    "CraneBlock"
+   ],
+   "meshDefinitions": [
+    {
+     "name": "Reservoir grouped",
+     "primitives": 5,
+     "triangles": 9156,
+     "positionEntries": 10990
+    },
+    {
+     "name": "DistrictBoilers grouped",
+     "primitives": 5,
+     "triangles": 15366,
+     "positionEntries": 14167
+    },
+    {
+     "name": "TowerCrane grouped",
+     "primitives": 4,
+     "triangles": 3820,
+     "positionEntries": 5374
+    },
+    {
+     "name": "CraneBlock grouped",
+     "primitives": 1,
+     "triangles": 178,
+     "positionEntries": 159
+    }
+   ],
+   "nodeColumns": [
+    "name",
+    "meshIndexOrNull",
+    "childIndices"
+   ],
+   "nodes": [
+    [
+     "Reservoir",
+     0,
+     []
+    ],
+    [
+     "DistrictBoilers",
+     1,
+     []
+    ],
+    [
+     "TowerCrane",
+     2,
+     []
+    ],
+    [
+     "CraneBlock",
+     3,
+     []
+    ]
+   ],
+   "materials": [
+    "Soft",
+    "Casting",
+    "Glow",
+    "Hardware",
+    "Signal"
+   ],
+   "images": 0,
+   "skinJointCounts": [],
+   "animations": 0,
+   "namedMeshSubtrees": {},
+   "provenance": {
+    "kind": "Blender 场景与构建脚本",
+    "localGeometry": [
+     "art/blender/west-district.blend"
+    ],
+    "tools": [],
+    "credits": [
+     "dist/3d/assets/env/CREDITS.md"
+    ],
+    "license": "项目原创部分见 LICENSE",
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
+   },
+   "references": [
+    {
+     "file": "dist/3d/west-district.js",
+     "line": 7,
+     "kind": "literal-url",
+     "source": "const url = new URL('./assets/env/west-district.glb', import.meta.url);",
+     "importPath": [
+      "dist/3d/game.js",
+      "dist/3d/visual.js",
+      "dist/3d/west-district.js"
+     ]
+    }
+   ],
+   "bindingStatus": "已接入（静态条件路径）",
+   "visualStatus": "待验",
+   "packageRule": "按当前规则收集"
+  },
+  {
    "path": "dist/3d/assets/janitor/janitor-service-pair.glb",
-   "bytes": 1760692,
-   "sha256": "dea03dfaeec514b16fc192ba3a43c45bfce0334a34e42e421b6d47ac8cfe0d38",
+   "bytes": 2231060,
+   "sha256": "c638586088be54a497f96cbacabcda2471f576d852a67a075aefe5c3f2ba8fbd",
    "nodeCount": 14,
    "meshCount": 9,
    "trianglesUniqueMeshSum": 34001,
@@ -22108,12 +22971,13 @@
      "dist/3d/assets/janitor/CREDITS.md"
     ],
     "license": "项目原创部分见 LICENSE",
-    "upstream": null
+    "upstream": null,
+    "surfaceFinish": "scripts/blender/atelier_finish.py"
    },
    "references": [
     {
      "file": "dist/3d/janitor-hands.js",
-     "line": 6,
+     "line": 9,
      "kind": "literal-url",
      "source": "const asset = new URL('./assets/janitor/janitor-service-pair.glb', import.meta.url).href;",
      "importPath": [
@@ -22993,22 +23857,26 @@
   "art/blender/city-ground-rc35.blend",
   "art/blender/detail-rc31.blend",
   "art/blender/fit-rc32.blend",
+  "art/blender/five-floor-atelier.blend",
   "art/blender/five-floor-facilities.blend",
   "art/blender/floor-wall-profiles.blend",
   "art/blender/full-map-layout.blend",
   "art/blender/inspection-rc28.blend",
   "art/blender/janitor-service-pair.blend",
   "art/blender/junctions-rc29.blend",
+  "art/blender/last-minute.blend",
   "art/blender/late-worker-shift.blend",
   "art/blender/late-workers.blend",
   "art/blender/mourning-clerk-human.blend",
   "art/blender/mourning-clerk.blend",
   "art/blender/mourning-wings.blend",
+  "art/blender/night-service.blend",
   "art/blender/office-phonograph.blend",
   "art/blender/passenger-lift-workshop.blend",
   "art/blender/polyhaven-rc25.blend",
   "art/blender/polyhaven-rc26.blend",
   "art/blender/polyhaven-rc36.blend",
+  "art/blender/portrait-kit.blend",
   "art/blender/pressure-and-roof.blend",
   "art/blender/registry-double-face.blend",
   "art/blender/retained-cc0-essentials.blend",
@@ -23024,7 +23892,9 @@
   "art/blender/station-pressure-service.blend",
   "art/blender/station-timeclock-service.blend",
   "art/blender/threshold-detail-rc46.blend",
+  "art/blender/transfer-gallery.blend",
   "art/blender/utilities-rc30.blend",
+  "art/blender/west-district.blend",
   "art/blender/workstation-service-cabinets.blend",
   "art/characters/janitor.blend"
  ]

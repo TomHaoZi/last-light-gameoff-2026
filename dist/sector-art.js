@@ -66,28 +66,60 @@ function filing(a, x, y, numbered) {
   a.line(x + 6, y + 2, 23, paint[0]);
 }
 
-function officeDoor(a, x, y, mark, burned) {
-  const metal = RAMPS.iron, wood = RAMPS.rust;
-  a.rect(x-3,y+104,60,12,metal[3]);
-  a.box(x-3,y+104,59,5,metal);
-  a.line(x,y+109,48,metal[2]);
-  a.box(x, y, 53, 104, metal);
-  a.box(x + 4, y + 3, 45, 101, wood);
-  a.box(x + 10, y + 14, 33, 40, wood);
-  a.rect(x + 13, y + 17, 27, 34, burned ? '#394952' : '#668180');
-  a.rect(x + 14, y + 18, 1, 30, burned ? '#6e7c77' : '#a6ab8b');
-  a.line(x + 14, y + 18, 25, burned ? '#6e7c77' : '#a6ab8b');
-  if (burned) {
-    a.rect(x + 17, y + 24, 9, 17, '#2c3c47');
-    a.rect(x + 15, y + 40, 14, 9, '#2c3c47');
-    a.line(x + 16, y + 40, 12, '#596761');
-    a.rect(x + 28, y + 35, 4, 2, '#75827b');
+// The rear wall is scenery, not an interaction plane. Keep glazing above
+// desk height; reserve floor-length door leaves and handles for actual gates.
+function inset(a, s, x, y, kind) {
+  const r=RAMPS, t=s.reducedEffects?0:a.t, night=s.night;
+  const light=night?'#c5cbb1':'#ffe2ac';
+  a.box(x-6,y+6,65,54,r.iron);
+  a.rect(x-3,y+9,58,48,night?'#233942':'#4b615e');
+  if(kind==='DUTY'||kind==='STAFF'){
+    // Shift-card rack. One ticket never gets punched out.
+    for(let j=0;j<3;j++)for(let i=0;i<5;i++){
+      const px=x+i*11,py=y+14+j*14;
+      if(!night||i===3&&j===1){
+        a.rect(px,py,8,11,i===3&&j===1?r.gold[1]:r.cloth[0]);
+        a.line(px+2,py+2,4,r.rust[2]);
+      }
+      a.rect(px-1,py+7,10,5,r.iron[2]);a.line(px-1,py+7,10,r.iron[0]);
+    }
+  }else if(kind==='PANTRY'){
+    for(let i=0;i<3;i++){
+      const px=x+4+16*i;
+      a.box(px+7,y+43,6,6,r.iron);a.box(px,y+41,10,12,i===1?r.gold:r.cloth);
+      if(i===1)for(let j=0;j<4;j++){
+        const v=(t*.42+j/4)%1;
+        a.line(px+4+Math.sin(t*2+j)*3,y+37-22*v,4+3*v,'#dfdfc077');
+      }
+    }
+  }else if(kind==='STAIR'){
+    for(let i=0;i<8;i++){
+      a.rect(x+i*6,y+52-4*i,8,4,r.iron[1]);
+      a.line(x+i*6,y+51-4*i,8,r.iron[0]);
+      a.rect(x+i*6,y+39-4*i,7,2,r.rust[1]);
+      if(i%3===0)a.rect(x+i*6,y+40-4*i,1,11,r.rust[1]);
+    }
+  }else if(kind==='GARY'){
+    a.line(x+2,y+18,48,r.iron[1]);
+    for(let i=0;i<3;i++){
+      a.box(x+3+i*16,y+18,12,15,r.cloth);
+      a.rect(x+5+i*16,y+20,7,9,r.blue[2]);
+      a.rect(x+7+i*16,y+22,3,4,r.cloth[1]);
+    }
+    a.box(x+19,y+38,12,7,r.iron);a.box(x+12,y+42,27,13,r.rust);
+    a.line(x+14,y+47,23,r.gold[0]);a.rect(x+23,y+46,4,4,r.iron[2]);
+  }else{
+    a.rect(x-3,y+9,58,48,night?'#324b62':'#8ba9a5');
+    for(let i=0;i<6;i++){
+      const top=y+28+(i*7)%15;
+      a.rect(x-3+i*9,top,10,y+57-top,r.blue[3]);
+      a.rect(x+i*9,top+4,2,3,light);
+    }
+    a.rect(x+24,y+9,3,48,r.iron[3]);a.line(x-3,y+34,58,r.iron[3]);
   }
-  a.box(x + 11, y + 69, 31, 23, wood);
-  a.line(x + 16, y + 74, 19, wood[0]);
-  a.rect(x + 38, y + 60, 8, 4, RAMPS.gold[2]);
-  a.line(x + 39, y + 60, 6, RAMPS.gold[0]);
-  plate(a, x + 10, y - 11, mark, '#e3cd9e');
+  a.box(x-9,y+57,71,6,r.iron);
+  const zh={DUTY:'值班卡',STAFF:'考勤',PANTRY:'茶具',STAIR:'楼梯间',GARY:'GARY',HOME:'街景'};
+  plate(a,x+4,y-6,s.lang==='zh'?zh[kind]:kind==='HOME'?'SKYLINE':kind,light);
 }
 
 function plant(a, x, y, grown, offset) {
@@ -137,7 +169,7 @@ function boilerRoom(a, s, p, x, y) {
     a.line(x - 108, y - 18, 3, r.gold[0]);
     if (duty) {
       if(!casting(a,'desk',x+7,y-42,103,82))a.desk(x + 25, y + 8, 0);
-      officeDoor(a, x - 64, y - 73, 'DUTY', s.night);
+      inset(a, s, x - 64, y - 73, 'DUTY');
       a.box(x + 101, y - 62, 36, 24, r.iron);
       a.rect(x + 105, y - 58, 27, 15, r.iron[3]);
       a.label(s.night ? '18:00' : '17:59', x + 107, y - 47, r.gold[0], 7);
@@ -199,7 +231,7 @@ function officeRoom(a, s, p, x, y) {
   if (s.sector === 0 || s.sector === 1) {
     a.desk(x - 129, y + 12, 0);
     a.desk(x + 50, y + 12, 1);
-    if (p.kind === 'O') officeDoor(a, x - 36, y - 75, 'STAFF', s.night);
+    if (p.kind === 'O') inset(a, s, x - 36, y - 75, 'STAFF');
     else {
       filing(a, x - 36, y - 72, true);
       a.box(x + 17, y - 57, 31, 23, r.rust);
@@ -221,11 +253,11 @@ function officeRoom(a, s, p, x, y) {
     a.line(x - 68, y - 2, 19, r.iron[2]);
     a.box(x - 59, y - 35, 20, 14, r.blue);
     a.box(x - 57, y - 38, 17, 4, r.rust);
-    officeDoor(a, x + 47, y - 73, 'PANTRY', s.night);
+    inset(a, s, x + 47, y - 73, 'PANTRY');
     a.box(x + 12, y - 7, 22, 38, r.iron);
     a.line(x + 14, y - 4, 17, r.iron[0]);
   } else if (s.sector === 4) {
-    officeDoor(a, x - 116, y - 71, 'STAIR', s.night);
+    inset(a, s, x - 116, y - 71, 'STAIR');
     a.box(x + 43, y - 62, 70, 95, r.rust);
     a.rect(x + 49, y - 55, 55, 79, r.iron[3]);
     a.rect(x + 61, y - 17, 7, 31, r.iron[2]);
@@ -239,7 +271,7 @@ function officeRoom(a, s, p, x, y) {
   } else {
     a.desk(x - 130, y + 12, 0);
     filing(a, x - 49, y - 75, false);
-    officeDoor(a, x + 56, y - 73, 'GARY', s.night);
+    inset(a, s, x + 56, y - 73, 'GARY');
     a.box(x + 24, y - 68, 22, 33, r.iron);
     a.rect(x + 28, y - 64, 13, 23, r.cloth[1]);
     a.rect(x + 32, y - 50, 7, 6, r.blue[2]);
@@ -274,7 +306,7 @@ function roofRoom(a, s, p, x, y) {
     a.pipe(x - 136, y - 85, 9, 117, true);
     a.pipe(x + 104, y - 83, 9, 113, true);
     hose(a, x - 128, y - 83, 232, 35);
-    plate(a, x - 55, y - 45, 'FIRE STAIRS >', r.cloth[0]);
+    plate(a, x - 55, y - 45, s.lang==='zh'?'消防管线':'FIRE MAIN', r.cloth[0]);
     a.box(x - 63, y + 7, 124, 21, r.iron);
     for (let i = 0; i < 6; i++) a.line(x - 58 + i * 19, y + 16, 11, r.iron[3]);
   } else if (s.sector === 4) {
@@ -290,7 +322,7 @@ function roofRoom(a, s, p, x, y) {
     a.rect(x - 107, y - 37, 29, 13, r.iron[3]);
     a.label('LINK', x - 103, y - 28, r.gold[0], 6);
   } else {
-    officeDoor(a, x - 93, y - 73, 'HOME', false);
+    inset(a, s, x - 93, y - 73, 'HOME');
     a.pipe(x + 76, y - 74, 9, 108, true);
     a.box(x + 61, y - 88, 39, 22, r.iron);
     const lit = s.events.includes('emergency-light');
@@ -332,7 +364,7 @@ export function sectorDecor(a, s) {
       ][s.floor];
       drawChaseProp(c, name, x + 72, y + bottom, width, height, s.night);
     }
-    if (p.kind === 'O') plate(a, x - 140, y - 105, `${s.sector + 1} / ${s.sectorData.spec.en.toUpperCase()}`, accent);
+    if (p.kind === 'O') plate(a, x - 140, y - 105, `${s.sector + 1} / ${s.lang==='zh'?s.sectorData.spec.zh:s.sectorData.spec.en.toUpperCase()}`, accent);
     a.ambientColors = null;
     c.restore();
     if (s.floor !== 2 || s.sector < 3) {

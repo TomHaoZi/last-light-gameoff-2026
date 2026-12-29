@@ -1,9 +1,17 @@
 # LAST LIGHT · One More Shift
 ## 《最后一盏灯：再值一班》
 
-## West Line · HTML5 · 3.0.0-rc.55
+## The Last Duct · HTML5 · 3.0.0-rc.56
 
-[Play on itch.io](https://tomhao.itch.io/last-light) · [Download RC55](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.55) · [West Line, endings and checks](docs/releases-rc55.md) · [RC53 changes, tests and credits](docs/releases-rc53.md)
+[Play on itch.io](https://tomhao.itch.io/last-light) · [Download RC56](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.56) · [New chapter and verification](docs/releases-rc56.md)
+
+After the rooftop, the lift stops over the boiler. Gary left a fan running. Follow its warm light and the worn boot prints through eight forks, jump the striped pipes and reverse the fan with a phase change. Both chapter menus offer **The Last Duct** as a separate rehearsal.
+
+In first person your hands stay out of sight when standing still or walking. Hold **Shift** while moving to sprint. Your arms swing briefly into the bottom of the frame. The roof wrench comes up for the strike. Right-click still changes phase.
+
+**最后的管道** 在屋顶交接后的返程开启。按移动或互动起跑，左右选路，跳过黄黑管道，等风机蓄压后切换昼夜可逼退管中影。两版都可直接选关练习。已通关的存档继续保留结局。
+
+Previous releases · [Download RC55](https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.55) · [West Line, endings and checks](docs/releases-rc55.md) · [RC53 changes, tests and credits](docs/releases-rc53.md)
 
 ![A fire door opens inside Gary’s cracked pocket watch](docs/evidence/rc54/cover.jpg)
 
@@ -23,7 +31,7 @@ In first person, move with **WASD**, look with the **mouse**, jump with **Space*
 
 Watch the second hand in the time office. In the archive, look for [the watch pinned to the Clerk’s uniform](docs/evidence/rc53/watch.jpg). In the transfer hall, listen for the break in the footsteps before the pursuer lands. You can see that same jump from the side in Classic.
 
-The five [chapter illustrations](docs/evidence/rc54/office.jpg) give a clue about each room. During play, three glass fuses show health. Look for the sun or moon to check which side of the shift you’re on. Pause to see your current bindings.
+The [chapter illustrations](docs/evidence/rc54/office.jpg) give a clue about each room. During play, three glass fuses show health. Look for the sun or moon to check which side of the shift you’re on. Pause to see your current bindings.
 
 The game performs its scenes in real time. The source includes editable Blender sets, costumes and an animated hand rig. A shared clock drives the acting, piano, cello and sound cues. The films and game mix [human recordings and synthetic English dialogue](dist/3d/assets/dialogue/CREDITS.md) made with Qwen3-TTS stock voices. Both editions share one HTML5 download.
 
@@ -63,7 +71,7 @@ npm run package
 
 The live audio-automation regressions in `npm test` use an installed Chrome or Chromium. Set `CHROME` to its executable if it is outside the usual installation paths.
 
-`npm run package` builds both editions into one local HTML5 ZIP. It uses the current package version and leaves the historical jam archives intact. See the [release report](docs/releases-rc55.md) for the clean build and browser checks.
+`npm run package` builds both editions into one local HTML5 ZIP. It uses the current package version and leaves the historical jam archives intact. See the [release report](docs/releases-rc56.md) for the clean build and browser checks.
 
 - Right-click the game view or click the phase button to switch day and night. WASD moves, the mouse looks around, E interacts, Space jumps, Shift sprints, C walks quietly, J opens the journal, M mutes and Esc pauses. The first bridge exists at night. Starting or resuming captures the mouse. Esc pauses and releases it. On touch screens, drag the scene to look and tap the phase button to switch.
 - On desktop, press Enter to resume from pause. Set mouse sensitivity from 50% to 200% in Settings. If the browser releases the mouse, click the scene to capture it again. The browser's Escape shortcut also releases a captured mouse when you bind Pause to a different key.
@@ -163,7 +171,7 @@ The reproducible space audit uses the **actual archived local 4200/4550/4900 bas
 
 ## Earlier verification of the expanded 2D release
 
-For the combined RC55 package, use the [current report and reproduction commands](docs/releases-rc55.md). The following checks and package references describe the archived 2D build.
+For the combined RC56 package, use the [current report and reproduction commands](docs/releases-rc56.md). The following checks and package references describe the archived 2D build.
 
 Both **fresh-game → normal ending** and **fresh-game → complete ending** passed through real Chrome mouse/keyboard input, with **zero deaths in each run**. These were not coordinate/save-injected runs. A genuine completed browser profile was then reopened, revisited, switched to Chinese, journal-checked and reloaded successfully. Input/action logs, runtime hashes and real scene/ending screenshots are preserved in `docs/evidence/expanded/`.
 

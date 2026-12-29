@@ -14,11 +14,56 @@ const CRIMSON = [
   [11,15,0,-1],[12,15,0,-1],
 ];
 export const WALL_PORTALS = Object.freeze({ office: OFFICE, 'crimson-archive': CRIMSON });
-const PURPOSES = [
-  ['RECORDS TRANSFER', '档案转交间'], ['WARD SUPPLIES', '急救用品间'],
-  ['MAINTENANCE', '维护室'], ['FILE SORTING', '档案整理间'],
-  ['DUTY RECORDS', '值班记录室'],
-];
+// The old anchors above are persistent save IDs, NOT cut locations. A plan
+// starts on an outside wall. A number instead of a coordinate means an inner
+// door in the rear wall of that suite. No original corridor is excavated.
+const plans = {
+  boiler: [
+    [[1,16,1,0], 'Night canteen','夜班餐间','meal'],
+    [[1,8,1,0], 'Valve bench','阀门工坊','bench'],
+    [[24,8,-1,0], 'Steam recorder','蒸汽记录室','reel'],
+    [0, 'Stores 00','零号库','clock','minute'],
+  ],
+  office: [
+    [[8,0,0,1],'Typing pool','打字室','desk'],
+    [[12,0,0,1],'Staff portraits','职员照相室','reel'],
+    [[18,0,0,1],'Mail intake','收发室','post'],
+    [[0,3,1,0],'Interview booth','访谈间','reel'],
+    [[0,7,1,0],'Tea kitchen','茶水间','meal'],
+    [[0,11,1,0],'Linen exchange','被服间','ward'],
+    [[3,15,0,-1],'Lost property','失物招领','post'],
+    [[23,2,-1,0],'Timekeeper','考勤室','clock'],
+    [[23,6,-1,0],'First aid','医务室','ward'],
+    [[23,10,-1,0],'Repairs','维修间','bench'],
+    [[19,15,-1,0],'Dispatch','发件室','desk'],
+    [[11,17,0,-1],'Switchboard','总机室','phone'],
+    [0,'Carbon copies','复写间','post','names'],
+    [5,'Recovery','休息室','ward','bed'],
+    [11,'Line test','线路测试间','phone','line'],
+  ],
+  'crimson-archive': [
+    [[2,0,0,1],'Film intake','底片接收','reel'],
+    [[6,0,0,1],'Plate repair','修版间','bench'],
+    [[10,0,0,1],'Intake ledger','入库登记','desk'],
+    [[15,0,0,1],'Exchange','接线间','phone'],
+    [[18,2,-1,0],'Specimens','样本室','ward'],
+    [[18,6,-1,0],'Screening','放映间','reel'],
+    [[18,10,-1,0],'Recall desk','调阅室','desk'],
+    [[18,14,-1,0],'Timers','定时室','clock'],
+    [[0,1,1,0],'Cassette store','磁带库','post'],
+    [[0,5,1,0],'Listening room','听音间','phone'],
+    [[0,11,1,0],'Watch repair','修表间','bench'],
+    [[0,15,1,0],'Night ration','夜餐室','meal'],
+    [[1,16,0,-1],'Aid log','急救登记','ward'],
+    [[5,16,0,-1],'Packing','封装间','bench'],
+    [[9,16,0,-1],'Returns','退件室','post'],
+    [[16,16,0,-1],'Relief desk','接班室','desk'],
+    [0,'Exposure','曝光间','reel','film'], [3,'Test line','试音间','phone','line'],
+    [5,'Splice bench','接片室','bench'], [7,'Bell tower','钟鸣室','clock','minute'],
+    [9,'Reserve tape','备份间','reel'], [11,'Washroom','餐具清洗','meal','lunch'],
+    [12,'Triage','分诊间','ward','bed'], [14,'Unclaimed','无人认领','post','names'],
+  ]
+};
 const key = (col, row) => `${col}/${row}`;
 const isFloor = kind => kind != null && kind !== ' ' && kind !== '#';
 
@@ -27,66 +72,37 @@ export function doorTopology(level, tileSize) {
   for (const [row, line] of level.rows.entries()) for (const [col, kind] of [...line].entries()) {
     if (kind !== ' ') cells.set(key(col, row), { col, row, kind });
   }
-  const original = new Map(cells);
-  const get = (col, row) => cells.get(key(col, row));
-  const originalKind = (col, row) => original.get(key(col, row))?.kind;
-  const protectedGaps = new Set();
+  const get = (col,row) => cells.get(key(col,row));
+  const doors = [], rooms = [], added = new Map();
   const pads = level.shortcut?.pads ?? [];
-  for (let i = 1; i < pads.length; i++) {
-    protectedGaps.add(key((pads[i - 1][0] + pads[i][0]) / 2, (pads[i - 1][1] + pads[i][1]) / 2));
-  }
-  const added = new Map(), doors = [], rooms = [];
-  const carve = (col, row, room) => {
-    if (protectedGaps.has(key(col, row))) return false;
-    const old = get(col, row);
-    if (isFloor(old?.kind)) return true;
-    const tile = { col, row, kind: '.', room, doorRoute: true };
-    cells.set(key(col, row), tile);
-    added.set(key(col, row), tile);
-    return true;
-  };
-  for (const [index, anchor] of (WALL_PORTALS[level.id] ?? []).entries()) {
-    const id = `wall-${anchor.join('-')}`;
-    // Keep the original exit lift's wall/cab volume intact. These two old
-    // decorative leaves move to actual adjacent partition openings instead.
-    const relocated = level.id === 'crimson-archive' && anchor[1] === 12 && anchor[3] === 1
-      ? anchor[0] === 4 ? [2,12,0,1] : anchor[0] === 5 ? [6,12,0,1] : anchor : anchor;
-    const [col, row, dx, dz] = relocated;
-    if (originalKind(col, row) !== '#' || !isFloor(originalKind(col + dx, row + dz))) {
-      throw Error(`Invalid authored door anchor ${level.id}/${anchor}`);
+  const protectedGaps = new Set(pads.slice(1).map(([x,z],i) => key((pads[i][0]+x)/2,(pads[i][1]+z)/2)));
+  for (const [i,[entry,en,zh,prop,secret]] of (plans[level.id] ?? []).entries()) {
+    const parent = typeof entry === 'number' ? rooms[entry] : null;
+    const [col,row,dx,dz] = parent ? parent.rear : entry;
+    const anchor = WALL_PORTALS[level.id]?.[i];
+    const id = anchor ? `wall-${anchor.join('-')}` : `store-${i}`;
+    const entrance = [col+dx,row+dz];
+    if (!isFloor(get(...entrance)?.kind)) throw Error(`No approach for ${level.id}/${id}`);
+    const title = [en,zh];
+    // Local +v is into the room. Recess the entrance by one bay, then
+    // open out into a staggered workshop, a square ward or an L-shaped bay.
+    const position = (u,v) => [col-dx*v+dz*u,row-dz*v-dx*u];
+    const depth = secret || prop==='ward' || prop==='reel' ? 3 : 2;
+    const room = {id,title,prop,secret,kind:'room',cells:[],entrance,depth,
+      rear:[...position(0,depth+1),dx,dz],parent:parent?.id};
+    if (parent) parent.child = id;
+    for(let v=0;v<=depth;v++) for(let u=-1;u<=1;u++) {
+      if (!v && u) continue;
+      if (v===1 && (prop==='post' && u===1 || prop==='reel' && u===-1)) continue;
+      const [c,r]=position(u,v), k=key(c,r);
+      if(isFloor(get(c,r)?.kind)||protectedGaps.has(k)) throw Error(`Room overlap: ${level.id}/${id} at ${k}`);
+      const tile={col:c,row:r,kind:'.',room:id,doorRoute:true,u,v};
+      cells.set(k,tile);added.set(k,tile);room.cells.push([c,r]);
     }
-    const room = { id, title: PURPOSES[index % PURPOSES.length], cells: [], entrance: [col + dx, row + dz] };
-    // A thick partition can connect two real rooms. A perimeter wall instead
-    // opens into a furnished chamber; negative grid coordinates keep old saves
-    // and every authored marker at its original position.
-    const tunnel = [[col, row]];
-    let connection = null;
-    for (let distance = 1; distance <= 3; distance++) {
-      const c = col - dx * distance, r = row - dz * distance;
-      if (isFloor(originalKind(c, r))) { connection = [c, r]; break; }
-      if (originalKind(c, r) !== '#') break;
-      tunnel.push([c, r]);
-    }
-    if (connection) {
-      for (const [c, r] of tunnel) carve(c, r, id);
-      room.connection = connection;
-      room.kind = 'passage';
-    } else {
-      carve(col, row, id);
-      for (let distance = 1; distance <= 2; distance++) for (let across = -1; across <= 1; across++) {
-        carve(col - dx * distance + dz * across, row - dz * distance - dx * across, id);
-      }
-      room.kind = 'room';
-    }
-    room.cells = [...added.values()].filter(tile => tile.room === id).map(tile => [tile.col, tile.row]);
     rooms.push(room);
-    doors.push({
-      id, col, row, dx, dz, x: (col + .5 + dx * .5) * tileSize,
-      z: (row + .5 + dz * .5) * tileSize, axis: dx ? 'ew' : 'ns',
-      finish: 'wood', initial: false, span: .72, aperture: true,
-      wallSpan: tileSize / 2, reach: 1.75, swingSign: dx || dz,
-      title: room.title, room: id,
-    });
+    doors.push({id,col,row,dx,dz,x:(col+.5+dx*.5)*tileSize,z:(row+.5+dz*.5)*tileSize,
+      axis:dx?'ew':'ns',finish:'wood',initial:false,span:.72,aperture:true,
+      wallSpan:tileSize/2,reach:1.75,swingSign:-(dx||dz),title,room:id,secret});
   }
   // Add real enclosure around new floor, without filling the original shortcut
   // voids or changing any phase-owned tile, station, evidence or apparition.

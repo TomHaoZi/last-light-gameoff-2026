@@ -1,3 +1,4 @@
+import { playDuct } from './play-duct.mjs';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { TILE, LEVELS, decodeLevel } from '../dist/3d/levels.js';
@@ -151,7 +152,7 @@ async function clearRoofGuard({snapshot,whenPlaying,hold,tap,quickAimYaw}, key, 
 // This circuit stays on the regular corridors. It shares the trusted-input
 // browser session with the separate shortcut and recovery checks.
 async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, quickAimYaw, input, readHud, pauseAndReadGuide,
-  showOfficeNote, showOfficeNurse, inspectRecord, inspectExit, recordRoofBeat, runTransfer }, ending, chapter, route) {
+  showOfficeNote, showOfficeNurse, inspectRecord, inspectExit, recordRoofBeat, runTransfer, readSave }, ending, chapter, route) {
   const start = await snapshot();
   assert.equal(start.chapter, chapter);
   assert.ok(Math.abs(start.yaw) < .01);
@@ -185,7 +186,7 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, quic
       }
       if (command.startsWith('@door:')) {
         const hudBefore=await readHud?.();
-        if(hudBefore) assert.match(hudBefore.prompt,/Open door/,'the closed shutter is within ordinary interaction reach');
+        if(hudBefore) assert.match(hudBefore.prompt,/Open door|开门/,'the closed shutter is within ordinary interaction reach');
         await tap('KeyE');
         await whenPlaying(state=>state.simulationTime>=before.simulationTime+1.5,'passage shutter finishes opening',4000);
         proof.interactions.push({door:command.slice(6),x:before.x,z:before.z,hudBefore});
@@ -224,7 +225,15 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, quic
         const hudBefore = await readHud?.();
         await tap('KeyE');
         const state = await snapshot();
+        // The record is committed on E, then its mesh lifts and folds away.
+        // Observe simulation time, not a wall-clock delay or the initial input frame.
+        if ('12'.includes(marker) && hudBefore?.cluePapers) {
+          assert.equal(hudBefore.cluePapers[marker],true,'record was visible before pickup');
+          await whenPlaying(s=>s.simulationTime>=state.simulationTime+.65,'record finishes folding away',3500);
+        }
         const hudAfter = await readHud?.();
+        if ('12'.includes(marker) && hudBefore?.cluePapers)
+          assert.equal(hudAfter.cluePapers[marker],false,'collected record settled off the stand');
         if ('ABC'.includes(marker)) {
           assert.ok(state.work.includes(marker), JSON.stringify({ station:marker,
             before:{x:before.x,z:before.z,yaw:before.yaw,phase:before.phase},
@@ -249,7 +258,11 @@ async function walkChapter({ snapshot, whenPlaying, moveTo, hold, tap, aim, quic
           }
           if (chapter < journeys.length - 1) {
             await whenPlaying(progress => progress.chapter === chapter + 1 && !progress.lift, 'lift arrives at next chapter', 45000);
-          } else await whenPlaying(progress => progress.mode === 'won', 'exit to ending');
+          } else {
+            await whenPlaying(progress => Boolean(progress.duct), 'exit to ventilation gallery', 18000);
+            proof.duct = await playDuct({snapshot,input,readSave});
+            await whenPlaying(progress => progress.mode === 'won', 'exit to ending');
+          }
         }
         proof.interactions.push({ marker, x: before.x, z: before.z, work: state.work, records: state.evidence, hudBefore, hudAfter });
         continue;
@@ -287,7 +300,7 @@ export async function playOfficeChapter(browser, ending = 'complete') {
   assert.deepEqual([...worked.work].sort(), ['A','B','C']);
   if (ending === 'complete') assert.ok(['1/1','1/2'].every(id => worked.evidence.includes(id)));
   await browser.tap('KeyE');
-  const exited = await browser.whenPlaying(state => state.scene === 'crimson-archive', 'Office lift reaches the next chapter', 12000);
+  const exited = await browser.whenPlaying(state => state.scene === 'crimson-archive' && !state.lift, 'Office lift opens in the next chapter', 45000);
   assert.equal(exited.deaths,start.deaths);
   return { ...proof, work:worked.work, records:worked.evidence, exit:exited.scene, deaths:exited.deaths-start.deaths };
 }

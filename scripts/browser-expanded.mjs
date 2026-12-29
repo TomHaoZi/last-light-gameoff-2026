@@ -1,4 +1,7 @@
-import { CHASE_DOOR, CHASE_LAMP, CHASE_OBSTACLES } from '../dist/backrooms.js';
+import {clickVisible} from './browser-click.mjs';
+import {playDuct} from './play-duct.mjs';
+import { CHASE_START, CHASE_DOOR, CHASE_LAMP, CHASE_OBSTACLES } from '../dist/backrooms.js';
+import { FOLDS } from '../dist/3d/transfer-fold.js';
 import {playAnnex} from './play-annex.mjs';
 import {playOfficeGaze} from './play-office-gaze.mjs';
 import {installMixTap,saveMix} from './record-browser-mix.mjs';
@@ -11,7 +14,7 @@ import {spawn} from 'node:child_process';import {mkdir,readFile,writeFile,readdi
 import {buildSector} from '../dist/world.js';import {stepPlayer,updateMovingPlatforms} from '../dist/core.js';import {doorColliders} from '../dist/doors.js';import {CollisionIndex} from '../dist/spatial.js';
 import {createGhost,updateGhost} from '../dist/enemies.js';
 import {exploreGeometry} from './audit-space.mjs';
-import {ExpandedEvidence} from './expanded-evidence.mjs';
+import {ExpandedEvidence,verifySavedEnding} from './expanded-evidence.mjs';
 import {playExpandedRelay} from './play-expanded-relay.mjs';
 const complete=process.env.ENDING==='complete',limit=Number(process.env.MAX_SECTORS||18),out=process.env.EVIDENCE_DIR||`docs/evidence/expanded/${complete?'complete':'normal'}-${limit}`;
 const replayAnnex=process.env.CHECK_ANNEX_REPLAY==='1',checkAnnex=replayAnnex||process.env.CHECK_ANNEX==='1';
@@ -38,19 +41,19 @@ for(let index=0;index<(checkAnnex||checkOfficeGaze?0:process.env.CHROME_PROFILE?
  graphs.set(world.id,{...before,id:world.id,afterWork:after});
 }
 const port=Number(process.env.PORT||8793),debug=Number(process.env.DEBUG_PORT||9233),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const server=process.env.QA_PREVIEW==='1'?null:spawn('python3',['-m','http.server',String(port),'-d',servedRoot],{stdio:'ignore'});
+const server=process.env.QA_PREVIEW==='1'?null:spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','-d',servedRoot],{stdio:'ignore'});
 const profile=process.env.CHROME_PROFILE||await mkdtemp(join(tmpdir(),'last-light-expanded-'));
 const continuation=!!process.env.CHROME_PROFILE&&await access(profile).then(()=>true,error=>{if(error.code!=='ENOENT')throw error;return false;});
-const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--disable-gpu','--mute-audio','--autoplay-policy=no-user-gesture-required',`--remote-debugging-port=${debug}`,`--user-data-dir=${profile}`,'--window-size=1280,1100',`http://127.0.0.1:${port}`],{stdio:'ignore'});
+const chrome=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--disable-component-update','--disable-background-networking','--disable-sync','--no-first-run','--disable-gpu','--mute-audio','--autoplay-policy=no-user-gesture-required',`--remote-debugging-port=${debug}`,`--user-data-dir=${profile}`,'--window-size=1280,1100','about:blank'],{stdio:'ignore'});
 let ws,id=0,error,passed=false;const wait=new Map(),keys=new Set(),actions=[],log=[],errors=[],shots=new Set(),routeEvidence=new ExpandedEvidence(),completedRelays=new Set();
-const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,timer=setTimeout(()=>{wait.delete(n);reject(Error(`CDP timeout ${method}`));},7000);wait.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
+const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,timer=setTimeout(()=>{wait.delete(n);reject(Error(`CDP timeout ${method}`));},method==='Page.navigate'?60000:10000);wait.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
 const key=async(code,on)=>{if(keys.has(code)===on)return;if(on)keys.add(code);else keys.delete(code);actions.push({ms:Date.now(),code,on});await send('Input.dispatchKeyEvent',{type:on?'keyDown':'keyUp',code,key:code==='Space'?' ':code});};
 const tap=async code=>{await key(code,true);await sleep(13);await key(code,false);};
 const stop=async()=>{for(const k of [...keys])await key(k,false);};
 const snapshot=async()=>{const state=await evaluate('window.lastLight.snapshot()');routeEvidence.observe(state);return state;};
 const readSave=()=>evaluate("JSON.parse(localStorage.getItem('last-light-v3'))");
-const click=async(selector='#start')=>{const p=await evaluate(`(()=>{let e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'center'});let r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1});};
+const click=(selector='#start')=>clickVisible(evaluate,send,selector);
 const screenshot=async name=>{
  if(shots.has(name))return;
  shots.add(name);
@@ -95,7 +98,15 @@ try{
  })()`});
  if(process.env.RECORD_MIX)await installMixTap(send);
  for(let n=0;n<40;n++){try{if((await fetch(`http://127.0.0.1:${port}/`)).ok)break;}catch{}await sleep(100);}
- await send('Page.navigate',{url:`http://127.0.0.1:${port}${pagePath}`});await sleep(200);let ready=false;for(let n=0;n<90;n++){if(n===25||n===55){log.push({event:'startup-reload',retry:n});await send('Page.reload');await sleep(250);}ready=await evaluate("document.readyState==='complete'&&typeof window.lastLight?.snapshot==='function'&&!!document.getElementById('start')");if(ready)break;await sleep(100);}if(!ready){log.push({event:'startup-diagnostic',page:await evaluate("({url:location.href,ready:document.readyState,title:document.title,body:document.body?.textContent?.slice(0,180)})")});throw Error('Game module readiness timed out');}if(checkAnnex||checkOfficeGaze){
+ await send('Page.navigate',{url:`http://127.0.0.1:${port}${pagePath}`});
+ // Let Chrome finish one cold navigation, including when serving from an external disk.
+ let ready=false;
+ for(let n=0;n<400;n++){
+  ready=await evaluate("document.readyState==='complete'&&typeof window.lastLight?.snapshot==='function'&&!!document.getElementById('start')");
+  if(ready)break;
+  await sleep(150);
+ }
+ if(!ready){log.push({event:'startup-diagnostic',page:await evaluate("({url:location.href,ready:document.readyState,title:document.title,body:document.body?.textContent?.slice(0,180)})")});throw Error('Game module readiness timed out');}if(checkAnnex||checkOfficeGaze){
   const fixture=freshSave();
   if(checkOfficeGaze){
    Object.assign(fixture,{floor:1,sector:0,lang:'en'});
@@ -114,10 +125,11 @@ try{
    await click('#language');await sleep(150);
    if(!(await evaluate("document.documentElement.lang==='zh'")))throw Error('Language did not switch');
  }
- await click();await sleep(100);
+ await sleep(550);await click();
+ for(let i=0;i<40&&(await snapshot()).mode==='menu';i++)await sleep(75);
  if(replayAnnex){
-  const selector='#visit-entries button:last-child';
-  if(!(await evaluate("document.querySelector('#visit-entries button:last-child')?.textContent.includes('Backrooms')")))throw Error('Missing chapter replay button for an old ending');
+  const selector='#visit-entries [data-chapter-id=annex]';
+  if(!(await evaluate("document.querySelector('#visit-entries [data-chapter-id=annex]')?.textContent.includes('Backrooms')")))throw Error('Missing chapter replay button for an old ending');
   await click(selector);await sleep(100);
  }
  let room='',data,graph,action=null,lastDeath=0,lastScene='',lastAdvance=0,lastProgress=Date.now(),lastSupport='',stuck=0,goalWatch=null,navigation=null;
@@ -130,6 +142,12 @@ try{
  }
  while(!checkOfficeGaze&&Date.now()<deadline){
   const s=await snapshot();
+  if(s.duct){
+   await stop();
+   const receipt=await playDuct({snapshot,input:key,classic:true,readSave});
+   log.push({event:'last-duct',receipt});console.log('The Last Duct cleared in '+receipt.duration.toFixed(2)+' s');
+   lastProgress=Date.now();action=null;continue;
+  }
   if(s.backrooms){
    if(checkAnnex)await screenshot('start');
    const capture=checkAnnex?async state=>{
@@ -137,6 +155,7 @@ try{
     const rack=CHASE_OBSTACLES.find(obstacle=>obstacle.kind==='rack');
     const frames=[['pursuit',370],['bridge-in-air',firstBridge.x+8],['night',firstBridge.x+66],['lamp',CHASE_LAMP+10],
       ['exit',CHASE_DOOR-200],['door-moving',CHASE_DOOR-38],['door-open',CHASE_DOOR-10]];
+    if(process.env.FOLD_STILLS)for(const {index,centre} of FOLDS)frames.push([`turn-${index+1}`,CHASE_START+centre*(CHASE_DOOR-CHASE_START)]);
     if(state.backrooms?.ghostX>=rack.x+10 && state.backrooms.ghostX<=rack.x+rack.w)frames.push(['vault',-1]);
     if(state.death?.kind==='ghost'&&state.death.time>.25)frames.push(['captured',-1]);
     if(state.player.lifeState==='respawning')frames.push(['revived',-1]);
@@ -265,5 +284,55 @@ try{
  }
  if(!passed)throw Error('Bounded timeout before requested ending/section goal');if(errors.length)throw Error('Runtime exceptions recorded');
 }catch(e){error=String(e);passed=false;console.error(error);if(ws?.readyState===1){try{log.push({event:'stopped',snapshot:await evaluate('window.lastLight.snapshot()')});await screenshot('stopped');}catch{}}}
-finally{if(ws?.readyState===1){try{const stored=await readSave();log.push({event:'stored-save-readback',data:stored});if(passed&&checkAnnex&&(!stored?.events.includes('backrooms-escaped')||stored.sector!==3)){passed=false;error='Chase exit was not committed to localStorage';}if(passed&&!checkAnnex&&!checkOfficeGaze&&limit===18&&(!stored?.finished||(!continuation&&!expectedRooms.every(id=>stored?.mechanisms.includes(id))))){passed=false;error='The completed route was not committed to localStorage';}await send('Browser.close');for(let n=0;n<100&&chrome.exitCode==null&&chrome.signalCode==null;n++)await sleep(100);log.push({event:'browser-exit',exitCode:chrome.exitCode,signal:chrome.signalCode});}catch(e){log.push({event:'browser-close',detail:String(e)});}}
+finally{
+ if(ws?.readyState===1){
+  try{
+   let stored=await readSave();
+   if(passed&&checkAnnex){
+    // The sector changes immediately. The compatibility mirror updates only
+    // after the IndexedDB transaction completes. Never write from the observer.
+    const escaped=s=>s?.sector===3&&s.floor===1&&s.events.includes('backrooms-escaped');
+    for(let i=0;i<50&&!escaped(stored);i++){await sleep(50);stored=await readSave();}
+    if(!escaped(stored))throw Error('Chase exit was not committed to localStorage');
+    await send('Page.reload',{ignoreCache:true});
+    let loaded;
+    for(let i=0;i<80;i++){
+     await sleep(100);
+     loaded=await evaluate("performance.getEntriesByType('navigation')[0]?.type==='reload' && window.lastLight?.snapshot()");
+     if(loaded?.floor===1&&loaded.sector===3&&!loaded.backrooms)break;
+    }
+    if(loaded?.floor!==1||loaded.sector!==3||loaded.backrooms)throw Error('Reload lost the pantry checkpoint');
+    log.push({event:'pantry-reloaded',floor:loaded.floor,sector:loaded.sector});
+   }
+   log.push({event:'stored-save-readback',data:stored});
+   if(passed&&!checkAnnex&&!checkOfficeGaze&&limit===18){
+    const expected=complete?'complete':'normal';
+    const win=log.find(e=>e.event==='ending')?.snapshot;
+    verifySavedEnding(stored,win,expected,continuation?[]:expectedRooms);
+    await send('Page.reload',{ignoreCache:true});
+    // Wait for the new document and the asynchronous save read, just as on
+    // first launch. Inspect the first restored mode, even when it is wrong.
+    const reloadStarted=Date.now();
+    let reopened;
+    while(Date.now()-reloadStarted<60000){
+     await sleep(100);
+     const state=await evaluate("performance.getEntriesByType('navigation')[0]?.type==='reload' && window.lastLight?.snapshot()");
+     if(state?.mode){reopened=state;break;}
+    }
+    log.push({event:'reload-ready',elapsedMs:Date.now()-reloadStarted,mode:reopened?.mode,ending:reopened?.ending,warnings:reopened?.warnings});
+    if(!reopened){
+     const page=await evaluate("({ready:document.readyState,navigation:performance.getEntriesByType('navigation')[0]?.type,resources:performance.getEntriesByType('resource').length})");
+     throw Error('No Classic snapshot after reload: '+JSON.stringify(page));
+    }
+    verifySavedEnding(stored,reopened,expected,continuation?[]:expectedRooms);
+    log.push({event:'ending-reloaded',ending:reopened.ending,evidence:reopened.evidence});
+    if(errors.length)throw Error('Runtime exceptions on ending reload');
+   }
+  }catch(e){passed=false;error??=String(e);console.error(e);log.push({event:'save-check-failed',detail:String(e)});}
+  try{
+   await send('Browser.close');
+   for(let n=0;n<100&&chrome.exitCode==null&&chrome.signalCode==null;n++)await sleep(100);
+   log.push({event:'browser-exit',exitCode:chrome.exitCode,signal:chrome.signalCode});
+  }catch(e){log.push({event:'browser-close',detail:String(e)});}
+ }else if(passed){passed=false;error='Browser disconnected before save readback';}
  await writeFile(`${out}/attempt.json`,JSON.stringify({kind:checkOfficeGaze?'office gaze real keyboard test':replayAnnex?'old ending chapter selection and chase keyboard test':checkAnnex?'saved entrance chase keyboard test':limit<18?'bounded partial expanded-section keyboard test':'whole expanded-game keyboard test',limit,complete,checkRelays,checkRecovery,profile,port,continuation,passed,error,hashes,errors,rooms:routeEvidence.rooms,log,actions},null,2));ws?.close();if(chrome.exitCode==null&&chrome.signalCode==null)chrome.kill();server?.kill();if(!process.env.CHROME_PROFILE)await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});if(!passed)process.exitCode=1;}

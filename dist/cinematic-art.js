@@ -4,7 +4,7 @@ import {counter,keyRoom} from './classic-counter.js';
 import { SCENES } from './chapters.js';
 import {switchboardAt} from './switchboard.js';
 import {finalShift, callInsert} from './classic-exit.js';
-import {workInsert} from './classic-inserts.js';
+import {carbonTicket, workInsert} from './classic-inserts.js';
 
 const PAINT = ['#819185', '#546d68', '#3b5354', '#263c44'];
 const STEEL = ['#abb39a', '#718983', '#485d5d', '#253c43'];
@@ -103,10 +103,30 @@ function punchClock(a, hour, active) {
   a.glow(213, 69, 64, 28, '#e1b771', active ? .13 : .045);
 }
 
-function opening(a, scene, reduced,zh) {
+// When the clock trips, the copy slips down its rail. A different machine
+// logged a release a minute later for the same number, behind the OUT slip.
+function clockCopy(a, scene, reduced, zh, x, y) {
+  const after = scene.beat === 1;
+  const drop = after ? (reduced ? 1 : ease(.08, .52, scene.time)) : 0;
+  a.box(x - 5, y - 5, 146, 102, STEEL);
+  a.rect(x - 2, y - 2, 140, 96, '#182834');
+  a.rect(x + 4, y, 124, 18, '#bca786');
+  a.label(zh ? '052   18:00   放行' : '052   18:00   RELEASE', x + 10, y + 12, '#392c28', 9);
+  carbonTicket(a, x, y + Math.round(17 * drop), { zh, powered: !after });
+  for (const u of [x - 4, x + 130]) {
+    a.box(u, y + 24, 7, 49, BRASS);
+    a.line(u + 1, y + 27, 4, BRASS[3]);
+  }
+}
+
+function opening(a, scene, reduced, zh) {
   const { beat, time } = scene;
-  if(beat===1||beat===0&&time>=1.19){
-    if (counter(a, scene, reduced)) return;
+  const closeUp = beat === 1 || (beat === 0 && time >= 1.19);
+  if (closeUp) {
+    if (counter(a, scene, reduced)) {
+      clockCopy(a, scene, reduced, zh, 311, 73);
+      return;
+    }
   } else if(keyRoom(a,scene,reduced,silhouette,zh))return;
   const changed = beat > 0;
   const open = beat === 2 ? ease(1.39, 1.92, time) : 0;
@@ -125,6 +145,7 @@ function opening(a, scene, reduced,zh) {
     }
   }
   punchClock(a, changed ? '18:00' : '17:59', changed);
+  if (closeUp) clockCopy(a, scene, reduced, zh, 7, 23);
   const approach = beat === 0 ? ease(.02, .85, time) : 1;
   const step = beat === 2 ? ease(.16, 1.34, time) : 0;
   const x = 96 + (reduced ? 29 : approach * 29) + (reduced && beat === 2 ? 225 : step * 225);
@@ -214,6 +235,29 @@ function handoverPage(a, time, zh) {
 }
 
 function ending(a, world, scene, settled) {
+  endingPlate(a, world, scene, settled);
+  const full = scene.id === 'ending-complete';
+  // Leave the crossing, lunchbox and both calls unobstructed. Hold the
+  // foreground copy through the last cut, left of the register's ink.
+  if (scene.beat !== scene.beats - 1 && (full || scene.beat !== 1)) return;
+  const enter = ease(.27, .74, scene.time);
+  if (!enter) return;
+  const y = 116 + (world.reducedEffects ? 0 : Math.round(8 * (1 - enter)));
+  const powered = full || world.events?.includes('emergency-light');
+  const c = a.c;
+  c.save();
+  c.globalAlpha *= enter;
+  carbonTicket(a, 5, y, {
+    zh: world.lang === 'zh', powered,
+    evidenceCount: world.progress?.evidence?.length ?? 0,
+    // Contact of the existing register stamp, not the start of its descent.
+    clear: full && ease(.89, 1.18, scene.time) > .87
+  });
+  if (settled) a.rect(5, y, 136, 78, '#101b29a6');
+  c.restore();
+}
+
+function endingPlate(a, world, scene, settled) {
   const insert = scene.beat - (scene.beats - 3);
   if (!settled && (insert === 0 || insert === 1)) {
     callInsert(a, switchboardAt(insert * 4.2 + scene.time, scene.id === 'ending-complete', world.reducedEffects), world.lang === 'zh');

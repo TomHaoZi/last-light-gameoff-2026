@@ -112,7 +112,9 @@ export async function playExpandedRelay(data,{snapshot,key,tap,stop,sleep,readSa
  }
  await approach(checkpoint.x,steps.at(-1).id);
  await until(state=>state.checkpoint===checkpoint.id,'relay lamp activation');
- const save=await readSave();
- if(save?.checkpointId!==checkpoint.id)throw Error(`${data.id}: relay lamp did not save`);
+ // Web Locks serialize autosaves even after the lamp has lit in the
+ // simulation. Check the committed slot, not the preceding frame's value.
+ let save;
+ await until(async()=>{save=await readSave();return save?.checkpointId===checkpoint.id;},'relay lamp durable write',12000);
  return {id:data.id,jumps,recovery,savedCheckpoint:save.checkpointId,elapsedMs:Math.round(performance.now()-entryStart)};
 }

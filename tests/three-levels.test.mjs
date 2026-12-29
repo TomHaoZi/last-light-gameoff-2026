@@ -56,7 +56,12 @@ test("3D level coordinates match centered cells and the authored markers are uni
     assert.ok(level.ghosts.length >= 2, spec.id);
     assert.ok(level.hazards.some(hazard => hazard.phase === "day"), spec.id);
     assert.ok(level.hazards.some(hazard => hazard.phase === "night"), spec.id);
-    assert.equal(level.at(-TILE, 4), null);
+    for(const tile of level.tiles){
+      assert.equal(level.at((level.bounds.minCol-.5)*TILE,tile.z),null);
+      assert.equal(level.at((level.bounds.maxCol+1.5)*TILE,tile.z),null);
+      assert.equal(level.at(tile.x,(level.bounds.minRow-.5)*TILE),null);
+      assert.equal(level.at(tile.x,(level.bounds.maxRow+1.5)*TILE),null);
+    }
     for (const tile of level.tiles) {
       assert.equal(level.at(tile.x, tile.z), tile);
       assert.equal(level.get(tile.col, tile.row), tile);

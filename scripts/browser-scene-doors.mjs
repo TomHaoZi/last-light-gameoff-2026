@@ -20,8 +20,9 @@ const server = createServer(async (req,res) => {
     res.end(await readFile(path));
   } catch { res.writeHead(404).end(); }
 });
-await new Promise(done => server.listen(0,'127.0.0.1',done));
-const origin = 'http://127.0.0.1:' + server.address().port;
+const preview=process.env.QA_PREVIEW==='1';
+if(!preview)await new Promise(done => server.listen(0,'127.0.0.1',done));
+const origin = 'http://127.0.0.1:' + (preview ? 8786 : server.address().port);
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   '--headless=new','--mute-audio','--no-first-run','--no-default-browser-check','--enable-webgl',
   '--ignore-gpu-blocklist','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
@@ -50,7 +51,7 @@ async function click(selector) {
   const point=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
   for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
 }
-const key=async(code,down)=>send('Input.dispatchKeyEvent',{code,key:{KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyE:'e',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',Escape:'Escape'}[code]||code,type:down?'keyDown':'keyUp'});
+const key=async(code,down)=>send('Input.dispatchKeyEvent',{code,key:{KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyE:'e',KeyJ:'j',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',Escape:'Escape'}[code]||code,type:down?'keyDown':'keyUp'});
 async function tap(code){await key(code,true);await delay(55);await key(code,false);}
 const snap=()=>read('window.lastLight3D.snapshot()');
 async function screenshot(name){const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:92});await writeFile(join(out,name+'.jpg'),Buffer.from(shot.data,'base64'));}
@@ -80,6 +81,10 @@ try {
   await send('Runtime.enable');await send('Page.enable');
   await send('Emulation.setFocusEmulationEnabled',{enabled:true});
   await send('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+  if (process.env.TAPE_CHECK) {
+    const {installMixTap}=await import('./record-browser-mix.mjs');
+    await installMixTap(send);
+  }
   await send('Page.navigate',{url:origin+entry});
   await until(async()=>(await read('window.lastLight3D?.snapshot()'))?.webgl,'main scene');
   await read(`Promise.all([import('./visual.js'),import('./scene-door-presentation.js')]).then(([{Visual},{sceneDoorFrame}])=>{
@@ -99,10 +104,104 @@ try {
     };
   })`);
   await until(()=>read('window.doorDiagnostics?.doors.length'),'door observer');
+  if(process.env.TAPE_CHECK){
+    // Isolated practice fixtures: position at each station, then use real input.
+    // Does not claim to walk the campaign or alter the user's save.
+    report.scope='Practice station fixtures + CDP interaction, not a playthrough';
+    report.tapes=[];
+    if(await read('document.documentElement.lang.startsWith("en")'))await click('#language');
+    for(const [chapter,room,number,first,second] of [
+      ['boiler','Steam recorder','01','evacuate','lunch'],
+      ['office','Switchboard','02','calling','trapped'],
+      ['crimson','Screening','03','film-keep-open','film-window']]){
+      await click('#choose-chapter');await click(`[data-chapter-id="${chapter}"]`);
+      await until(async()=>{const v=await snap();return v.mode==='playing'&&v.scene===(chapter==='crimson'?'crimson-archive':chapter)&&v.creatureAssets?.status==='ready';},chapter);
+      await delay(1900);
+      await read(`(()=>{const s=doorState;const {x,z,dx,dz}=s.map.rooms.find(r=>r.title[0]===${JSON.stringify(room)}).fit;
+        Object.assign(s,{x:x+dx*1.73,z:z+dz*1.73,yaw:Math.atan2(-dx,dz),pitch:-.29});return true;})()`);
+      await until(()=>read('doorState.getInteraction()?.type==="trace"'),'trace');await delay(320);
+      await screenshot(number+'-desk');await tap('KeyE');
+      await until(async()=> (await snap()).tape?.number===number,'deck '+number,2500);
+      const start=await snap(), takes=[];
+      for(const id of [first,second]){
+        await until(async()=>{const t=(await snap()).tape;return t?.cue===id&&t.voice;},id,6700);
+        await delay(470);
+        const take=(await snap()).tape;take.text=await read(`document.querySelector('.tape-words span').textContent`);
+        assert.ok(take.text);takes.push(take);await screenshot(number+'-'+id);
+        if(id===first){
+          await tap('Space');const still=(await snap()).tape;
+          assert.ok(still.paused&&!still.voice);await delay(250);assert.deepEqual((await snap()).tape,still);
+          await click('#tape-toggle');await until(async()=> (await snap()).tape?.voice,'resume',950);
+          if(number==='02'){
+            await click('#tape-mute');assert.equal((await snap()).tape.voice,false);
+            await click('#tape-mute');await until(async()=> (await snap()).tape?.voice,'unmute',950);
+          }
+        }
+      }
+      if(number==='02'){
+        await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});await delay(200);
+        await screenshot('02-mobile');assert.ok(await read(`(()=>{const e=document.querySelector('#tape-deck');return e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1;})()`));
+        await send('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+      }
+      await until(async()=> (await snap()).tape?.time===10,'end',6200);
+      const end=await snap();assert.equal(end.simulationTime,start.simulationTime);assert.deepEqual(end.evidence,start.evidence);
+      await click('#tape-toggle');await until(async()=> (await snap()).tape?.time<1,'rewind',1000);
+      if(number==='03'){
+        const track=await read(`(()=>{const r=document.querySelector('#tape-jog').getBoundingClientRect();return {x:r.x+6+(r.width-12)*.275,y:r.y+r.height/2};})()`);
+        for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...track,button:'left',clickCount:1});
+        const parked=(await snap()).tape;assert.ok(parked.paused&&!parked.voice&&parked.time>=2&&parked.time<3);
+        await tap('ArrowLeft');assert.ok(Math.abs((await snap()).tape.time-parked.time+1/24)<1e-6);
+        await tap('ArrowRight');assert.equal((await snap()).tape.time,parked.time);
+        await click('#tape-pin');await screenshot('03-jog');
+        assert.deepEqual((await snap()).evidence,start.evidence);assert.equal((await snap()).simulationTime,start.simulationTime);
+        await read('window.dispatchEvent(new Event("blur"))');
+        await tap('KeyJ');await until(()=>read('!!document.querySelector("#panel[open] .carbon-turn")'),'journal',2200);
+        await click('.carbon-turn');await delay(600);
+        const copy=await read(`({caption:document.querySelector('.carbon-print figcaption').textContent,second:document.querySelector('.carbon-strike').textContent})`);
+        assert.ok(copy.caption.endsWith(String(Math.round(parked.time*24)).padStart(3,'0')));assert.match(copy.second,/17:59:59/);
+        report.pin={time:parked.time,...copy};await screenshot('03-carbon');await tap('Escape');
+      }else if(number==='02')await tap('Escape');else await click('#tape-eject');
+      const returned=await snap();assert.equal(returned.tape,null);assert.equal(returned.mode,number==='03'?'paused':'playing');
+      report.tapes.push({number,room,takes,held:start.simulationTime,after:end.simulationTime,returned:returned.mode});console.log(number,room,'passed');
+      if(returned.mode==='playing')await tap('Escape');
+    }
+    const {saveMix}=await import('./record-browser-mix.mjs');
+    report.stereo=await saveMix(send,out,29);
+    assert.equal(report.stereo.nearClip,0);
+    assert.equal(errors.length,0);report.passed=true;
+  }else{
   if (!process.env.LIFECYCLE_ONLY) {
   await click('#choose-chapter');await click('[data-chapter-id="boiler"]');
   await until(async()=>(await snap()).mode==='playing','boiler');
   await delay(2200);await alignYaw();
+  if(process.env.ROOM_WALK){
+    // Stay on the spawn latitude; the canteen runs due west. Only keyboard input.
+    await walk('x',6.05);
+    assert.equal(await read('window.doorState.getInteraction()?.id'),'store-0');
+    await tap('KeyE');
+    await until(()=>read('doorDiagnostics.doors.find(d=>d.id==="store-0").progress>.98'),'canteen opens');
+    await walk('x',1.24);
+    await until(()=>read('doorDiagnostics.doors.find(d=>d.id==="store-3").progress>.98'),'inner latch releases');
+    await key('ArrowLeft',true);
+    try{await until(async()=> (await snap()).yaw< -1.50,'look west',2800);}finally{await key('ArrowLeft',false);}
+    await delay(260);await screenshot('canteen');
+    const straight=async(target,code)=>{
+      const dir=code==='KeyW'?-1:1;
+      await key(code,true);
+      try{await until(async()=>((await snap()).x-target)*dir>=0,'west suite '+target,7200);}finally{await key(code,false);}
+      await delay(240);
+    };
+    await straight(-4.5,'KeyW');await screenshot('store');
+    await straight(-9.94,'KeyW');
+    assert.equal(await read('doorState.getInteraction()?.type'),'trace');
+    await tap('KeyE');await delay(840);await screenshot('clock');
+    await straight(5.55,'KeyS');
+    report.canteen={returned:await snap(),secret:'store-3',inspected:true};
+    assert.equal(await read('doorState.insideRoom===undefined'),true);
+    await key('ArrowRight',true);
+    try{await until(async()=>(await snap()).yaw>-.055,'look north',2800);}finally{await key('ArrowRight',false);}
+    await delay(220);await alignYaw();await walk('x',13.2);
+  }
   // The control route follows the neutral halls and their phase bridges.
   await click('#phase-badge');
   for(const [axis,target] of [['z',22.8],['x',18],['z',18]])await walk(axis,target);
@@ -194,10 +293,11 @@ try {
   assert.equal(report.lifecycle.disposed.shared,0);
   assert.equal(errors.length,0);
   await click('#choose-chapter');await click('[data-chapter-id="office"]');
-  await until(()=>read('window.doorDiagnostics?.scene==="office"&&window.doorDiagnostics.doors.every(d=>d.textured)'), 'real office textured doors');
+  await until(()=>read('window.doorDiagnostics?.scene==="office"&&window.doorDiagnostics.doors.every(d=>d.kind==="shutter"?d.curtainReady:d.textured)'), 'real office textured doors');
   await delay(1800);await screenshot('office-textures');
   report.liveOfficeDoorCount=(await read('window.doorDiagnostics.doors')).length;
   report.passed=true;
+  }
 }catch(error){report.passed=false;report.error=String(error);console.error(error);if(socket?.readyState===1)await screenshot('failure').catch(()=>{});process.exitCode=1;}
 finally{
   report.errors=errors;await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));

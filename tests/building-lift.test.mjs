@@ -1,3 +1,4 @@
+import {walkDuct} from './walk-duct.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Simulation3D, STEP } from '../dist/3d/simulation.js';
@@ -178,6 +179,7 @@ test('early rooftop lift visits cannot complete an unfinished building or create
   sim.interact();
   assert.equal(sim.departing, true);
   advance(sim, 1.4);
+  walkDuct(sim);
   assert.equal(sim.mode, 'won');
   assert.equal(new Simulation3D({ progress: sim.saveData() }).mode, 'won');
 });

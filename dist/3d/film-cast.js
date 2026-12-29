@@ -87,6 +87,9 @@ export async function castMember(scene, index, kit) {
     else
       o.material =
         m === 'Teeth' ? enamel : m === 'Service boots' ? shoes : m === 'Uniform boiler' ? cloth : face;
+    // The portrait wardrobe replaces the game materials, not the local
+    // contact values baked into the worker's fingers, cloth and boots.
+    if (m !== 'Eyes' && o.geometry.hasAttribute('color')) o.material.vertexColors = true;
     o.frustumCulled = false;
     o.castShadow = true;
     o.receiveShadow = true;

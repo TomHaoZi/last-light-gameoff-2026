@@ -42,9 +42,11 @@ const CREATURE_TIMBRES = [
 
 const VOICE_CHANNELS = {
   stairwell: { low: 92, high: 7900 },
-  archive: { low: 122, high: 5750 },
-  intercom: { low: 190, high: 5100 },
-  gramophone: { low: 176, high: 5100 },
+  archive: { low: 122, high: 5750, lowMidDb: -1.8 },
+  intercom: { low: 190, high: 5100, lowMidDb: -2.4 },
+  gramophone: { low: 176, high: 5100, lowMidDb: -1.5 },
+  // A warmer, rounded tape top end without pitch wobble or a delayed copy.
+  vhs: { low: 105, high: 4900, lowMidDb: -1.4, highQ: -3 },
   clerk: { low: 112, high: 6600 },
   warning: { low: 108, high: 7800 }
 };
@@ -230,6 +232,13 @@ export class HorrorAudio {
     const voiceGain = context.createGain();
     voiceGain.gain.value = 1.30;
     voiceCompressor.connect(voiceGain).connect(this.master);
+    // Bring out consonants before compression, without brightening the warning.
+    const presence = context.createBiquadFilter();
+    presence.type = 'peaking';
+    presence.frequency.value = 2850;
+    presence.Q.value = .9;
+    presence.gain.value = 1.8;
+    presence.connect(voiceCompressor);
     this.voiceChannels = new Map();
     for (const [name, profile] of Object.entries(VOICE_CHANNELS)) {
       const input = context.createBiquadFilter();
@@ -238,7 +247,18 @@ export class HorrorAudio {
       const cabinet = context.createBiquadFilter();
       cabinet.type = 'lowpass';
       cabinet.frequency.value = profile.high;
-      input.connect(cabinet).connect(voiceCompressor);
+      if (profile.highQ != null) cabinet.Q.value = profile.highQ; // Lowpass Q is in dB.
+      input.connect(cabinet);
+      if (profile.lowMidDb) {
+        const lowMid = context.createBiquadFilter();
+        lowMid.type = 'peaking';
+        lowMid.frequency.value = 350;
+        lowMid.Q.value = .95;
+        lowMid.gain.value = profile.lowMidDb;
+        cabinet.connect(lowMid).connect(presence);
+      } else {
+        cabinet.connect(name === 'warning' ? voiceCompressor : presence);
+      }
       this.voiceChannels.set(name, input);
     }
 
@@ -1022,6 +1042,22 @@ export class HorrorAudio {
         [0, 2, 7, 9].forEach((note, i) => this.bell(at + i * 0.11, freq(53 + note), 0.045, bus, 1.22));
         noise(0, 0.64, 0.102, 210, 0.7, 0.16, 1290);
         break;
+      case 'room-trace': {
+        const item=position.prop;
+        if(item==='phone'||item==='meal'){
+          for(const d of [0,.64]){
+            tone(d,790,786,.36,.042,'sine'); tone(d,1652,1645,.21,.018,'sine');
+          }
+        }else if(item==='clock'||item==='desk'||item==='reel'){
+          for(let i=0;i<(item==='clock'?4:10);i++){
+            const d=i*(item==='clock'?.52:.095)+i*i*.008;
+            noise(d,.038,.043,i%2?2100:1270,3);tone(d,340,150,.037,.027,'triangle');
+          }
+        }else{
+          noise(.14,.52,.05,780,1.1,.12,2700);noise(.74,.09,.06,630,2);
+        }
+        break;
+      }
       case 'room-door':
         tone(0, 168, 92, .42, .07, 'triangle', .02);
         noise(.01, .55, .11, 640, .7, .03, 220);

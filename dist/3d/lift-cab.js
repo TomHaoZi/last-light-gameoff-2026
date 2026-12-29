@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { dressCab } from './lift-workshop.js';
+import { installControls, stampCode, updateControls } from './cab-instruments.js';
+import { diffuser, installFittings } from './cab-fittings.js';
 import { LIFT_RIDE_DURATION, LIFT_SWAP_TIME } from './building-lift.js';
 import { liftRidePose } from './lift-ride.js';
 
@@ -15,28 +17,6 @@ function makeDisplayTexture() {
   return { canvas, ctx, texture };
 }
 
-function makePlateTexture(lines, { width = 256, height = 256, bg = '#171a1a', fg = '#e2c78d', size = 34 } = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = '#5c523d';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(6, 6, width - 12, height - 12);
-  ctx.fillStyle = fg;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 ${size}px monospace`;
-  lines.forEach((line, index) => {
-    ctx.fillText(line, width / 2, height / 2 + (index - (lines.length - 1) / 2) * size * 1.32);
-  });
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 function paintDisplay(ctx, width, height, code, direction, moving, arrived) {
   ctx.fillStyle = '#090d10';
   ctx.fillRect(0, 0, width, height);
@@ -48,7 +28,7 @@ function paintDisplay(ctx, width, height, code, direction, moving, arrived) {
   ctx.strokeRect(14, 14, width - 28, height - 28);
 
   // Subtle amber/green indicator glow
-  const glow = arrived ? '#7df0c4' : '#ffb85c';
+  const glow = arrived ? '#98dfca' : '#ffbb63';
   const dim = '#3d3326';
 
   // Up / Down arrows on left side
@@ -64,14 +44,13 @@ function paintDisplay(ctx, width, height, code, direction, moving, arrived) {
   ctx.fillStyle = glow;
   ctx.shadowColor = glow;
   ctx.shadowBlur = moving ? 16 : 10;
-  ctx.font = '700 78px monospace';
-  ctx.fillText(code, 266, 84);
+  stampCode(ctx, code, 251, 86, 113, 210);
   ctx.shadowBlur = 0;
 
   // Status tag on right
-  ctx.font = '600 22px monospace';
-  ctx.fillStyle = arrived ? '#8ef5ce' : '#c8ad82';
-  ctx.fillText(arrived ? 'OPEN' : moving ? 'MOVE' : 'LIFT', 432, 84);
+  ctx.font = 'bold 26px monospace';
+  ctx.fillStyle = arrived ? glow : '#c8ad82';
+  ctx.fillText(arrived ? 'STOP' : moving ? 'MOVE' : 'LIFT', 432, 84);
 }
 
 export class LiftCab {
@@ -84,9 +63,9 @@ export class LiftCab {
     const darkIron = new THREE.MeshStandardMaterial({ color: '#1d2326', metalness: 0.35, roughness: 0.64 });
     const panelWall = new THREE.MeshStandardMaterial({ color: '#5b564b', metalness: 0.22, roughness: 0.68 });
     const floorMat = new THREE.MeshStandardMaterial({ color: '#242728', metalness: 0.32, roughness: 0.72 });
-    const brass = new THREE.MeshStandardMaterial({ color: '#b59763', metalness: 0.62, roughness: 0.36 });
+    const brass = new THREE.MeshStandardMaterial({ color: '#b49057', metalness: 0.62, roughness: 0.36 });
     const ceilingLightMat = new THREE.MeshStandardMaterial({
-      color: '#fff1d0', emissive: '#ffdfaa', emissiveIntensity: 1.9, roughness: 0.35
+      color: '#524f42', emissive: '#ffdfaa', emissiveMap: diffuser(), emissiveIntensity: 1.9, roughness: 0.56
     });
     const shaftLightMat = new THREE.MeshBasicMaterial({ color: '#f2c882' });
 
@@ -129,49 +108,21 @@ export class LiftCab {
 
     // Overhead fluorescent diffuser + real warm cab PointLight
     box(darkIron, 0, 2.51, 1.02, 1.02, 0.05, 0.38);
-    this.overheadLamp = box(ceilingLightMat, 0, 2.48, 1.02, 0.90, 0.03, 0.26);
+    this.overheadLamp = box(ceilingLightMat, 0, 2.48, 1.02, 0.90, 0.03, 0.26, this.group);
     // The lamp lives on the persistent lighting rig. Switching the whole
     // inventory of point lights would recompile every surface on boarding.
     this.cabLight = new THREE.PointLight('#ffe4b8', 0, 5.2, 1.5);
 
-    // Interior brass button panel on the left wall (passenger's right when facing door)
-    box(darkIron, -0.84, 1.22, 0.42, 0.04, 0.62, 0.24);
-    box(brass, -0.818, 1.22, 0.42, 0.015, 0.54, 0.19);
-    this.floorButtons = [];
-    for (let i = 0; i < 5; i++) {
-      const btnMat = new THREE.MeshStandardMaterial({
-        color: '#8f7d5e', emissive: '#ffbe66', emissiveIntensity: 0.25, roughness: 0.35
-      });
-      const btn = box(btnMat, -0.805, 1.40 - i * 0.085, 0.42, 0.02, 0.042, 0.055);
-      this.floorButtons.push({ mesh: btn, restX: -0.805, press: 0 });
-    }
-
-    // Directory plate printed beside the buttons, like the building's service cab.
-    const directory = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.19, 0.42),
-      new THREE.MeshBasicMaterial({ map: makePlateTexture(['R3', 'F4', 'F3M', 'B½', 'B2'], { width: 160, height: 320, size: 34 }) })
-    );
-    directory.position.set(-0.794, 1.20, 0.265);
-    directory.rotation.y = Math.PI / 2;
-    this.group.add(directory);
-
-    // Service notice and an emergency call box on the rear wall.
-    const notice = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.36, 0.24),
-      new THREE.MeshBasicMaterial({ map: makePlateTexture(['SERVICE', 'LIFT', '630 kg', '8 PERSONS'], { width: 256, height: 180, size: 30 }) })
-    );
-    notice.position.set(0.47, 1.52, 1.864);
-    notice.rotation.y = Math.PI;
-    this.group.add(notice);
-    box(darkIron, -0.55, 1.35, 1.86, 0.22, 0.34, 0.05);
-    box(brass, -0.55, 1.42, 1.828, 0.09, 0.06, 0.02);
-    box(darkIron, -0.55, 1.30, 1.828, 0.09, 0.04, 0.02);
-
-    // Ceiling vent and a warm service bulb over the rear corner.
-    for (let i = 0; i < 5; i++) {
-      box(darkIron, -0.34 + i * 0.17, 2.535, 1.62, 0.012, 0.02, 0.42);
-    }
-    box(darkIron, 0, 2.535, 1.30, 0.86, 0.02, 0.06);
+    // Stand-ins follow the workshop's mounting planes so nothing moves when
+    // its metalwork arrives. Look towards the doors (-Z): the station is left.
+    box(darkIron, -.836, 1.22, .40, .066, .64, .27);
+    box(brass, -.807, 1.22, .40, .012, .592, .239);
+    box(darkIron, -.55, 1.36, 1.84, .222, .335, .072);
+    box(brass, -.55, 1.27, 1.790, .043, .043, .021);
+    for (let i = 0; i < 8; i++) box(steel, -.55, 1.49 - i * .013, 1.797, .14, .006, .016);
+    for (let i = 0; i < 9; i++) box(steel, -.28 + i * .07, 2.511, 1.61, .032, .029, .31);
+    this.floorButtons = installControls(this.group);
+    installFittings(this.group, this.floorButtons, {steel, brass, darkIron});
 
     // Black rubber floor mat, worn through at the door lane.
     box(floorMat, 0, 0.006, 0.86, 1.26, 0.012, 1.40);
@@ -183,7 +134,7 @@ export class LiftCab {
     box(brass, 0.735, 1.48, 0.10, 0.045, 0.03, 0.045);
     this.alertLamp = box(new THREE.MeshStandardMaterial({
       color: '#5b1812', emissive: '#c22a18', emissiveIntensity: .15, roughness: .28
-    }), 0.63, 2.28, 0.10, 0.05, 0.05, 0.03);
+    }), .60, 2.39, .148, .05, .05, .022, this.group);
 
     // Dynamic LED floor indicator mounted above the door inside the cab (facing +z)
     this.display = makeDisplayTexture();
@@ -193,8 +144,17 @@ export class LiftCab {
       new THREE.PlaneGeometry(0.76, 0.23),
       new THREE.MeshBasicMaterial({ map: this.display.texture })
     );
-    screen.position.set(0, 2.39, 0.135);
-    this.group.add(screen);
+    // Tilt the readout down towards the passenger. A flush plane behind
+    // the workshop's return lip loses the top half of the digits up close.
+    const housing = new THREE.Group();
+    housing.name = 'Recessed floor annunciator';
+    housing.position.set(0, 2.367, .215);
+    housing.rotation.x = .34;
+    box(darkIron, 0, 0, -.054, .808, .252, .106, housing);
+    box(brass, 0, 0, 0, .78, .244, .008, housing);
+    screen.position.z = .005;
+    housing.add(screen);
+    this.group.add(housing);
 
     // Dual sliding heavy steel cab doors
     const makeDoorLeaf = side => {
@@ -224,7 +184,6 @@ export class LiftCab {
       this.bars.push(bar);
     }
 
-    for (const item of [this.overheadLamp,this.alertLamp,...this.floorButtons.map(b=>b.mesh)]) this.group.add(item);
     // Renderer objects above stay independent and animate even while artwork is loading.
     this.requestArt = () => {
       if (!this.artReady && (this.artAttempts ?? 0) < 2) {
@@ -265,7 +224,7 @@ export class LiftCab {
     this.cabLight.intensity = (5.4 + blood * 0.9) * flicker * darkness;
     this.overheadLamp.material.emissiveIntensity = 1.9 * flicker * darkness;
     this.alertLamp.material.emissiveIntensity = 0.12 + blood * (pose.moving ? 2.4 : 0.7) +
-      (pose.moving ? 0.06 * Math.sin(time * 5) : 0) + (pose.shaftDark ?? 0) * .6;
+      (pose.moving && !reduced ? 0.06 * Math.sin(time * 5) : 0) + (pose.shaftDark ?? 0) * .6;
 
     // Animate passing shaft light bars outside the closed door slit
     this.shaftBars.visible = pose.moving && pose.doorOpen < 0.05;
@@ -276,19 +235,7 @@ export class LiftCab {
       }
     }
 
-    // Highlight and depress the target button on the interior brass call panel.
-    const order = ['roof', 'office', 'crimson-archive', 'backrooms', 'boiler'];
-    const targetIdx = order.indexOf(ride.to);
-    for (let i = 0; i < this.floorButtons.length; i++) {
-      const button = this.floorButtons[i];
-      const active = i === targetIdx;
-      button.mesh.material.emissiveIntensity = active ? 2.1 : 0.18;
-      // Follow the same ride clock as the LED, even on a paused or slow frame.
-      const t = ride.elapsed;
-      button.press = active && !reduced ? THREE.MathUtils.smoothstep(t, 1.48, 1.68) *
-        (1 - THREE.MathUtils.smoothstep(t, 3.04, 3.23)) : 0;
-      button.mesh.position.x = button.restX - button.press * 0.010;
-    }
+    updateControls(this.floorButtons, pose, ride, reduced);
 
     // Repaint LED floor indicator only when state changes
     const key = `${pose.currentCode}|${ride.direction}|${pose.moving}|${pose.arrived}|${Math.round(blood * 4)}`;

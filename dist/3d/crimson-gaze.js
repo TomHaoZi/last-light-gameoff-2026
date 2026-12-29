@@ -1,3 +1,4 @@
+import { sceneGateOccludes } from './scene-doors.js';
 import { archiveGateOccludes } from './archive-access.js';
 import { EYE_HEIGHT, firstSightWall } from './mourning-gaze.js';
 import {
@@ -41,6 +42,7 @@ export function crimsonOnScreen(map, viewer, ghost, tileSize) {
     if (depth < .045 || depth > 143) continue;
     if (Math.abs(dx * cz + dz * sx) > depth * halfWidth || Math.abs(dy * cp - forward * sp) > depth * HALF_VERTICAL) continue;
     if (!firstSightWall(map, viewer.x, viewer.z, x, z, tileSize) &&
+        !sceneGateOccludes(viewer.sceneDoors??[],viewer,{x,z},eye,sampleHeight) &&
         !archiveGateOccludes(viewer.roomDoors??[],viewer,{x,z},eye,sampleHeight)) return true;
   }
   return false;
@@ -53,6 +55,7 @@ export function updateCrimsonClerk(state, dt, tileSize, sanctuary, rules, suppor
   const dx = state.x - ghost.x, dz = state.z - ghost.z;
   const range = Math.hypot(dx, dz);
   const blocked = firstSightWall(state.map, state.x, state.z, ghost.x, ghost.z, tileSize) ||
+    sceneGateOccludes(state.sceneDoors??[],state,ghost,state.y+EYE_HEIGHT,(ghost.y||0)+1.4) ||
     archiveGateOccludes(state.roomDoors,state,ghost,state.y+EYE_HEIGHT,(ghost.y||0)+1.4);
   const frozen = crimsonOnScreen(state.map, state, ghost, tileSize);
   const wasCharging = ghost.charging;

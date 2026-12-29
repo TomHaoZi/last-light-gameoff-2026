@@ -2,53 +2,92 @@
 // moving card in 3D. The workshop and its hardware are in last-minute.blend.
 import * as T from 'three';
 
-import { artwork, stock, print, dial, microfinish, age, clockCrystal } from './cast-finish.js';
-function attendanceCards() {
+import { artwork, stock, print, dial, microfinish, age, clockCrystal, randomStream } from './cast-finish.js';
+
+const cardRows = [272, 408];
+function attendanceCards(zh) {
   const blank = artwork(1024, 572, (c, w, h) => {
     stock(c, w, h, '#eed7a9');
-    c.fillStyle = '#6b452d';
     c.lineWidth = 5;
     c.strokeStyle = '#97684a';
-    c.strokeRect(48, 32, 928, 498);
+    c.strokeRect(48, 32, 928, 508);
+    c.fillStyle = '#472e1d';
     for (let i = 0; i < 13; i++) {
-      c.fillStyle = '#472e1d';
       for (const x of [21, 1003]) {
         c.beginPath();
-        c.arc(x, 43 + 40 * i, 8, 0, 6.284);
+        c.arc(x, 46 + 40 * i, 8, 0, 6.284);
         c.fill();
       }
     }
-    print(c, 'WEST  /  ATTENDANCE    •    052', 512, 82, 40, '#5b3222', 'monospace');
-    c.fillRect(48, 117, 928, 4);
-    print(c, 'G A R Y', 304, 196, 88, '#18282a', 'Georgia');
-    print(c, 'MAINTENANCE', 744, 197, 43, '#15343a', 'monospace');
-    for (const y of [257, 462]) c.fillRect(48, y, 928, 4);
-    print(c, 'SHIFT    02          SIGNED    E. H.', 512, 499, 31, '#5f422d', 'monospace');
-  });
-  const stamped = (mark) =>
-    artwork(1024, 572, (c) => {
-      c.drawImage(blank.image, 0, 0);
+    c.fillStyle = '#805739';
+    c.fillRect(48, 100, 928, 3);
+    c.fillRect(766, 32, 3, 68);
+    for (const y of [204, 340, 476]) c.fillRect(48, y - 2, 928, 4);
+    c.fillRect(138, 204, 3, 272);
+    c.fillStyle = '#94684399';
+    c.fillRect(477, 204, 3, 272);
+    print(c, zh ? '西区  /  考勤卡' : 'WEST  /  ATTENDANCE', 407, 69, 43, '#5b3222', 'monospace');
+    print(c, '052', 871, 69, 61, '#5b3222', 'monospace');
+    print(c, 'G A R Y', 293, 158, 80, '#18282a', 'Georgia');
+    print(c, zh ? '维修部' : 'MAINTENANCE', 738, 158, 45, '#15343a', 'monospace');
+    print(c, zh ? '班次  02          签字  E. H.' : 'SHIFT    02          SIGNED    E. H.',
+      512, 510, 31, '#5f422d', 'monospace');
+
+    // The two brass register slashes belong to the stock, not the type wheels.
+    for (const y of cardRows) {
       c.save();
-      c.translate(512, 358);
-      c.rotate(mark === 2 ? -0.028 : 0.027);
-      c.globalCompositeOperation = 'multiply';
-      c.strokeStyle = mark === 2 ? '#135840' : '#ab2519';
-      c.lineWidth = 9;
-      c.strokeRect(-408, -73, 816, 146);
-      c.lineWidth = 2;
-      c.strokeRect(-390, -58, 780, 116);
-      print(
-        c,
-        mark === 2 ? '18:01   ALL CLEAR' : '17:59    OUT',
-        0,
-        6,
-        mark === 2 ? 74 : 90,
-        c.strokeStyle,
-        'monospace'
-      );
+      c.translate(94, y);
+      c.rotate(0.46);
+      const brass = c.createLinearGradient(-12, -42, 12, 42);
+      brass.addColorStop(0, '#90511b');
+      brass.addColorStop(0.36, '#e7a236');
+      brass.addColorStop(0.46, '#ffe598');
+      brass.addColorStop(0.62, '#ca8522');
+      brass.addColorStop(1, '#89501d');
+      c.fillStyle = '#613918';
+      c.fillRect(-16, -46, 32, 94);
+      c.fillStyle = brass;
+      c.fillRect(-12, -42, 24, 84);
+      c.fillStyle = '#ffedab';
+      c.fillRect(-12, -42, 3, 84);
       c.restore();
+    }
+  });
+
+  // Distress only the fresh impression on transparent film. Multiplying the
+  // previous card through it keeps the first strike and paper fibres intact.
+  function strike(previous, row, time, status) {
+    return artwork(1024, 572, (c) => {
+      const random = randomStream(row ? 1801 : 1759);
+      const ink = row ? '#097969' : '#b21e19';
+      c.save();
+      c.translate(row ? 555 : 559, cardRows[row]);
+      c.rotate(row ? -0.014 : 0.012);
+      const pressure = c.createLinearGradient(-400, -52, 400, 52);
+      pressure.addColorStop(0, ink + 'b8');
+      pressure.addColorStop(0.19, ink);
+      pressure.addColorStop(0.65, ink + 'd8');
+      pressure.addColorStop(0.89, ink);
+      pressure.addColorStop(1, ink + 'bf');
+      c.strokeStyle = pressure;
+      c.lineWidth = 6;
+      c.strokeRect(-400, -52, 800, 104);
+      print(c, time, -248, 4, 93, pressure, 'monospace');
+      print(c, status, 161, 4, zh ? 78 : row ? 76 : 89, pressure, 'monospace');
+      c.globalCompositeOperation = 'destination-out';
+      c.fillStyle = '#000';
+      for (let i = 0; i < 960; i++) {
+        c.globalAlpha = 0.15 + random() * 0.56;
+        c.fillRect(random() * 808 - 404, random() * 112 - 56, 1 + random() * 6, 1 + random() * 2);
+      }
+      c.restore();
+      c.globalCompositeOperation = 'multiply';
+      c.drawImage(previous.image, 0, 0);
     });
-  return [blank, stamped(1), stamped(2)];
+  }
+  const out = strike(blank, 0, '17:59', zh ? '离岗' : 'OUT');
+  const clear = strike(out, 1, '18:01', zh ? '全员撤离' : 'ALL CLEAR');
+  return { blank, out, clear };
 }
 function label(parent, name, map, x, y, z, width, height, opt = {}) {
   const mat = opt.lit
@@ -143,8 +182,8 @@ export async function finishSet(stage, next) {
   clockCrystal(lens.material, grain);
   stage.add(lens);
   await next();
-  const cardMaps = attendanceCards();
-  const card = label(stage, 'Clock card', cardMaps[0], -1.43, 1.056, 0.321, 0.261, 0.146, { paper: true });
+  const cardMaps = { en: attendanceCards(false), zh: attendanceCards(true) };
+  const card = label(stage, 'Clock card', cardMaps.en.blank, -1.43, 1.056, 0.321, 0.261, 0.108, { paper: true });
   const tag = label(
     part('GaryLunch'),
     'Enamel GARY badge',
@@ -246,8 +285,12 @@ export async function finishSet(stage, next) {
       levers.StrikeBar.position.y = 1.15 - pulse * 0.024;
       levers.WestDoor.rotation.y = leaf * 1.29;
       levers.EastDoor.rotation.y = -Math.max(0, (leaf - 0.038) / 0.962) * 1.37;
-      card.material.map = cardMaps[frame.stamp ? (frame.complete ? 2 : 1) : 0];
-      card.position.y = 1.056 + frame.feed * 0.028;
+      const maps = frame.lang === 'zh' ? cardMaps.zh : cardMaps.en;
+      // The complete reel starts with the original entry already on file.
+      card.material.map = frame.complete
+        ? (frame.stamp ? maps.clear : maps.out)
+        : (frame.stamp ? maps.out : maps.blank);
+      card.position.y = 1.054 + (frame.feed - .33) * .013;
       sign.material.color.setScalar(0.12 + 2.82 * power);
       beacon.emissiveIntensity = 0.05 + alarm * 4.16;
       bulb.emissiveIntensity = 1.33 * (1 - 0.59 * frame.blackout);

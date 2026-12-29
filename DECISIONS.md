@@ -1,5 +1,57 @@
 # Engineering / design decisions
 
+## 2026-12-29 · RC56 distribution
+
+Use one reproducible ZIP for the GitHub prerelease and the existing itch.io HTML5 channel. Keep the 3D entry at the root and Classic under `classic/`. Publish runtime sources, reviewed authoring files and the verification manifest together. Keep the original jam packages and the previous releases intact. A public browser check must start at the game page and follow its own iframe into each edition.
+
+## 2026-12-29 · A clear first-person sightline
+
+The caretaker carries the watch arm and the free hand below the lens. Idle, normal movement, quiet movement and an equipped but unused wrench all leave the path clear. During a sprint the elbow leads each short swing, on opposite beats of the existing footfall clock. A gesture, a jump or a defensive action blends out of that arc. The tool still crosses the palm at the simulated strike. The arms cannot move the camera or delay input. The active lens sets the lower edge, including the wider portrait view in the duct.
+
+The same closed-form spring used by the body carries the wrist through a phase change. The hand can finish moving after the 0.18-second light transition. For reduced motion, sprint and airborne hand sway are disabled, while deliberate interactions remain legible.
+
+## 2026-12-29 · A minute in the return air shaft
+
+The lift catches above the boiler on the way down from the roof. The eight junctions are eight jobs in the boiler circuit. Gary left a fan on. Following it gives the caretaker the one minute Gary never got. We keep both existing endings, both marks on the card and the earlier Annex sprint.
+
+- Movement commits the runner to the chase. A tap chooses a side and can be corrected before the divider. Steer, jump and reverse the fan use the player's own bindings. The clock on the grille and the shoes worn into the deck survive a muted playthrough. The boiler also pans towards the working branch, relative to the camera. No colour-only lane prompt is required.
+- The route balances four lefts and four rights and avoids runs longer than two. The checkpoint stores only seed, junction and phase. Retrying preserves the clue and waits for a fresh input. Selecting the chapter rehearses in memory. A completed save stays completed.
+- One 120 Hz course drives the first-person gallery and the Classic overhead painting. The same mechanical spider leaves the catwalk, crosses the ceiling and drops over the dead intake. Its limbs are posed from its own position on the path. Keeping the passage and the instruments procedural avoids a second model library or film download.
+- A roof visit reserves its return route without writing the chase to disk. Prepare the rig, gallery and texture cells in small steps, then poll a GPU fence before querying the new shader programs. Cancelling a preview disposes of the unfinished scene. Neither a preview nor an early return to a lower floor can advance a checkpoint.
+- The 3D watch hand and working glove return to their original camera on exit. Classic uses a dedicated 480 × 270 composition so both openings are readable at once. The iris hides only the capture cut. The rest of the drama is staged inside the room.
+
+## 2026-12-27 · Keep the first strike
+
+The two attendance marks must coexist: correcting a record cannot undo the fire. Preserve the 17:59 ink in both editions. Let a player spot the twin brass registration marks, rather than explaining the reversal before the first shift. In 3D the parked frame is copied from the VCR canvas, not re-simulated with a different lens. Scrubbing stops both voice and transport; resuming starts at the selected offset. Only a chosen West Door frame cuts into the last 1.36 s of the settled exchange, whether or not it is the matching second. The caption, timing of the following reply, exit power and ending rules are not inferred from the image. The slip and film set are not evidence. Keep at most one print per tape per game instance, in memory only, separate from saves and practice neighbours.
+
+The office interface uses one selector, a watch hand independent of the enamel artwork and feedback from actual station, phase and input state. Reduced presentation suppresses ornamental motion without hiding task information. No camera shake or gravity changes in this pass.
+
+## 2026-12-26 · One minute, three witnesses
+
+Room tapes are voluntary, repeatable inspections, not new evidence or save flags. The desk, prompt and playback share the English room key. Freeze simulation while the deck owns the controls; a lost window ejects to pause. Use one playback clock for the 24 fps illustration, subtitles, mechanical track and voice offsets. Reuse credited English performances, including the existing synthetic Gary lines, without consuming dialogue triggers or advancing a film. Leave warning routing separate. Stop stale dialogue on level handoffs.
+
+Keep the six new workshop exports separate from the previous editable collection. Bake local contact and edge treatment from unmodified inputs, preserving the pressed lid's analytic normal, rigs and all source licensing. A nested room gets its bureau across the back wall from the worktop, not in a corner chosen by a floating-point tie.
+
+## 2026-12-26 · Passenger owns the view
+
+Keep the car frame separate from both landing maps. The first deliberate look takes over the animated gaze; walking is available once the boarding step clears the threshold. Carry that local pose across the hidden swap. A neutral input poll still allows the original hands-free trip. A passenger exploring at arrival can wait, walk through the opening or use the bound interaction for an assisted walk. Keep passenger motion on the fixed step even with the lift clock held; preserve the landing guard and one-shot cues. The five keys and the HUD take their destination and active code from the same route as the motor. Keep the readout tilted out from the steel header and reduce the player lamp within the car.
+
+## 2026-12-26 · Twist the hall, not the controls
+
+Use distance along the spine, lateral metres and signed deck height. Transport gravity with each cross-section, including airborne and unsupported states. Do not apply the world-Y component a second time. Keep the actual roll in the road, not the camera. Match the CPU and shader projection: the first five metres show 1/8 of relative bank, easing back to the full helix by 31 m. Turn lean is at most 0.045 rad, with no twist-driven zoom. Reduce outward carry from 1.15 to 0.45 m/rad and show the upcoming lane on a connected bridge. Reduced effects remove the bank but keep the horizontal route.
+
+Classic keeps x=96–240 flat around the runner and displaces the outer room by at most ten pixels. Never invert text, controls or the view. Both editions use the same fold positions for sound. Separate warning ducking from pause fades, with finite echo tails and independent music and pursuer sends. Test the warning waveform with the shaft output disconnected instead of subtracting unrelated offline renders.
+
+## 2026-12-26 · Verify a durable ending, not just a win screen
+
+Campaign evidence uses separate temporary Chrome profiles, ordinary input and full movie playback. A record is committed on interaction; test final visibility after the 0.62 s pickup, not on the E frame. Preserve reduced motion in the observer. For Classic, match the saved branch, evidence identities, chase escape and ending conditions to the win snapshot. Treat failed readback as failure. Require all 18 sections in order on a fresh profile and keep continuations explicitly distinct from new runs.
+
+## 2026-12-26 · A room must have a boundary, a purpose and a way back
+
+Keep the pre-existing portal coordinates as save identifiers only. A new doorway is on the shell or the rear wall of a named parent. The acceptance test closes just that leaf with all others passable, floods from spawn and rejects any reachable interior tile, unintended edge, unsupported approach or missing return. Keep the original phase routes and lift sockets. Use cabinet banks and pipe risers for small islands that must still occlude sight; visibly rail off maintenance recesses that are not floor space.
+
+A hidden catch arms when entering the front vestibule and releases on the next bay, once per visit. It never teleports, locks, forces a camera turn or sets quest flags. Ordinary door persistence still applies. Each optional inspection has its own bilingual text; the eight families share moving mechanisms and spatial sound. Scene time controls the animation. Classic reveals occupy existing neutral balconies, not additional levels.
+
 ## 2026-12-21 · Give the switchboard its own musical voice
 
 Both editions share one original Web Audio patch. Bend only the musical resonators, never spoken words, footsteps or spatial danger cues. Use bounded ramps, no feedback loop, and reset the scheduler on return from a suspended tab. Keep pursuit and film cues independent. The 132-second example is an offline export, not an asset needed by the game.

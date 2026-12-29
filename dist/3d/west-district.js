@@ -77,6 +77,28 @@ function exhaust(origins, night) {
   mesh.renderOrder = 1;
   return { mesh, clock };
 }
+// Grade the shared source meshes once, before cloning lots. Keep the baked
+// contact shading, but cool the damp lower piers and darken ledge undersides.
+function weatherMasonry(root) {
+  const graded = new Set();
+  root.traverse((node) => {
+    if (!node.isMesh || !['Soft', 'Casting'].includes(node.material.name)) return;
+    const { position, normal, color } = node.geometry.attributes;
+    if (!color || !normal || graded.has(color)) return;
+    graded.add(color);
+    for (let i = 0; i < position.count; i++) {
+      const damp = 1 - T.MathUtils.smoothstep(position.getY(i), 0, 12);
+      const underside = Math.max(0, -normal.getY(i));
+      const shade = (1 - 0.24 * underside) * (1 - 0.18 * damp);
+      color.setXYZ(i,
+        color.getX(i) * shade * (1 - 0.1 * damp),
+        color.getY(i) * shade * (1 - 0.04 * damp),
+        color.getZ(i) * shade
+      );
+    }
+  });
+}
+
 export async function mountWestDistrict(v) {
   if (!v.skyline) return 0;
   const { stage, skyline } = v;
@@ -88,6 +110,7 @@ export async function mountWestDistrict(v) {
     return 0;
   }
   if (stage !== v.stage) return 0;
+  weatherMasonry(scene);
   const { cx, cz } = skyline;
   const group = new T.Group(),
     found = new Set(),

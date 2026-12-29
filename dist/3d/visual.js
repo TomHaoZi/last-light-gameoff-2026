@@ -1,3 +1,5 @@
+import { serviceCores, coreFace, dressRoom } from './room-detail.js';
+import { cabinetWall } from './room-echoes.js';
 import { ArrivalPass, behindDoors, phaseAssemblies, primeCar, releaseBatches } from './arrival-pass.js';
 import { preloadMourningFigure, retryMourningFigure, mourningFigureLoadState, prepareMourningTextures } from './mourning-figure.js';
 import { CRIMSON_FOV } from './crimson-gaze.js';
@@ -174,7 +176,9 @@ class Batch {
     }
     transform.position.set(...position);
     transform.scale.set(...size);
-    transform.rotation.set(rotation.x, rotation.y, rotation.z);
+    // Local face rotations (e.g. instruments on side walls) use YXZ. Never
+    // inherit the preceding instance's order for a plain {x,y,z} rotation.
+    transform.rotation.set(rotation.x, rotation.y, rotation.z, rotation.order ?? 'XYZ');
     transform.updateMatrix();
     bucket.entries.push({ matrix: transform.matrix.clone(), color });
   }
@@ -629,6 +633,7 @@ export class Visual {
     this.safeLamps = [];
     this.roomLeaves = [];
     this.sceneDoorHolders = [];
+    this.roomPerformances = [];
     this.thresholdDetail = new Map();
     this.stairCameraY = null;
     this.localTextures = [];
@@ -711,6 +716,7 @@ export class Visual {
     this.cityGround = new Map();
     this.cityGroundFallback = this.cityLamp = null;
     this.inspection = [];
+    this.serviceCores=this.theme===2?new Set():serviceCores(decoded);
     for (const wall of decoded.walls) this.makeWall(wall);
     yield;
     for (const floor of decoded.floors) this.makeFloor(floor);
@@ -1181,6 +1187,7 @@ export class Visual {
       const xFace = x + dx * (HALF + .018);
       const zFace = z + dz * (HALF + .018);
       const angle = dx ? Math.PI / 2 : 0;
+      if(this.serviceCores.has(tile)){coreFace(this,xFace,zFace,dx,dz);continue;}
       const joint = this.junctionPoint(roof ? 'RoofCoping' : this.theme === 1 ? 'ArchiveJunction' : 'BoilerJunction',
         xFace,roof ? height : 0,zFace,dx,dz);
       if (roof) {
@@ -1191,7 +1198,7 @@ export class Visual {
       }
       let trim=b;
       if (this.theme === 1) {
-        trim = this.crimson && addedArchive(next) ? this.thresholdPoint('WingPanelBay',xFace,0,zFace,Math.atan2(dx,dz)) : b;
+        trim = this.crimson && !next.room && addedArchive(next) ? this.thresholdPoint('WingPanelBay',xFace,0,zFace,Math.atan2(dx,dz)) : b;
         trim.box(m.low, xFace, .54, zFace, TILE, .87, .055, angle);
         trim.box(m.accent, xFace, .983, zFace, TILE, .083, .10, angle);
         trim.box(m.bone, xFace, 2.91, zFace, TILE, .07, .055, angle);
@@ -1204,7 +1211,7 @@ export class Visual {
         b.box(m.steel, xFace, .76, zFace, TILE, .037, .075, angle);
         b.box(m.dark, xFace, 2.73, zFace, TILE, .13, .11, angle);
       }
-      this.wallFeature(tile, dx, dz, xFace, zFace, angle, next.kind, trim);
+      if(!next.room)this.wallFeature(tile, dx, dz, xFace, zFace, angle, next.kind, trim);
     }
   }
 
@@ -1403,6 +1410,7 @@ export class Visual {
     const archiveCorner = this.theme === 1 && kind === '.' &&
       (col === 9 && row === 10 || col === 21 && row === 9 ||
        row === 2 && (col === 12 || col === 14) || col === 11 && row === 13);
+    if(tile.room)return;
     if (kind === 'S' || kind === 'E' || (kind === '.' && (col + row * 3) % 12 === 0) || archiveCorner) {
       this.fixture(x, this.theme === 2 ? 2.74 : 2.98, z, kind === 'E' ? 'safe' : 'general');
     }
@@ -1559,7 +1567,7 @@ export class Visual {
       service('hose',21,8,0,-1,0,.48,-.015);
     }
     for (const tile of this.decoded.floors) {
-      if (!PROPS.has(tile.kind)) continue;
+      if (tile.room || !PROPS.has(tile.kind)) continue;
       // Hand-placed archive cabinets own these bays. Don't layer random desks over them.
       if (this.theme === 1 && ((tile.col === 9 && tile.row === 16) || (tile.col === 8 && tile.row === 14))) continue;
       const n = (tile.col * 71 + tile.row * 57) % 31;
@@ -1885,7 +1893,7 @@ export class Visual {
   makeArchiveWing() {
     const m=this.materials;
     for (const tile of this.decoded.floors) {
-      if (!addedArchive(tile)) continue;
+      if (tile.room || !addedArchive(tile)) continue;
       const {x,z,col,row}=tile;
       const east=this.decoded.get(col+1,row), west=this.decoded.get(col-1,row);
       const across=east?.kind!=='#' && west?.kind!=='#';
@@ -1912,6 +1920,11 @@ export class Visual {
     }
     for(const door of createArchiveDoors(true)) {
       const {x,z,id}=door;
+      this.batches.neutral.box(m.wall,x,3,z,TILE,.56,.33);
+      for(const side of [-1,1]){
+        this.batches.neutral.box(m.edgeMetal,x+side*1.15,1.39,z,.102,2.78,.46);
+        for(const y of [.18,1.06,2.28])this.batches.neutral.box(m.brass,x+side*1.15,y,z,.126,.064,.48);
+      }
       const frame=this.thresholdPoint('WingRoomFrame',x,0,z);
       for(const side of [-1,1])frame.box(m.steel,x+side*1.155,1.257,z,.094,2.514,.196);
       frame.box(m.dark,x,2.647,z,2.397,.228,.246);
@@ -1944,6 +1957,7 @@ export class Visual {
       const kind = spec.finish === 'wood' ? 'wood' : 'shutter';
       const hinge = sceneDoorFrame(spec);
       const frame = this.thresholdPoint(`SceneDoor-${spec.id}`, hinge.x, 0, hinge.z, hinge.yaw);
+      if(!spec.aperture && !level.backrooms)frame.box(m.wall,hinge.x,2.93,hinge.z,2*hinge.halfSpan,.71,.31,hinge.yaw);
       if (spec.aperture) {
         const width = spec.wallSpan - hinge.halfSpan;
         for (const side of [-1, 1]) {
@@ -1978,6 +1992,21 @@ export class Visual {
       holder.userData.leafWidth = width;
       holder.userData.swing = Math.PI / 2 * 0.96 * (spec.swingSign ?? 1);
       holder.userData.top = 2.4;
+      if(kind==='wood'){
+        // Mount on the hinge carrier, not the fallback leaf which the GLB replaces.
+        const side=Math.sign(holder.userData.swing),pin=-width/2;
+        const rail=new THREE.Group();rail.position.x=pin;holder.add(rail);
+        mesh(rail,unitBox,m.edgeMetal,[.37,2.211,side*.096],[.53,.103,.101]);
+        mesh(rail,unitCylinder,m.brass,[.52,2.29,side*.103],[.065,.091,.065]);
+        const link=mesh(holder,unitBox,m.steel,[0,2.338,0],[1,.028,.045]);
+        mesh(holder,unitBox,m.brass,[pin+.13,2.39,side*.185],[.11,.138,.074]);
+        const bolt=mesh(rail,unitBox,m.brass,[width,.996,0],[.083,.046,.043]);
+        holder.userData.closer={rail,link,bolt,side,pin};
+      }else{
+        const flags=[];
+        for(const side of [-1,1])flags.push(mesh(holder,unitBox,m.dayLine,[0,2.511,side*.152],[.48,.035,.019]));
+        holder.userData.flags=flags;
+      }
       this.sceneDoorHolders.push(holder);
     }
   }
@@ -1989,7 +2018,8 @@ export class Visual {
       if (!spec) continue;
       // The landing and the centre line stay clear; furnishings live at a real
       // back/side wall and cannot pretend to be another human-sized doorway.
-      const label = spriteText(room.title[0], '#ded0b7', room.kind === 'passage' ? 'SERVICE PASSAGE' : 'STAFF ROOM');
+      this.roomPerformances.push(dressRoom(this,room,unitBox,unitCylinder,unitSphere));
+      const label = spriteText(room.secret?'——':room.title[0], '#ded0b7', room.secret?'17 : 59':room.title[1]);
       this.localTextures.push(label);
       const plate = mesh(this.stage, unitPlane, new THREE.MeshBasicMaterial({ map: label }),
         [spec.x + spec.dx * .19, 2.80, spec.z + spec.dz * .19], [1.28, .27, 1]);
@@ -1999,8 +2029,17 @@ export class Visual {
       if (!far || used.has(`${far.col}/${far.row}`)) continue;
       used.add(`${far.col}/${far.row}`);
       this.fixture(far.x, 2.98, far.z, 'general');
+      const center=map.get(...room.cells.find(([c,r])=>{const t=map.get(c,r);return t.u===0 && t.v===1;}));
+      const line=this.batches.neutral;
+      for(const side of [-1,1]){
+        const u=side*.78;
+        line.box(m.brass,center.x+spec.dz*u,.006,center.z-spec.dx*u,.026,.009,2.34,Math.atan2(spec.dx,spec.dz));
+      }
+      // The pressed strip bridges the floor joint without covering a phase gap.
+      line.box(m.edgeMetal,spec.x,.009,spec.z,1.39,.016,.256,Math.atan2(spec.dx,spec.dz));
       if (room.kind !== 'room') continue;
-      const edge = this.edgeOffset(far, .95), yaw = Math.atan2(edge.dx, edge.dz);
+      const edge = room.child ? cabinetWall(room,TILE) : this.edgeOffset(far, .95);
+      const yaw = Math.atan2(edge.dx, edge.dz);
       const b = this.thresholdPoint('FurnishedDoorRoom', edge.x, 0, edge.z, yaw);
       const x = edge.x, z = edge.z;
       for (const y of [.16,.82,1.48,2.14]) b.box(m.accent,x,y,z,1.32,.045,.34,yaw);
@@ -2023,11 +2062,25 @@ export class Visual {
       curtain.scale.y = scale;
       curtain.position.y = (holder.userData.top || 2.4) * (1 - scale);
       curtain.visible = scale > 0.05;
+      for(const flag of holder.userData.flags??[]){
+        flag.scale.x=.09+.44*eased;
+        flag.material=progress>=.86?this.materials.safe:this.materials.dayLine;
+      }
       return;
     }
     const leaf = holder.getObjectByName('leaf');
     if (!leaf) return;
     leaf.rotation.y = -eased * holder.userData.swing;
+    const closer=holder.userData.closer;
+    if(closer){
+      const {rail,link,bolt,side,pin}=closer;
+      rail.rotation.y=leaf.rotation.y;
+      bolt.position.x=holder.userData.leafWidth-.064*THREE.MathUtils.smoothstep(progress,0,.12);
+      const c=Math.cos(rail.rotation.y),s=Math.sin(rail.rotation.y);
+      const vx=.52*c+side*.103*s-.13,vz=-.52*s+side*(.103*c-.185);
+      link.position.x=pin+.13+vx/2;link.position.z=side*.185+vz/2;
+      link.rotation.y=Math.atan2(-vz,vx);link.scale.x=Math.hypot(vx,vz);
+    }
   }
 
   exitFace(tile) {
@@ -2482,9 +2535,10 @@ export class Visual {
       }
       const distance = (state.x-source.x)**2+(state.z-source.z)**2;
       light.position.set(source.x, source.y, source.z);
+      this.backroomsSet?.space.place(light.position);
       const seed = source.x * 33 + source.z * 5;
-      const pulse = steady ? 1 : office ? .96 + .04 * Math.sin(time * 2 + seed) :
-        .84 + .13 * Math.sin(time * 4 + seed) + .03 * Math.sin(time * 15 + seed);
+      const pulse = source.warmup ?? (steady ? 1 : office ? .96 + .04 * Math.sin(time * 2 + seed) :
+        .84 + .13 * Math.sin(time * 4 + seed) + .03 * Math.sin(time * 15 + seed));
       const power = source.type === 'bulkhead' ? .23 + night * 1.03 :
         (office && source.type === 'general' ? 1 - night * .69 : 1);
       light.distance = office ? (source.type === 'bulkhead' ? 6.4 : 9.5) : 12;
@@ -2504,7 +2558,8 @@ export class Visual {
       const { source } = entry;
       const scattering = this.nearLights[i].intensity * (office ? .067 : .103);
       const ceilingSource = source.y > 2.3 || source.type === 'bulkhead';
-      bulbs.value[i].set(source.x, source.y, source.z, ceilingSource ? scattering : 0);
+      const {x,y,z}=this.nearLights[i].position;
+      bulbs.value[i].set(x, y, z, ceilingSource ? scattering : 0);
       tints.value[i].copy(this.nearLights[i].color);
     }
     for (const source of this.ambience) {
@@ -2516,8 +2571,11 @@ export class Visual {
     for (const { tile, pool, beacon } of this.safeLamps) {
       const active = state.checkpoint === tile || state.checkpoint === `${tile.col}/${tile.row}` ||
         (state.checkpoint?.col===tile.col&&state.checkpoint?.row===tile.row);
-      pool.material.opacity = active ? .31 + .06 * Math.sin(time * 3) : .12;
-      if (active) beacon.material.opacity += .15;
+      const age=time-(state.lampLitAt??-Infinity);
+      const rise=active && !steady && age>=0 && age<1.25 ? Math.sin(Math.PI*Math.sqrt(age/1.25))**2 : 0;
+      pool.scale.setScalar(2.3+.66*rise);
+      pool.material.opacity = active ? .31 + (steady?0:.06*Math.sin(time*3))+.19*rise : .12;
+      if(active)beacon.material.opacity += .15+.29*rise;
     }
   }
 
@@ -2585,6 +2643,11 @@ export class Visual {
       (this.theme === 2 ? .005 : .009) + night * (this.theme === 2 ? .003 : .005);
 
     const position = interpolated ?? state;
+    this.backroomsSet?.space.update(position.z,reduced);
+    const fold=state.chase?.fold;
+    // Stay upright in the deck frame. The helix is visible ahead, not
+    // replayed as a second revolution around the player's line of sight.
+    const bankLean=fold && !reduced ? .045*fold.side*fold.warp : 0;
     const continuous = playing && state.life === 'alive' && this.last?.life === 'alive' &&
       this.last.level === state.level && this.last.playing;
     const distance = continuous ? Math.hypot(position.x - this.last.x, position.z - this.last.z) : 0;
@@ -2606,6 +2669,12 @@ export class Visual {
     } else this.stairCameraY=logicalY;
     this.camera.position.set(position.x, this.stairCameraY + EYE + (capture ? 0 : bob) - descent, position.z);
     let yaw = state.yaw || 0;
+    // A runner looking ahead tracks the road centre, not the tangent of
+    // the wall. Never move the collision body or change the input yaw.
+    if(fold?.warp && !reduced && !caught){
+      const follow=Math.max(0,Math.cos(yaw))**4*fold.warp;
+      yaw+=follow*THREE.MathUtils.clamp((BACKROOMS_TRACK.centerX-position.x)*.075+.04*fold.side,-.20,.20);
+    }
     if (menuBackdrop && !reduced) yaw += Math.sin(this.menuTime * .13) * .085;
     let pitch = (state.pitch || 0) + (shot?.pitch ?? 0) + (capture ? (reduced ? 0 : -.26 * descent) : lifeShot?.pitch ?? 0);
     if (menuBackdrop && !reduced) pitch += Math.sin(this.menuTime * .17) * .022;
@@ -2654,7 +2723,7 @@ export class Visual {
       }
     }
     this.camera.lookAt(delta.copy(this.camera.position).add(this.view));
-    this.camera.rotateZ(lean + (reduced ? 0 : capture?.roll ?? lifeShot?.roll ?? shot?.roll ?? 0));
+    this.camera.rotateZ(lean + bankLean + (reduced ? 0 : capture?.roll ?? lifeShot?.roll ?? shot?.roll ?? 0));
     const fov = this.crimson ? CRIMSON_FOV : 65 + (state.sprint || state.sprinting ? 4 : 0) + shift * (reduced ? 0 : 2.5) +
       (reduced ? 0 : capture?.lens ?? 0);
     if (Math.abs(this.camera.fov - fov) > .01) {
@@ -2672,7 +2741,13 @@ export class Visual {
       caught ? 1 - .94 * THREE.MathUtils.smoothstep(lifeTime, .015, .19) : this.creatureExposure;
     this.applyLiftRide(state, reduced, time);
     serviceMotion(this.serviceKit,state,time,night,reduced);
-    this.updateLights(state, time, night, exposure, dt);
+    for(const perform of this.roomPerformances)perform(state);
+    const crossing=time-(state.thresholdAt??-Infinity);
+    const adaptation= !reduced && !caught && crossing>0 && crossing<.82 ? Math.sin(crossing*Math.PI/.82)**2 : 0;
+    // A corridor-strength beam at arm's length blows out the porcelain
+    // and ceiling grille. Fade to the car's own light as we cross the sill.
+    const aboard=state.liftRide ? THREE.MathUtils.smoothstep(this.cabDepth,-.70,.36) : 0;
+    this.updateLights(state, time, night, exposure*(1-.09*adaptation)*(1-.954*aboard), dt);
     this.interiorBatches?.update(this.camera.position, this.lamp.position);
     for(const [i,holder] of this.roomLeaves.entries())this.poseArchiveLeaf(holder,state.roomDoors[i]?.progress??0);
     for (const [i, holder] of this.sceneDoorHolders.entries()) {
@@ -2783,8 +2858,11 @@ export class Visual {
     if(this.sealed!==sealed)this.renderer.shadowMap.needsUpdate=true;
     this.sealed=sealed;
     this.stage.visible=!sealed;
-    try { this.renderer.render(this.scene, this.camera); }
-    finally { this.stage.visible=true; }
+    const space=this.backroomsSet?.space;
+    try {
+      if(!sealed)space?.before(this.stage);
+      this.renderer.render(this.scene, this.camera);
+    } finally { space?.after();this.stage.visible=true; }
     const mist = this.atmosphere;
     const hasShafts = cinematic && !state.liftRide && (mist.uniforms.bulbs.value.some(bulb => bulb.w !== 0) || mist.uniforms.lampStrength.value > .001);
     if (hasShafts) {
@@ -2819,6 +2897,7 @@ export class Visual {
     const portal = { x: mount.position.x, z: mount.position.z, yaw: mount.rotation.y };
     const passenger = liftPassenger(ride, portal, reduced);
     const pose = arrival ? liftLandingPose(arrival, reduced) : passenger.pose;
+    this.cabDepth=pose.localZ;
     this.liftCab.attachTo(mount.position, portal.yaw);
     this.liftCab.update(pose, ride, time, this.moonBlood, reduced);
     if (!arrival) {
@@ -2859,7 +2938,16 @@ export class Visual {
         object.indicator.scale.y = .59 + pressure * .78;
         if (!reduced && object.tile.kind === '~') this.air.discharge(object, state, 'steam', pressure);
       } else if (object.kind === 'clue') {
-        object.indicator.visible = !(state.hasRecord?.(key) || state.clues?.has?.(key) || state.evidence?.has?.(key));
+        const taken=state.hasRecord?.(key) || state.clues?.has?.(key) || state.evidence?.has?.(key);
+        const age=time-(state.map?.clues?.find(c=>c.key===key)?.takenAt??-Infinity);
+        const lift=taken&&!reduced?THREE.MathUtils.smoothstep(age,0,.48):0;
+        const tuck=taken&&!reduced?THREE.MathUtils.smoothstep(age,.26,.62):0;
+        const item=object.indicator;
+        item.visible=!taken || (!reduced && age>=0 && age<.62);
+        item.position.y=.7545+.39*lift-.22*tuck;
+        item.rotation.x=-.38*lift;
+        item.rotation.z=.16*lift;
+        item.scale.setScalar(1-.97*tuck);
       } else {
         const done = object.kind === 'power' ? state.powered ?? state.progress?.powered : state.completed?.has?.(key);
         const age = stationAge(object.motion, Boolean(done), time);

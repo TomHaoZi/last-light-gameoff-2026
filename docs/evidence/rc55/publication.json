@@ -1,0 +1,6 @@
+{
+  "version":"3.0.0-rc.55",
+  "sourceCommit":"f6d6938fa9990fa0a7595eaa2e8925ce66b3ad09",
+  "github":{"id":490886847,"draft":false,"prerelease":true,"publishedAt":"2026-12-21T09:05:12Z","url":"https://github.com/TomHaoZi/last-light-gameoff-2026/releases/tag/v3.0.0-rc.55","bytes":78708391,"serverDigest":"sha256:646184e86ca442c45e6e3ad1b8c701e5d17e2556f455a486a2a49b4b96191a00","redownloaded":false},
+  "itch":{"page":"https://tomhao.itch.io/last-light","channel":"html5","build":2801475,"upload":21215591,"state":"completed","pageSelectsBuild":true,"freshQuery":"?rc55","exact":352,"normalizedHTML":2,"ordinaryRequests":"HTTP 404 on index.html, BUILD.json and west-line.js from this network; normal player launch unconfirmed."}
+}

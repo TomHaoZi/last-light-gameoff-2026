@@ -1,4 +1,5 @@
 import { callAt, firstCall } from './annex-calls.js';
+import { foldAt } from './transfer-fold.js';
 
 // The same D Phrygian motif accelerates on complete bar lines. The clock runs
 // from the chase timer, while instrumentation and the pursuer react to distance.
@@ -29,7 +30,7 @@ const PITCH = n => 440 * 2 ** ((n - 69) / 12);
 const clamp = n => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
 
 function level(node, at, target, seconds = .04) {
-  node.gain.setTargetAtTime(target, at, seconds / 3);
+  ramp(node.gain,target,at,seconds);
 }
 
 function envelope(node, at, peak, attack, duration) {
@@ -54,6 +55,90 @@ export function softPeakCeiling(context) {
   const ceiling = context.createWaveShaper();
   ceiling.curve = ceilingCurve;
   return ceiling;
+}
+
+// Never queue overlapping asymptotes on the delay head: native offline
+// engines can extrapolate them past the zero crossing, even to infinity.
+const automation=new WeakMap();
+function ramp(param,target,now,seconds){
+  const p=automation.get(param);
+  const start=p ? p.value+(p.target-p.value)*clamp((now-p.at)/p.seconds) : param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(start,now);
+  param.linearRampToValueAtTime(target,now+seconds);
+  automation.set(param,{value:start,target,at:now,seconds});
+}
+
+// Keep two independent inserts upstream of ducking and the leave fades. The
+// pursuer retains a strong direct HRTF image; warning ticks bypass both inserts.
+function foldPath(c, group, input, output, depth, mix) {
+  const dry = c.createGain(), wet = c.createGain(), bend = c.createDelay(.08);
+  const veil = c.createBiquadFilter(), near = c.createStereoPanner(), far = c.createStereoPanner();
+  wet.gain.value = 0;
+  bend.delayTime.value = .012;
+  veil.type = 'lowpass';
+  veil.Q.value = -3;
+  depth.connect(bend.delayTime);
+  input.connect(dry).connect(output);
+  input.connect(bend).connect(veil).connect(wet).connect(near).connect(output);
+  group.nodes.push(dry, wet, bend, veil, near, far);
+  // Feed forward only. The far wall answers from across the bend, and nothing
+  // recorded on a straight can leak into a later turn through these taps.
+  far.connect(output);
+  for (const [seconds, scale] of [[.143, .30], [.337, .16]]) {
+    const tap = c.createDelay(.4), gain = c.createGain();
+    tap.delayTime.value = seconds;
+    gain.gain.value = scale;
+    wet.connect(tap).connect(gain).connect(far);
+    group.nodes.push(tap, gain);
+  }
+  return (now, warp, turn) => {
+    ramp(dry.gain,1 - mix * warp,now,.12);
+    ramp(wet.gain,mix * warp,now,.12);
+    // Stretch on entry, compress on exit. Slew even on a checkpoint jump.
+    ramp(bend.delayTime,.012 + .024 * warp,now,.15);
+    ramp(veil.frequency,5400 - 4200 * warp,now,.06);
+    ramp(near.pan,.82 * turn,now,.05);
+    ramp(far.pan,-.68 * turn,now,.09);
+  };
+}
+
+function foldRig(c, group, direct, now) {
+  function sustain(hz, type = 'sine') {
+    const source = c.createOscillator();
+    source.frequency.value = hz;
+    source.type = type;
+    group.sources.add(source);
+    source.onended = () => { group.sources.delete(source); source.disconnect(); };
+    source.start(now);
+    return source;
+  }
+  const flutter = sustain(2), depth = c.createGain();
+  depth.gain.value = 0;
+  flutter.connect(depth);
+  const music = foldPath(c, group, group.band, group.score, depth, .62);
+  const creature = foldPath(c, group, direct, group.fx, depth, .16);
+  // Two shafts beating against each other, still audible with music disabled.
+  const shaft = sustain(148, 'triangle'), rim = sustain(196);
+  const hum = c.createGain(), air = c.createGain(), pan = c.createStereoPanner();
+  hum.gain.value = .018;
+  air.gain.value = 0;
+  shaft.connect(hum); rim.connect(hum);
+  hum.connect(air).connect(pan).connect(group.fx);
+  group.nodes.push(depth, hum, air, pan);
+  return { air, marked: new Set(), update(time, { warp, side, index, rotation }) {
+    const turn = warp * (side*.86 + .14*Math.sin(rotation));
+    music(time, warp, turn);
+    creature(time, warp, turn);
+    // The moving read head also pitch-bends already sounding samples. At full
+    // depth the 5 ms flutter adds ~6–11% speed variation, never a tape stop.
+    ramp(flutter.frequency,2 + .3 * Math.max(0, index),time,.10);
+    ramp(depth.gain,.005 * warp,time,.08);
+    ramp(shaft.frequency,148 - 62 * warp,time,.08);
+    ramp(rim.frequency,196 - (106 - 3 * side) * warp,time,.12);
+    ramp(air.gain,warp * warp,time,.14);
+    ramp(pan.pan,.68 * turn,time,.05);
+  } };
 }
 
 export class ChaseScore {
@@ -87,14 +172,15 @@ export class ChaseScore {
     }
     const lowStrings = c.createStereoPanner(), violas = c.createStereoPanner(), rims = c.createStereoPanner();
     lowStrings.pan.value = -.24; violas.pan.value = .37; rims.pan.value = .18;
-    for (const stem of [lowStrings, violas, rims]) stem.connect(score);
-    score.connect(this.music);
+    const band = c.createGain(), duck = c.createGain();
+    for (const stem of [lowStrings, violas, rims]) stem.connect(band);
+    // A scheduled warning release must never override a pause/exit fade.
+    score.connect(duck).connect(this.music);
     fx.connect(this.effects);
     const earBalance = this.spatial ? c.createStereoPanner() : null;
     const direct = earBalance ?? emitter;
     voice.connect(colour).connect(emitter);
     if (earBalance) emitter.connect(earBalance);
-    direct.connect(fx);
     const echo = c.createDelay(.2), echoGain = c.createGain();
     // One narrow corridor reflection, short enough to fuse with the attack.
     echo.delayTime.value = .037;
@@ -102,11 +188,12 @@ export class ChaseScore {
     direct.connect(echo).connect(echoGain).connect(fx);
     score.gain.value = 0;
     level(score, now, 1, .1);
-    const section = { score, lowStrings, violas, rims, fx, voice, colour, emitter, earBalance, sources: new Set(),
-      nodes: [score, lowStrings, violas, rims, fx, voice, colour, emitter, echo, echoGain].concat(earBalance ?? []),
+    const section = { score, duck, band, lowStrings, violas, rims, fx, voice, colour, emitter, earBalance, sources: new Set(),
+      nodes: [score, duck, band, lowStrings, violas, rims, fx, voice, colour, emitter, echo, echoGain].concat(earBalance ?? []),
       next: nextPulse(elapsed), lastElapsed: elapsed, lastPosition: -Infinity,
       lastCall: callAt(elapsed), footfall: null, airborne: null, obstacle: null,
       duckUntil: -Infinity, duckDepth: 1 };
+    section.fold = foldRig(c, section, direct, now);
     this.live = section;
     return section;
   }
@@ -174,7 +261,7 @@ export class ChaseScore {
   }
 
   beat(index, at, progress, danger) {
-    const { score, lowStrings, violas, rims } = this.live;
+    const { band: score, lowStrings, violas, rims } = this.live;
     const bar = Math.floor(index / 16), pulse = index % 16;
     const root = ROOTS[bar % ROOTS.length];
     const rise = progress > .21, high = progress > .49, final = progress > .76;
@@ -227,18 +314,21 @@ export class ChaseScore {
 
   duck(at, depth, duration) {
     const group = this.live;
-    const gain = group.score.gain;
+    const gain = group.duck.gain;
     // An overlapping obstacle tick must not cancel a stronger cry's duck.
     const until = at + duration;
     if (at < group.duckUntil) {
       depth = Math.min(depth, group.duckDepth);
       duration = Math.max(until, group.duckUntil) - at;
     }
+    const start=group.duckDepth+(1-group.duckDepth)*clamp((at-group.duckUntil)/.18);
     group.duckDepth = depth;
     group.duckUntil = at + duration;
     gain.cancelScheduledValues(at);
-    gain.setTargetAtTime(depth, at, .015);
-    gain.setTargetAtTime(1, group.duckUntil, .067);
+    gain.linearRampToValueAtTime(start,at);
+    gain.linearRampToValueAtTime(depth,at+.03);
+    gain.setValueAtTime(depth,group.duckUntil);
+    gain.linearRampToValueAtTime(1,group.duckUntil+.18);
   }
 
   finalPhrase(at) {
@@ -345,6 +435,24 @@ export class ChaseScore {
     this.note(onset + .035, 53, 31, duration * .75, .14, voice, 'triangle', .09);
   }
 
+  turn(now, progress) {
+    const rig = this.live.fold;
+    const shape = foldAt(progress);
+    if (shape.warp === 0 && !rig.bending) return;
+    rig.bending = shape.warp > 0;
+    rig.update(now, shape);
+    // The lift relay behind the wall counts which fold we are crossing. No
+    // retrigger on a stationary frame or a second pass through the same crest.
+    const { index, warp } = shape;
+    if (index < 0 || warp < .83 || rig.marked.has(index)) return;
+    rig.marked.add(index);
+    for (let i = 0; i <= index; ++i) {
+      const at = now + .012 + i * .119 + Math.floor(i / 3) * .069;
+      this.scrape(at, .055, .074, 2280, 540, rig.air, .17 * i);
+      this.note(at + .005, 376, 157, .132, .046, rig.air, this.reed, .004);
+    }
+  }
+
   update(state, listener = null) {
     const now = this.context.currentTime;
     if (!state || !Number.isFinite(state.elapsed)) { this.leave(now); return; }
@@ -368,6 +476,7 @@ export class ChaseScore {
     } else if (danger < .54) group.encroaching = false;
     if (now - group.lastPosition >= .040) {
       this.position(state, listener, now);
+      this.turn(now, progress);
       group.lastPosition = now;
     }
     // A slow frame, browser suspension or restored run never queues a backlog.

@@ -40,7 +40,7 @@ export function gestureFor(cue, tile, level) {
 }
 
 export const durations = {
-  press: 0.45,
+  press: 0.58,
   light: 0.61,
   read: 0.84,
   push: 0.66,

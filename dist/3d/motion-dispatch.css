@@ -1,0 +1,134 @@
+/* Service lift · the index runs in the existing gutter between wheel and type. */
+#lift-panel #lift-floor-list {
+  --dispatch-brass: #e2b779;
+  --dispatch-ivory: #f4e8d0;
+  --dispatch-ink: #101819;
+  --dispatch-enamel: #a23d2a;
+  --dispatch-glass: #94bdb4;
+  --dispatch-wire: #e2b77938;
+  --dispatch-half-gap: .11rem;
+  row-gap: calc(2 * var(--dispatch-half-gap));
+
+  & > button {
+    position: relative;
+    overflow: visible;
+    /* .12em inset + 3.4rem wheel + half of the .75rem column gap */
+    --dispatch-axis: calc(.12em + 3.775rem);
+    --dispatch-top: var(--dispatch-earlier);
+    --dispatch-bottom: var(--dispatch-later);
+    transition: none;
+  }
+
+  /* On either side of HERE, energise only the halves facing the other
+     contact. Each joint follows its own row, even when a translation wraps. */
+  & > button:has(~ [data-current=true]) {
+    --dispatch-bottom: var(--dispatch-earlier, var(--dispatch-contact));
+  }
+  & > [data-current=true] ~ button {
+    --dispatch-top: var(--dispatch-later, var(--dispatch-contact));
+  }
+  & > button::before, & > button::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: var(--dispatch-axis);
+    translate: -50% 0;
+  }
+  & > button::before {
+    inset-block: calc(-1 * var(--dispatch-half-gap) - .5px);
+    width: 2px;
+    background: linear-gradient(to bottom,
+      var(--dispatch-top, var(--dispatch-wire)) 50%,
+      var(--dispatch-bottom, var(--dispatch-wire)) 50%);
+  }
+  & > button:first-child::before { --dispatch-top: transparent; }
+  & > button:last-child::before { --dispatch-bottom: transparent; }
+  & > button::after {
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    background: var(--dispatch-contact, #907553);
+    box-shadow: 0 0 0 1px var(--dispatch-ink);
+    transform: var(--dispatch-index, scaleY(.33));
+  }
+  & .lift-dir {
+    font-family: var(--ledger);
+    color: var(--dispatch-contact, #c9b998);
+  }
+  & .lift-code { font-family: var(--ledger); }
+
+  /* The disabled stop is the physical landing, never the preview. */
+  & > button[data-current=true] {
+    opacity: 1;
+    & .lift-dir { color: var(--dispatch-glass); }
+    &::after {
+      border-radius: 50%;
+      transform: none;
+      background: radial-gradient(circle at 36% 28%, var(--dispatch-ivory), var(--dispatch-glass) 60%, #426b64);
+      box-shadow: 0 0 0 1px var(--dispatch-ink), 0 0 0 2px var(--dispatch-brass), 0 0 9px #94bdb485;
+    }
+  }
+
+  /* One preview at a time. Press wins over hover, hover over the dialog's
+     initial keyboard focus. Native focus and click handling are untouched. */
+  & > :enabled:focus-visible {
+    outline: 2px solid var(--dispatch-brass);
+    outline-offset: 0;
+    --dispatch-contact: var(--dispatch-brass);
+    --dispatch-index: rotate(45deg);
+  }
+  & > :enabled:focus-visible ~ button { --dispatch-earlier: var(--dispatch-brass); }
+  & > button:has(~ :enabled:focus-visible) { --dispatch-later: var(--dispatch-brass); }
+
+  @media (hover: hover) {
+    &:has(> :enabled:hover):not(:has(> :enabled:active)) {
+      & > button {
+        --dispatch-earlier: initial;
+        --dispatch-later: initial;
+        --dispatch-contact: initial;
+        --dispatch-index: initial;
+      }
+      & > :enabled:hover {
+        --dispatch-contact: var(--dispatch-brass);
+        --dispatch-index: rotate(45deg);
+      }
+      & > :enabled:hover ~ button { --dispatch-earlier: var(--dispatch-brass); }
+      & > button:has(~ :enabled:hover) { --dispatch-later: var(--dispatch-brass); }
+    }
+  }
+
+  &:has(> button:enabled:active) {
+    & > button {
+      --dispatch-earlier: initial;
+      --dispatch-later: initial;
+      --dispatch-contact: initial;
+      --dispatch-index: initial;
+    }
+    & > button:enabled:active {
+      --dispatch-contact: var(--dispatch-ivory);
+      --dispatch-index: rotate(45deg) scale(.85);
+      & .lift-code {
+        color: var(--dispatch-ivory);
+        background-color: var(--dispatch-enamel);
+        border-radius: 50%;
+        box-shadow: inset 0 3px 6px var(--dispatch-ink);
+      }
+    }
+    & > button:enabled:active ~ button { --dispatch-earlier: var(--dispatch-ivory); }
+    & > button:has(~ button:enabled:active) { --dispatch-later: var(--dispatch-ivory); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-quiet-print]) #lift-panel[open] #lift-floor-list {
+    & > button[data-current=true]::after { animation: dispatch-strike 220ms ease-out; }
+    & > button:enabled::after { transition: transform 145ms cubic-bezier(.24,.9,.3,1.25); }
+    & > button:enabled .lift-code { transition: transform 95ms ease-out; }
+    & > button:enabled:active .lift-code { transform: translateY(1px) scale(.94); }
+  }
+}
+@keyframes dispatch-strike {
+  from { opacity: .35; transform: scale(.65); }
+  70% { opacity: 1; transform: scale(1.18); }
+  to { transform: scale(1); }
+}

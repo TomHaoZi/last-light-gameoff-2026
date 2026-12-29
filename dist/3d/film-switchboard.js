@@ -30,6 +30,23 @@ export function makeSwitchboard(scene) {
   part(panel, rim, 0,0,-.014,.363,.305,.026);
   part(panel, brass, 0,0,0,.349,.297,.004);
   part(panel, enamel, 0,0,.003,.344,.292,.003);
+  // The sisters' plugs are mended with the same red thread. Wind from the
+  // plug along the curved rubber, burying both cut ends under the jacket.
+  const thread = new T.MeshStandardMaterial({color: 0xa63725, roughness: .88});
+  function binding(cord, side) {
+    const turns = side < 0 ? 5 : 7, steps = turns * 12;
+    const length = cord.getLength(), points = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = 1 - (.009 + .0023 * i / 12) / length;
+      const axis = cord.getTangentAt(u);
+      const radial = new T.Vector3(1, 0, 0).cross(axis).normalize();
+      const radius = .0045 * Math.min(1, i / 3, (steps - i) / 3);
+      radial.applyAxisAngle(axis, side * i * Math.PI / 6);
+      points.push(cord.getPointAt(u).addScaledVector(radial, radius));
+    }
+    const wrap = new T.CatmullRomCurve3(points);
+    panel.add(new T.Mesh(new T.TubeGeometry(wrap, steps, .00125, 6), thread));
+  }
   const drops = [-1, 1].map(side => {
     const x = side * .091;
     for (const y of [-.128, .127]) {
@@ -55,6 +72,8 @@ export function makeSwitchboard(scene) {
     }
     const cord = new T.CatmullRomCurve3([new T.Vector3(x,-.19,.075), new T.Vector3(x+side*.022,-.111,.064), new T.Vector3(x+side*.018,-.066,.046), new T.Vector3(x+side*.018,-.061,.024)]);
     panel.add(new T.Mesh(new T.TubeGeometry(cord,28,.004,10), black));
+    part(panel, brass, x+side*.018,-.061,.0275,.006,.006,.006,disc);
+    binding(cord, side);
     return {hinge, lamp};
   });
   part(panel,brass,0,-.042,.012,.039,.039,.011,disc);

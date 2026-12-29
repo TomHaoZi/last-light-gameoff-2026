@@ -1,3 +1,4 @@
+import {walkDuct} from './walk-duct.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Simulation3D, STEP, floorActive } from "../dist/3d/simulation.js";
@@ -462,6 +463,7 @@ test("an authored route clears four chapters and Annex to reach the complete end
       advance(sim, 4.1);
     }
   }
+  walkDuct(sim);
   assert.equal(sim.mode, "won");
   assert.equal(sim.progress.powered, true);
   assert.equal(sim.progress.deaths, 0);

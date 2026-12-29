@@ -6,6 +6,23 @@ import { glaze, preparePanes } from './district-glass.js';
 const source = new URL('./assets/env/roof-skyline.glb', import.meta.url).href;
 const Y = new Vector3(0, 1, 0);
 
+// Recess the glass behind the head and jambs. Shade the sky reflection too,
+// not just the room behind it. Fade the reveal once the pane is a few pixels wide.
+function recessedGlaze(shader) {
+  glaze(shader);
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    /* glsl */ `
+      vec2 footprint = max(fwidth(aperture), vec2(.001));
+      vec2 inset = vec2(1. - abs(aperture.x), 1. - aperture.y);
+      vec2 reveal = 1. - smoothstep(vec2(.025) - footprint * .5,
+                                  vec2(.17, .29) + footprint * .5, inset);
+      reveal *= 1. - smoothstep(vec2(.16), vec2(.62), footprint);
+      outgoingLight *= 1. - max(.46 * reveal.x, .62 * reveal.y);
+      #include <opaque_fragment>`
+  );
+}
+
 export async function mountRoofSkyline(visual) {
   const { stage, skyline } = visual;
   if (!skyline) return 0;
@@ -59,7 +76,7 @@ export async function mountRoofSkyline(visual) {
     }
     const lights = [];
     for (const material of materials) {
-      atmosphereOnFacade(material, visual.fieldNight, glass.has(material) ? glaze : undefined);
+      atmosphereOnFacade(material, visual.fieldNight, glass.has(material) ? recessedGlaze : undefined);
       material.envMapIntensity = 0.46;
       if (material.emissive?.getHex()) lights.push(material);
     }

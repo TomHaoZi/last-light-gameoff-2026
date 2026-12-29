@@ -1,3 +1,4 @@
+import {readDuct} from './3d/duct-run.js';
 import {backUpSave,includeSaveGeneration,newSaveGeneration,withSaveSlot} from './save-slot.js';
 
 export const SAVE_KEY='last-light-v3',SCHEMA_VERSION=3;
@@ -17,6 +18,8 @@ export function normalizeSave(raw){
  const oldRevisit=!v.finished&&v.ending&&(v.floor!==2||v.worldRevision===2&&v.sector!==5);
  if(oldRevisit)v.finished=true;
  v.resumeMode=raw.resumeMode==='between'&&v.floor<2?'between':oldRevisit||v.finished&&raw.resumeMode==='revisit'?'revisit':'menu';
+ const duct=readDuct(raw.duct);
+ if(duct&&v.worldRevision===2&&v.floor===2&&v.sector===5&&!v.finished&&v.chapterProgress[2].every(Boolean))v.duct=duct;
  if(raw.settings&&typeof raw.settings==='object')for(const k of ['master','music','sfx'])v.settings[k]=clamp(raw.settings[k]??v.settings[k],0,1);
  v.settings.reducedEffects=!!raw.settings?.reducedEffects;return v;
 }

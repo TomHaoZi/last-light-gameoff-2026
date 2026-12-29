@@ -305,10 +305,8 @@ function movement() {
     g.restore();
   }
   needle(hour,PI-tau/720,164);needle(minute,-tau/60,288);
-  g.save();g.rotate(tau*39/60);
-  paint('M0 -337 L-3 -285 L-1.9 86 H2.5 L2 -285Z','#8d100b','#370a08',.87);
-  orb(0,69,12,null,'#86180e',4);
-  rule('#f14915',1.18,-.8,-3,-.8,-311);g.restore();
+  // The red seconds hand now sits on its own pivot in motion-office.js.
+  // Keep the same spindle in the enamel for a complete unenhanced fallback.
   orb(0,0,21,'#121111','#29140d',2);
   orb(0,0,15,lin(-13,-12,9,13,...bronze),'#131113',1.4);
   orb(0,0,7,'#130e0c','#fdce85a8',1.5);

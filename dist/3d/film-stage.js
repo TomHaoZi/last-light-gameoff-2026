@@ -13,6 +13,37 @@ import { lastMinute } from './last-minute.js';
 import { TextureBatch } from './texture-transfer.js';
 import { isDetailedQuality } from './render-resolution.js';
 
+// A real 20 cm print on top of the ninth intake file. Use the actual parked
+// raster (including its language and optics), not a newly staged replay.
+function contactPrint(interior) {
+  const sheet = document.createElement('canvas');
+  sheet.width=686; sheet.height=438;
+  const c=sheet.getContext('2d');
+  const map=new T.CanvasTexture(sheet);
+  map.colorSpace=T.SRGBColorSpace;
+  const picture=new T.Mesh(new T.PlaneGeometry(.2,.128),new T.MeshStandardMaterial({
+    map, roughness:.76, emissiveMap:map, emissive:0x888178
+  }));
+  picture.position.set(-.913,.947,.18);
+  picture.rotation.set(-Math.PI/2,-.04,0,'YXZ');
+  picture.name='West door / contact print';
+  interior.add(picture);
+  let negative,seal;
+  return f=>{
+    picture.visible=!!f.contact;
+    if(!picture.visible || (negative===f.contact && seal===f.complete))return;
+    negative=f.contact;seal=f.complete;
+    c.fillStyle='#ebdab7';c.fillRect(0,0,686,438);
+    c.drawImage(negative.image,23,19);
+    c.font='bold 27px monospace';c.fillStyle='#382824';
+    c.fillText(`052  //  VHS 03   +${String(negative.frame).padStart(3,'0')}`,24,417);
+    c.strokeStyle=seal?'#156451':'#932d21';c.lineWidth=3;
+    c.strokeRect(470,387,191,39);c.fillStyle=c.strokeStyle;
+    c.fillText(seal?'18:01   OUT':'17:59   OUT',478,416);
+    map.needsUpdate=true;
+  };
+}
+
 function fixture(scene, colour, at, distance) {
   const lamp = new T.PointLight(colour, 0, distance, 2);
   lamp.position.fromArray(at);
@@ -136,6 +167,7 @@ export async function stageLastMinute(view, whenActive) {
   ]);
   const interior = loaded.scene;
   const props = await finishSet(interior, next);
+  const expose = contactPrint(interior);
   scene.add(interior);
   await next();
   const board = makeSwitchboard(scene);
@@ -166,6 +198,7 @@ export async function stageLastMinute(view, whenActive) {
   const red = street.glow(-0.227, 2.04, -0.081, 0xff3713, 2.1, 0);
   const amber = street.glow(-2.067, 1.484, 0.56, 0xffb95a, 1.52, 0.17);
   function pose(frame, aspect) {
+    expose(frame);
     props.update(frame);
     cast.update(frame, props);
     const { blackout, alarm, sign, time } = frame;

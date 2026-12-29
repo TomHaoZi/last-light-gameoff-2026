@@ -12,10 +12,10 @@ export const REEL = Object.freeze({ opening: 15.45, normal: 26.25, complete: 33.
 const edits = {
   opening: [
     [0, 'second', '17:59   /   TWELVE YEARS AGO', '17:59   /   十二年前'],
-    [3.65, 'receipt', 'The register says Gary left.', '登记簿上，Gary 已经离开了。'],
+    [3.65, 'receipt', '17:59. Gary clocked out.', '17:59。Gary 打卡离岗。'],
     [6.62, 'return', '', ''],
     [8.08, 'decision', '', ''],
-    [9.41, 'hold', 'It never counted him coming back.', '他折返回来的那一趟，却没人登记。'],
+    [9.41, 'hold', 'Then I heard him on the other side.', '可门那边，怎么还有他的声音？'],
     [12.56, 'kept', '', '']
   ],
   normal: [
@@ -48,12 +48,12 @@ export const speechMarks = { opening: 10.94, normal: 10.88, complete: 8.34 };
 const scores = {
   opening: [
     [.18,'weather'],[.55,'tooth'],[1.55,'tooth'],[2.55,'tooth'],[2.82,'stall'],
-    [3.76,'feed'],[4.52,'stamp'],[5.72,'alarm'],[6.69,'bolt'],[7.04,'!evacuate'],
+    [3.76,'feed'],[4.52,'stamp'],[5.18,'carbon'],[5.72,'alarm'],[6.69,'bolt'],[7.04,'!evacuate'],
     [7.62,'step'],[8.13,'step'],[8.64,'step'],[9.25,'creak'],[10.52,'stop'],
     [speechMarks.opening,'!keep-open'],[12.31,'breath'],[12.58,'pail'],[13.25,'weather'],[14.63,'relay']
   ],
   normal: [
-    [.08,'weather'],[.56,'bolt'],[1.80,'stall'],[2.42,'!farewell'],[3.75,'pail'],
+    [.08,'weather'],[.56,'bolt'],[1.80,'stall'],[2.42,'!farewell'],[3.75,'pail'],[5.09,'carbon'],
     [5.36,'weather'],[7.18,'tooth'],[7.89,'relay'],[8.45,'tooth'],[9.26,'weather'],[10.59,'glass'],
     [speechMarks.normal,'!window'],[11.43,'stall'],
     [14.13,'drop'],[15.26,'drop'],[18.66,'relay'],[19.32,'stall'],[20.74,'drop'],[22.11,'weather'],[23.44,'breath']
@@ -63,22 +63,26 @@ const scores = {
     [3.82,'step'],[4.07,'!recovered'],[4.46,'step'],[5.09,'step'],[5.64,'step'],[6.84,'breath'],
     [7.53,'step'],[8.26,'grip'],[speechMarks.complete,'!return'],[8.66,'pail'],[9.45,'step'],[10.24,'step'],[11.43,'step'],
     [12.07,'step'],[12.89,'relay'],[13.43,'tooth'],[14.11,'relay'],[14.85,'tooth'],
-    [15.29,'feed'],[16.05,'stamp'],[17.68,'weather'],[18.52,'release'],
+    [15.29,'feed'],[16.05,'stamp'],[16.74,'carbon'],[17.68,'weather'],[18.52,'release'],
     [21.33,'drop'],[22.46,'drop'],[25.86,'relay'],[26.13,'tooth'],[26.72,'tooth'],[27.34,'release'],[29.32,'weather']
   ]
 };
 export function reelCues(kind, from, to) {
   return scores[kind].filter(([at]) => at > from && at <= to).map(([, cue]) => cue);
 }
-export function lastMinute(kind, seconds, reduced = false, lang = 'en', independent = false, evidenceCount = 0) {
+export function lastMinute(kind, seconds, reduced = false, lang = 'en', independent = false, evidenceCount = 0, contact = null) {
   const duration = REEL[kind],
     t = max(0, min(duration, seconds)),
     complete = kind === 'complete',
     intro = kind === 'opening';
   const cuts = edits[kind];
   const n = cuts.findLastIndex(([time]) => t >= time);
-  const [at, shot, en, zh] = cuts[n];
+  const [at, edit, en, zh] = cuts[n];
   const end = cuts[n + 1]?.[0] ?? duration;
+  // Both needles settle by 6.99 s. A parked frame can replace only the
+  // tail of that hold; never extend the reel, displace a word or skip a call.
+  const insert = contact?.image && (edit === 'clear' || edit === 'busy') && t >= end - 1.36;
+  const shot = insert ? 'contact' : edit;
   const local = t - at,
     progress = local / (end - at);
   const travel = reduced ? 0.5 : ease(-0.21, 1.26, progress);
@@ -110,11 +114,14 @@ export function lastMinute(kind, seconds, reduced = false, lang = 'en', independ
       : 0.82 * ease(1.1, 2.65, t);
   return {
     kind,
+    powered: !intro && (complete || !!independent),
+    evidenceCount: intro ? 0 : complete ? 6 : min(6, max(0, Math.floor(evidenceCount) || 0)),
     time: t,
     duration,
     shot,
-    progress,
-    travel,
+    contact: insert ? contact : null,
+    progress: insert ? 1 - (end - t)/1.36 : progress,
+    travel: insert && !reduced ? ease(end-1.36,end,t) : travel,
     reduced,
     complete,
     intro,
@@ -138,7 +145,7 @@ export function lastMinute(kind, seconds, reduced = false, lang = 'en', independ
         (reduced ? 0 : 0.09 * Math.sin(t * 32) * gate(t, 2.6, 2.78, 3.19, 3.61))
       : ease(0.36, 0.5, timeBeat) + ease(1.47, 1.62, timeBeat),
     minute: intro ? 59.97 : 60 + release,
-    caption: shot === 'waiting' ? lastReply(independent, evidenceCount, lang) : lang === 'zh' ? zh : en,
+    caption: insert ? '' : shot === 'waiting' ? lastReply(independent, evidenceCount, lang) : lang === 'zh' ? zh : en,
     captionAlpha: ease(0.08, 0.46, local) * (1 - ease(end - 0.52, end - 0.09, t)),
     black: max(fadeIn, fadeOut)
   };

@@ -3,6 +3,22 @@ function location(state) {
  return {time:state.time,x,y,supportId,phase:state.phase,checkpoint:state.checkpoint};
 }
 
+// A win on screen is not proof of a durable win. Compare to the actual
+// observed inventory, not just the count (wrong records can have equal length).
+export function verifySavedEnding(stored,win,expectedEnding,expectedRooms) {
+ if(win?.mode!=='won'||win.ending!==expectedEnding)throw Error(`Expected ${expectedEnding} ending, reached ${win?.ending}`);
+ if(!stored?.finished||stored.ending!==expectedEnding)throw Error('Wrong or unfinished saved ending');
+ if(!expectedRooms.every(id=>stored.mechanisms?.includes(id)))throw Error('Missing completed section in save');
+ if(!Array.isArray(stored.evidence)||stored.evidence.length!==win.evidence.length||
+    !win.evidence.every(id=>stored.evidence.includes(id)))throw Error('Saved evidence differs from ending');
+ for(const flag of ['backrooms-escaped','record-corrected','emergency-light']){
+  if(!Array.isArray(stored.events)||stored.events.includes(flag)!==win.events.includes(flag))throw Error('Saved event differs: '+flag);
+ }
+ if(expectedRooms.length&&!stored.events.includes('backrooms-escaped'))throw Error('No transfer escape in full campaign');
+ const full=stored.evidence.length===6&&stored.events.includes('record-corrected')&&stored.events.includes('emergency-light');
+ if(full!==(expectedEnding==='complete'))throw Error('Saved conditions disagree with ending');
+}
+
 export class ExpandedEvidence {
  rooms=[];
  active=null;

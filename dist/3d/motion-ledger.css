@@ -1,0 +1,190 @@
+/* Field book, 17:59. The fixed time stamp belongs to the dialog, not the leaf. */
+:is(#journal-dialog, #panel[data-view="journal"], #settings) {
+  --ml-brass: #e2b779;
+  --ml-ivory: #f4e8d0;
+  --ml-ink: #101819;
+  --ml-copper: #94bdb4;
+  --ml-seal: #a23d2a;
+}
+
+/* Registration notches occupy the linen's existing gutter. Only top-level
+   entries get a mark; a note's body must not be counted as another entry. */
+:is(#journal-dialog #journal-entries, #panel[data-view="journal"] #journal-list) {
+  position: relative;
+
+  & > :is(article, p) { position: relative; }
+  & > :is(article, p)::before {
+    content: "";
+    position: absolute;
+    left: -.78em;
+    top: 1.1em;
+    width: .47em;
+    height: .43em;
+    background: linear-gradient(currentColor 0 0) left center / 100% 1px no-repeat,
+                linear-gradient(currentColor 0 0) center / 1px 100% no-repeat;
+    color: var(--ml-brass);
+    pointer-events: none;
+  }
+  & > .journal-guide::before, & > h3 ~ article::before { color: var(--ml-copper); }
+  & > h3 { color: var(--ml-copper); }
+  & > article > h4 { color: var(--ml-brass); }
+}
+
+#panel[data-view="journal"] #journal-summary {
+  color: var(--ml-copper);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Curl just the fore-edge. Scaling the scrollable text itself would blur
+   long records and a transform on the dialog would trap the fixed stamp. */
+@keyframes ml-ledger-unfold {
+  from { transform: scaleX(1); opacity: .85; }
+  72%  { opacity: .68; }
+  to   { transform: scaleX(.04); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-quiet-print]) :is(#journal-dialog[open] #journal-entries,
+      #panel[open][data-view="journal"] #journal-list)::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(29%, 9rem);
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: right center;
+    background: linear-gradient(90deg, transparent 6%, #070909ab 27%,
+      #e2b77991 28%, #f4e8d047 31%, #101819dc 46%, #101819 94%);
+    animation: ml-ledger-unfold 255ms cubic-bezier(.18,.63,.29,1);
+  }
+}
+
+/* Keep the hit areas, tab order and capture surface native in both editions. */
+:is(#settings, #panel[data-view="settings"], #panel[data-view="journal"], #journal-dialog)
+  :is(button, input, select, summary, a):focus-visible {
+  outline: 2px solid var(--ml-ivory, #f4e8d0);
+  outline-offset: 2px;
+}
+
+#settings .player-binding-row:focus-within .player-binding-label,
+#settings .player-binding-row:has(.player-keycap-capture) .player-binding-label,
+#settings label:has(:is(input[type="range"], select):is(:active, :focus-visible)) > span {
+  color: var(--ml-copper);
+}
+
+#settings .player-keycap.player-keycap-capture {
+  background: var(--ml-seal);
+  color: var(--ml-ivory);
+  box-shadow: inset 0 -2px #641f14;
+}
+#settings .player-keycap:not(.player-keycap-capture):active {
+  background: #473625;
+  box-shadow: inset 0 2px 3px var(--ml-ink);
+}
+#settings .player-settings-tab:active, #settings .player-difficulty-card:active .player-difficulty-title {
+  color: var(--ml-ivory);
+}
+
+@media (forced-colors: none) {
+  /* Seat the existing cut-paper check in its box without moving the label. */
+  #settings input[type="checkbox"] {
+    border-color: #b0946f;
+    &:checked { background: #263c38; border-color: var(--ml-copper); }
+    &::before {
+      background: var(--ml-ivory);
+      transform-origin: 36% 72%;
+      transform: rotate(-12deg) scale(.62);
+    }
+    &:checked::before { transform: rotate(-12deg) scale(1); }
+  }
+
+  /* The scale runs from thumb centre to thumb centre. Volume has 20
+     intervals; sensitivity has 15. The browser positions the actual index. */
+  #settings input[type="range"] {
+    --ml-step: 5%;
+    --ml-major: 25%;
+    --ml-rail: #bfa27a;
+    --ml-index: var(--ml-brass);
+    --ml-grip: linear-gradient(90deg, transparent 43%, var(--ml-ink) 43% 57%, transparent 57%),
+               linear-gradient(var(--ml-ivory), var(--ml-index) 28% 78%, #a47747);
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background:
+      linear-gradient(var(--ml-rail) 0 0) center / calc(100% - 14px) 2px no-repeat,
+      repeating-linear-gradient(90deg, var(--ml-rail) 0 1px, transparent 1px var(--ml-major))
+        center / calc(100% - 14px) 12px no-repeat,
+      repeating-linear-gradient(90deg, #e2b77988 0 1px, transparent 1px var(--ml-step))
+        center / calc(100% - 14px) 6px no-repeat,
+      linear-gradient(var(--ml-rail) 0 0) right 7px center / 1px 12px no-repeat;
+    &:is(:focus-visible, :active) {
+      --ml-rail: var(--ml-copper);
+      --ml-index: var(--ml-ivory);
+    }
+  }
+  #settings #mouse-sensitivity {
+    --ml-step: calc(100% / 15);
+    --ml-major: calc(100% / 3);
+  }
+
+  /* Keep vendor selectors separate: an unknown pseudo invalidates a list. */
+  #settings input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: 20px; }
+  #settings input[type="range"]::-moz-range-track { background: transparent; height: 20px; }
+  #settings input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px; height: 20px;
+    border: 0; border-radius: 2px;
+    background: var(--ml-grip);
+    box-shadow: 0 0 0 1px var(--ml-ink);
+  }
+  #settings input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 20px;
+    border: 0; border-radius: 2px;
+    background: var(--ml-grip);
+    box-shadow: 0 0 0 1px var(--ml-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-quiet-print]) #settings input[type="checkbox"]::before {
+    transition: transform 130ms cubic-bezier(.2,.8,.3,1), opacity 90ms linear;
+  }
+}
+:root[data-quiet-print] :is(#settings, #panel, #journal-dialog) button { transition: none; }
+
+/* The pressure copy is a physical insert, not another evidence entry. */
+.carbon-sleeve {
+  display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,224px),1fr));
+  gap:14px 22px; align-items:center; margin:12px 0 24px; text-align:left;
+}
+.carbon-ticket {
+  font: bold 16px/1.4 ui-monospace,monospace; color:#273031; padding:10px 21px 7px;
+  background:linear-gradient(107deg,#c29e6b,#f4e1be 37%,#e4c79b 70%,#cfad76);
+  border-inline:6px dotted #42332b; box-shadow:0 2px #842d21,0 4px #522a20,1px 7px 10px #0008;
+  position:relative; isolation:isolate; letter-spacing:0; white-space:pre;
+}
+.carbon-ticket, .carbon-ticket *, .carbon-print {text-shadow:none;}
+.carbon-name {display:block;letter-spacing:1px; border-bottom:1px solid #925e40;}
+.carbon-name::after {content:'';float:right;transform:skew(-29deg);width:5px;height:16px;border-inline:4px solid #967239;}
+.carbon-ticket span {display:block; padding:2px 0; border-bottom:1px solid #a57757; min-height:1.4em; box-sizing:content-box;}
+.carbon-out {color:#90231a;}
+.carbon-strike {color:#28475d;opacity:0;}
+.carbon-strike[data-sealed], [data-open] .carbon-strike {opacity:1;}
+.carbon-strike[data-sealed] {color:#11503e;}
+.carbon-holes {display:flex;gap:8px; margin-top:6px;}
+.carbon-holes i {width:8px;height:8px;border:1px solid #826c51;}
+.carbon-holes .filed {background:#181718;box-shadow:1px 1px #fff6;}
+.carbon-leaf {display:grid;gap:6px;justify-items:start;}
+.carbon-lamp,.carbon-session {font: 13px/1.5 system-ui,sans-serif;color:#ccbba2;}
+.carbon-lamp::before {content:'◉';color:#a88d70;margin-right:.6em;}
+.carbon-lamp[data-lit]::before {color:#93ead1;text-shadow:0 0 7px #6bdabb;}
+:is(#journal-dialog,#panel) .carbon-turn {background:#232828;border:1px solid #ac926b;color:#ebd6b7;min-height:44px;padding:6px 14px;font: 16px var(--type-case,serif);cursor:pointer;}
+.carbon-note {color:#f3dfbf;font: 16px/1.55 var(--type-case,serif);}
+.carbon-prints,.carbon-session {grid-column:1/-1;}
+.carbon-prints {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px;}
+.carbon-print {margin:0;padding:6px;background:#ded2bb;color:#211f1a; font: 13px/1.6 ui-monospace,monospace;}
+:is(#journal-dialog,#panel) .carbon-image {display:block;position:static;width:100%;height:auto;aspect-ratio:16/9;transform:none;}
+@keyframes take-impression {from {clip-path:inset(0 100% 0 0);} to {clip-path:inset(0);}}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-quiet-print]) .carbon-sleeve[data-open] .carbon-strike:not([data-sealed]) {animation:take-impression .48s ease-out;}
+}

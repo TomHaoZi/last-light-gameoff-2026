@@ -93,12 +93,65 @@ async function diagnostics() {
       cab:{visible:v.liftCab.group.visible,local:v.liftCab.group.worldToLocal(v.camera.position.clone()).toArray()},
       fade:document.getElementById('shift-cinematic').hidden?0:parseFloat(document.getElementById('shift-cinematic').style.getPropertyValue('--scene-black'))||0};})()`);
 }
+// Record real camera-local motion across the live floor swap. The QA observer
+// reads the view, while every movement below is a normal Chrome input.
+async function inspectCab(){
+  const hold=async(code,ms)=>{await key(code,true);await delay(ms);await key(code,false);};
+  const observe=async label=>{
+    const s=await snapshot(),d=await diagnostics();
+    assert.ok(s.lift?.passenger&&d.cab.visible&&d.fade===0,label);
+    const p=s.lift.passenger;
+    assert.ok(Math.abs(d.cab.local[0]-p.x)<.06&&Math.abs(d.cab.local[2]-p.z)<.06,label+' camera tracks feet');
+    const indicators=await evaluate(`window.__view.liftCab.floorButtons.map(b=>[b.code,b.state,b.face.visible])`);
+    assert.deepEqual(indicators.map(x=>x[0]),['R3','F4','F3M','B½','B2']);
+    assert.ok(indicators.every(x=>x[2]));
+    assert.equal(indicators[2][1],s.lift.pose.arrived?'arrived':'destination');
+    report.visual.push({beat:label,...d,indicators,passenger:p});await screenshot(label);
+    return p;
+  };
+  await until(async()=> (await snapshot()).lift?.elapsed>=.98,'step inside');
+  await key('KeyD',true);await key('ArrowLeft',true);
+  await delay(280);await key('KeyD',false);
+  await until(async()=> (await snapshot()).lift?.swapped,'switch while looking left');
+  await key('ArrowLeft',false);
+  const first=await observe('crossing');
+  assert.ok(first.x>.22&&first.yaw<-.65);
+  await hold('ArrowDown',360);
+  await observe('moving-panel');
+  await until(async()=> (await snapshot()).lift?.elapsed>=3.48,'door holds');
+  const view=async(yaw,pitch)=>{
+    const p=(await snapshot()).lift.passenger;
+    const delta=Math.atan2(Math.sin(yaw-p.yaw),Math.cos(yaw-p.yaw));
+    if(Math.abs(delta)>.015)await hold(delta<0?'ArrowLeft':'ArrowRight',Math.abs(delta)/1.92*1000);
+    if(Math.abs(pitch-p.pitch)>.015)await hold(pitch<p.pitch?'ArrowDown':'ArrowUp',Math.abs(pitch-p.pitch)/1.2*1000);
+    await delay(150);
+  };
+  await view(-1.13,-.40);await hold('KeyW',345);await delay(240);
+  await observe('buttons');
+  await view(0,.68);await observe('transom');
+  await view(-1.8,1.36);
+  const high=await observe('ceiling');assert.ok(high.pitch>1.13);
+  await view(-Math.PI,-.24);await observe('rear');
+  await view(0,.06);await observe('open');
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  const pan=async(type,points)=>send('Input.dispatchTouchEvent',{type,touchPoints:points});
+  await pan('touchStart',[{x:620,y:450}]);await pan('touchMove',[{x:740,y:350}]);await pan('touchEnd',[]);await delay(120);
+  const touch=(await snapshot()).lift.passenger;
+  assert.ok(touch.yaw>.35&&touch.pitch>.32,'finger drag controls gaze');
+  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await view(0,0);await key('KeyW',true);
+  try{await until(async()=>!(await snapshot()).lift,'walk out',4000);}finally{await key('KeyW',false);}
+  report.walk={touch,exited:await snapshot()};
+}
 async function rideTo(to, shots=false) {
   await tap('KeyE');
   await until(()=>evaluate('document.getElementById("lift-panel").open'),'lift directory');
   assert.equal(await evaluate('document.querySelectorAll("#lift-floor-list button").length'),5);
   if(profiling)await evaluate('window.rideFrames=[]');
+  const inspect=process.env.CAB_WALK && to==='crimson-archive';
+  if(inspect)await screenshot('directory');
   await click(`#lift-floor-list [data-floor-id="${to}"]`);
+  if(inspect)await inspectCab();
   const samples=[];
   const beats=shots ? [[.44,'board'],[1.15,'inside'],[2.25,'moving'],[3.63,'exit']] : [];
   let next=0, done=false;
@@ -164,6 +217,7 @@ try {
       window.__view=this;return result;
     };
   })`);
+  if(process.env.CAB_ZH && await evaluate('document.querySelector("#language").innerText.includes("中文")'))await click('#language');
   await click('#start');
   if(await evaluate('!!document.querySelector("#memory:not([hidden])")'))await tap('Enter');
   await until(()=>evaluate('!document.querySelector("#memory:not([hidden])")'),'intro ended',35000);

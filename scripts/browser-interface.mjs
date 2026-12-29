@@ -1,3 +1,4 @@
+import {clickVisible} from './browser-click.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
@@ -12,7 +13,7 @@ const editions = process.env.INTERFACE_EDITION ? [process.env.INTERFACE_EDITION]
 assert.ok(editions.every(edition => ['3d', 'classic'].includes(edition)), 'Unknown interface edition');
 await mkdir(out, {recursive:true});
 const profile = await mkdtemp(join(tmpdir(), 'last-light-interface-'));
-const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.m4a':'audio/mp4','.webp':'image/webp'};
+const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.m4a':'audio/mp4','.webp':'image/webp','.svg':'image/svg+xml'};
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;
@@ -25,14 +26,14 @@ const server = createServer(async (req, res) => {
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const origin = 'http://127.0.0.1:' + server.address().port;
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ['--headless=new','--mute-audio','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'], {stdio:'ignore'});
+  ['--headless=new','--disable-component-update','--disable-background-networking','--disable-sync','--mute-audio','--no-first-run','--disable-gpu-shader-disk-cache','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'], {stdio:'ignore'});
 const exited = new Promise(done => chrome.once('exit',done));
 let socket, sequence=0;
 const pending = new Map(), errors=[], checks=[], launches=[];
 function send(method, params={}) {
   return new Promise((accept,reject) => {
     const id=++sequence;
-    const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method));},15000);
+    const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout '+method));},method==='Page.navigate'?60000:15000);
     pending.set(id,{accept,reject,timer});
     socket.send(JSON.stringify({id,method,params}));
   });
@@ -49,11 +50,7 @@ async function until(expression) {
   }
   throw Error('Not ready '+expression);
 }
-async function click(selector) {
-  const point=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
-  await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
-  await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
-}
+const click=selector=>clickVisible(read,send,selector);
 async function screenshot(name) {
   const image=await send('Page.captureScreenshot',{format:'png'});
   await writeFile(join(out,name+'.png'),Buffer.from(image.data,'base64'));
@@ -167,7 +164,7 @@ async function view(edition,language,width,height) {
     await press('Home',36);
     assert.deepEqual(await hand(),['boiler']);
     if(first){
-      for(const chapter of ['office','crimson','annex','roof']){
+      for(const chapter of ['office','crimson','annex','roof','duct']){
         await press('ArrowDown',40);
         assert.deepEqual(await hand(),[chapter]);
         if(width===1440&&language==='en')await screenshot(id+'-'+chapter);
@@ -175,7 +172,7 @@ async function view(edition,language,width,height) {
       await press('ArrowDown',40);
       assert.deepEqual(await hand(),['boiler']);
       await press('ArrowUp',38);
-      assert.deepEqual(await hand(),['roof']);
+      assert.deepEqual(await hand(),['duct']);
     }
     if(width===1440||width===390)await screenshot(id+'-chapter');
     await click(first?'#chapter-close':'#visit-close');
@@ -192,7 +189,7 @@ async function verifyClassicLaunch(entry, launch, width, height) {
   await send('Storage.clearDataForOrigin', {origin, storageTypes: 'local_storage,indexeddb'});
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: origin + entry});
-  await until("window.lastLight?.snapshot().mode==='menu'");
+  await until("document.readyState==='complete' && window.lastLight?.snapshot().mode==='menu'");
   await click(launch === 'mobile' ? '#play-mobile' : '#start');
   await until("window.lastLight.snapshot().mode==='playing'");
   const opening = await assertClassicOverlayHidden(launch + ' opening ' + width);
@@ -296,6 +293,12 @@ try {
   }
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({passed:true,layouts:checks.length,launches:launches.length,errors}));
+} catch(error) {
+  if(socket?.readyState===1){
+    await screenshot('stopped').catch(()=>{});
+    console.error(await read('({width:innerWidth,height:innerHeight,mode:window.lastLight?.snapshot()?.mode,focus:document.activeElement?.id})').catch(()=>null));
+  }
+  throw error;
 } finally {
   await writeFile(join(out,'report.json'),JSON.stringify({checks,launches,errors},null,2));
   socket?.close();chrome.kill();server.close();

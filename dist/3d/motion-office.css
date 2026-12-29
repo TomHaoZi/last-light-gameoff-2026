@@ -1,0 +1,124 @@
+/* The second hand jams on 59, then the spring unwinds. All dimensions are
+   relative to the original engraving; the minute and hour never advance. */
+.escapement {
+  position:absolute; width:100%; aspect-ratio:1; top:70%; left:0;
+  translate:0 -50%; pointer-events:none; color:#e6b779;
+}
+.escapement svg { position:absolute; inset:0; overflow:visible; width:100%; height:100%; }
+.escapement .seconds { transform:rotate(234deg); }
+.escapement .detent { transform:rotate(var(--stop-angle,45deg)); transform-origin:0 0; }
+.escapement .watch-glass {
+  position:absolute; inset:16%; border-radius:50%;
+  background:linear-gradient(126deg, transparent 22%,#fff8d814 31%,#ffe5a832 32%,#fff8d807 33%,transparent 49%,#fffce116 54%,transparent 62%);
+  mask-image:radial-gradient(closest-side,#fff9 54%,transparent);
+}
+.escapement .door-light {
+  position:absolute; left:36%; top:57%; width:28%; height:38%;
+  background:radial-gradient(ellipse at 50% 32%,#ffda763f, #fc8e2024 25%,transparent 55%);
+  opacity:.6;
+}
+:is(#intro:not(.compact),#overlay[data-mode=menu]) .relic i { animation:none; }
+@keyframes jammed-second {
+  0% {transform:rotate(234deg);animation-timing-function:steps(20,end)}
+  90.909% {transform:rotate(354deg);animation-timing-function:ease-in-out}
+  94% {transform:rotate(356deg)} 95.5% {transform:rotate(353deg)}
+  97% {transform:rotate(355deg);animation-timing-function:cubic-bezier(.65,0,.2,1)}
+  99.6% {transform:rotate(231deg)} 100% {transform:rotate(234deg)}
+}
+@keyframes threshold-leak {
+  0%,78%,100% { opacity:.34; transform:scale(.88); }
+  94% { opacity:1; transform:scale(1.21); }
+}
+@keyframes case-seat {
+  from { scale:.93; opacity:.27; } 72% {scale:1.005;opacity:1} to {scale:1;opacity:1}
+}
+@keyframes letterpress {
+  from { clip-path:polygon(0 0,0 0,0 100%,0 100%); }
+  to { clip-path:polygon(0 0,118% 0,100% 100%,0 100%); }
+}
+@keyframes register-title {
+  from { opacity:.4; transform:translateY(-5%) scale(1.025); }
+  74% { opacity:1; transform:translateY(.6%) scale(.998); }
+  to { transform:none; }
+}
+/* The sliding brush and pointer have just one owner. Two-column short
+   screens retain native individual swashes, so no pointer crosses a label. */
+@media (min-height:526px) {
+  :is(#intro:not(.compact),#overlay[data-mode=menu]) :is(.menu-actions,.title-actions)[data-indexed] {
+    position:relative; isolation:isolate;
+    & > :is(#start,button,a):not([hidden])::before,
+    & > :is(#start,button,a):not([hidden])::after { content:none; }
+    &::before, &::after {
+      content:""; position:absolute; z-index:-1; top:0; pointer-events:none;
+      transform:translateY(calc(var(--pointer-y) - 50%));
+    }
+    &::before {
+      left:-4%; width:108%; height:var(--pointer-h);
+      background:linear-gradient(95deg,#511810c9,#a03621cd 26%,#7f271991 53%,transparent 97%);
+      mask:var(--swash);
+    }
+    &::after {
+      right:calc(100% - .95em); width:clamp(34px,4.2vw,88px);height:1.25em;
+      background:var(--minute); filter:drop-shadow(0 1px 3px #27100b);
+    }
+    &:has(>:active)::after {translate:5px 0;}
+  }
+}
+:root[data-quiet-print] :is(#intro,#overlay) :is(.menu-actions,.title-actions) > :is(#start,button,a),
+:root[data-quiet-print] :is(#intro,#overlay) :is(.menu-actions,.title-actions) > :is(#start,button,a)::before,
+:root[data-quiet-print] :is(#intro,#overlay) :is(.menu-actions,.title-actions) > :is(#start,button,a)::after { transition:none; }
+
+/* Three punched apertures (or the actual number of jobs in this map). */
+#stage #hud .clock-punches { display:none; }
+@media (min-width:900px) and (min-height:540px) {
+  html:not([data-mobile-play=true]) #stage #hud[data-brief]:not(.pursuit,[data-in-cab]) {
+    & .status-card #floor-label {display:inline-block;vertical-align:middle;}
+    & .clock-punches:not([hidden]) {
+      display:inline-flex;gap:5px;vertical-align:middle;margin-inline-start:.75em;
+      padding:3px 7px;border-inline:1px solid #e2b77991;
+    }
+    & .clock-punches > i {
+      position:relative; width:10px; height:7px; background:#101819;
+      box-shadow:0 0 0 1px #b999649e; transform:skew(-13deg);
+    }
+    & .clock-punches [data-done] {background:#e2b779;box-shadow:0 0 6px #f6a45080;}
+    & .clock-punches [data-done]::after {
+      content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 38%,#522e1b 39% 59%,transparent 60%);
+    }
+  }
+}
+@keyframes punch-metal {
+  0% {translate:0 -5px;scale:1.8;opacity:.5;}
+  42% {translate:0 1px;scale:1.15 .66;opacity:1;box-shadow:0 0 8px #ffc473;}
+  72% {translate:0 -1px;scale:.96 1.12;} 100% {translate:0 0;scale:1;}
+}
+@keyframes post-ink { from {color:#fff6ce;text-shadow:0 0 8px #ffb155;} }
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-quiet-print]) {
+    & .escapement .seconds {animation:jammed-second 22s infinite;}
+    & .escapement .door-light {animation:threshold-leak 22s ease-in-out infinite;}
+    & .escapement .watch-glass {transition:transform .52s cubic-bezier(.23,.58,.23,1);}
+    & .escapement .detent {transition:transform .41s cubic-bezier(.21,.79,.28,1.08);}
+    & :is(#intro:not(.compact),#overlay[data-mode=menu]) .cover-art {animation:case-seat .78s cubic-bezier(.21,.7,.2,1); transform-origin:var(--hang) var(--centre);}
+    & .printing {animation:register-title .55s cubic-bezier(.21,.72,.24,1);}
+    & .counterfoil {animation:letterpress .47s .12s both ease-out;}
+    & :is(#intro:not(.compact),#overlay[data-mode=menu]) :is(.menu-actions,.title-actions)[data-indexed] {
+      &::before {transition:transform .23s cubic-bezier(.19,.75,.16,1);}
+      &::after {transition:transform .18s cubic-bezier(.22,.8,.36,1.1),translate .1s;}
+    }
+    & #hud .clock-punches [data-struck] {animation:punch-metal .33s ease-out;}
+    & #hud .status-card:has([data-struck]) #station-progress {animation:post-ink .52s ease-out;}
+    & #hud[data-brief]:not(.pursuit,[data-in-cab]) .room-title {animation:post-ink .43s ease-out;}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .escapement .watch-glass {transform:none!important;}
+  :is(#intro,#overlay) :is(.menu-actions,.title-actions) > :is(#start,button,a):not([hidden]),
+  :is(#intro,#overlay) :is(.menu-actions,.title-actions) > :is(#start,button,a):not([hidden])::before,
+  :is(#intro,#overlay) :is(.menu-actions,.title-actions) > :is(#start,button,a):not([hidden])::after {transition:none;}
+}
+:root[data-quiet-print] :is(#intro,#overlay) .cover-art .relic {animation:none;}
+:root[data-quiet-print] .escapement .watch-glass {transform:none!important;}
+@media (forced-colors:active) {
+  :is(#intro,#overlay) [data-indexed] > [data-hand] {outline:2px solid Highlight;text-decoration:underline;}
+}

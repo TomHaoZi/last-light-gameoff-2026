@@ -1,3 +1,4 @@
+import { fitRoom } from './room-echoes.js';
 import { doorTopology } from './door-topology.js';
 
 export const TILE = 2.4;
@@ -316,6 +317,7 @@ export function decodeLevel(spec) {
     ghosts.sort((a,b) => rank(a)-rank(b));
   }
   const get = (col, row) => cells.get(`${col}/${row}`) ?? null;
+  layout.rooms.forEach((room,i)=>{ room.fit=fitRoom(room,layout.doors[i],TILE); });
   const shortcut = spec.shortcut && {
     title: spec.shortcut.title,
     pads: spec.shortcut.pads.map(([col, row]) => get(col, row)),

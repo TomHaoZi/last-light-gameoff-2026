@@ -1,0 +1,96 @@
+/* The minute register. Keep the punched rail and enamel from style.css;
+   the joint between two leaves travels BEHIND the new time, not over it.
+   At either stop the joint is entirely outside the window. */
+#stage #hud[data-shift-dial] #phase-badge #phase-time {
+  background-image:
+    linear-gradient(90deg, #081012 0 .48em, transparent .48em),
+    linear-gradient(transparent 25%, #101819b3 46%, #f4e8d068 48%, #e2b77938 55%, transparent 75%),
+    linear-gradient(#ffffff12, transparent 43%, #0003 47%, transparent 84%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 50%, 100% 100%;
+  background-position: 0 0, 0 -100%, 0 0;
+}
+#stage #hud[data-shift-dial=night] #phase-badge #phase-time {
+  background-position: 0 0, 0 200%, 0 0;
+}
+
+/* The contact is actionable only when the watch isn't locked. Keep the
+   native button focus ring and leave the right-hand face unobstructed. */
+#stage #hud #phase-badge:not([aria-disabled=true]):is(:focus-visible, :active) #phase-action {
+  text-decoration: underline;
+  text-decoration-color: var(--light);
+  text-underline-offset: .16em;
+}
+
+/* A blown cartridge drops one pixel out of its socket. The existing sprite,
+   glow and last-life filter switch immediately with .full. */
+#stage #hud #health > i {
+  transform-origin: 50% 24%;
+}
+#stage #hud #health > i:not(.full) {
+  transform: translateY(1px) rotate(-2deg);
+}
+
+/* The live brass edge tracks the inline width directly. The two cuts in the
+   bottom lip mark sprint cut-out (9%) and re-engagement (30%), not quarters. */
+#stage #hud #stamina-meter {
+  position: relative;
+  background: #101819;
+  box-shadow: inset 0 0 0 1px #94bdb445;
+}
+#stage #hud #stamina-meter > #stamina {
+  background: linear-gradient(#bde8cc, #94bdb4);
+  box-shadow: inset -1px 0 #f4e8d0, inset -2px 0 #e2b779;
+  transition: none;
+}
+#stage #hud #stamina-meter::before,
+#stage #hud #stamina-meter::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  width: 1px;
+  height: 2px;
+  left: 9%;
+  background: #a23d2a;
+  box-shadow: 1px 0 #f4e8d0;
+}
+#stage #hud #stamina-meter::after {
+  left: 30%;
+  background: #101819;
+  box-shadow: 1px 0 #e2b779;
+}
+
+/* Opt in, including for the inherited watch, contact and meter transitions.
+   Transitions rather than entrance keyframes: showing a hidden HUD, updating
+   the language or rewriting the same state must not replay a trip. */
+#stage #hud #phase-badge::before,
+#stage #hud #phase-badge #phase-time::after,
+#stage #hud #stamina-meter {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-quiet-print]) #stage #hud:not([data-dial-still]) {
+    /* The register advances, its pin seats, then the case settles. Only
+       transform moves on the watch: never interpolate the two sprite cells. */
+    & #phase-badge #phase-time {
+      transition: background-position 172ms cubic-bezier(.32, 0, .3, 1);
+    }
+    & #phase-badge #phase-time::after {
+      transition: transform 196ms cubic-bezier(.38, .05, .22, 1.32);
+    }
+    & #phase-badge::before {
+      transition: transform 264ms cubic-bezier(.2, .65, .27, 1.36);
+    }
+    & #health > i {
+      transition: transform 218ms cubic-bezier(.22, 2.9, .25, 1);
+    }
+    & #health > i.full {
+      transition: transform 166ms cubic-bezier(.32, 2.4, .3, 1);
+    }
+    /* Reveal at the first spent unit. Fade only after a full recharge. */
+    & #stamina-meter[aria-valuenow="100"] {
+      transition: opacity 220ms ease-out 480ms;
+    }
+  }
+}

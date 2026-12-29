@@ -30,10 +30,12 @@ function install(source, parent, mirror = false, stageOwned = false) {
 export async function dressCab(cab, bodyFallback) {
   const {CabBody, CabLeaf, ButtonCap} = await liftWorkshop();
   const cap = ButtonCap.getObjectByProperty('isMesh',true);
-  // The cap mesh is authored at the actuator origin; each button keeps its own emissive material.
-  for (const button of cab.floorButtons) {
-    const mesh = button.mesh, old = mesh.geometry; mesh.geometry = cap.geometry; old.dispose();
-    button.restX = mesh.position.x = -.787;
+  // Both shells span ±9 mm on X about the same origin. Exchange geometry
+  // only: a late load must not reset travel or detach the printed faces.
+  for (const {mesh} of cab.floorButtons) {
+    const fallback = mesh.geometry;
+    mesh.geometry = cap.geometry;
+    fallback.dispose();
   }
   install(CabBody, cab.group);
   for (const [leaf, mirror] of [[cab.doorLeft,false],[cab.doorRight,true]]) {

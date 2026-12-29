@@ -15,10 +15,22 @@ export async function mountShellProfiles(visual){
   if(!holders.length)return {};
   try{
     const library=await profiles();if(stage!==visual.stage)return {};
-    const clones=new Map(),counts={};
+    const clones=new Map(),finishes=new Map(),counts={};
     for(const batch of holders){const key=batch.userData.shellProfile;if(!library.has(key))throw Error(`Missing shell profile: ${key}`);}
     for(const batch of holders){const key=batch.userData.shellProfile;if(!clones.has(key))clones.set(key,library.get(key).clone());
-      batch.geometry=clones.get(key);batch.computeBoundingSphere();counts[key]=(counts[key]??0)+batch.count;}
+      batch.geometry=clones.get(key);
+      if(batch.geometry.hasAttribute('color')&&!batch.material.vertexColors){
+        // The same phase material also covers unpainted trim. Limit the
+        // extra attribute to the fitted mesh and keep custom relief shaders.
+        const base=batch.material;
+        if(!finishes.has(base)){
+          const copy=base.clone();copy.vertexColors=true;
+          copy.onBeforeCompile=base.onBeforeCompile;copy.customProgramCacheKey=base.customProgramCacheKey;
+          finishes.set(base,copy);
+        }
+        batch.material=finishes.get(base);
+      }
+      batch.computeBoundingSphere();counts[key]=(counts[key]??0)+batch.count;}
     stage.userData.shellProfiles=counts;return counts;
   }catch(error){console.warn('Retaining structural fallback',error);return {};}
 }

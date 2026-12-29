@@ -4,7 +4,8 @@ import test, {after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {registerHooks} from 'node:module';
-import {LEVELS, decodeLevel} from '../dist/3d/levels.js';
+import {LEVELS, TILE, decodeLevel} from '../dist/3d/levels.js';
+import {cabinetWall} from '../dist/3d/room-echoes.js';
 import {CRIMSON_ARCHIVE} from '../dist/3d/crimson-archive.js';
 import {BACKROOMS_TRACK, BACKROOMS_LEVEL} from '../dist/3d/backrooms-track.js';
 import {annexDoorways} from '../dist/3d/annex-doorways.js';
@@ -52,6 +53,13 @@ function roomFixtures(v){
     const door=v.decoded.doorways.find(d=>d.id===room.id),map=v.decoded;
     const far=room.cells.map(([c,r])=>map.get(c,r)).sort((a,b)=>Math.hypot(b.x-door.x,b.z-door.z)-Math.hypot(a.x-door.x,a.z-door.z))[0];
     if(!far||used.has(far))continue;used.add(far);if(room.kind!=='room')continue;
+    if(room.child){
+      const {x,z,dx,dz}=cabinetWall(room,TILE);
+      const across=(x-door.x)*door.dz-(z-door.z)*door.dx;
+      assert.ok(across < -(.66+1.2),room.title[0]+' must clear the child doorway');
+      assert.ok(Math.hypot(x-room.fit.x,z-room.fit.z)>1.12+.66,room.title[0]+' must clear the worktop');
+      pts.push([x,0,z,Math.atan2(dx,dz)]);continue;
+    }
     const face=[[0,-1],[1,0],[0,1],[-1,0]].find(([x,z])=>map.get(far.col+x,far.row+z)?.kind==='#');
     pts.push(face?[far.x+.95*face[0],0,far.z+.95*face[1],Math.atan2(...face)]:[far.x+.76,0,far.z+.76,0]);
   }
@@ -78,7 +86,7 @@ test('boiler and rooftop fittings replace, rather than superimpose on, the match
   }
 });
 test('office and crimson portals preserve the real opening; only furnishable wall-side anchors get furniture',async()=>{
-  for(const [level,isRed,expected] of [[LEVELS[1],false,6],[CRIMSON_ARCHIVE,true,4]]){
+  for(const [level,isRed,expected] of [[LEVELS[1],false,15],[CRIMSON_ARCHIVE,true,24]]){
     const v=fixture(level,1,isRed),rooms=plan(v,roomFixtures(v)),portals=portalFixtures(v);
     v.thresholdDetail.set('FurnishedDoorRoom',rooms);
     // Also verify that legacy threshold families can still load alongside new assemblies.

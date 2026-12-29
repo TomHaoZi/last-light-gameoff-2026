@@ -8,8 +8,13 @@ export function transferControls(state) {
   const part = nextChaseObstacle(distance);
   const ahead = part ? part.at - distance : Infinity;
   let side = 0;
-  if (part?.kind === 'rack' && ahead < 10) {
-    const target = rackLane(part);
+  // Start banking as the connected deck comes underfoot; the final left
+  // turn has a guard wall directly after the bridge, not another straight.
+  const rack=part?.kind==='bridge' && ahead<-.1
+    ? BACKROOMS_TRACK.obstacles.find(p=>p.kind==='rack' && p.at>distance && p.at-distance<11)
+    : part?.kind==='rack' && ahead<10 ? part : null;
+  if (rack) {
+    const target = rackLane(rack);
     if (Math.abs(target-state.x) > .23) side = Math.sign(target-state.x);
   }
   if (!part && Math.abs(BACKROOMS_TRACK.centerX - state.x) > .10) {

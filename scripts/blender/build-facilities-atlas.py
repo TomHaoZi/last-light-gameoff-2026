@@ -11,8 +11,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 P = Path(__file__).resolve().parents[2]
-BLEND = P/'art/blender/five-floor-facilities.blend'
-ENV = P/'dist/3d/assets/env'
+BLEND = P/'art/blender/five-floor-atelier.blend'
+ENV = P/'.tools/atelier/raw/assets/env'
+ENV.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
 # Class, sRGB: color is baked linear for glTF. No photographic map dependency.
@@ -139,6 +140,18 @@ tube('Instrument | curled siphon tube','copper',[(.079,-.142,.062),(.133,-.144,.
 lathe('Instrument | case','iron',(.192,.006,.096),(0,0,1),[(-.02,.062),(-.014,.069),(.017,.070),(.030,.067)],20,True)
 dial('Instrument',.192,.006,.127,.067)
 
+# The keeper wire loops through a numbered seal on a crimped copper ferrule.
+for s in [-1,1]:
+    for x in [.113,.132]:
+        lathe('Socket | packing rib','copper',(s*x,0,0),(1,0,0),[(-.004,.078),(-.002,.083),(.003,.083),(.005,.078)],16,True)
+for a in range(6):
+    t=a*tau/6
+    lathe('Bonnet | captive nut','steel',(.060*cos(t),-.165+.060*sin(t),.132),(0,0,1),[(0,.009),(.01,.009),(.013,.006)],6)
+tube('Tag | annealed tie','copper',[(-.135,-.066,.042),(-.145,-.073,.061),(-.156,-.119,.070),(-.163,-.122,.076),(-.181,-.078,.045)],.002,6)
+prism('Tag | cut brass','brass',[(-.205,-.122),(-.19,-.111),(-.137,-.111),(-.124,-.122),(-.124,-.178),(-.205,-.178)],(.064,.069),bevel=.001)
+stamp('Tag | line 17','dark','17',-.164,-.149,.070,.031)
+lathe('Tag | eyelet','iron',(-.164,-.119,.069),(0,0,1),[(0,.006),(.003,.004)],10)
+
 family('FurnishedDoorRoom','office-postal-bureau',(-1.6,0,0),True)
 # Slender bureau: a shallow plinth, open pigeonholes, cast cup pulls and a writing shelf.
 box('Bureau | inset toe','dark',(0,.045,0),(1.18,.09,.27),.010)
@@ -173,6 +186,14 @@ box('Bureau | writing lip','walnut',(0,.761,.008),(1.306,.052,.336),.008)
 box('Bureau | bevel crown','maple',(0,1.566,-.013),(1.306,.080,.301),.010)
 box('Bureau | brass accession rail','brass',(0,1.560,.142),(1.234,.027,.010))
 
+# Brass routing tabs, thumb-worn drawer stops and stacked ledger edges.
+for j in range(3):
+    for k in range(5):
+        x=-.473+k*.237;y=.806+.232*j
+        box('Sorter | brass ticket pocket','iron',(x,y,.119),(.107,.034,.009),0)
+        box('Sorter | insert','cream',(x,y,.124),(.087,.023,.003),0)
+        box('Sorter | route stripe','wine' if (k+2*j)%3 else 'teal',(x-.024,y,.126),(.016,.021,.002),0)
+
 family('SealedFilmVault','crimson-film-vault',(0,0,0),True)
 # Low, gasketed film store with circular drum, locking dogs and ventilated canister drawers.
 box('Safe | recessed foot','dark',(0,.050,0),(1.10,.10,.256),.013)
@@ -204,6 +225,21 @@ for i in range(2):box('Inspection plate | engraved bars','dark',(.31,.901+i*.012
 box('Dry vault | vent recess','dark',(0,1.425,.115),(.70,.079,.016),.009)
 for i in range(15):box('Dry vault | punched ribs','wine',((i-7)*.045,1.425,.124),(.014,.075,.008),.001)
 
+# Twin knuckles with a shared bronze pintle; indexed dial around lock wheel.
+for y in [.827,1.216]:
+    for j in [-1,0,1]:
+        lathe('Vault | hinge barrel','zinc' if j==0 else 'iron',(-.442,y+.055*j,.157),(0,1,0),[(-.026,.023),(.026,.023)],10,True)
+    lathe('Vault | through pin','brass',(-.442,y,.157),(0,1,0),[(-.091,.014),(.091,.014)],8)
+    box('Vault | hinge strap','brass',(-.410,y,.158),(.072,.042,.014),0)
+for i in range(24):
+    a=i*tau/24
+    r=.203 if i%3 else .192
+    tube('Wheel | calibration stroke','brass' if i%3 else 'cream',[(xc+r*cos(a),yc+r*sin(a),.183),(xc+.221*cos(a),yc+.221*sin(a),.183)],.0035,4)
+for k in range(4):
+    x=.242 if k%2 else -.242;y=.237+(k//2)*.212
+    box('Magazine | embossed strip','brass',(x,y+.038,.145),(.117,.043,.009),0)
+    stamp('Magazine | exposure','dark',f'0{k+1}',x,y+.038,.150,.025)
+
 family('RoofInspectionCover','roof-weather-port',(1.65,0,1.15))
 # Pressed and folded rain hood, open from below. The metal is not a solid wedge.
 prism('Weather flange | clipped plate','zinc',[(-.367,-.132),(-.339,-.16),(.339,-.16),(.367,-.132),(.367,.132),(.334,.16),(-.334,.16),(-.367,.132)],(-.004,.019),bevel=.003)
@@ -219,6 +255,16 @@ for x in [-.336,.336]:
     for y in [-.113,.113]:lathe('Flange | captive fastener','brass',(x,y,.018),(0,0,1),[(0,.015),(.003,.017),(.009,.013)],6)
 for x in [-.202,.202]:
     tube('Hood | hemmed stiffener','steel',[(x,.141,.044),(x,.139,.090),(x,.100,.169),(x,.077,.176)],.0035,6)
+
+# Mesh insect screen under the weather brow and the folded copper drip edge.
+for i in range(-10,11):
+    tube('Vent | vertical screen','iron',[(i*.026,-.106,.049),(i*.026,.104,.049)],.0018,5)
+for y in [-.088,-.042,.004,.050,.096]:
+    tube('Vent | woven crossing','steel',[(-.281,y,.052),(.281,y,.052)],.0016,5)
+tube('Vent | rolled drip bead','copper',[(-.316,.049,.174),(.316,.049,.174)],.004,9)
+for s in [-1,1]:
+    for y in [-.113,.113]:
+        box('Bolt | milled slot','dark',(s*.336,y,.028),(.018,.003,.002),0)
 
 family('AnnexSlingCart','annex-intake-furniture',(3.1,0,0))
 # Mail carrier: load-bearing crossed frame, swivel forks and a sagging sewn sling.
@@ -255,6 +301,17 @@ for i in range(5):
     x=(i-2)*.122;h=.428+.038*sin(i*2.5)
     box('Carrier | buff dispatch packet','buff' if i%2==0 else 'sage',(x,.334+h/2,.011*sin(i*2)),(.105,h,.236),.004)
     box('Carrier | packet label','bone',(x,.337+h,.011*sin(i*2)),(.053,.008,.13),.001)
+
+for side in [-1,1]:
+    z=side*.198
+    for x in [-.31,.31]:
+        lathe('Loop | clinched rivet','brass',(x,.779,z),(0,0,side),[(0,.010),(.005,.009)],8)
+    for j in range(-9,10):
+        x=j*.032;y=.74+.064*(x/.388)**2
+        tube('Sling | running stitch','bone',[(x-.009,y,z*.951),(x+.008,y,z*.951)],.0017,4)
+    box('Sling | mail tag','binding',(.188,.618,side*.187),(.16,.073,.009),0)
+    box('Sling | laundry slip','buff',(.188,.619,side*.193),(.139,.057,.005),0)
+    for j in range(3):box('Slip | ruling','iron',(.188,.633-j*.014,side*.196),(.095-j*.019,.004,.002),0)
 
 family('AnnexAidStand','annex-intake-furniture',(4.5,0,0))
 # Medical dressing stand: freestanding kidney basin, enamel shelving, folded towels and bottles.
@@ -312,6 +369,17 @@ for name,half,annex,station in [('RegistryPortal',1.20,False,(-1.8,2.8,0)),('Tra
     for face in [-1,1]:
         for y,h,d,w,finish in [(2.463,.033,.026,1.479,trim),(2.493,.029,.022,1.474,slab),(2.530,.060,.031,1.486,trim),(2.578,.030,.047,1.646,trim),(2.603,.017,.055,1.664,'brass')]:
             box('Head | stepped architrave',finish,(0,y,face*(.156+d/2)),(w,h,d),.002)
+        for sign in [-1,1]:
+            # Fluted inlay and a corner ornament shaped like the clock at 17:59.
+            x=sign*.748
+            box('Jamb | inlaid line','brass',(x,1.347,face*.186),(.008,2.161,.005),0)
+            for j in range(12):
+                a=j*tau/12
+                lathe('Rosette | hour stud','cream' if j in (0,6) else 'iron',(sign*.745+.029*sin(a),2.5+.029*cos(a),face*.201),(0,0,face),[(0,.0038),(.004,.0038)],5)
+            tube('Rosette | minute','iron',[(sign*.745,2.5,face*.203),(sign*.745-.003,2.524,face*.203)],.002,5)
+            tube('Rosette | hour','iron',[(sign*.745,2.5,face*.203),(sign*.745,2.484,face*.203)],.0025,5)
+            for y in [.04,.181]:
+                for x in [.714,.782]:lathe('Foot | brass rivet','brass',(sign*x,y,face*.188),(0,0,face),[(0,.007),(.004,.006)],6)
         # Keep the area at y=2.80 clear: the live room-name sign occupies that face.
 
 # Save the native scene first. Site-specific mounting directions are recorded on the roots.

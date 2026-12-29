@@ -1,3 +1,4 @@
+import { FOLDS } from './transfer-fold.js';
 import { TILE } from './levels.js';
 import { annexDoorways, annexRoomAt, annexWallBlocks } from './annex-doorways.js';
 import { stepIndex, strideAngle } from './stride.js';
@@ -44,6 +45,18 @@ export const BACKROOMS_TRACK = Object.freeze({
   ].map((part, index) => Object.freeze({ ...part, id: 'transfer-' + (index + 1) }))
 });
 
+// Every bend feeds a real narrowing throat, on the same side as the next
+// rack opening. These stepped guides stand on permanent deck, never a bridge.
+export const TURN_GUIDES=Object.freeze(FOLDS.flatMap(({centre,side,index})=>{
+  const rack=BACKROOMS_TRACK.obstacles.find(p=>p.kind==='rack'&&p.at>centre*BACKROOMS_TRACK.length);
+  if((rack.opening==='right'?1:-1)!==side)throw Error('Turn conflicts with opening '+index);
+  return Array.from({length:7},(_,i)=>{
+    const width=.22+(rack.right-rack.left-.22)*((i+1)/7)**1.65;
+    return Object.freeze({index,side,at:rack.at-(7-i)*.6,length:.6,height:1.35,
+      left:side===1?-halfWidth:halfWidth-width,right:side===1?width-halfWidth:halfWidth});
+  });
+}));
+
 const rows = Array.from({ length: spawnRow + 8 }, (_, row) => row === 0 || row === spawnRow + 7 ? '#####' : '#...#');
 rows[spawnRow] = '#.S.#';
 rows[exitRow] = '#.E.#';
@@ -89,9 +102,9 @@ export function chaseBlocked(x, z, y, radius) {
   const exitPlane = endZ - .76;
   if ((z + radius >= rearPlane || z - radius <= exitPlane) && !clearsLiftFrame(x, radius)) return true;
   if (z + radius > rearPlane + 1.65 || z - radius < exitPlane - 1.65) return true;
-  return BACKROOMS_TRACK.obstacles.some(part =>
-    part.height > y + .012 && travelled + radius > part.at && travelled - radius < part.at + part.length &&
-    localX + radius > part.left && localX - radius < part.right);
+  const hits = part => part.height > y + .012 && travelled + radius > part.at && travelled - radius < part.at + part.length &&
+    localX + radius > part.left && localX - radius < part.right;
+  return BACKROOMS_TRACK.obstacles.some(hits) || TURN_GUIDES.some(hits);
 }
 
 export function nextChaseObstacle(distance) {

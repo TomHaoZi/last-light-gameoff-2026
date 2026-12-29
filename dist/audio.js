@@ -386,7 +386,7 @@ export class Sound {
   schedule(){
     if(!this.ctx)return;
     const c=this.ctx;
-    const active = !this.menu && this.focus && !this.muted && !this.chaseScore?.live && !scored(this.sceneId);
+    const active = !this.inDuct && !this.menu && this.focus && !this.muted && !this.chaseScore?.live && !scored(this.sceneId);
     this.westLine.update({level:this.floor,night:this.night,tension:this.tension,active});
     if(!active)return;
     // Keep room Foley on its own clock, independent of the slower score.

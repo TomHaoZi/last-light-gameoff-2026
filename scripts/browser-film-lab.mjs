@@ -52,8 +52,11 @@ const server = createServer(async (req, res) => {
   }
 });
 await mkdir(out, { recursive: true });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const origin = 'http://127.0.0.1:' + server.address().port;
+const preview = process.env.QA_PREVIEW === '1';
+if (preview) assert.ok(!process.env.TEST_DIST && !process.env.BLOCK_ART, 'Preview serves the current source without fault injection');
+else await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const origin = 'http://127.0.0.1:' + (preview ? 8786 : server.address().port);
+const profileURL = origin + (preview ? '/__qa_profile__' : '/__profile__');
 const chrome = spawn(
   process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   [
@@ -156,8 +159,8 @@ async function tap(code) {
   }
 }
 async function load(ending) {
-  await call('Page.navigate', { url: origin + '/__profile__' });
-  await until(() => read('document.title==="Isolated film QA"'), 'setup');
+  await call('Page.navigate', { url: profileURL });
+  await until(() => read('document.title===' + JSON.stringify(preview ? 'Private test profile' : 'Isolated film QA')), 'setup');
   if (ending) {
     const fixture = {
       schema: 1,
@@ -532,8 +535,8 @@ async function pixelScreening() {
   const prefix = entry === '/3d/' ? '/' : '/classic/';
   const language = process.env.QA_LANG || 'zh';
   report.scope = 'Chrome canvas proofs, isolated story time samples';
-  await call('Page.navigate', { url: origin + '/__profile__' });
-  await until(() => read('document.title==="Isolated film QA"'), 'setup');
+  await call('Page.navigate', { url: profileURL });
+  await until(() => read('document.title===' + JSON.stringify(preview ? 'Private test profile' : 'Isolated film QA')), 'setup');
   const proof = await read(`(async()=>{
     document.documentElement.lang=${JSON.stringify(language)};
     const base=${JSON.stringify(prefix)};
@@ -552,8 +555,12 @@ async function pixelScreening() {
       if(id==='room'){
         sim.loadSector(Math.floor(beat/6),beat%6);sim.mode='playing';sim.time=1.51;sim.night=!!at;sim.phaseMix=at;
       }else{
+        const full=id==='ending-complete';
+        sim.progress.evidence=full?['fire-order','gary-lamp','public-list','handover','evacuation','emergency-circuit']:[];
+        sim.events=full?['record-corrected','emergency-light']:[];
         beginScene(sim,id);
-        for(let i=0;i<2300&&sim.scene&&(sim.scene.beat<beat||sim.scene.time<at);i++)updateScene(sim,{},1/120);
+        const limit=Math.ceil(SCENES[id].length*4.2*120)+1;
+        for(let i=0;i<limit&&sim.scene&&(sim.scene.beat<beat||sim.scene.time<at);i++)updateScene(sim,{},1/120);
         if(!sim.scene||sim.scene.beat!==beat)throw Error('story seek failed');
       }
       art.render(sim,1/60);
@@ -917,8 +924,16 @@ async function stills() {
     document.querySelector('#stage').querySelectorAll(':scope > :not(canvas)').forEach(el=>el.style.setProperty('display','none','important'));
     const stage=await stageLastMinute(view);
     window.filmStage=stage;
+    let contact=null;
+    if (${!!process.env.PIN_FRAME}) {
+      const [{drawScene},{drawSignal},{tapes}]=await Promise.all(['tape-door','tape-signal','tape-log'].map(n=>import('./'+n+'.js')));
+      const image=document.createElement('canvas');image.width=640;image.height=360;
+      const frame=${Number(process.env.PIN_FRAME || 0)}, c=image.getContext('2d'), tape=tapes.get('Screening');
+      c.save();drawScene(c,frame/24,false);c.restore();drawSignal(c,frame/24,false,tape,'zh',true);
+      contact={image,frame,tape};
+    }
     window.selectTake=(kind,time,reduced=false)=>{
-      const f=lastMinute(kind,time,reduced,'en');
+      const f=lastMinute(kind,time,reduced,${JSON.stringify(process.env.QA_LANG || 'en')},${process.env.POWER === '1'},${Number(process.env.RECORDS || 0)},contact);
       view.render=()=>stage.render(f,'high');
       view.render();
       const {head,group}=stage.cast.players[0];
@@ -947,8 +962,12 @@ async function stills() {
     }
     return;
   }
-  const spec =
-    process.env.SHOTS ||
+  report.models = await read(`performance.getEntriesByType('resource')
+    .filter(e=>e.name.endsWith('.glb') && e.responseStatus === 200)
+    .map(e=>new URL(e.name).pathname.split('/').pop()).sort()`);
+  if (preview) for (const model of ['last-minute.glb', 'portrait-kit.glb'])
+    assert.ok(report.models.includes(model), 'Missing film asset: ' + model);
+  const spec = process.env.SHOTS ||
     'opening:1,3.1,5.4,8.2,11.3,14.4;complete:2.1,4.7,7.7,8.53,9.6,11.6,14.5,16.92,18.1,20.3;normal:2.6,5.12,12.9';
   for (const block of spec.split(';')) {
     const [kind, ts] = block.split(':');
@@ -993,7 +1012,9 @@ try {
     if (m.method === 'Log.entryAdded' && p.entry.level === 'error') {
       if (process.env.BLOCK_ART && p.entry.url?.endsWith(process.env.BLOCK_ART) && p.entry.text.includes('404'))
         report.injected404 = process.env.BLOCK_ART;
-      else errors.push(p.entry.text.slice(0, 1800));
+      else if (preview && p.entry.url === origin + '/favicon.ico' && p.entry.text.includes('404'))
+        report.previewIcon = '404 /favicon.ico (browser default, not part of the film)';
+      else errors.push([p.entry.url, p.entry.text].filter(Boolean).join(' ').slice(0, 1800));
     }
   };
   await new Promise((r, j) => {
@@ -1107,7 +1128,9 @@ try {
   chrome.kill();
   await exit;
   clearTimeout(deadline);
-  server.closeAllConnections();
-  server.close();
+  if (!preview) {
+    server.closeAllConnections();
+    server.close();
+  }
   await rm(profile, { force: true, recursive: true, maxRetries: 3, retryDelay: 75 });
 }

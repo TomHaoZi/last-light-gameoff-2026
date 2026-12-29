@@ -5,7 +5,8 @@ import { memoryMixer } from './film-sound.js';
 // only game clock and the only save. A failed prop download must not strand
 // the player or prevent a completed game from being reopened.
 export class FilmPlayer {
-  constructor(sound, dialogue) {
+  constructor(sound, dialogue, contact) {
+    this.contact = contact;
     this.mixer = memoryMixer(sound);
     this.dialogue = dialogue;
     this.reel = null;
@@ -77,7 +78,7 @@ export class FilmPlayer {
     if (kind === 'opening' && !this.set) this.holdPreview(true);
     if (kind && kind !== 'opening' && this.set) {
       // Freeze the last exposure at exactly the same dolly position.
-      this.still = lastMinute(kind, REEL[kind], state.reduceMotion, lang, state.progress.powered);
+      this.still = lastMinute(kind, REEL[kind], state.reduceMotion, lang, state.progress.powered, state.progress.evidence?.length);
     }
     return kind;
   }
@@ -113,7 +114,7 @@ export class FilmPlayer {
     this.layer.removeAttribute('data-loading');
     const from = session.time;
     session.time = Math.min(REEL[kind], from + dt);
-    const f = lastMinute(kind, session.time, state.reduceMotion, lang, state.progress.powered, state.progress.evidence?.length);
+    const f = lastMinute(kind, session.time, state.reduceMotion, lang, state.progress.powered, state.progress.evidence?.length, this.contact?.(state));
     session.shot = f.shot;
     this.layer.style.setProperty('--exposure', f.black.toFixed(3));
     if (this.copy.textContent !== f.caption) this.copy.textContent = f.caption;

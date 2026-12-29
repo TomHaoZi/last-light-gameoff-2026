@@ -1,6 +1,11 @@
+import {install as installTouch} from './motion-touch.js';
+import {installMovement} from './motion-office.js';
+
 // The title scene keeps running behind the printing. The pointer is never
 // captured here. A page or a binding editor keeps its normal keyboard behaviour.
-export function installTimeOffice(actions, chapters) {
+export function installTimeOffice(actions, chapters, bindings, rightMouse, mobileMotion) {
+  installTouch(bindings, rightMouse, mobileMotion);
+  installMovement(actions);
   const choices = list => [...list.children].filter(e => e.matches('a,button:enabled') && !e.hidden && e.getClientRects().length);
   const point = (list,event) => {
       const item = event.target.closest('a,button:enabled');

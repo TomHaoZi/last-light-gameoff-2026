@@ -4,6 +4,7 @@ import {drawContactDrops,drawPhaseRipple} from './actor-art.js';
 import {drawPursuer} from './classic-pursuer.js';
 import {drawLifeShading} from './cinematic-art.js';
 import {handoverAt} from './3d/mourning-audio.js';
+import {drawEvidence,drawFold,plate} from './classic-fold.js';
 
 const WALL_DAY=['#e1d194','#b5a265','#8e7b4f','#514f3b'];
 const WALL_NIGHT=['#a7b399','#738474','#505f58','#303e41'];
@@ -55,10 +56,20 @@ function roomBay(a,s,x,i,wall){
   a.rect(x,143,154,42,wall[2]);a.rect(x,143,154,2,wall[0]);a.rect(x,146,154,3,wall[3]);
   for(let n=0;n<3;n++){const xx=x+7+n*49;a.line(xx,153,39,wall[1]);a.rect(xx,153,2,26,wall[3]);a.line(xx,178,39,wall[1]);}
   if(variant===1||variant===4){
-    a.rect(x+31,63,48,122,wall[3]);a.box(x+33,66,44,117,wall);
-    drawChaseProp(c,'door',x+31,185,47,122,night);
-    a.box(x+39,83,26,11,BRASS);a.label(variant===1?'017':'017B',x+43,91,BRASS[3],6);
-    a.rect(x+62,132,7,2,BRASS[0]);
+    // High mail slots, not another full-height door on the escape route.
+    a.box(x+25,70,104,61,wall);a.rect(x+29,74,96,51,wall[3]);
+    for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+      const px=x+31+col*18,py=78+row*15;
+      a.rect(px,py,16,12,wall[2]);a.rect(px+1,py+2,14,7,wall[3]);
+      if((col*2+row+i)%3===0){
+        a.rect(px+2,py+3,11,6,'#c7b88e');a.line(px+4,py+4,6,'#917957');
+        a.rect(px+10,py+6,2,2,'#ae6543');
+      }
+      a.line(px,py+10,16,wall[0]);
+    }
+    plate(a,x+52,b=>{
+      b.box(x+39,63,26,11,BRASS);b.label(variant===1?'017':'017B',x+43,71,BRASS[3],6);
+    });
   }else if(variant===2){
     drawChaseProp(c,'cabinet',x+88,186,41,74,night);
     a.rect(x+19,75,37,29,wall[3]);a.rect(x+21,77,33,25,'#c1b385');a.line(x+27,84,19,'#777958');
@@ -78,8 +89,10 @@ function roomBay(a,s,x,i,wall){
   }else if(wing===2&&variant%2===0){
     drawChaseProp(c,'pipes',x+15,114,58,37);
     a.line(x+26,114,11,wall[2]);a.rect(x+31,115,3,18,wall[2]);
-    a.rect(x+33,133,1,7,wall[3]);a.rect(x+17,166,44,11,'#38604f');
-    a.label('STAIR  B  >',x+20,174,'#dbdda9',6);
+    a.rect(x+33,133,1,7,wall[3]);
+    plate(a,x+39,b=>{
+      b.rect(x+17,166,44,11,'#38604f');b.label('STAIR  B  >',x+20,174,'#dbdda9',6);
+    });
   }
   a.box(x-3,22,9,164,wall);a.line(x+1,58,3,wall[2]);
   tubeLamp(a,s,x+86,23,night?'#d4e4bc':'#f6e4a5',.20+.03*Math.sin(t*5+i));
@@ -127,8 +140,9 @@ function stacksBay(a,s,x,i,wall){
     const at=56+tier*34;
     a.rect(x+22,at+19,122,2,wall[3]);
     a.line(x+22,at+19,120,wall[0]);
-    a.rect(x+142,at+7,8,9,BRASS[0]);
-    a.label(String(i*4+tier+11),x+143,at+13,BRASS[3],4);
+    plate(a,x+146,b=>{
+      b.rect(x+142,at+7,8,9,BRASS[0]);b.label(String(i*4+tier+11),x+143,at+13,BRASS[3],4);
+    });
   }
   a.rect(x+12,floor,150,4,wall[3]);
   a.line(x+11,floor,151,wall[0]);
@@ -195,16 +209,20 @@ function backdrop(a,s){
     c.rect(left,13,right-left,250);
     c.clip();
     a.rect(left,13,right-left,246,wall[3]);
+    if(a.plates)a.bayBounds=[left,right-left];
     const parallax=left*.88;
     for(let i=Math.floor(-parallax/width)-1;i<=(480-parallax)/width+1;i++){
       backgroundBays[wing.name](a,s,Math.round(parallax+i*width),i,wall);
     }
     c.restore();
+    if(a.plates)a.bayBounds=null;
     if(index&&left>-28&&left<493){
       a.box(left-7,14,15,228,STEEL);
       a.line(left-6,53,18,STEEL[0]);
-      a.box(left-22,37,46,16,BRASS);
-      a.label(s.lang==='zh'?wing.zh:wing.en.split(' ')[0],left-19,47,'#423d30',6);
+      plate(a,left,b=>{
+        b.box(left-22,37,46,16,BRASS);
+        b.label(s.lang==='zh'?wing.zh:wing.en.split(' ')[0],left-19,47,'#423d30',6);
+      });
       a.rect(left-7,67,14,2,'#b8c6a3');
     }
   }
@@ -212,8 +230,19 @@ function backdrop(a,s){
 
 function board(a,x,y,heading,sub,night){
   const ramp=night?['#c0d9c3','#6e9489','#48675f','#283d3e']:BRASS;
-  a.box(x,y,65,21,ramp);a.rect(x+2,y+2,60,17,'#35443d');
-  a.label(heading,x+5,y+10,ramp[0],6);a.label(sub,x+5,y+17,'#e1dbb6',6);
+  plate(a,x+32,b=>{
+    b.box(x,y,65,21,ramp);b.rect(x+2,y+2,60,17,'#35443d');
+    b.label(heading,x+5,y+10,ramp[0],6);b.label(sub,x+5,y+17,'#e1dbb6',6);
+  });
+}
+
+function crossingSign(a,s,o){
+  const x=Math.round(o.x-a.cam),y=o.y,night=s.night;
+  const phased=Boolean(o.phase),zh=s.lang==='zh';
+  const heading=phased?(zh?'相位桥':'PHASE RELAY'):(zh?'跳过断口':o.landingY<y?'STEP UP':o.landingY>y?'DROP':'FLOOR OPEN');
+  const shift=s.controlKeys?.shift??'RMB',jump=s.controlKeys?.jump??'Space';
+  const phase=o.phase==='night'?(zh?'夜':'NIGHT'):(zh?'日':'DAY');
+  board(a,x-79,Math.min(113,y-69),heading,phased?`${shift} / ${phase}`:`${jump} / ${zh?'跳':'JUMP'}`,night);
 }
 
 function crossing(a,s,o){
@@ -227,13 +256,9 @@ function crossing(a,s,o){
     for(let k=3;k<w-5;k+=8)a.rect(x+k,o.y-o.h+1,4,3,'#544b39');
     return;
   }
-  const phased=Boolean(o.phase), zh=s.lang==='zh';
+  const phased=Boolean(o.phase);
   const y=o.y, entrance=x-4, landing=x+w;
   a.rect(x,Math.min(y,o.landingY),w,253-Math.min(y,o.landingY),'#263234');
-  const heading=phased?(zh?'相位桥':'PHASE RELAY'):(zh?'跳过断口':o.landingY<y?'STEP UP':o.landingY>y?'DROP':'FLOOR OPEN');
-  const shift=s.controlKeys?.shift??'RMB',jump=s.controlKeys?.jump??'Space';
-  const phase=o.phase==='night'?(zh?'夜':'NIGHT'):(zh?'日':'DAY');
-  board(a,x-79,Math.min(113,y-69),heading,phased?`${shift} / ${phase}`:`${jump} / ${zh?'跳':'JUMP'}`,night);
   a.rect(entrance-4,y-2,7,3,'#e3c78e');
   a.rect(landing,o.landingY-2,7,3,'#daca99');
   if(phased&&o.phase!==(night?'night':'day'))return;
@@ -255,27 +280,33 @@ function lamp(a,s,x,door){
   if(door){
     const floor=annexFloorAt(x);
     a.rect(sx-6,64,58,floor-63,'#3b493e');
-    const open=Math.max(0,Math.min(1,(s.player.x-(x-60))/56));
+    const stroke=Math.max(0,Math.min(1,(s.player.x-(x-60))/56));
+    const open=s.reducedEffects?Number(stroke>.5):stroke*stroke*(3-2*stroke);
     a.rect(sx-1,70,48,133,'#263638');
-    a.rect(sx+2,73,43,125,'#304645');a.rect(sx+8,186,31,8,'#637361');
+    a.rect(sx+2,73,43,floor-73,'#304645');
+    for(let i=0;i<7;i++){
+      a.rect(sx+4+i*6,floor-6-i*5,7,5,'#637361');
+      a.line(sx+4+i*6,floor-6-i*5,7,'#a8b792');
+      a.rect(sx+4+i*6,floor-40-i*5,7,3,'#b79464');
+      if(i%3===0)a.rect(sx+4+i*6,floor-37-i*5,2,31,'#647c69');
+    }
     const doorWidth=Math.max(5,Math.round(52*Math.cos(open*1.43)));
     drawChaseProp(a.c,'door',sx-3,floor,doorWidth,134,s.night);
     drawChaseProp(a.c,'exit',sx-1,74,50,14);
     if(open>0){
-      segment(a,[[sx+2,70],[sx+47,70],[sx+60,219],[sx+7,219]],'#8a9f8040');
+      segment(a,[[sx+doorWidth,76],[sx+47,76],[sx+46,floor],[sx+doorWidth-38*open,floor]],'#a5bc873b');
       a.glow(sx+23,161,28+open*25,62,'#ced8a6',.12*open);
     }
     const barWidth=Math.max(2,doorWidth-8);
-    a.rect(sx+1,128,barWidth,6,'#9dbaa1');a.line(sx+1,128,barWidth,'#e2e8bf');
+    const push=s.reducedEffects?0:Math.round(3*Math.sin(stroke*Math.PI));
+    a.rect(sx+1,128+push,barWidth,6-push,'#9dbaa1');a.line(sx+1,128+push,barWidth,'#e2e8bf');
   }
   board(a,sx-8,door?37:54, door?'FIRE STAIR >':'02 / HALF LANDING',door?(zh?'防火门':'PUSH TO EXIT'):(zh?'应急灯':'RETRY LAMP'),true);
   a.rect(sx+13,78,13,4,'#d9edb5');a.glow(sx+20,83,27,30,'#c7e5ac',.26);
 }
 
-export function drawBackrooms(a,s,preview=false){
-  const c=a.c,chase=s.backrooms,p=s.player,zh=s.lang==='zh',night=s.night;
-  const wing=annexWingAt(p.x);
-  const wall=WALLS[wing.name][+night];
+function drawRoom(a,s,fold){
+  const wall=WALLS[annexWingAt(s.player.x).name][+s.night];
   a.rect(0,0,480,270,'#242f31');
   backdrop(a,s);
   a.rect(0,0,480,18,wall[3]);a.line(0,15,480,wall[0]);
@@ -283,6 +314,14 @@ export function drawBackrooms(a,s,preview=false){
     const x=i*96-a.cam*.74;
     a.rect(x,13,3,8,wall[2]);a.line(x+5,16,74,wall[1]);
   }
+  drawEvidence(a,s,fold);
+  for(const o of CHASE_OBSTACLES)if(!o.h&&o.x-a.cam<560&&o.x-a.cam>0)crossingSign(a,s,o);
+  lamp(a,s,CHASE_LAMP,false);lamp(a,s,CHASE_DOOR,true);
+}
+
+function drawCourse(a,s,preview){
+  const c=a.c,chase=s.backrooms,p=s.player,night=s.night;
+  const wing=annexWingAt(p.x);
   // The void is drawn behind every solid platform and never inherits its phase.
   a.rect(0,223,480,30,'#263234');
   for(const surface of s.platforms){
@@ -302,7 +341,6 @@ export function drawBackrooms(a,s,preview=false){
     }
   }
   for(const o of CHASE_OBSTACLES)if(o.x-a.cam<560&&o.x+o.w-a.cam>-8)crossing(a,s,o);
-  lamp(a,s,CHASE_LAMP,false);lamp(a,s,CHASE_DOOR,true);
   drawPursuer(a,chase,s.reducedEffects);
   a.player(p,s.reducedEffects);
   if(!s.reducedEffects&&chase.active){
@@ -328,9 +366,18 @@ export function drawBackrooms(a,s,preview=false){
   if(preview)return;
   if(!s.reducedEffects&&s.shiftFx>0)drawPhaseRipple(a,s);
   if(s.death?.kind==='ghost'&&p.lifeState==='dying')drawContactDrops(a,p.x-a.cam+7,p.y+11,s.death.time-.04,p.dir,s.reducedEffects);
+}
+
+export function drawBackrooms(a,s,preview=false){
+  const chase=s.backrooms,p=s.player,zh=s.lang==='zh';
+  const wing=annexWingAt(p.x);
+  // Same distance as annexScore, including after the halfway respawn. Keep
+  // the frozen projection on pause/death, when the audio state becomes null.
+  const progress=Math.max(0,(p.x-CHASE_START)/(CHASE_DOOR-CHASE_START));
+  drawFold(a,s,progress,drawRoom,drawCourse,preview);
+  if(preview)return;
   drawLifeShading(a,s);
   a.rect(0,0,480,13,'#283b3b');a.label('017 / '+(zh?wing.zh:wing.en),8,9,'#e0d3a4',7);
-  const progress=Math.max(0,Math.min(1,(p.x-CHASE_START)/(CHASE_DOOR-CHASE_START)));
   a.label('HP',243,9,'#c7c9ad',7);
   for(let k=0;k<p.maxHp;k++){const x=256+k*10,col=k<p.hp?'#dca184':'#5c625a';
     a.rect(x,4,2,2,col);a.rect(x+4,4,2,2,col);a.rect(x,6,6,2,col);a.rect(x+2,8,2,1,col);}

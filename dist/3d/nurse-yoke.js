@@ -5,7 +5,8 @@ import {
   Float32BufferAttribute,
   SkinnedMesh,
   Uint8BufferAttribute,
-  Uint16BufferAttribute
+  Uint16BufferAttribute,
+  Vector3
 } from './vendor/three.module.js';
 
 // Cross sections in millimetres, fitted in Blender to the original skin and
@@ -65,7 +66,28 @@ function yokeGeometry(skeleton, lining) {
     }
   }
 
-  function row(section, ring, shade, flare = 0) {
+  // Replace each binding quad with a tapered thread ridge. Its four edges
+  // stay welded to the cloth, so the stitches cannot float above a moving fold.
+  function stitch(b, a) {
+    const left = new Vector3().fromArray(xyz, b * 3);
+    const right = new Vector3().fromArray(xyz, (b + 1) * 3);
+    const across = new Vector3().fromArray(xyz, a * 3).sub(left);
+    left.addScaledVector(across, 0.5);
+    right.lerp(new Vector3().fromArray(xyz, (a + 1) * 3), 0.5);
+    const lift = new Vector3().subVectors(right, left).cross(across).setLength(0.00085);
+    const p = xyz.length / 3, q = p + 1;
+    for (const t of [0.18, 0.82]) {
+      const { x, y, z } = new Vector3().lerpVectors(left, right, t).add(lift);
+      xyz.push(x, y, z);
+      uv.push(0.5 + x / 0.65, 0.23 + (y - 1.39) / 0.93);
+      colors.push(247, 231, 204);
+      bind(x * 1000, y * 1000, z * 1000);
+    }
+    faces.push(b, b + 1, q, b, q, p, b, p, a, a, p, q, a, q, a + 1, a + 1, q, b + 1);
+  }
+
+  let previousRow;
+  function row(section, ring, shade, flare = 0, stitched = false) {
     const [width, front, shoulder, back, brim, rear] = section;
     const segments = 64,
       base = xyz.length / 3;
@@ -86,11 +108,16 @@ function yokeGeometry(skeleton, lining) {
       pigment.setHex(0xfffaf1).multiplyScalar(shade * (0.94 + 0.04 * fold));
       colors.push(...pigment.toArray().map((v) => Math.round(v * 255)));
       bind(x, y, z);
-      if (!ring || i === 0) continue;
-      const a = base + i - 1,
-        b = a - segments - 1;
-      faces.push(b, b + 1, a, b + 1, a + 1, a);
     }
+    if (ring) {
+      for (let i = 0; i < segments; i++) {
+        const a = base + i,
+          b = previousRow + i;
+        if (stitched) stitch(b, a);
+        else faces.push(b, b + 1, a, b + 1, a + 1, a);
+      }
+    }
+    previousRow = base;
   }
 
   sections.forEach((section, i) => row(section, i, i === 0 || i === sections.length - 1 ? 0.39 : 0.91));
@@ -100,6 +127,10 @@ function yokeGeometry(skeleton, lining) {
   row([113, 1466, 1515, 1492, 124, -70], 2, 0.97, 1);
   row([111, 1467, 1516, 1493, 124, -69], 3, 0.61);
   row([107, 1470, 1518, 1496, 122, -67], 4, 0.98);
+  // A recessed stitch channel just inside the welt, following the same folds.
+  row([104.5, 1472.6, 1519.2, 1497.9, 120, -65.4], 4.12, 0.55);
+  row([102.4, 1474.8, 1520.2, 1499.5, 118.3, -64.1], 4.22, 0.58, 0, true);
+  row([100.7, 1476.6, 1521, 1500.8, 116.9, -63.1], 4.3, 0.93);
   row([86, 1492, 1528, 1512, 105, -54], 5, 0.91);
   row([74, 1507, 1532, 1521, 94, -46], 6, 0.85);
   row([64, 1504, 1523, 1516, 80, -32], 7, 0.47);

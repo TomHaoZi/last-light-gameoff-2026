@@ -1,0 +1,188 @@
+/* VHS inspection window. The existing 42px key row is the height limit;
+   the monitor can be much narrower than the viewport in landscape. */
+#tape-deck .tape-keys { container: transport / inline-size; }
+#tape-deck #tape-title {
+  min-width: 0;
+  max-height: 2.5em;
+  overflow: hidden;
+  text-wrap: balance;
+  font-family: var(--type-case, serif);
+  color: #f4e8d0;
+}
+#tape-deck .transport-window {
+  --spool: 32px;
+  display: grid;
+  grid-template-columns: var(--spool) auto var(--spool);
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  flex: none;
+  height: 40px;
+  margin-right: 6px;
+  padding-inline: 4px;
+  border: 1px solid #080d0c;
+  border-radius: 3px;
+  background: #101819;
+  box-shadow: inset 0 3px 5px #000b, 0 1px #f4e8d04d;
+  pointer-events: none;
+}
+#tape-deck .transport-index {
+  font: 600 14px/1 var(--ledger, monospace);
+  font-variant-numeric: tabular-nums;
+  color: #94bdb4;
+  direction: ltr;
+}
+#tape-deck:is([data-transport=paused],[data-transport=end]) .transport-index { color: #e2b779; }
+#tape-deck .transport-reel {
+  width: var(--spool);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #61736c, #384842 61%, #080d0c 68%);
+}
+#tape-deck .transport-pack, #tape-deck .transport-hub {
+  grid-area: 1 / 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+#tape-deck .transport-pack {
+  width: 100%;
+  background: repeating-radial-gradient(circle, #372922 0 1px, #201915 1px 2px);
+  box-shadow: inset 0 0 0 1px #ba9261;
+  transform: scale(.81);
+}
+/* Three cutouts and a single oxide registration mark, under a fixed lens. */
+#tape-deck .transport-hub {
+  width: 54%;
+  background:
+    radial-gradient(circle, #101819 0 13%, #e2b779 15% 25%, transparent 27% 53%, #f4e8d0 55%),
+    repeating-conic-gradient(from -21deg, #101819 0 42deg, #e2b779 44deg 120deg);
+}
+#tape-deck .transport-hub::before {
+  content: "";
+  display: block;
+  width: 18%;
+  height: 25%;
+  margin-left: 41%;
+  background: #a23d2a;
+}
+#tape-deck .tape-rail i {
+  background: #e2b779;
+  transform: scaleX(var(--transport-step, 0));
+}
+
+/* Thumb lives inside the old deck footprint; the pin sits over clear overscan. */
+#tape-deck .tape-rail { position:relative; }
+#tape-deck #tape-jog {
+  position:absolute; inset:-13px 0 auto; margin:0; width:100%; height:29px;
+  appearance:none; background:transparent; padding:0; cursor:ew-resize; touch-action:pan-y;
+  border:0; outline-offset:-4px; z-index:1;
+}
+#tape-jog::-webkit-slider-thumb { appearance:none; width:12px; height:17px; background:#e2b779; border:2px outset #b18b53; }
+#tape-jog::-moz-range-thumb { width:10px; height:15px; background:#e2b779; border:2px outset #b18b53; }
+#tape-jog:focus-visible {outline:2px solid #e2b779;}
+#tape-deck #tape-pin {position:absolute;left:50%;top:10px; transform:translateX(-50%); min-height:36px;
+  color:#ffe6bd; font-size:14px; border:1px solid #c8b082; white-space:nowrap; background:#132021f7;}
+#tape-deck[data-transport=paused] .tape-rail i { transform:scaleX(var(--jog-position)); }
+@media(max-width:690px),(max-height:520px){#tape-deck #tape-pin {top:clamp(39px,7dvh,56px);min-height:30px;font-size:12px;}}
+
+/* Fixed key widths keep the contact point still when the action changes. */
+#tape-deck .tape-keys button {
+  flex: 0 0 6.6em;
+  padding-inline: 2px;
+  letter-spacing: normal;
+  color: #f4e8d0;
+  background: linear-gradient(#464b43, #303633 72%, #282d2b);
+  border-color: #878475 #4e534d #1b211f;
+  box-shadow: inset 0 1px #f4e8d022, 0 2px #080d0c;
+  transition: none;
+  touch-action: manipulation;
+}
+#tape-deck #tape-eject { flex-basis: 5em; }
+#tape-deck .tape-keys button::before {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-right: .44em;
+  background: currentColor;
+  vertical-align: -.02em;
+}
+#tape-deck #tape-toggle::before {
+  background: linear-gradient(90deg, transparent 8%, currentColor 8% 39%, transparent 39% 61%, currentColor 61% 92%, transparent 92%);
+}
+#tape-deck[data-transport=paused] #tape-toggle::before {
+  background: currentColor;
+  clip-path: polygon(12% 0, 96% 50%, 12% 100%);
+}
+#tape-deck[data-transport=end] #tape-toggle::before {
+  background: currentColor;
+  clip-path: polygon(0 50%, 50% 5%, 50% 50%, 100% 5%, 100% 95%, 50% 50%, 50% 95%);
+}
+#tape-deck #tape-eject::before {
+  clip-path: polygon(50% 0, 100% 63%, 0 63%, 50% 0, 50% 78%, 0 78%, 0 100%, 100% 100%, 100% 78%, 50% 78%);
+}
+#tape-deck #tape-mute::before {
+  clip-path: polygon(0 32%, 32% 32%, 80% 0, 80% 100%, 32% 68%, 0 68%);
+}
+#tape-deck[data-transport=paused] #tape-toggle,
+#tape-deck #tape-mute[data-muted], #tape-deck .tape-keys button:active {
+  color: #e2b779;
+  background: #192522;
+  border-style: inset;
+  box-shadow: inset 0 3px 4px #080d0c, 0 1px #f4e8d038;
+  transform: none;
+}
+#tape-deck #tape-eject:active { background: #a23d2a; color: #f4e8d0; }
+#tape-deck .tape-keys button:focus-visible { outline: 2px solid #94bdb4; outline-offset: -4px; }
+
+/* Only the playback clock drives the reels. Quiet print retains a stepped
+   position indicator and counter, without spinning, key travel or easing. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-quiet-print]) #tape-deck:not([data-transport-still]) {
+    & .transport-pack { transform: scale(var(--transport-radius, .81)); }
+    & .transport-hub { transform: rotate(var(--transport-angle, 0turn)); }
+    & .tape-rail i { transform: scaleX(var(--transport-progress, 0)); }
+    & .tape-keys button { transition: transform 90ms ease-out; }
+    & .tape-keys button:active { transform: translateY(1px); transition: none; }
+    & #tape-eject:active::before { transform: translateY(-2px); }
+  }
+}
+@container transport (max-width: 560px) {
+  #tape-deck .tape-keys button { font-size: 13px; flex-basis: 5.25em; }
+  #tape-deck #tape-eject { flex-basis: 3.7em; }
+  #tape-deck .tape-keys button::before { display: none; }
+  #tape-deck .transport-window { --spool: 28px; margin-right: 0; }
+  #tape-deck .transport-index { font-size: 12px; }
+  @media (min-width: 531px) and (min-height: 371px) {
+    #tape-deck #tape-title { font-size: 13px; }
+  }
+}
+@container transport (max-width: 430px) {
+  #tape-deck #tape-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #tape-deck .transport-window { margin-right: auto; }
+}
+@container transport (max-width: 312px) {
+  #tape-deck .transport-window {
+    --spool: 22px;
+    grid-template-columns: repeat(2, var(--spool));
+    gap: 0 3px;
+  }
+  #tape-deck .transport-index { grid-area: 2 / 1 / 3 / 3; }
+}
+@container transport (max-width: 254px) {
+  #tape-deck .transport-window { display: none; }
+}
+@media (forced-colors: active) {
+  #tape-deck .tape-keys button::before, #tape-deck .transport-reel { display: none; }
+  #tape-deck .transport-window { grid-template-columns: auto; }
+  #tape-deck .transport-index { grid-area: auto; }
+}

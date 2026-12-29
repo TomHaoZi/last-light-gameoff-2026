@@ -9,9 +9,9 @@ export function liftPassenger(ride, portal, reduced = false) {
   const pose = liftRidePose(ride, reduced);
   const sin = Math.sin(portal.yaw), cos = Math.cos(portal.yaw);
   const passenger = {
-    x: portal.x + sin * pose.localZ,
+    x: portal.x + cos * pose.localX + sin * pose.localZ,
     y: EYE_HEIGHT + pose.walkBob + pose.cabBounceY,
-    z: portal.z + cos * pose.localZ,
+    z: portal.z - sin * pose.localX + cos * pose.localZ,
     yaw: pose.localYaw - portal.yaw,
     pitch: pose.cabPitch,
     roll: pose.cabRoll,

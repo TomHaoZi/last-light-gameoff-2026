@@ -1,4 +1,4 @@
-import { Group, SRGBColorSpace, TextureLoader } from 'three';
+import { Float32BufferAttribute, Group, SRGBColorSpace, TextureLoader } from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
 const shutterUrl = new URL('./assets/env/fire-shutter.glb', import.meta.url).href;
@@ -74,6 +74,46 @@ async function mountShutters(visual, stage) {
 const woodUrl = new URL('./assets/env/registry-double-face.glb', import.meta.url).href;
 const woodWidth = 1.36; // Blender's authored hinge-to-latch distance, in metres.
 let woodPromise;
+
+// Add both faces to the existing Field brass batch once, before instancing.
+// The GLB has two full-width panels and a split crown, all at |z| = 39.5 mm.
+function inlayPanels(geometry) {
+  const { position, normal } = geometry.attributes;
+  if (!geometry.index || !normal || Object.keys(geometry.attributes).length !== 2) return;
+  const vertices = Array.from(position.array), normals = Array.from(normal.array);
+  const indices = Array.from(geometry.index.array);
+  const panels = [
+    [.175, 1.165, .33, .75], [.175, 1.165, 1.01, 1.37],
+    [.175, .585, 1.68, 2.06], [.76, 1.165, 1.68, 2.06]
+  ];
+  for (const side of [1, -1]) for (const [left, right, bottom, top] of panels) {
+    // A low rounded ridge catches the light as the door swings. Sink both
+    // edges into the veneer rather than laying coplanar strips over it.
+    for (const step of [-1, 0, 1]) {
+      const inset = .028 + step * .004, cut = .04 - step * .00234;
+      const l = left + inset, r = right - inset, b = bottom + inset, t = top - inset;
+      const ring = [[l+cut,b], [r-cut,b], [r,b+cut], [r,t-cut],
+                    [r-cut,t], [l+cut,t], [l,t-cut], [l,b+cut]];
+      const start = vertices.length / 3;
+      for (let i = 0; i < 8; i++) {
+        const angle = (i - 2.5) * Math.PI / 4;
+        vertices.push(...ring[i], side * (step === 0 ? .0415 : .0393));
+        normals.push(-step * .6 * Math.cos(angle), -step * .6 * Math.sin(angle),
+          side * (step === 0 ? 1 : .8));
+        if (step === -1) continue;
+        const a = start + i, next = start + (i + 1) % 8;
+        if (side === 1) indices.push(a-8, next-8, next, a-8, next, a);
+        else indices.push(a-8, next, next-8, a-8, a, next);
+      }
+    }
+  }
+  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+  geometry.setIndex(indices);
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+}
+
 function loadWood() {
   if (!woodPromise) woodPromise = new GLTFLoader().loadAsync(woodUrl).then(({ scene }) => {
     const parts = scene.children;
@@ -83,6 +123,9 @@ function loadWood() {
         !parts.some(part => part.material.name === 'Registry_Veneer' && part.geometry.attributes.uv)) {
       throw Error('Incomplete authored door');
     }
+    const brass = parts.find(part => part.userData.doorDatum === 'Field' &&
+      part.material.name === 'Satin_old_brass');
+    if (brass) inlayPanels(brass.geometry);
     for (const part of parts) sharedGeometry.add(part.geometry);
     return parts;
   }).catch(error => { woodPromise = null; throw error; });

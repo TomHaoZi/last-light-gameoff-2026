@@ -58,6 +58,119 @@ function cable(group, material, points, radius) {
   return m;
 }
 
+// The dolly looks up, well above the road in the close shots. Carry the same
+// light in the water on the right sash, leaving Gary and his hand clear.
+function wetStreet(group) {
+  const { x, y, z, width, height, glass } = windowBay;
+  const uniforms = {
+    bay: { value: new T.Vector3(x, y, z) },
+    seconds: { value: 0 },
+    tungsten: { value: new T.Color() },
+    dawn: { value: 0 }
+  };
+  function surface(name, w, h, fragment) {
+    const mat = new T.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        varying vec3 world;
+        varying vec2 st;
+        void main(){
+          st = uv;
+          world = (modelMatrix * vec4(position, 1.)).xyz;
+          gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.);
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec3 world;
+        varying vec2 st;
+        uniform vec3 bay, tungsten;
+        uniform float seconds, dawn;
+        const vec3 morning = vec3(1., .56, .32);
+        ${fragment}`
+    });
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+    mesh.name = name;
+    group.add(mesh);
+    return mesh;
+  }
+
+  // A rough mirror: stretch the two panes along the sight line, anchored at
+  // the virtual image below the street. Drops disturb the image, not the bulb.
+  const road = surface('West Street · broken window reflection', 12, 24.8, /* glsl */ `
+    void main(){
+      vec2 p = world.xz;
+      vec2 cell = floor(p);
+      float seed = fract(dot(cell, vec2(.617, .373)) + cell.x * cell.y * .137);
+      vec2 centre = .5 + .19 * sin(vec2(21., 43.) * seed);
+      float age = fract(seconds * (.66 + .34 * seed) + seed * 5.);
+      float r = length(fract(p) - centre) - .38 * age;
+      float blur = clamp(fwidth(p.y), .018, .15);
+      float wave = exp(-abs(r) / (.023 + blur)) * smoothstep(0., .11, age)
+                 * (1. - smoothstep(.5, 1., age)) * (.023 / blur) * (1. - dawn);
+      float u = (cameraPosition.z - p.y) / max(.1, cameraPosition.z - bay.z);
+      float mirror = cameraPosition.y / (cameraPosition.y + bay.y);
+      float grain = sin(17. * p.y + sin(p.x * 7.) + seconds * 1.6)
+                  + .56 * sin(31. * p.y - 4. * p.x - seconds * 1.1);
+      float dx = p.x - mix(cameraPosition.x, bay.x, u) + .08 * grain + .24 * wave;
+      float span = .19 + .65 * clamp(u, 0., 1.);
+      float panes = exp(-3. * pow(abs(abs(dx) / span - .65), 2.));
+      float streak = exp(-abs(u - mirror) * 2.6) * (.6 + .22 * grain + .57 * wave);
+      vec3 light = tungsten * streak * (.38 * panes + .09 * exp(-abs(dx)));
+      light += mix(vec3(.16, .33, .5), morning, dawn) * (.19 * wave + .012);
+      light += morning * dawn * exp(-abs(dx) * .58) * (.15 + .025 * grain);
+      float edge = smoothstep(-28.9, -26., p.y) * (1. - smoothstep(-5.7, -4.1, p.y));
+      gl_FragColor = vec4(light, edge * (1. - smoothstep(4., 6., abs(p.x - 1.))));
+    }`);
+  road.rotation.x = -PI / 2;
+  road.position.set(1, .002, -16.5);
+
+  // Two uneven tracks catch the lamp as they gather and slip down the glass.
+  // Give each bead a dark refracting edge so it reads against the lit room.
+  const runoff = surface('West Street · light in the runoff', width, height, /* glsl */ `
+    vec2 runnel(vec2 p, float phase){
+      float dx = p.x - .011 * sin(p.y * 14.) - .004 * sin(34. * p.y);
+      float dy = p.y - (1.27 - 3.15 * phase);
+      float aa = min(.035, fwidth(p.x));
+      float bead = length(vec2(dx, dy * .59));
+      float rim = 1. - smoothstep(.004, .006 + aa, abs(bead - .014));
+      float trail = (1. - smoothstep(.001, .006 + aa, abs(dx)))
+                  * smoothstep(0., .04, dy) * (1. - smoothstep(.06, .65, dy));
+      float shine = smoothstep(-.008, .008, dx - dy * .4);
+      return vec2(shine, 1. - shine) * (.68 * rim + .27 * trail) * (.009 / (.009 + aa));
+    }
+    void main(){
+      vec2 p = world.xy - bay.xy;
+      float a = fract(seconds * .173 + .21);
+      float b = fract(seconds * .234 + .46);
+      // The beads reach the sill at phase .77. Spread their glints sideways
+      // along its wet front lip, still visible in the wide upward angle.
+      if(world.z > bay.z + .3){
+        float ripple = exp(-18. * abs(abs(p.x - .28) - (a - .77) * 2.)) * (1. - smoothstep(.78, 1., a))
+                     + exp(-18. * abs(abs(p.x - .63) - (b - .77) * 2.)) * (1. - smoothstep(.78, 1., b));
+        float line = smoothstep(.02, .94, st.y + .09 * sin(p.x * 47.));
+        float panes = smoothstep(.0, .13, abs(p.x)) * (1. - smoothstep(.6, .96, abs(p.x)));
+        vec3 wet = tungsten * panes * (.18 + .38 * ripple) + morning * dawn * .23;
+        gl_FragColor = vec4(wet * line, 0.);
+        return;
+      }
+      vec2 water = runnel(p - vec2(.28, 0.), a) + .67 * runnel(p - vec2(.63, 0.), b);
+      water *= 1. - dawn;
+      vec3 glint = (tungsten + vec3(.18,.32,.42)) * water.x;
+      glint += morning * dawn * .14 * smoothstep(-.7, 1.1, p.y + .47 * p.x);
+      gl_FragColor = vec4(glint, water.y);
+    }`);
+  runoff.material.blending = T.NormalBlending;
+  runoff.material.premultipliedAlpha = true;
+  runoff.position.set(x, y, z + glass + .003);
+  const lip = new T.Mesh(new T.PlaneGeometry(2.02, .119), runoff.material);
+  lip.name = 'West Street · wet sill';
+  lip.position.set(0, -height / 2 - .036, .405 - glass);
+  runoff.add(lip);
+  return { uniforms, road, runoff };
+}
+
 export function makeStreet(scene) {
   const group = new T.Group();
   group.name = 'West Street, a minute later';
@@ -73,7 +186,13 @@ export function makeStreet(scene) {
   const steel = new T.MeshStandardMaterial({ name: 'Cornice and stack', roughness: 0.42, metalness: 0.64 });
   const asphalt = new T.MeshStandardMaterial({ name: 'Wet cobble', roughness: 0.25, metalness: 0.44 });
   const { block, finish } = batches(group),
-    windows = [];
+    windows = [],
+    exitLamps = [];
+  const wet = wetStreet(group);
+  // Rake the mouldings from the east without turning the room back on.
+  const firstLight = new T.DirectionalLight(0xffb879, 0);
+  firstLight.position.set(9, 2, 4);
+  group.add(firstLight);
   let lightLastWindow;
   function glow(x, y, z, tint, scale, gain) {
     const o = new T.Sprite(
@@ -244,8 +363,10 @@ export function makeStreet(scene) {
       ],
       0.053
     );
-    glow(col - side * 0.243, 2.096, -4.08, 0xffc988, 0.946, 0.43);
-    block(bulbs, col - side * 0.204, 2.096, -4.02, 0.075, 0.466, 0.18, new T.Color(1.92, 1.15, 0.45));
+    const spill = glow(col - side * 0.243, 2.096, -4.08, 0xffc988, 0.946, 0.43);
+    const tint = new T.Color(1.92, 1.15, 0.45);
+    const id = block(bulbs, col - side * 0.204, 2.096, -4.02, 0.075, 0.466, 0.18, tint);
+    exitLamps.push({ id, spill, tint });
   }
   prism(1, 3.497, -4.11, 4.72, 0.128, 3.31, 0x364b4d);
   // The raised street behind the landing, with a break in the fence for
@@ -282,13 +403,13 @@ export function makeStreet(scene) {
   rain.setAttribute('position', new T.Float32BufferAttribute(coords, 3));
   rain.setAttribute('tail', new T.Float32BufferAttribute(tails, 1));
   const rainMat = new T.ShaderMaterial({
-    uniforms: { seconds: { value: 0 } },
+    uniforms: { seconds: wet.uniforms.seconds, dawn: wet.uniforms.dawn },
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
     vertexShader:
       'attribute float tail; uniform float seconds; varying float strength;void main(){vec3 p=position;float speed=7.5+3.*fract(p.z*31.739);float f=seconds*speed;float h=floor((position.y-f)/23.);p.y=position.y-f-h*23.+tail;p.x-=.168*(f+h*23.-tail);strength=.031+.061*fract(p.z*23.21);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-    fragmentShader: 'varying float strength;void main(){gl_FragColor=vec4(.41,.72,.91,strength);}'
+    fragmentShader: 'uniform float dawn; varying float strength;void main(){gl_FragColor=vec4(.41,.72,.91,strength*(1.-dawn));}'
   });
   const rainfall = new T.LineSegments(rain, rainMat);
   rainfall.frustumCulled = false;
@@ -298,23 +419,31 @@ export function makeStreet(scene) {
     glow,
     update(f) {
       const dim = f.complete ? ease(17.48, 20.03, f.time) : ease(9.15, 12.24, f.time);
+      const fade = f.complete ? ease(19.36, 19.88, f.time) : 0;
+      const dawn = f.complete && f.shot === 'dawn' ? ease(0.05, 0.93, f.progress) : 0;
+      wet.uniforms.seconds.value = f.reduced ? 0 : f.time;
+      wet.uniforms.dawn.value = dawn;
+      wet.road.visible = !f.board;
+      wet.runoff.visible = f.street;
+      firstLight.intensity = 2.1 * dawn;
+      // Only the two lamps flanking the exit are on the independent feed.
+      const power = f.intro || f.powered ? 1 : 1 - ease(0.72, 2.55, f.time);
+      for (const { id, spill, tint } of exitLamps) {
+        lightWindows.setColorAt(id, color.copy(off).lerp(tint, power));
+        spill.material.opacity = 0.43 * power;
+      }
       for (const lamp of windows) {
-        const fading = lamp.highlight
-          ? f.complete
-            ? ease(19.36, 19.88, f.time)
-            : 0
-          : ease(lamp.off, lamp.off + 0.13, dim);
+        const fading = lamp.highlight ? fade : ease(lamp.off, lamp.off + 0.13, dim);
         color.copy(lamp.color).lerp(off, fading);
-        if (lamp.highlight) lightLastWindow(color);
-        else lightWindows.setColorAt(lamp.id, color);
+        if (lamp.highlight) {
+          lightLastWindow(color);
+          wet.uniforms.tungsten.value.copy(lamp.color).multiplyScalar(1 - fade);
+        } else lightWindows.setColorAt(lamp.id, color);
       }
       lightWindows.instanceColor.needsUpdate = true;
-      last.material.opacity = f.complete
-        ? 0.54 * (1 - ease(19.36, 19.88, f.time))
-        : 0.1 + 0.39 * ease(10.75, 13.44, f.time);
+      last.material.opacity = f.complete ? 0.54 * (1 - fade) : 0.1 + 0.39 * ease(10.75, 13.44, f.time);
       streetwash.material.opacity = f.street ? 0 : 0.61;
-      rainMat.uniforms.seconds.value = f.reduced ? 0 : f.time;
-      rainfall.visible = !f.reduced;
+      rainfall.visible = !f.reduced && dawn < 1;
     }
   };
 }

@@ -36,12 +36,46 @@ test('all 39 formerly blind wall doors now have real, enclosed, supported space 
   assert.equal(count,39);
 });
 
+test('every suite has just its planned boundaries; even with every other door open there is no bypass',()=>{
+  for(const [level,count] of [[LEVELS[0],4],[LEVELS[1],15],[CRIMSON_ARCHIVE,24]]) {
+    const map=decodeLevel(level);
+    assert.equal(map.rooms.length,count);
+    function flood(closed) {
+      const seen=new Set([map.spawn]);
+      for(const t of seen) for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const n=map.get(t.col+dc,t.row+dr);
+        if(!n || n.kind==='#' || seen.has(n)) continue;
+        if(closed && sceneGateBlocks([closed],(t.x+n.x)/2,(t.z+n.z)/2,.28))continue;
+        seen.add(n);
+      }
+      return seen;
+    }
+    const reachable=flood(null);
+    for(const room of map.rooms){
+      const label=level.id+'/'+room.title[0];
+      const door=map.doorways.find(d=>d.id===room.id),outside=flood({...door,progress:0});
+      assert.ok(outside.has(map.get(...room.entrance)),label+' approach');
+      assert.ok(room.cells.length>=6,label+' not a stub');
+      for(const coords of room.cells){
+        const t=map.get(...coords);
+        assert.ok(reachable.has(t),label+' disconnected');
+        assert.ok(!outside.has(t),label+' walk-around');
+        for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const n=map.get(t.col+dc,t.row+dr);
+          assert.ok(n,label+' hole');
+          if(n.kind==='#'||n.room===room.id)continue;
+          assert.ok(map.doorways.some(d=>(d.id===room.id||d.id===room.child)&&Math.hypot((t.x+n.x)/2-d.x,(t.z+n.z)/2-d.z)<.01),label+' shared edge');
+        }
+      }
+    }
+  }
+});
+
 test('every formerly fake door can be opened, walked through for two metres and walked back', () => {
-  for (const level of authored) for (const anchor of WALL_PORTALS[level.id]) {
+  for (const level of [LEVELS[0], ...authored]) for (const {id} of decodeLevel(level).doorways) {
     const sim = new Simulation3D();
-    sim.load(1,false,level.crimson===true);
+    sim.load(level===LEVELS[0]?0:1,false,level.crimson===true);
     sim.mode='playing'; sim.ghosts=[]; sim.shield=999;
-    const id=`wall-${anchor.join('-')}`;
     const door=sim.sceneDoors.find(d=>d.id===id);
     assert.ok(door,id);
     // Isolated movement fixture; the route through this door itself is real

@@ -1,0 +1,76 @@
+/* 17:59 · The registration jaws close on the existing five-pixel pin.
+   Only visibility drives the mechanism; a new line of type isn't another stroke. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-quiet-print]) .first-person-mobile #stage #hud #reticle {
+    --ll-prompt-lock: ll-prompt-lock 188ms cubic-bezier(.26,.65,.3,1);
+  }
+  :root:not([data-quiet-print]) .first-person-mobile #stage #hud #notice {
+    --ll-prompt-punch: ll-prompt-punch 164ms ease-out;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 540px) and (pointer: fine) and (forced-colors: none) {
+  :root:not([data-mobile-play=true]) .first-person-mobile >
+  #stage:not([data-reel],.clerk-capture-active):not(:has(> :is(#shift-cinematic,#memory,#death):not([hidden]), > dialog[open])) >
+  #hud:not([hidden],.pursuit,[data-in-cab]):not(:has(> :is(#gaze-warning,#roof-tool):not([hidden]))) {
+    /* Keep the minute hand, wrapping, type case and anchor points. Fade ink
+       inside the padding, not over the last glyph of a long line. */
+    & #interaction:not([hidden]),
+    & #dialogue[hidden] + #notice:not([hidden]) {
+      mask-image: linear-gradient(90deg, transparent, #000 1.25em, #000 calc(100% - 1.25em), transparent);
+      background-image:
+        radial-gradient(ellipse at center, #101819bf 34%, #10181955 61%, transparent 74%),
+        linear-gradient(transparent, #06090bb3 .61em, #06090bb3 calc(100% - .61em), transparent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* One cut, reversed on the right. The inner bevel stops short of the
+       pin so the actual aim point never moves or gets covered. */
+    &:has(> .hud-bottom > #interaction:not([hidden])) > #reticle {
+      &::before, &::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        top: 50%;
+        width: clamp(11px, .72vw, 17px);
+        aspect-ratio: 11 / 19;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 19'%3E%3Cpath fill='%23e2b779' d='M10 .5L4 3 3.5 8 0 9.5 3.6 11 4 16 10 18.5 5.5 15 5.8 4Z'/%3E%3Cpath fill='%23f4e8d0' d='M4 3L10 .5 5.6 4 5 8ZM4 9.5L7 8 9.5 9.5 7 11Z'/%3E%3Cpath fill='%2394bdb4' d='M4 16L5 11 5.5 15 10 18.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+        filter: drop-shadow(0 1px 1px #101819) drop-shadow(0 0 2px #101819);
+        translate: 0 -50%;
+        animation: var(--ll-prompt-lock, none);
+      }
+      &::before { right: calc(100% + 3px); --ll-prompt-travel: -6px; }
+      &::after  { left: calc(100% + 3px); --ll-prompt-travel: 6px; scale: -1 1; }
+    }
+
+    /* A blind punch in the lower margin, not a success icon: notices can
+       also be warnings. Leave the live text still and immediately readable. */
+    & #dialogue[hidden] + #notice:not([hidden]) {
+      position: relative;
+      left: auto;
+      &::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        bottom: .09em;
+        left: 50%;
+        translate: -50% 0;
+        width: 3.9em;
+        height: .42em;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 8'%3E%3Cpath fill='%23e2b779' d='M0 4L30 3 32 4 30 5ZM74 4L44 3 42 4 44 5Z'/%3E%3Cpath fill='%23a23d2a' stroke='%23e2b779' d='M37 1L40 4 37 7 34 4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+        animation: var(--ll-prompt-punch, none);
+      }
+    }
+  }
+}
+
+@keyframes ll-prompt-lock {
+  from { translate: var(--ll-prompt-travel) -50%; opacity: .28; }
+  65%  { translate: calc(var(--ll-prompt-travel) / -6) -50%; opacity: 1; }
+  to   { translate: 0 -50%; }
+}
+@keyframes ll-prompt-punch {
+  from { transform: scaleX(.32); opacity: .25; }
+  72%  { transform: scale(1, .64); opacity: 1; }
+  to   { transform: scale(1); }
+}

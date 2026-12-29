@@ -118,7 +118,7 @@ def provenance(p):
         elif name=='fire-shutter':
             kind='保留上游 glTF、BIN 与贴图'; models.append(ROOT/'art/sourced/polyhaven-doors/rollershutter_door/source.gltf')
     elif name in FACILITIES:
-        models=[ART/'five-floor-facilities.blend']; tools=[ROOT/'scripts/blender/build-facilities-atlas.py'];url=None
+        models=[ART/'five-floor-atelier.blend']; tools=[ROOT/'scripts/blender/build-facilities-atlas.py'];url=None
     elif name in {'hooded-horror-woman','kuntilanak-merah'}:
         src=ROOT/'art/sourced'/name; models.append(src/(name+'-source.glb')); tools.append(src/'transcode.mjs'); references.append(src/'README.md')
         license='CC BY 4.0；署名与转码说明见本地来源'; kind='保留来源 GLB'; url=None
@@ -159,6 +159,7 @@ def bindings(p,paths,lines):
                 if var and not any(j!=i and re.search(r'\b'+var[1]+r'\b',s) for j,s in enumerate(ls,1)):
                     kind='url-declaration-only'
 
+            elif m.name=='creature.js' and 'loadCreatureModel(' in line and target.search(line):kind='creature-loader'
             elif m.name in dynamic and target.search(line):kind='named-plan' if 'plan.file ===' not in line else 'post-load'
             elif m.name=='plant-sets.js' and n in {'roof-plant','boiler-plant'} and "chapter + '-plant.glb'" in line:kind='chapter + -plant.glb'
             else:continue
@@ -176,6 +177,7 @@ FLOOR_PASS=[
  ('F4 办公层','持续可见','models.js:archiveCeiling/handoverBoard；visual.js:makeArrival/makeWall/makeStation/makeDoorRooms','悬挂线槽与交班板接入 service-equipment；模型墙/地使用原游戏材质，保留相位与室内装饰的独立挂点。部分入口吊牌、顶板/饰条仍由程序绘制。档案普通地板和灯具另有 archive-interior 条件替换。'),
  ('F3M 红档案','混合','visual.js:makeArchiveWing/makeCrimsonLatch/load；architecture-kit.js:mountKit；mourning-figure.js','沿用 office 基础几何；侧翼面板、总线、回风口、狗腿楼梯、框叶、门闩底座有 threshold 套件；闩柄/灯/铭牌仍独立。交互门和新增小室不能仅凭共用套件判定。与 F4 共享护士，独立动作/材质。'),
  ('R3 屋顶','持续可见或混合','visual.js:makeWall/makeFloor/makeStation/makeSkyline；environment-assets.js:condenserStand','屋面板与矮墙接入 floor-wall-profiles，冷凝器支架接入 service-equipment；入口床、冷凝器、灌溉头和苗箱有对应替身。远景建筑、街面、楼脚有条件替换，天空球/雨/月亮属效果。'),
+ ('锅炉夹层 · 最后的管道','程序建模及既有双手','duct-gallery.js:makeGallery；duct-spider.js:makeAranea；duct-scene.js:keeper；../duct-art.js:drawDuct','八组设备与风井独立建模。管中影有八条关节腿、阀门眼和联动口器。第一人称复用检修工双手及腕表，经典版绘制俯视像素场景。'),
  ('跨层乘梯','已接入与条件替身','lift-cab.js:LiftCab；lift-workshop.js:dressCab/dressLanding；visual.js:makeArrivalLift/makeDoor','passenger-lift-workshop 提供厢体、门叶、按钮帽和层门框叶，可替换原始盒形组；区别于出口折叠闸 service-lift.glb。屋顶头房使用独立 RoofHouse 模块；灯光、楼层显示、运动/按钮材质和井道条不等于轿厢几何；失败保留可操作替身。'),
  ('跨层通行门/小室','已接入与条件替身','visual.js:makeSceneDoors/makeDoorRooms；sourced-doors.js:mountWood/mountShutters','双面木门 registry-double-face 配合三张木纹贴图替代初始 JS 门叶，卷帘布用 CC0 GLB；门叶由现有铰点控制。SceneDoor-${id} 的框洞与 FurnishedDoorRoom 的搁架是不同装配路径，结合 facility-portal-casings、office-postal-bureau 等逐一核对；未替换或失败时仍走程序组。'),
  ('跨层角色与交互','条件替身','creature.js:createCreature/updateCreature；janitor-hands.js；mourning-figure.js','Late Worker 加载前的程序身体/头可见，成功后替换；护士使用独立加载路径，不应误记为普通工人或历史红裙替身。手、手表和屋顶扳手有 GLB；骨骼、姿态、LOD 选择仍需代码。'),
@@ -200,6 +202,8 @@ def historic_filter():
 
 def inventory():
     paths,lines=module_graph(); deny=historic_filter(); assets=[]
+    receipt=ROOT/'docs/evidence/atelier/models.json'
+    finished={(r['asset'],r['after']) for r in json.loads(receipt.read_text())} if receipt.is_file() else set()
     for p in sorted((SCENE/'assets').rglob('*.glb')):
         entry=glb(p); refs=bindings(p,paths,lines)
         nodes=entry['nodes']
@@ -209,6 +213,8 @@ def inventory():
         status='已接入（静态条件路径）' if any(r['kind'] not in ('post-load','url-declaration-only') for r in refs) else '历史未接入' if p.stem in HISTORICAL else '已替换；保留旧件/源' if p.stem in BUILD_INPUTS else '接线待核'
         entry.update(provenance=provenance(p),references=refs,bindingStatus=status,visualStatus='待验',
                      packageRule='历史排除' if p.relative_to(SCENE).as_posix() in deny else '按当前规则收集')
+        if p.relative_to(SCENE).as_posix() not in deny and (p.relative_to(SCENE).as_posix(),entry['sha256']) in finished:
+            entry['provenance']['surfaceFinish']='scripts/blender/atelier_finish.py'
         assets.append(entry)
     sources=[glb(p) for p in sorted((ROOT/'art').rglob('*.glb'))]
     missing=[]
@@ -228,6 +234,9 @@ def link(s,short=None):return f'[{short or Path(s).name}](../{s})'
 
 def markdown(data):
     rows=['# 3D 模型资产索引','','[节点、网格、SHA-256 与逐行引用（JSON）](model-pass-inventory.json) · '+link('scripts/model-pass-inventory.py','离线生成器'),'',data['scope'],'',data['measurement'],'',data['references'],'','## 运行目录','','| GLB | 网格 / 三角 | 几何来源（源码或授权） | 游戏模块 | 接线 / 收集规则 |','|---|---:|---|---|---|']
+    finished=sum('surfaceFinish' in a['provenance'] for a in data['runtimeAssets'])
+    if finished:
+        rows[9:9]=[f"其中 {finished} 件的文件哈希与[表面精修记录](evidence/atelier/models.json)吻合；{link('scripts/blender/atelier_finish.py','Blender 处理脚本')}。仅统计匹配项，不改变原作者署名。",'']
     for a in data['runtimeAssets']:
         p=a['provenance']; local=p['localGeometry'] or p['tools']; src=', '.join(map(link,local))
         if p['upstream']:src+=(('; ' if src else '')+f"[CC0 来源]({p['upstream']})")

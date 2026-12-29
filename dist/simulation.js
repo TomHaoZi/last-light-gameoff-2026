@@ -1,3 +1,4 @@
+import {ductSave,ductSnapshot,newDuct,stepDuct} from './3d/duct-run.js';
 import {needsAnnex,restoreAnnex,enterAnnex,stepAnnex,annexSnapshot} from './backrooms.js';
 import {level,worldWidth,exitX,createPlayer,stepPlayer,intersects,updateMovingPlatforms} from './core.js';
 import {FLOOR_ITEMS,FLOOR_HAZARDS,FLOOR_GHOSTS,CHECKPOINTS,EVIDENCE,inspectionAlcove} from './level-data.js';
@@ -14,13 +15,14 @@ export const FIXED_DT=1/120;
 export class Simulation{
  constructor(progress=freshSave()){
   this.progress=progress;this.expanded=progress.worldRevision===2;this.sector=progress.sector||0;this.floor=progress.floor;this.lang=progress.lang;this.mode='menu';this.time=0;this.deaths=0;this.shifts=0;this.log=[];this.pending=[];
-  this.short='';this.shortZh='';this.message='';this.messageTimer=0;this.muted=false;this.soundFlash=0;this.reducedEffects=progress.settings.reducedEffects;this.loadFloor(this.floor,true);if(progress.finished)this.ending=progress.ending||'normal';
+  this.short='';this.shortZh='';this.message='';this.messageTimer=0;this.muted=false;this.soundFlash=0;this.reducedEffects=progress.settings.reducedEffects;const returning=progress.duct;this.loadFloor(this.floor,true);if(returning&&!progress.finished)this.enterDuct(false,returning);if(progress.finished)this.ending=progress.ending||'normal';
   if(progress.resumeMode==='between')this.mode='between';
   else if(progress.finished&&progress.resumeMode!=='revisit')this.mode='won';
  }
  emit(type,data={}){const e={tick:Math.round(this.time/FIXED_DT),type,...data};this.pending.push(e);this.log.push(e);if(this.log.length>100)this.log.shift();}
  drain(){return this.pending.splice(0);}
  loadFloor(floor,restore=false){
+  this.duct=null;delete this.progress.duct;
   this.backrooms=null;
   if(this.expanded){this.loadSector(floor,restore?this.progress.sector:0,restore);return;}
   this.officeGaze=clearOfficeGaze();
@@ -36,6 +38,7 @@ export class Simulation{
   if(restore)restoreAnnex(this);
  }
  loadSector(floor,sector,restore=false,atExit=false){
+  this.duct=null;delete this.progress.duct;
   this.backrooms=null;
   this.officeGaze=clearOfficeGaze();
   this.officeGuide=floor===1&&sector===0?{x:102,y:213}:null;
@@ -94,14 +97,41 @@ export class Simulation{
   if(this.expanded){if(p.x>this.exitX-30&&p.grounded&&Math.abs(p.y-this.exitY)<12){if(this.station.done)this.beginTransfer();else this.emit('need-work');}return;}
   if(p.x>this.exitX-40&&p.grounded){if(this.items.every(i=>i.got)){this.door.phase='opening';this.door.progress=0;p.anim='door';p.lifeState='entering';this.emit('clear-input');this.emit('sound',{name:'doorOpen'});}else this.emit('need');}
  }
+ enterDuct(practice=false,saved=null){
+  this.duct=newDuct(saved,this.night,practice);
+  this.player.lifeState='alive';
+  this.night=this.duct.night;
+  this.pursuit=null;this.scene=null;this.completionTimer=this.transition=0;
+  this.emit('clear-input');this.emit('duct-enter');
+  if(!practice){this.progress.duct=ductSave(this.duct);if(!saved)this.emit('save');}
+ }
+ beginEnding(){
+  this.duct=null;delete this.progress.duct;
+  this.ending=this.progress.evidence.length===6&&this.events.includes('record-corrected')&&this.events.includes('emergency-light')?'complete':'normal';
+  beginScene(this,`ending-${this.ending}`,'ending');
+ }
+ runDuct(input,dt){
+  const d=this.duct;
+  const result=stepDuct(d,input,dt,this.difficulty);
+  if(this.night!==d.night){this.shifts++;this.night=d.night;this.emit('duct-phase');}
+  if(result==='clear'){
+   this.emit('clear-input');
+   if(d.practice){this.mode='paused';this.emit('duct-practiced');}
+   else{if(!this.events.includes('duct-sealed'))this.events.push('duct-sealed');this.beginEnding();this.emit('save');}
+   return;
+  }
+  if(result==='death')this.deaths++;
+  if(!d.practice&&result){this.progress.duct=ductSave(d);this.emit('save');}
+ }
  step(input={},dt=FIXED_DT){
   if(this.mode!=='playing')return;
   this.time+=dt;for(const key of ['flash','redFlash','soundFlash','messageTimer','shiftFx','shiftRejected','shiftCooldown','revive','noiseTime','lampCooldown'])this[key]=Math.max(0,this[key]-dt*(key==='redFlash'?3:key==='flash'?4:1));
   this.phaseMix+=(Number(this.night)-this.phaseMix)*Math.min(1,dt*20);
+  if(this.duct)return this.runDuct(input,dt);
   if(this.backrooms){stepAnnex(this,input,dt);return;}
   if(this.scene){const scene=this.scene;if(updateScene(this,input,dt))this.finishScene(scene);return;}
   if(this.completionTimer>0){this.completionTimer-=dt;this.transition=1-this.completionTimer/.65;if(this.completionTimer<=0){this.transition=0;if(needsAnnex(this)&&(!this.expanded||this.door.target==='next')){enterAnnex(this);return;}if(this.expanded&&['next','back'].includes(this.door.target)){const back=this.door.target==='back';this.loadSector(this.floor,this.sector+(back?-1:1),false,back);this.emit('sector');this.emit('save');return;}
-   if(this.expanded&&this.floor===2){this.ending=this.progress.evidence.length===6&&this.events.includes('record-corrected')&&this.events.includes('emergency-light')?'complete':'normal';beginScene(this,`ending-${this.ending}`,'ending');return;}
+   if(this.expanded&&this.floor===2){if(this.progress.finished||this.events.includes('duct-sealed'))this.beginEnding();else this.enterDuct();return;}
    if(this.floor===2){this.mode='won';this.ending=this.progress.evidence.length===6&&this.events.includes('record-corrected')&&this.events.includes('emergency-light')?'complete':'normal';this.progress.finished=true;this.emit('ending',{ending:this.ending});}else{this.mode='between';if(!this.events.includes(`chapter-${this.floor}-complete`))this.events.push(`chapter-${this.floor}-complete`);this.emit('between');}this.emit('save');}return;}
   if(this.door.phase!=='closed'){this.updateLift(dt);return;}
   if(this.interaction){this.interaction.time+=dt;if(this.interaction.time>=.55){const {item,index}=this.interaction;item.got=true;this.player.anim='idle';this.player.lifeState='alive';this.interaction=null;const eventId=`task-${this.floor}-${index}`;if(!this.events.includes(eventId))this.events.push(eventId);if(this.floor===1&&index===1&&!this.events.includes('record-corrected'))this.events.push('record-corrected');this.noiseTime=.8;this.noiseLevel=1;this.emit('task',{index});this.emit('save');}return;}
@@ -171,5 +201,5 @@ export class Simulation{
   this.emit('checkpoint',{id:nearest.id});this.emit('save');
  }
  updateLift(dt){const d=this.door;d.progress+=dt;if(d.phase==='opening'&&d.progress>=.4){d.phase='entering';d.progress=0;}else if(d.phase==='entering'){this.player.x+=((this.door.target==='back'?8:this.exitX)+7-this.player.x)*Math.min(1,dt*7);if(d.progress>=.45){d.phase='closing';d.progress=0;this.emit('sound',{name:'door'});}}else if(d.phase==='closing'&&d.progress>=.4){d.phase='done';this.completionTimer=.65;}}
- snapshot(){return {time:this.time,officeGaze:this.backrooms?clearOfficeGaze():{...this.officeGaze},backrooms:annexSnapshot(this),worldRevision:this.expanded?2:1,sector:this.sector,world:{width:this.worldWidth,height:this.worldHeight||270},station:this.station?{...this.station}:null,mechanisms:this.progress.mechanisms?.slice(),scene:this.scene?{...this.scene,text:sceneText(this)}:null,pursuit:this.pursuit?{...this.pursuit}:null,floor:this.floor,phase:this.night?'night':'day',mode:this.mode,player:{...this.player},items:this.items.map(i=>({...i})),ghosts:this.ghosts.map(g=>({id:g.id,kind:g.kind,state:g.state,x:g.xNow,y:g.yNow,phase:g.phase,spawned:g.spawned,facing:g.facing,stateTime:g.stateTime,pathIndex:g.pathIndex,cooldown:g.cooldown,gaze:g.gaze||0,lockTime:g.lockTime||0,looking:!!g.looking,charging:!!g.charging,target:g.target?{...g.target}:null,collisionShape:{...g.collisionShape}})),doors:this.doors.map(d=>({...d})),lift:{...this.door},camera:{x:this.camera,y:this.cameraY},checkpoint:this.checkpointId,room:this.room,evidence:this.progress.evidence.slice(),events:this.events.slice(),deaths:this.deaths,shifts:this.shifts,death:this.death?{...this.death}:null,ending:this.ending,log:this.log.slice(-20)};}
+ snapshot(){return {duct:ductSnapshot(this.duct),time:this.time,officeGaze:this.backrooms?clearOfficeGaze():{...this.officeGaze},backrooms:annexSnapshot(this),worldRevision:this.expanded?2:1,sector:this.sector,world:{width:this.worldWidth,height:this.worldHeight||270},station:this.station?{...this.station}:null,mechanisms:this.progress.mechanisms?.slice(),scene:this.scene?{...this.scene,text:sceneText(this)}:null,pursuit:this.pursuit?{...this.pursuit}:null,floor:this.floor,phase:this.night?'night':'day',mode:this.mode,player:{...this.player},items:this.items.map(i=>({...i})),ghosts:this.ghosts.map(g=>({id:g.id,kind:g.kind,state:g.state,x:g.xNow,y:g.yNow,phase:g.phase,spawned:g.spawned,facing:g.facing,stateTime:g.stateTime,pathIndex:g.pathIndex,cooldown:g.cooldown,gaze:g.gaze||0,lockTime:g.lockTime||0,looking:!!g.looking,charging:!!g.charging,target:g.target?{...g.target}:null,collisionShape:{...g.collisionShape}})),doors:this.doors.map(d=>({...d})),lift:{...this.door},camera:{x:this.camera,y:this.cameraY},checkpoint:this.checkpointId,room:this.room,evidence:this.progress.evidence.slice(),events:this.events.slice(),deaths:this.deaths,shifts:this.shifts,death:this.death?{...this.death}:null,ending:this.ending,log:this.log.slice(-20)};}
 }

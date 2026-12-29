@@ -5,6 +5,10 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { waitForRenderIdle } from './render-idle.js';
 import { annexDoorways } from './annex-doorways.js';
 import { mountServiceEquipment } from './service-equipment.js';
+import { TURN_GUIDES } from './backrooms-track.js';
+import { transferSpace } from './transfer-space.js';
+import { mountTransferSecrets } from './transfer-secrets.js';
+import { FOLDS } from './transfer-fold.js';
 import { mountTransferGallery } from './transfer-gallery.js';
 import { makeOfficeProgramWarmup } from './office-phase-programs.js';
 
@@ -326,7 +330,12 @@ export function planAnnexSet(track) {
     const bay = THREE.MathUtils.clamp(Math.floor((near - sign.z) / 4.8), 0, bays - 1);
     sign.ceilingY = roomHeight[roomAt(startZ - near + (bay + .5) * 4.8)];
   }
-  return { placements, lights, signs, contacts };
+  // Sample the built bay, not just the nominal section: turns can cross a ceiling step.
+  function ceilingAt(d) {
+    const bay=Math.floor((d+near-startZ)/4.8);
+    return roomHeight[roomAt(startZ-near+(bay+.5)*4.8)];
+  }
+  return { placements, lights, signs, contacts, ceilingAt };
 }
 
 const approx = {
@@ -580,7 +589,8 @@ function driftingFibres(visual, lights, track) {
   });
   const warm = new THREE.Color('#ffe3a6'),
     cold = new THREE.Color('#b9d9d8');
-  return function update(state) {
+  const fibre=new THREE.Vector3();
+  return function update(state,space) {
     dust.visible = !(state.reduceMotion || state.reducedMotion || state.reducedEffects);
     if (!dust.visible) return;
     material.uniforms.tint.value.copy(state.night ? cold : warm);
@@ -591,14 +601,15 @@ function driftingFibres(visual, lights, track) {
         band = i % 3,
         z = (i0 + band - 1) * 12 + ((s * 0.754877666) % 1) * 12;
       const x = track.centerX + (((s * 0.61803399) % 1) - 0.5) * 6.9 + Math.sin(t * 0.63 + s) * 0.12;
-      const y = 0.2 + ((s * 0.37 + t * 0.026 + Math.sin(t * 0.72 + s) * 0.014) % 2.85);
+      // Height is local to this section of the helix. Fibres accelerate down
+      // from the local ceiling into the deck, even when the deck is overhead.
+      const age=(s*.37+t*(.36+(s%5)*.019))%1;
+      const y=3.04-3.01*age*age;
       const fixture = nearest[Math.min(nearest.length - 1, Math.max(0, Math.round((z - minZ) * 2)))];
       const dx = x - fixture.x,
         dz = z - fixture.z;
       const light = Math.max(0, 1 - (dx * dx + dz * dz) / 27);
-      coords[i * 3] = x;
-      coords[i * 3 + 1] = y;
-      coords[i * 3 + 2] = z;
+      space.place(fibre.set(x,y,z)).toArray(coords,i*3);
       alpha[i] = 0.075 + 0.45 * light;
     }
     geometry.attributes.position.needsUpdate = true;
@@ -665,6 +676,89 @@ async function prepareRecess(visual, batches, mounted) {
 export function mountBackroomsSet(visual, track) {
   const plan = planAnnexSet(track),
     fallback = previewKits();
+  const space=transferSpace(track),secrets=mountTransferSecrets(visual,track);
+  const m=visual.materials,b=visual.batches.neutral;
+  // Guard cheeks and hand rails are built from the actual collision intervals.
+  let previousGuide;
+  for(const guide of TURN_GUIDES){
+    const {left,right,side,at,length,height}=guide;
+    const x=track.centerX+(left+right)/2,z=track.startZ-at-length/2;
+    const inner=track.centerX+(side>0?right:left);
+    b.box(m.dark,x,height/2,z,right-left,height,length);
+    b.box(m.brass,x,height-.1,z,right-left+.01,.09,length+.01);
+    b.box(m.steel,inner-side*.055,height*.5,z,.11,height,.54);
+    for(const y of [.18,1.07])b.box(m.dayLine,inner-side*.04,y,z,.117,.043,.44);
+
+    // Fit the service cover to just the exposed riser facing approaching players.
+    const covered=previousGuide?.index===guide.index ? previousGuide.right-previousGuide.left : 0;
+    previousGuide=guide;
+    const reveal=right-left-covered,face=z+length/2;
+    const panelX=inner-side*reveal/2,w=reveal-.066;
+    if(w>.13){
+      b.box(m.steel,panelX,.66,face+.008,w,.86,.02);
+      b.box(m.dark,panelX,.69,face+.02,w*.74,.39,.012);
+      for(let row=-2;row<=2;row++){
+        b.box(m.edgeMetal,panelX,.69+row*.071,face+.032,w*.68,.032,.024);
+      }
+      for(const edge of [-1,1])for(const y of [.29,1.03]){
+        b.box(m.brass,panelX+edge*(w/2-.033),y,face+.023,.033,.033,.014);
+      }
+      // Short and long inspection dashes sit below the grille, not on the deck.
+      for(let tick=0;tick<3;tick++){
+        const h=tick===0?.082:.046;
+        b.box(m.brass,panelX+side*(.28*w-tick*.041),.38+h/2,face+.021,.021,h,.01);
+      }
+    }
+    // A split hinge pin on the aisle side, between the two reflective strips.
+    const pinX=inner+side*.012,pinZ=z+.188;
+    b.box(m.dark,pinX,.63,pinZ,.03,.66,.045);
+    for(const y of [.39,.63,.87]){
+      b.box(m.edgeMetal,inner+side*.009,y,pinZ-.049,.024,.109,.158);
+      b.box(m.brass,pinX,y,pinZ,.052,.128,.064);
+    }
+  }
+  // A row of chevrons is visible before each turn even when the bridge is off.
+  // The arrows live high on both walls, never on a missing phase surface.
+  for(const {centre,side,index} of FOLDS){
+    for(let i=0;i<8;i++){
+      const d=centre*track.length-15+i*2.2,z=track.startZ-d;
+      const wall=track.centerX-side*(track.width*.5-.19);
+      b.box(m.edgeMetal,wall,2.4,z,.09,.54,.76);
+      for(let j=0;j<5;j++)for(const sign of [-1,1]){
+        b.box(index%2?m.nightLine:m.dayLine,wall+side*.062,2.4+sign*j*.041,z-.14+j*.064,.047,.051,.093);
+      }
+    }
+  }
+  // Paired survey lights run around the entire cross-section. Their lower
+  // edges mark the rotation of gravity without drawing across a missing deck.
+  for(const {centre} of FOLDS){
+    for(let i=-25;i<=25;i++){
+      const d=centre*track.length+i*.62,z=track.startZ-d;
+      const h=plan.ceilingAt(d);
+      for(const side of [-1,1]){
+        const x=track.centerX+side*3.37;
+        b.box(m.steel,x,h-.23,z,.089,.092,.623);
+        b.box(side>0?m.dayLine:m.nightLine,x-side*.05,h-.275,z,.038,.036,.592);
+        if(i%5===0){
+          b.box(m.edgeMetal,x,1.11,z,.085,1.69,.083);
+          b.box(m.lamp,x-side*.052,.55,z,.04,.53,.054);
+          b.box(m.brass,x-side*.38,h-.25,z,.82,.105,.095);
+        }
+      }
+    }
+  }
+  // Maintenance recesses are not doors. Guard the same spans as the bronze
+  // sills, leaving the actual side rooms and every jump/bridge gap untouched.
+  for(const {name,matrix} of plan.placements){
+    if(name!=='recessbar')continue;
+    const e=matrix.elements,x=e[12],z=e[14],length=2.4*Math.abs(e[10]);
+    const b=visual.batches.neutral,m=visual.materials;
+    for(const y of [.49,1.07])b.box(m.brass,x,y,z,.063,.062,length);
+    for(const u of [-.46,0,.46]){
+      b.box(m.steel,x,.55,z+length*u,.052,1.1,.052);
+      b.box(m.dark,x,.063,z+length*u,.104,.126,.104);
+    }
+  }
   const secondary = [
     ['recessbin','annex-recess-bin','Poly Haven rusted metal can',[.855,.906,.556]],
     ['recessextinguisher','annex-recess-extinguisher','Poly Haven wall fire extinguisher',[.280,.659,.367]]
@@ -738,15 +832,18 @@ export function mountBackroomsSet(visual, track) {
     return true;
   });
   return {
+    space,
     ready: Promise.all([ready, portalsReady, signHardwareReady, gallery.ready]).then(([mounted]) => mounted),
     update(state, dt) {
+      secrets.update(state,state.reduceMotion);
       meshes.update(state.z, state.door, state.reduceMotion ? 0 : dt, state.night);
       for (const instances of decor) instances.update(state.z);
-      animateDust(state);
+      animateDust(state,space);
       gallery.update(state,dt);
     },
     dispose() {
       active = false;
+      secrets.dispose();space.dispose();
       gallery.dispose();
       meshes.clear();
       for (const instances of decor) instances.clear();

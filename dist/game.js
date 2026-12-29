@@ -1,3 +1,7 @@
+import {ductSound} from './3d/duct-audio.js';
+import {mountDuctHud,ductInstructions} from './3d/duct-hud.js';
+import {drawDuct} from './duct-art.js';
+import { mountCarbon } from './3d/carbon-copy.js';
 import { installTimeOffice } from './3d/time-office.js';
 import {annexScore,replayAnnex,cancelAnnexReplay} from './backrooms.js';
 import {Art} from './art.js';
@@ -10,6 +14,8 @@ import {MOUSE_RIGHT,bindRightMouse,createPlayerSettings} from './player-settings
 import {mountPlayerSettings} from './settings-panel.js';
 import {isMobilePlay} from './mobile-play.js';
 const $=id=>document.getElementById(id),canvas=$('game'),art=new Art(canvas),sound=new Sound();
+const ductHud=mountDuctHud(canvas.parentNode,true);
+let campaign=null;
 let storage;try{storage=window.localStorage;}catch{}
 let loaded=storage?await openSave(storage):{data:freshSave(),warnings:['storage-unavailable'],readOnly:true};
 const preferences=createPlayerSettings('2d',storage);
@@ -35,6 +41,7 @@ function storageNotice(issue=loaded.issue){
  }else notify(state.lang==='zh'?'当前无法保存进度，原存档已保留。可在页面底部重开并备份原档。':'Progress cannot be saved. Your existing save is safe. Restart shift below to back it up and begin again.',6);
 }
 function persist(){
+ if(campaign)return;
  const data=state.persist(),session=loaded;
  if(session.readOnly)return;
  commitSave(storage,data,session).then(issue=>{
@@ -42,7 +49,7 @@ function persist(){
  });
 }
 async function reconcileSave(){
- if(!storage||state.mode==='playing')return false;
+ if(campaign||!storage||state.mode==='playing')return false;
  const session=loaded;
  await session.pending;
  const latest=await openSave(storage,{migrate:false});
@@ -86,6 +93,10 @@ function labels(){
  $('pause-button').disabled=state.mode!=='playing'&&state.mode!=='paused';
  $('sound').textContent=zh?(sound.muted?'声音关':'声音开'):(sound.muted?'SOUND OFF':'SOUND ON');
  $('sound').setAttribute('aria-pressed',String(sound.muted));
+ if(state.duct){
+  $('floor-label').textContent=zh?'夹层 / 最后的管道':'M / THE LAST DUCT';
+  $('aside-copy').textContent=ductInstructions(zh);
+ }
 }
 function controlLabels(){
  const t=text(),zh=state.lang==='zh';
@@ -94,6 +105,10 @@ function controlLabels(){
  state.controlKeys=useTouchCue()?{right:'→',jump:'↑',shift:'◐',interact:'↵'}:{right:canvasHint('right'),jump:canvasHint('jump'),shift:canvasHint('shift'),interact:canvasHint('interact')};
  $('language').textContent=zh?'EN':'中文';
  $('play-3d').textContent=zh?'玩 3D 版':'Play 3D';
+ $('leave-duct').textContent=zh?'返回主线':'Return to campaign';
+ $('leave-duct').hidden=!campaign;
+ $('play-3d').hidden=!!campaign;
+ $('restart').disabled=!!campaign;
  $('chapters').textContent=zh?'章节回访':'Chapters';
  $('visit-dialog').querySelector('h2').textContent=zh?'章节回访':'Revisit a chapter';
  $('journal-title').textContent=zh?'交班日志':'Shift journal';
@@ -117,7 +132,7 @@ function controlLabels(){
  $('master-caption').textContent=zh?'总音量':'Master volume';
  $('music-caption').textContent=zh?'音乐':'Music';
  $('sfx-caption').textContent=zh?'音效':'Sound effects';
- $('flash-caption').textContent=zh?'减弱闪光':'Reduce flashes';
+ $('flash-caption').textContent=zh?'减弱闪光和空间扭曲':'Reduce flashes & distortion';
  $('journal').textContent=zh?`交班日志 [${hint('journal')}]`:`Journal [${hint('journal')}]`;
  $('sound').setAttribute('aria-label',zh?`静音 [${hint('mute')}]`:`Mute audio [${hint('mute')}]`);
  settingsPanel.update(state.lang);
@@ -126,11 +141,21 @@ function controlLabels(){
 function card(title,body,button,hint=''){ $('overlay').dataset.mode=state.mode;$('overlay').classList.remove('hidden');$('card-title').innerHTML=title;$('card-copy').innerHTML=body;$('start').textContent=button;$('start-hint').textContent=hint;}
 function showCard(){
  const t=text(), zh=state.lang==='zh';
+ if(state.duct&&state.mode==='paused'){
+  const clear=state.duct.mode==='clear';
+  card(clear?(zh?'风门已关闭':'Duct sealed'):(zh?'最后的管道':'The Last Duct'),
+    clear?(zh?'通过了全部八道岔口。主线存档未变。':'All eight junctions cleared. Your campaign is unchanged.'):ductInstructions(zh),
+    clear?(zh?'再跑一次':'Run again'):t.resume);
+  return;
+ }
  const launch=state.progress.checkpointId?(zh?'继续 2D 版':'Continue 2D'):(zh?'玩 2D 版':'Play 2D');
- if(state.mode==='menu')card(t.introTitle,t.introCopy,launch,(state.lang==='zh'?'含闪光、血腥和恐怖画面':'Flashing lights, blood and horror')+' · '+instruction(t.hint));else if(state.mode==='paused')card(t.pause,t.pauseCopy,t.resume);else if(state.mode==='between')card(t.floors[state.floor],t.between,t.next);else if(state.mode==='won')card(state.ending==='complete'?t.completeTitle:t.normalTitle,state.ending==='complete'?t.completeCopy:t.normalCopy,t.replay);}
+ if(state.mode==='menu')card(t.introTitle,t.introCopy,launch,(state.lang==='zh'?'含闪光、血腥、恐怖画面和空间扭曲':'Flashing lights, blood, horror and distortion')+' · '+instruction(t.hint));else if(state.mode==='paused')card(t.pause,t.pauseCopy,t.resume);else if(state.mode==='between')card(t.floors[state.floor],t.between,t.next);else if(state.mode==='won')card(state.ending==='complete'?t.completeTitle:t.normalTitle,state.ending==='complete'?t.completeCopy:t.normalCopy,t.replay);}
 function drain(){for(const event of state.drain()){
  if(event.type==='sound'){if(event.position!=null)sound.effectAt(event.name,event.position,state.player.x,event.amount??1,event.surface??'concrete');else sound.effect(event.name,event.amount??1,event.surface??'concrete');}
  else if(event.type==='save')persist();
+ else if(event.type==='duct-enter'){sound.stopOfficeVoice();clearInput();syncPhase();}
+ else if(event.type==='duct-phase')syncPhase();
+ else if(event.type==='duct-practiced'){clearInput();showCard();}
  else if(event.type==='annex-entry'||event.type==='annex-escape'){sound.stopOfficeVoice?.();syncPhase();notify(event.type==='annex-entry'?text().annexEntry:text().annexEscape,9);}
  else if(event.type==='clear-input')clearInput();
  else if(event.type==='shift'){syncPhase();sound.effect('shift');}
@@ -176,12 +201,14 @@ let focusGeneration=0;
 async function activate(){
  if(starting)return;starting=true;
  const focusAtStart=focusGeneration;
- const audioReady=sound.start().then(()=>true,()=>false);
+ // An embedded browser can leave AudioContext.resume() pending until
+ // the next trusted gesture. The simulation must never wait for that gate.
+ void sound.start().catch(()=>notify(state.lang==='zh'?'音频暂不可用，仍可继续游戏。':'Audio unavailable; play can continue.',3));
  try{
   const updated=await reconcileSave();
-  if(!await audioReady)notify(state.lang==='zh'?'音频暂不可用，仍可继续游戏。':'Audio unavailable; play can continue.',3);
   if(focusGeneration!==focusAtStart||document.hidden||document.querySelector('dialog[open]'))return;
   if(state.mode==='won'){showVisits();return;}
+  if(campaign&&state.duct?.mode==='clear')state.enterDuct(true);
   const from=state.mode;
   if(from==='paused')state.resume();else state.start();
   clearInput();
@@ -203,6 +230,11 @@ async function activate(){
  }finally{starting=false;}
 }
 function pause(){clearInput();if(state.pause()){sound.pauseOfficeVoice();accumulator=0;persist();labels();showCard();}}
+function unlockAudio(){
+ if(sound.ctx?.state==='suspended'&&state.mode==='playing'&&document.hasFocus())void sound.ctx.resume().catch(()=>{});
+}
+window.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});
+window.addEventListener('keydown',unlockAudio,true);
 function toggleMute(){sound.mute();state.muted=sound.muted;state.soundFlash=1;labels();}
 function togglePause(){if(state.mode==='paused')activate();else pause();}
 function openSettings(){pause();if(!settingsDialog.open)settingsDialog.showModal();}
@@ -261,10 +293,36 @@ function journal() {
   }
   if (state.floor >= 1) append(instruction(t.mourningHelp));
   if (!list.childNodes.length) list.textContent = t.noEntries;
+  mountCarbon(list, {lang: state.lang, evidence, powered: events.includes('emergency-light'),
+    corrected: events.includes('record-corrected') || evidence.includes('handover'),
+    complete: state.progress.finished && state.ending === 'complete'});
   $('journal-dialog').showModal();
 }
 $('journal').onclick=journal;$('journal-close').onclick=()=>{$('journal-dialog').close();};
+function restoreCampaign(){
+ if(!campaign)return;
+ clearInput();
+ const lang=state.lang;
+ state=campaign;campaign=null;
+ state.lang=lang;state.difficulty=preferences.difficulty;
+ accumulator=0;lastTime=null;
+ sound.menu=state.mode!=='playing';sound.setFloor(state.floor);sound.setPhase(state.night);
+ syncAudioSettings();controlLabels();showCard();
+}
+$('leave-duct').onclick=()=>{restoreCampaign();$('start').focus({preventScroll:true});};
+function practiceDuct(){
+ if(starting)return;
+ const data=freshSave();
+ data.lang=state.lang;data.floor=2;data.sector=5;
+ data.settings={...state.progress.settings};
+ campaign??=state;
+ sound.stopOfficeVoice();clearInput();
+ state=new Simulation(data);state.difficulty=preferences.difficulty;
+ state.enterDuct(true);accumulator=0;lastTime=null;
+ $('visit-dialog').close();controlLabels();activate();
+}
 function visitSection(floor,sector,annex=false){
+ restoreCampaign();
  sound.stopOfficeVoice?.();
  cancelAnnexReplay(state);
  if(sector==null)state.loadFloor(floor);else state.loadSector(floor,sector);
@@ -301,6 +359,11 @@ async function showVisits(){
  }
  const pastAnnex=state.floor===2||state.expanded&&(state.floor===1&&state.sector>2||state.progress.visitedSectors.includes('1/pantry'));
  if(pastAnnex||state.progress.finished||state.events.includes('backrooms-escaped')||state.events.includes('chapter-1-complete'))add(state.lang==='zh'?'↳ 后室 · 档案附楼':'↳ The Backrooms · Records Annex',1,state.expanded?2:undefined,true);
+ const duct=document.createElement('button');
+ duct.dataset.chapterId='duct';
+ duct.textContent=state.lang==='zh'?'↳ 最后的管道 · 独立练习':'↳ The Last Duct · Practice';
+ duct.onclick=practiceDuct;
+ list.append(duct);
  $('visit-dialog').showModal();
  list.querySelector('button')?.focus();
 }
@@ -396,13 +459,19 @@ function frame(timestamp){const elapsed=lastTime==null?0:Math.min(.1,(timestamp-
  }
  if(state.officeGuide)state.officeGuide.playing=state.mode==='playing'&&!state.backrooms&&Boolean(sound.isMourningPlaying?.('guide'));
  sound.setChase?.(annexScore(state));
+ ductHud(state,state.lang,canvasHint,useTouchCue());
+ sound.inDuct=!!state.duct;
+ ductSound(sound,sound.focus&&state.mode==='playing'?state.duct:null);
  state.voiceCaption=state.mode==='playing' ? sound.voiceCaption?.(state.lang) : '';
  sound.followScene?.(state.scene,state.mode==='playing');
- sound.setNarrative?.({sector:state.sector||0,scene:state.scene?.id||'',pursuit:!!state.pursuit?.active,resolution:state.scene?.id==='ending-complete'||state.mode==='won'&&state.ending==='complete'});sound.setTension(state.pursuit?.active||state.ghosts.some(g=>g.state==='chase')?1:state.backrooms?0:state.officeGaze.amount);art.render(state,elapsed,state.mode==='menu'||$('visit-dialog').open);requestAnimationFrame(frame);
+ sound.setNarrative?.({sector:state.sector||0,scene:state.scene?.id||'',pursuit:!!state.pursuit?.active,resolution:state.scene?.id==='ending-complete'||state.mode==='won'&&state.ending==='complete'});sound.setTension(state.pursuit?.active||state.ghosts.some(g=>g.state==='chase')?1:state.backrooms?0:state.officeGaze.amount);
+ if(state.duct&&state.mode!=='menu')drawDuct(art,state.duct,state.reducedEffects);
+ else art.render(state,elapsed,state.mode==='menu'||$('visit-dialog').open);
+ requestAnimationFrame(frame);
 }
 touchMode.addEventListener('change',controlLabels);
 window.addEventListener('lastlightmobileplay',controlLabels);
 syncAudioSettings();controlLabels();showCard();requestAnimationFrame(frame);
 window.lastLight={snapshot:()=>({...state.snapshot(),difficulty:preferences.difficulty,warnings:loaded.warnings.slice(),audio:sound.ctx?{state:sound.ctx.state,muted:sound.muted,focus:sound.focus,phase:sound.night?'night':'day',voices:sound.voices,recentEffects:sound.audit.slice(-15)}:null})};
 
-installTimeOffice(document.querySelector('.title-actions'), $('visit-entries'));
+installTimeOffice(document.querySelector('.title-actions'), $('visit-entries'), preferences, MOUSE_RIGHT);

@@ -1,5 +1,18 @@
 # LAST LIGHT · Progress
 
+## 2026-12-29 · The Last Duct / 最后的管道 · RC56
+
+- Added the return-air chase between the roof and the existing ending in both editions. The sixth chapter is also available directly for rehearsal. Eight lit forks, twelve pipe vaults, reversible fans, four overhead interceptions and a clocked double fire door.
+- Added Aranea’s drop, pursuit, capture, withdrawal, mechanical score, stereo clues and written notes from Gary. Both language settings, the existing bindings and touch controls apply here.
+- Chrome reached both endings on both routes in separate, fresh packaged runs. Each run had zero deaths, verified eight checkpoint writes and reloaded the ending. Revisited all 18 Classic sections. Rehearsal preserved each campaign’s fifth-junction checkpoint, including a deliberate capture and a reload. Reviewed both rehearsal mixes end to end.
+- Both first-person arms are below the camera at rest, walking or moving quietly. Sprint follows heel strikes, actions lift the hands, and the roof wrench appears only during its attack. The new chapter shares the arm rig. Across the normal 3D run, the arms and tool were hidden in all 5,290 settled walking and 815 stationary samples.
+- 475 tests, 320 module checks, 106 jump cases and the model inventory passed. Chrome checked 40 layout combinations and eight launches. The two 3D campaign returns each sampled 3,110 running frames at 2560 × 1440 with a 16.8 ms 99th percentile. Earlier rooms, especially the Annex, still dip. The new chapter passed 15 packaged rehearsals including light-only steering, touch rotation, save isolation, custom controls and same-sequence retests of earlier long frames. The 64 stereo cases passed. The release note records opening, interactive test and reload interruptions separately.
+- See [the build record](docs/releases-rc56.md) for acceptance, archive hash and limitations. The same combined ZIP is used for the GitHub prerelease and the existing itch HTML5 channel. Physical phones and listening on headphones remain unverified.
+
+## Additional RC56 work
+
+The offices and service rooms include three optional recordings, a walkable lift and the folding transfer hall. The [surface and mesh record](docs/evidence/atelier/models.json) covers the 70 shipping models. The [RC55 publication record](docs/evidence/rc55/publication.json) is preserved.
+
 ## 2026-12-21 · RC55 / West Line
 
 Both editions use a new original exploration score. Includes the watch interface, lift and movement repairs and expanded switchboard endings. [Release scope](docs/releases-rc55.md): 415 tests, 269 syntax checks and 106 jumps. Fresh ending runs predate the music change. Offline signal checks are not a listening or handset sign-off.
